@@ -1,61 +1,73 @@
-# STORM N64 1.0.0
+# STORM N64 1.0.1
 
 ## English (en)
-- Initial 1.0.0 Wave C release for Windows (x64) and Android (ARM64).
-- Powered by `mupen64plus-next` (`storm_n64_core`) supporting Nintendo 64, Nintendo 64DD, Nintendo iQue Player, and Seta Aleck 64.
-- Includes 6-tier AMD FSR 3.1 upscaling, RetroAchievements, 4-mode Netplay, 64DD disk flip/eject, Aleck 64 coin controls, and 40 hardware 3D skins.
+- Fixed Android EGL / HW_RENDER crash on game launch (clear_current after loader init, deferred context_reset on emu thread, GLES 3.2 -> 3.1 -> 3.0 fallback, disabled ThreadedRenderer, dynamic FBO scaling).
+- Fixed 64DD subsystem booting (retro_load_game_special with IPL.n64 + disk/cart), Aleck 64 .u3 extraction and byteswapping, Windows .zip/.7z ROM launching, and BIOS auto-staging.
+- Completed N64 touch and controller layout: separate Left Analog Stick + D-Pad, 4 discrete circular C-Up/C-Down/C-Left/C-Right buttons (with optional C-Stick toggle), L, R, Z, START, full -32767..32767 analog range, and XInput Right Stick C-button mapping.
+- Added "All" filter tab in STORM GAMES WORLD, compact "RA" badges, bundled Libretro N64 & 64DD boxart indices, and scrubbed all legacy strings.
 
 ## Русский (ru)
-- Первый релиз STORM N64 1.0.0 для Windows (x64) и Android (ARM64).
-- Нативное ядро `storm_n64_core` на базе `mupen64plus-next` с поддержкой Nintendo 64, Nintendo 64DD, Nintendo iQue Player и Seta Aleck 64.
-- Доступны 6-уровневый AMD FSR 3.1, RetroAchievements, сетевая игра (4 режима), смена сторон 64DD, монеты Aleck 64 и 40 3D-скинов консолей.
+- Исправлен вылет Android EGL / HW_RENDER при запуске игр (освобождение EGL-контекста после загрузки, отложенный context_reset на потоке эмуляции, фоллбэк GLES 3.2 -> 3.1 -> 3.0, отключение ThreadedRenderer и динамический размер FBO).
+- Исправлен запуск 64DD через подсистему (retro_load_game_special с IPL.n64), распаковка и byteswap ROM Aleck 64 (.u3), запуск .zip/.7z ROM на Windows и авто-распаковка BIOS.
+- Завершён сенсорный и геймпадный ввод N64: раздельный левый аналоговый стик и D-Pad, 4 отдельные кнопки C-Up/C-Down/C-Left/C-Right (и опция C-Stick), L, R, Z, START, полный диапазон аналога -32767..32767 и маппинг правого стика XInput на C-кнопки.
+- Добавлен первый фильтр "Все" в STORM GAMES WORLD, компактный бейдж "RA", встроенные индексы обложек N64 / 64DD и очищены все устаревшие строки.
 
 ## Español (es)
-- Lanzamiento inicial 1.0.0 para Windows (x64) y Android (ARM64).
-- Nucleo nativo `mupen64plus-next` compatible con Nintendo 64, Nintendo 64DD, Nintendo iQue Player y Seta Aleck 64.
-- Incluye escalado AMD FSR 3.1 de 6 niveles, RetroAchievements, juego en red, cambio de disco 64DD y 40 aspectos 3D.
+- Corregido el cierre en Android EGL / HW_RENDER al iniciar juegos (clear_current, context_reset diferido al hilo de emulacion, respaldo GLES 3.2 -> 3.1 -> 3.0 y escalado dinamico de FBO).
+- Mejorado el arranque de 64DD por subsistema, extraccion Aleck 64 (.u3) y lanzamiento de archivos .zip/.7z en Windows.
+- Controles tactiles y mando N64 completos: stick analogico izquierdo y cruceta, 4 botones C independientes, L, R, Z, START y rango analogico completo.
+- Agregado filtro "Todo" en STORM GAMES WORLD, insignia compacta "RA" e indices de caratulas N64 / 64DD.
 
 ## Français (fr)
-- Sortie initiale 1.0.0 pour Windows (x64) et Android (ARM64).
-- Coeur natif `mupen64plus-next` prenant en charge Nintendo 64, Nintendo 64DD, Nintendo iQue Player et Seta Aleck 64.
-- Inclut AMD FSR 3.1, RetroAchievements, jeu en reseau, gestion de disque 64DD et 40 habillages 3D.
+- Correction du crash Android EGL / HW_RENDER au lancement (clear_current, context_reset differe sur le thread d'emulation, secours GLES 3.2 -> 3.1 -> 3.0 et FBO dynamique).
+- Demarrage sous-systeme 64DD corrige, extraction Aleck 64 (.u3), lancement .zip/.7z sous Windows et deploiement BIOS automatique.
+- Manette tactile N64 complete : stick analogique gauche + croix, 4 boutons C discrets, L, R, Z, START et plage analogique complete.
+- Ajout du filtre "Tout" dans STORM GAMES WORLD, badge "RA" compact et index de jaquettes N64 / 64DD.
 
 ## Deutsch (de)
-- Erste Version 1.0.0 fur Windows (x64) und Android (ARM64).
-- Nativer `mupen64plus-next`-Kern mit Unterstutzung fur Nintendo 64, Nintendo 64DD, Nintendo iQue Player und Seta Aleck 64.
-- Mit 6-stufigem AMD FSR 3.1, RetroAchievements, Netplay, 64DD-Diskwechsel und 40 3D-Konsolendesigns.
+- Absturz bei Spielstart unter Android (EGL / HW_RENDER) behoben (clear_current, verzogerter context_reset im Emu-Thread, GLES 3.2 -> 3.1 -> 3.0 Fallback, dynamische FBO-Skalierung).
+- 64DD-Subsystem-Start, Aleck 64 .u3-Extraktion, Windows .zip/.7z-Start und automatische BIOS-Bereitstellung korrigiert.
+- Vollstandiges N64-Touch- und Gamepad-Layout: linker Analogstick + D-Pad, 4 einzelne C-Tasten, L, R, Z, START und voller Analogbereich.
+- Filter "Alle" in STORM GAMES WORLD, kompaktes "RA"-Abzeichen sowie N64 / 64DD Cover-Indizes hinzugefugt.
 
 ## Italiano (it)
-- Prima versione 1.0.0 per Windows (x64) e Android (ARM64).
-- Core nativo `mupen64plus-next` con supporto per Nintendo 64, Nintendo 64DD, Nintendo iQue Player e Seta Aleck 64.
-- Include AMD FSR 3.1 a 6 livelli, RetroAchievements, Netplay, gestione dischi 64DD e 40 skin 3D.
+- Risolto il crash Android EGL / HW_RENDER all'avvio dei giochi (clear_current, context_reset differito sul thread di emulazione, fallback GLES 3.2 -> 3.1 -> 3.0 e FBO dinamico).
+- Avvio sottosistema 64DD, estrazione Aleck 64 (.u3), avvio .zip/.7z su Windows e preparazione automatica BIOS migliorati.
+- Controlli touch e pad N64 completi: stick analogico sinistro + D-Pad, 4 tasti C discreti, L, R, Z, START e gamma analogica completa.
+- Aggiunto filtro "Tutti" in STORM GAMES WORLD, badge compatto "RA" e indici copertine N64 / 64DD.
 
 ## Português (pt)
-- Lancamento inicial 1.0.0 para Windows (x64) e Android (ARM64).
-- Nucleo nativo `mupen64plus-next` para Nintendo 64, Nintendo 64DD, Nintendo iQue Player e Seta Aleck 64.
-- Inclui AMD FSR 3.1 em 6 niveis, RetroAchievements, Netplay, troca de disco 64DD e 40 temas 3D.
+- Corrigida falha Android EGL / HW_RENDER ao iniciar jogos (clear_current, context_reset adiado na thread de emulacao, fallback GLES 3.2 -> 3.1 -> 3.0 e FBO dinamico).
+- Corrigido arranque 64DD por subsistema, extracao Aleck 64 (.u3), execucao .zip/.7z no Windows e BIOS automatico.
+- Controle tatil N64 completo: analogico esquerdo + direcional, 4 botoes C discretos, L, R, Z, START e alcance analogico completo.
+- Adicionado filtro "Todos" no STORM GAMES WORLD, selo compacto "RA" e indices de capas N64 / 64DD.
 
 ## Bahasa Indonesia (id)
-- Rilis awal 1.0.0 untuk Windows (x64) dan Android (ARM64).
-- Inti native `mupen64plus-next` yang mendukung Nintendo 64, Nintendo 64DD, Nintendo iQue Player, dan Seta Aleck 64.
-- Mencakup AMD FSR 3.1 6-tingkat, RetroAchievements, Netplay, ganti disk 64DD, dan 40 skin konsol 3D.
+- Perbaikan crash Android EGL / HW_RENDER saat memulai game (clear_current, context_reset pada thread emulasi, fallback GLES 3.2 -> 3.1 -> 3.0, FBO dinamis).
+- Perbaikan boot subsistem 64DD, ekstraksi Aleck 64 (.u3), peluncuran .zip/.7z di Windows, dan penyiapan BIOS otomatis.
+- Gamepad sentuh N64 lengkap: stik analog kiri + D-Pad, 4 tombol C terpisah, L, R, Z, START, dan rentang analog penuh.
+- Menambahkan filter "Semua" di STORM GAMES WORLD, lencana ringkas "RA", dan indeks sampul N64 / 64DD.
 
 ## 日本語 (ja)
-- Windows (x64) および Android (ARM64) 向けの初回リリース 1.0.0 です。
-- Nintendo 64、Nintendo 64DD、Nintendo iQue Player、Seta Aleck 64 に対応した `mupen64plus-next` ネイティブコアを搭載しています。
-- 6段階の AMD FSR 3.1、RetroAchievements、4モードのネットプレイ、64DD ディスク切替、40種類の 3D スキンに対応しています。
+- Android 起動時の EGL / HW_RENDER クラッシュを修正しました (clear_current、エミュスレッドでの context_reset、GLES 3.2 -> 3.1 -> 3.0 フォールバック、動的 FBO)。
+- 64DD サブシステム起動、Aleck 64 (.u3) 展開、Windows での .zip/.7z 起動、BIOS 自動配置を修正しました。
+- N64 タッチおよびコントローラ入力を強化: 左アナログ + 十字キー、4つの独立 C ボタン、L / R / Z / START、完全アナログ範囲に対応。
+- STORM GAMES WORLD に「すべて」フィルタ、コンパクトな「RA」バッジ、N64 / 64DD カバー索引を追加しました。
 
 ## 한국어 (ko)
-- Windows (x64) 및 Android (ARM64)용 초기 버전 1.0.0입니다.
-- Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64를 지원하는 `mupen64plus-next` 네이티브 코어를 탑재했습니다.
-- 6단계 AMD FSR 3.1, RetroAchievements, 4모드 넷플레이, 64DD 디스크 전환 및 40종의 3D 스킨을 제공합니다.
+- Android 게임 실행 시 EGL / HW_RENDER 충돌을 수정했습니다 (clear_current, 에뮬 스레드 context_reset 지연, GLES 3.2 -> 3.1 -> 3.0 폴백, 동적 FBO).
+- 64DD 서브시스템 부팅, Aleck 64 (.u3) 추출, Windows .zip/.7z 실행 및 BIOS 자동 배치를 수정했습니다.
+- N64 터치 및 게임패드 입력 완성: 왼쪽 아날로그 + 방향키, 4개 독립 C 버튼, L / R / Z / START 및 전체 아날로그 범위 지원.
+- STORM GAMES WORLD "전체" 필터, 간결한 "RA" 배지 및 N64 / 64DD 커버 색인을 추가했습니다.
 
 ## 中文 (zh)
-- 面向 Windows (x64) 和 Android (ARM64) 的首个 1.0.0 正式版。
-- 内置基于 `mupen64plus-next` 的原生核心，支持 Nintendo 64、Nintendo 64DD、Nintendo iQue Player 与 Seta Aleck 64。
-- 提供 6 档 AMD FSR 3.1 超分、RetroAchievements、4 模式联机、64DD 磁盘切换与 40 款 3D 主机皮肤。
+- 修复 Android 启动游戏时的 EGL / HW_RENDER 崩溃 (加载后 clear_current、模拟线程延迟 context_reset、GLES 3.2 -> 3.1 -> 3.0 回退与动态 FBO)。
+- 修复 64DD 子系统启动、Aleck 64 (.u3) 解压与字节序转换、Windows 端 .zip/.7z 启动及 BIOS 自动部署。
+- 完善 N64 触控与手柄布局: 独立左摇杆与十字键、4 个独立 C 键、L / R / Z / START 及完整模拟摇杆范围。
+- 在 STORM GAMES WORLD 新增 "全部" 筛选、精简 "RA" 徽章与 N64 / 64DD 封面索引。
 
 ## हिन्दी (hi)
-- Windows (x64) और Android (ARM64) के लिए पहला 1.0.0 संस्करण।
-- Nintendo 64, Nintendo 64DD, Nintendo iQue Player और Seta Aleck 64 के समर्थन के साथ `mupen64plus-next` नेटिव कोर।
-- 6-स्तरीय AMD FSR 3.1, RetroAchievements, नेटप्ले, 64DD डिस्क स्विचिंग और 40 3D कंसोल स्किन शामिल हैं।
+- गेम लॉन्च पर Android EGL / HW_RENDER क्रैश को ठीक किया गया (clear_current, एम्यू थ्रेड पर context_reset, GLES 3.2 -> 3.1 -> 3.0 फ़ॉलबैक, डायनामिक FBO)।
+- 64DD सबसिस्टम बूटिंग, Aleck 64 (.u3) एक्सट्रैक्शन, Windows .zip/.7z लॉन्च और ऑटो BIOS स्टेजिंग ठीक किए गए।
+- पूर्ण N64 टच और कंट्रोलर लेआउट: बायां एनालॉग स्टिक + D-Pad, 4 अलग C-बटन, L, R, Z, START और पूर्ण एनालॉग रेंज।
+- STORM GAMES WORLD में "सभी" फ़िल्टर, कॉम्पैक्ट "RA" बैज और N64 / 64DD कवर इंडेक्स जोड़े गए।

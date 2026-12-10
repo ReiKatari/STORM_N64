@@ -29,6 +29,7 @@
     <application
         android:name=".StormN64Application"
         android:allowBackup="false"
+        android:allowNativeHeapPointerTagging="false"
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"

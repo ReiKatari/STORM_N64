@@ -72,8 +72,20 @@ class SkinsAndOverlayLayoutAuditTest {
         fun pillBox(cx: Float, cy: Float, w: Float, h: Float): Rect =
             Rect(cx - w * 0.5f, cy - h * 0.5f, cx + w * 0.5f, cy + h * 0.5f)
 
+        if (profile.showLeftAnalog && profile.useAnalogStick) {
+            out += "ANALOG" to circleBox(r.analogCenter.x, r.analogCenter.y, r.analogRadius)
+        }
         if (profile.showDpad) {
             out += "DPAD" to circleBox(r.dpadCenter.x, r.dpadCenter.y, r.dpadRadius)
+        }
+        if (profile.showCButtons && !profile.showRightStick) {
+            out += "C_UP" to circleBox(r.cUpCenter.x, r.cUpCenter.y, r.cButtonRadius)
+            out += "C_DOWN" to circleBox(r.cDownCenter.x, r.cDownCenter.y, r.cButtonRadius)
+            out += "C_LEFT" to circleBox(r.cLeftCenter.x, r.cLeftCenter.y, r.cButtonRadius)
+            out += "C_RIGHT" to circleBox(r.cRightCenter.x, r.cRightCenter.y, r.cButtonRadius)
+        }
+        if (profile.showRightStick) {
+            out += "RSTICK" to circleBox(r.rightStickCenter.x, r.rightStickCenter.y, r.rightStickRadius)
         }
         if (profile.showABButtons) {
             out += "A" to circleBox(r.btnACenter.x, r.btnACenter.y, r.btnARadius)
@@ -84,24 +96,17 @@ class SkinsAndOverlayLayoutAuditTest {
             out += "TB" to circleBox(r.turboBCenter.x, r.turboBCenter.y, r.turboBRadius)
         }
         if (profile.showStartSelect) {
-            out += "SELECT" to pillBox(r.selectCenter.x, r.selectCenter.y, r.selectW, r.selectH)
+            out += "Z" to pillBox(r.selectCenter.x, r.selectCenter.y, r.selectW, r.selectH)
             out += "START" to pillBox(r.startCenter.x, r.startCenter.y, r.startW, r.startH)
         }
         val showPlatAct = profile.showPlatformActions || profile.showShoulders
         if (showPlatAct) {
+            out += "L" to pillBox(r.shoulderLCenter.x, r.shoulderLCenter.y, r.shoulderLW, r.shoulderLH)
+            out += "R" to pillBox(r.shoulderRCenter.x, r.shoulderRCenter.y, r.shoulderRW, r.shoulderRH)
             when (system) {
-                ConsoleSystem.N64DD -> {
-                    out += "SIDE" to pillBox(r.shoulderLCenter.x, r.shoulderLCenter.y, r.shoulderLW, r.shoulderLH)
-                    out += "DISK" to pillBox(r.shoulderRCenter.x, r.shoulderRCenter.y, r.shoulderRW, r.shoulderRH)
-                }
-                ConsoleSystem.ALECK64 -> {
-                    out += "COIN" to pillBox(r.shoulderLCenter.x, r.shoulderLCenter.y, r.shoulderLW, r.shoulderLH)
-                    out += "R" to pillBox(r.shoulderRCenter.x, r.shoulderRCenter.y, r.shoulderRW, r.shoulderRH)
-                }
-                else -> {
-                    out += "L" to pillBox(r.shoulderLCenter.x, r.shoulderLCenter.y, r.shoulderLW, r.shoulderLH)
-                    out += "R" to pillBox(r.shoulderRCenter.x, r.shoulderRCenter.y, r.shoulderRW, r.shoulderRH)
-                }
+                ConsoleSystem.N64DD -> out += "DISK" to pillBox(r.platActionCenter.x, r.platActionCenter.y, r.platActionW, r.platActionH)
+                ConsoleSystem.ALECK64 -> out += "COIN" to pillBox(r.platActionCenter.x, r.platActionCenter.y, r.platActionW, r.platActionH)
+                else -> Unit
             }
         }
         if (profile.showMenuBtn) out += "MENU" to circleBox(r.menuCenter.x, r.menuCenter.y, r.menuRadius)
@@ -179,9 +184,11 @@ class SkinsAndOverlayLayoutAuditTest {
             val baseProfile = GbcaPrefs.defaultOverlayFor(plat.system)
             for (preset in presets) {
                 for (turboEnabled in listOf(false, true)) {
+                    for (rightStickEnabled in listOf(false, true)) {
                     val profile = baseProfile.copy(
                         layoutPreset = preset.key,
                         showTurboButtons = turboEnabled,
+                        showRightStick = rightStickEnabled,
                     )
                     for ((cfgName, dims, insets) in configurations) {
                         val (w, h) = dims
@@ -252,6 +259,7 @@ class SkinsAndOverlayLayoutAuditTest {
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

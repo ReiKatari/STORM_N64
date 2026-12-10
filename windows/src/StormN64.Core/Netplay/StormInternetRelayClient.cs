@@ -65,7 +65,7 @@ public sealed class StormInternetRelayClient : IDisposable
     public int LastPingMs { get; private set; }
     public int LastPlayerCount { get; private set; } = 1;
 
-    public StormInternetRelayClient(string defaultEmulator = "NES", HttpClient? httpClient = null)
+    public StormInternetRelayClient(string defaultEmulator = "N64", HttpClient? httpClient = null)
     {
         _defaultEmulator = defaultEmulator;
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(8) };

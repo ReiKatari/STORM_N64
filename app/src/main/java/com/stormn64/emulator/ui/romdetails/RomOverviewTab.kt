@@ -675,12 +675,12 @@ private fun RomTechPassportCard(
     val hwSummary = remember(rom.hwFlags) {
         buildList {
             if (rom.hasBattery) add("SRAM")
-            if (rom.has64Dd) add("FDS")
-            if (rom.hasRumblePak) add("Zapper")
-            if (rom.hasExpansionPak) add("4P")
-            if (rom.hasTransferPak) add("Exp Audio")
-            if (rom.hasIque) add("Vs.")
-            if (rom.hasAleck64) add("PC10")
+            if (rom.has64Dd) add("64DD")
+            if (rom.hasRumblePak) add("Rumble")
+            if (rom.hasExpansionPak) add("Exp Pak")
+            if (rom.hasTransferPak) add("Transfer Pak")
+            if (rom.hasIque) add("iQue")
+            if (rom.hasAleck64) add("Aleck 64")
             if (rom.hasPalTiming) add("PAL")
         }.joinToString(", ")
     }

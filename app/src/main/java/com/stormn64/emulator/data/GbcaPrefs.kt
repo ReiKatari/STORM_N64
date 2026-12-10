@@ -84,44 +84,52 @@ object GbcaPrefs {
 
     fun defaultOverlayFor(system: ConsoleSystem): SystemOverlayProfile = when (system) {
         ConsoleSystem.N64 -> SystemOverlayProfile(
-            layoutVersion = 11,
+            layoutVersion = 12,
             buttonStyle = "n64_charcoal",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
-            showRightStick = true,
+            showLeftAnalog = true,
+            showCButtons = true,
+            showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
         ConsoleSystem.N64DD -> SystemOverlayProfile(
-            layoutVersion = 11,
+            layoutVersion = 12,
             buttonStyle = "dd_randnet",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
-            showRightStick = true,
+            showLeftAnalog = true,
+            showCButtons = true,
+            showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
         ConsoleSystem.IQUE -> SystemOverlayProfile(
-            layoutVersion = 11,
+            layoutVersion = 12,
             buttonStyle = "ique_jade",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
-            showRightStick = true,
+            showLeftAnalog = true,
+            showCButtons = true,
+            showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
         ConsoleSystem.ALECK64 -> SystemOverlayProfile(
-            layoutVersion = 11,
+            layoutVersion = 12,
             buttonStyle = "aleck64_arcade",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
-            showRightStick = true,
+            showLeftAnalog = true,
+            showCButtons = true,
+            showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
@@ -154,24 +162,28 @@ object GbcaPrefs {
             }
             prefs.edit().putString("core_config_json", json.encodeToString(loaded)).apply()
         }
-        if (!prefs.getBoolean("bios_n64_seeded_v1", false)) {
+        if (!prefs.getBoolean("bios_n64_seeded_v2", false)) {
             val biosDir = bundledBiosDir(appCtx)
             val ddIpl = java.io.File(biosDir, "64DD_IPL.bin")
+            val mupenIpl = java.io.File(biosDir, "Mupen64plus/IPL.n64")
             val aleckZip = java.io.File(biosDir, "aleck64.zip")
             val nextDdPath = if (loaded.bios64ddIplPath.isNotBlank() && java.io.File(loaded.bios64ddIplPath).isFile) {
                 loaded.bios64ddIplPath
             } else if (ddIpl.isFile) {
                 ddIpl.absolutePath
+            } else if (mupenIpl.isFile) {
+                mupenIpl.absolutePath
             } else loaded.bios64ddIplPath
             val nextAleckPath = if (loaded.biosAleck64Path.isNotBlank() && java.io.File(loaded.biosAleck64Path).isFile) {
                 loaded.biosAleck64Path
             } else if (aleckZip.isFile) {
                 aleckZip.absolutePath
             } else loaded.biosAleck64Path
-            loaded = loaded.copy(bios64ddIplPath = nextDdPath, biosAleck64Path = nextAleckPath)
+            loaded = loaded.copy(bios64ddIplPath = nextDdPath, biosAleck64Path = nextAleckPath, threadedRenderer = false)
             prefs.edit()
                 .putString("core_config_json", json.encodeToString(loaded))
                 .putBoolean("bios_n64_seeded_v1", true)
+                .putBoolean("bios_n64_seeded_v2", true)
                 .apply()
         }
         if (prefs.getInt("ui_badge_defaults_version", 0) < 1) {
@@ -184,6 +196,13 @@ object GbcaPrefs {
             prefs.edit()
                 .putString("core_config_json", json.encodeToString(loaded))
                 .putInt("ui_badge_defaults_version", 1)
+                .apply()
+        }
+        if (prefs.getInt("ui_cover_defaults_version", 0) < 1) {
+            loaded = loaded.copy(showLibretroCovers = true)
+            prefs.edit()
+                .putString("core_config_json", json.encodeToString(loaded))
+                .putInt("ui_cover_defaults_version", 1)
                 .apply()
         }
         coreConfigState.value = loaded
@@ -229,6 +248,30 @@ object GbcaPrefs {
             }
         }
         walk("bios")
+        // Ensure Mupen64plus/IPL.n64 and Aleck 64 pifdata/normpnt files are directly staged in bios/
+        val mupenIpl = java.io.File(dir, "Mupen64plus/IPL.n64")
+        val ddIpl = java.io.File(dir, "64DD_IPL.bin")
+        if ((!mupenIpl.isFile || mupenIpl.length() == 0L) && ddIpl.isFile && ddIpl.length() >= 4096L) {
+            mupenIpl.parentFile?.mkdirs()
+            runCatching { ddIpl.copyTo(mupenIpl, overwrite = false) }
+        }
+        val aleckZip = java.io.File(dir, "aleck64.zip")
+        if (aleckZip.isFile) {
+            runCatching {
+                java.util.zip.ZipInputStream(aleckZip.inputStream()).use { zis ->
+                    while (true) {
+                        val entry = zis.nextEntry ?: break
+                        if (entry.isDirectory) continue
+                        val base = entry.name.substringAfterLast('/')
+                        if (base.isBlank()) continue
+                        val outFile = java.io.File(dir, base)
+                        if (!outFile.isFile || outFile.length() == 0L) {
+                            outFile.outputStream().use { zis.copyTo(it) }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun detectDeviceCapabilities(context: Context) {

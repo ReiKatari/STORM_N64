@@ -384,16 +384,16 @@ fun StormUpdateDialog(
     }
     val parsedBlocks = remember(activeRelease.changelogMd, cleanNew, activeLocale) {
         val localized = selectLocalizedReleaseNotes(
-            raw = activeRelease.changelogMd.ifBlank { "STORM NES $cleanNew" },
+            raw = activeRelease.changelogMd.ifBlank { "STORM N64 $cleanNew" },
             locale = activeLocale,
-        ).ifBlank { "STORM NES $cleanNew" }
+        ).ifBlank { "STORM N64 $cleanNew" }
         parseReleaseNotes(localized)
     }
 
     StormUpdateDialogCardShell(
         onDismiss = onDismiss,
         title = stringResource(R.string.update_dialog_title),
-        subtitle = "STORM NES",
+        subtitle = "STORM N64",
         icon = Icons.Filled.SystemUpdate,
         iconTint = colors.green,
         maxWidth = 560.dp,
@@ -752,7 +752,7 @@ fun StormUpdateProgressDialog(
     StormUpdateDialogCardShell(
         onDismiss = onMoveToBackground,
         title = stringResource(R.string.update_progress_title),
-        subtitle = "STORM NES $cleanVer",
+        subtitle = "STORM N64 $cleanVer",
         icon = Icons.Filled.SystemUpdate,
         iconTint = colors.green,
         maxWidth = 520.dp,
@@ -913,7 +913,7 @@ fun StormUpdateInfoDialog(
     StormUpdateDialogCardShell(
         onDismiss = onDismiss,
         title = stringResource(if (isError) R.string.update_error_title else R.string.update_up_to_date_title),
-        subtitle = if (!isError) "STORM NES $cleanVer" else null,
+        subtitle = if (!isError) "STORM N64 $cleanVer" else null,
         icon = if (isError) Icons.Filled.ErrorOutline else Icons.Filled.CheckCircle,
         iconTint = accent,
         maxWidth = 460.dp,
@@ -934,7 +934,7 @@ fun StormUpdateInfoDialog(
                             .padding(horizontal = 10.dp, vertical = 5.dp),
                     ) {
                         Text(
-                            text = "STORM NES $cleanVer",
+                            text = "STORM N64 $cleanVer",
                             color = colors.green,
                             fontFamily = WatermelonMono,
                             fontSize = 12.sp,

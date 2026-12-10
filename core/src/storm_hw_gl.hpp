@@ -16,9 +16,11 @@ public:
 
     bool init(uint32_t hw_context_type, unsigned major, unsigned minor, bool depth, bool stencil);
     bool make_current();
-    void clear_current();
+    bool clear_current();
     bool ensure_fbo(uint32_t width, uint32_t height);
     uintptr_t fbo_id() const { return static_cast<uintptr_t>(fbo_); }
+    uint32_t fbo_w() const { return fbo_w_; }
+    uint32_t fbo_h() const { return fbo_h_; }
     void* get_proc_address(const char* sym) const;
     bool read_framebuffer_rgba(uint32_t width, uint32_t height, std::vector<uint32_t>& out_rgba, bool flip_y);
     bool is_ready() const { return ready_; }

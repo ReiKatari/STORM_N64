@@ -114,7 +114,7 @@ void test_n64_core_execution() {
 
     StormN64Context* ctx = storm_n64_create();
     TEST_CHECK(ctx != nullptr);
-    TEST_CHECK(std::strcmp(storm_n64_version(), "1.0.0") == 0);
+    TEST_CHECK(std::strcmp(storm_n64_version(), "1.0.1") == 0);
 
     StormN64Config cfg{};
     storm_n64_get_default_config(&cfg);
@@ -132,8 +132,8 @@ void test_n64_core_execution() {
     TEST_CHECK(storm_n64_get_rom_info(ctx, &loaded_info) == 0);
     TEST_CHECK(loaded_info.platform == STORM_PLATFORM_N64);
 
-    // Test 4-player analog, keys, 64DD flip/eject, Aleck64 coin
-    storm_n64_set_player_keys(ctx, 0, STORM_KEY_A | STORM_KEY_Z | STORM_KEY_C_UP);
+    // Test 4-player analog, all 4 C-buttons, keys, 64DD flip/eject, Aleck64 coin
+    storm_n64_set_player_keys(ctx, 0, STORM_KEY_A | STORM_KEY_Z | STORM_KEY_C_UP | STORM_KEY_C_DOWN | STORM_KEY_C_LEFT | STORM_KEY_C_RIGHT);
     storm_n64_set_player_analog(ctx, 0, 16000, -12000);
     storm_n64_dd_flip_side(ctx);
     storm_n64_dd_eject_insert(ctx);
@@ -224,13 +224,15 @@ void test_b2_optimizations_and_netplay() {
         prod_done.store(true, std::memory_order_release);
     });
     uint64_t prev = 0;
-    TestFrame* fptr = nullptr;
-    while (!prod_done.load(std::memory_order_acquire) || tb.try_acquire_read(&fptr)) {
+    while (true) {
+        const bool done = prod_done.load(std::memory_order_acquire);
         TestFrame* f = nullptr;
         if (tb.try_acquire_read(&f) && f) {
             TEST_CHECK(f->seq >= prev && f->tag == static_cast<uint32_t>(f->seq ^ 0xA5A5A5A5u));
             prev = f->seq;
             reads.fetch_add(1, std::memory_order_relaxed);
+        } else if (done) {
+            break;
         } else {
             std::this_thread::yield();
         }

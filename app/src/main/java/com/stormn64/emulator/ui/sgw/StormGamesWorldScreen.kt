@@ -222,6 +222,7 @@ fun StormGamesWorldScreen(
                 }
             else -> {
                 val list = when (selectedTab) {
+                    SgwStoreTab.ALL -> snapshot.allMainGames
                     SgwStoreTab.N64 -> snapshot.n64Games
                     SgwStoreTab.N64DD -> snapshot.n64ddGames
                     SgwStoreTab.IQUE -> snapshot.iqueGames
@@ -488,6 +489,7 @@ fun StormGamesWorldScreen(
 
             // Platform & Section Segmented Tabs with Live Counts (7 supported systems)
             val tabs = listOf(
+                SgwStoreTab.ALL to "${stringResource(R.string.sgw_filter_all)} (${snapshot.allMainGames.size})",
                 SgwStoreTab.N64 to "${stringResource(R.string.sgw_tab_n64)} (${snapshot.n64Games.size})",
                 SgwStoreTab.N64DD to "${stringResource(R.string.sgw_tab_n64dd)} (${snapshot.n64ddGames.size})",
                 SgwStoreTab.IQUE to "${stringResource(R.string.sgw_tab_ique)} (${snapshot.iqueGames.size})",

@@ -77,7 +77,7 @@ public sealed class VolumetricButton : Button
 public sealed class InstallerForm : Form
 {
     private const string AppDisplayName = "STORM N64";
-    private static readonly string AppVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
+    private static readonly string AppVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.1";
     private const string AppFolderName = "STORM N64";
     private const string ExeName = "STORM N64.exe";
     private const string IcoName = "app.ico";
@@ -230,7 +230,7 @@ public sealed class InstallerForm : Form
             "Нежно-розовый (#F43F5E)",
             "Маджента фуксия (#EC4899)",
             "Платиновое серебро (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy"
+            "Nintendo 64 / 64DD / iQue / Aleck 64"
         },
         ["id"] = new[] {
             $"Panduan Instalasi - Versi {AppVersion}",
@@ -272,7 +272,7 @@ public sealed class InstallerForm : Form
             "Merah Muda Mawar (#F43F5E)",
             "Magenta Fuchsia (#EC4899)",
             "Perak Platinum (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy"
+            "Nintendo 64 / 64DD / iQue / Aleck 64"
         },
         ["en"] = new[] {
             $"Setup Wizard • Version {AppVersion}",
@@ -314,7 +314,7 @@ public sealed class InstallerForm : Form
             "Rose Pink (#F43F5E)",
             "Magenta Fuchsia (#EC4899)",
             "Platinum Silver (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy"
+            "Nintendo 64 / 64DD / iQue / Aleck 64"
         },
         ["de"] = new[] {
             $"Installationsassistent • Version {AppVersion}",
@@ -356,7 +356,7 @@ public sealed class InstallerForm : Form
             "Rosarot (#F43F5E)",
             "Magenta-Fuchsie (#EC4899)",
             "Platinsilber (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy"
+            "Nintendo 64 / 64DD / iQue / Aleck 64"
         },
         ["fr"] = new[] {
             $"Assistant d'installation • Version {AppVersion}",
@@ -398,7 +398,7 @@ public sealed class InstallerForm : Form
             "Rose pétale (#F43F5E)",
             "Fuchsia magenta (#EC4899)",
             "Argent platine (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy"
+            "Nintendo 64 / 64DD / iQue / Aleck 64"
         },
         ["zh"] = new[] {
             $"安装向导 • 版本 {AppVersion}",
@@ -440,7 +440,7 @@ public sealed class InstallerForm : Form
             "玫瑰粉 (#F43F5E)",
             "洋红品红 (#EC4899)",
             "铂金银 (#E2E8F0)",
-            "支持 NES / Famicom / FDS / Dendy"
+            "支持 N64 / 64DD / iQue / Aleck 64"
         },
         ["ko"] = new[] {
             $"설치 마법사 • 버전 {AppVersion}",
@@ -482,7 +482,7 @@ public sealed class InstallerForm : Form
             "로즈 핑크 (#F43F5E)",
             "마젠타 퓨시아 (#EC4899)",
             "플래티넘 실버 (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy 지원"
+            "N64 / 64DD / iQue / Aleck 64 지원"
         },
         ["ja"] = new[] {
             $"セットアップウィザード • バージョン {AppVersion}",
@@ -524,7 +524,7 @@ public sealed class InstallerForm : Form
             "ローズピンク (#F43F5E)",
             "マゼンタフクシア (#EC4899)",
             "プラチナシルバー (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy 対応"
+            "N64 / 64DD / iQue / Aleck 64 対応"
         },
         ["es"] = new[] {
             $"Asistente de instalación • Versión {AppVersion}",
@@ -566,7 +566,7 @@ public sealed class InstallerForm : Form
             "Rosa vivo (#F43F5E)",
             "Magenta fucsia (#EC4899)",
             "Plata platino (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy"
+            "Nintendo 64 / 64DD / iQue / Aleck 64"
         },
         ["it"] = new[] {
             $"Procedura d'installazione • Versione {AppVersion}",
@@ -608,7 +608,7 @@ public sealed class InstallerForm : Form
             "Rosa acceso (#F43F5E)",
             "Magenta fucsia (#EC4899)",
             "Argento platino (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy"
+            "Nintendo 64 / 64DD / iQue / Aleck 64"
         },
         ["pt"] = new[] {
             $"Assistente de instalação • Versão {AppVersion}",
@@ -650,7 +650,7 @@ public sealed class InstallerForm : Form
             "Rosa choque (#F43F5E)",
             "Magenta fúcsia (#EC4899)",
             "Prata platina (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy"
+            "Nintendo 64 / 64DD / iQue / Aleck 64"
         },
         ["hi"] = new[] {
             $"इंस्टॉलेशन विज़ार्ड • संस्करण {AppVersion}",
@@ -692,7 +692,7 @@ public sealed class InstallerForm : Form
             "रोज़ पिंक (#F43F5E)",
             "मैजेंटा फ्यूशिया (#EC4899)",
             "प्लैटिनम सिल्वर (#E2E8F0)",
-            "NES / Famicom / FDS / Dendy"
+            "Nintendo 64 / 64DD / iQue / Aleck 64"
         }
     };
 
@@ -865,7 +865,7 @@ public sealed class InstallerForm : Form
 
         lblConsoles = new Label
         {
-            Text = "NES / Famicom / FDS / Dendy",
+            Text = "Nintendo 64 / 64DD / iQue / Aleck 64",
             Font = new Font("Segoe UI", 8.0f, FontStyle.Regular),
             ForeColor = Color.FromArgb(165, 180, 203),
             Location = new Point(90, 66),

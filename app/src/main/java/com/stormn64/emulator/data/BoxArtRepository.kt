@@ -41,7 +41,7 @@ import java.util.concurrent.TimeUnit
  */
 object BoxArtRepository {
     private const val TAG = "BoxArtRepository"
-    private const val USER_AGENT = "STORM-NES/1.0.2 (Android)"
+    private const val USER_AGENT = "STORM-N64/1.0.1 (Android)"
     private const val FUZZY_MATCH_THRESHOLD = 0.58
 
     private const val REPO_N64 = "Nintendo_-_Nintendo_64"
@@ -109,10 +109,10 @@ object BoxArtRepository {
         val libretroDir = encodePathSegment(repo.replace('_', ' '))
         val encoded = encodePathSegment(fileName)
         return listOf(
+            "https://raw.githubusercontent.com/libretro-thumbnails/$repo/master/$folder/$encoded",
+            "https://thumbnails.libretro.com/$libretroDir/$folder/$encoded",
             "https://cdn.jsdelivr.net/gh/libretro-thumbnails/$repo@master/$folder/$encoded",
             "https://fastly.jsdelivr.net/gh/libretro-thumbnails/$repo@master/$folder/$encoded",
-            "https://thumbnails.libretro.com/$libretroDir/$folder/$encoded",
-            "https://raw.githubusercontent.com/libretro-thumbnails/$repo/master/$folder/$encoded",
         )
     }
 
@@ -514,7 +514,7 @@ object BoxArtRepository {
                         names.add(p.removePrefix("Named_Boxarts/"))
                     }
                 }
-                val minCount = 50
+                val minCount = 1
                 if (names.size < minCount) null else names.sorted().joinToString("\n")
             }
         }.onFailure { Log.w(TAG, "GitHub tree fetch failed for $system: ${it.message}") }.getOrNull()
@@ -526,8 +526,9 @@ object BoxArtRepository {
         val parenGroupRegex = Regex("""\(([^)]+)\)""")
 
         raw.lineSequence().forEach { line ->
-            val fileName = line.trim()
-            if (fileName.isEmpty() || !fileName.endsWith(".png", ignoreCase = true)) return@forEach
+            val trimmed = line.trim()
+            if (trimmed.isEmpty()) return@forEach
+            val fileName = if (trimmed.endsWith(".png", ignoreCase = true)) trimmed else "$trimmed.png"
 
             val regionTags = LinkedHashSet<String>()
             for (m in parenGroupRegex.findAll(fileName)) {
@@ -745,6 +746,13 @@ object BoxArtRepository {
         return isPng || isJpg || isWebp
     }
 
+    private val arcadeShortNameAliases: Map<String, String> = mapOf(
+        "vivdolls" to "Vivid Dolls",
+        "twcup98" to "Tecmo World Cup '98",
+        "mtetrisc" to "Magical Tetris Challenge",
+        "starsldr" to "Star Soldier",
+    )
+
     private val japanRomajiAliases: Map<String, List<String>> = mapOf(
         "golden sun" to listOf("ougon no taiyou hirakareshi fuuin"),
         "golden sun the lost age" to listOf("ougon no taiyou ushinawareshi toki"),
@@ -836,7 +844,11 @@ object BoxArtRepository {
         preferredRegions: List<String> = emptyList(),
     ): List<String> {
         val raw = rom.fileName.substringBeforeLast('.')
-        val res = LinkedHashSet<String>(buildSgwTitleVariants(raw, preferredRegions))
+        val res = LinkedHashSet<String>()
+        arcadeShortNameAliases[raw.trim().lowercase(Locale.ROOT)]?.let { alias ->
+            res.addAll(buildSgwTitleVariants(alias, preferredRegions))
+        }
+        res.addAll(buildSgwTitleVariants(raw, preferredRegions))
         if (rom.internalTitle.isNotBlank() && rom.internalTitle.length >= 3) {
             res.add(rom.internalTitle.trim())
         }

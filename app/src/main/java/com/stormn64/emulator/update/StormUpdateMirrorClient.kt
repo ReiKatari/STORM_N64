@@ -213,7 +213,7 @@ object StormUpdateMirrorClient {
                     out.add(
                         UpdateReleaseInfo(
                             version = tag,
-                            title = optCleanString(obj, "name").ifBlank { "STORM NES $tag" },
+                            title = optCleanString(obj, "name").ifBlank { "STORM N64 $tag" },
                             changelogMd = optCleanString(obj, "body"),
                             publishedAt = optCleanString(obj, "published_at"),
                             releasePageUrl = optCleanString(obj, "html_url").ifBlank { GITHUB_RELEASES_HTML },
@@ -273,7 +273,7 @@ object StormUpdateMirrorClient {
                     out.add(
                         UpdateReleaseInfo(
                             version = ver,
-                            title = optCleanString(rel, "title").ifBlank { "STORM NES $ver" },
+                            title = optCleanString(rel, "title").ifBlank { "STORM N64 $ver" },
                             changelogMd = optCleanString(rel, "notes"),
                             publishedAt = published,
                             releasePageUrl = "https://stormgamesworld.ru/programs?repo=STORM_N64&tag=$ver",

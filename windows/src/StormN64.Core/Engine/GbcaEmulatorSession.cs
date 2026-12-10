@@ -146,14 +146,14 @@ public sealed unsafe class GbcaEmulatorSession : IDisposable
         cfg.region_mode = (int)settings.RegionMode;
         cfg.rdp_plugin = (int)settings.RdpPlugin;
         cfg.cpu_core = (int)settings.CpuCore;
-        cfg.resolution_scale = Math.Clamp(settings.ResolutionScale, 1, 4);
+        cfg.resolution_scale = Math.Clamp(settings.ResolutionScale, 1, 8);
         cfg.enable_expansion_pak = settings.EnableExpansionPak ? 1 : 0;
         cfg.controller_pak[0] = (int)settings.Pak1;
         cfg.controller_pak[1] = (int)settings.Pak2;
         cfg.controller_pak[2] = (int)settings.Pak3;
         cfg.controller_pak[3] = (int)settings.Pak4;
         cfg.widescreen_16_9 = settings.Widescreen169 ? 1 : 0;
-        cfg.threaded_renderer = settings.ThreadedRenderer ? 1 : 0;
+        cfg.threaded_renderer = 0;
         cfg.fsr_mode = settings.VideoFilter == StormVideoFilter.Fsr3 ? 2 : (settings.VideoFilter == StormVideoFilter.Fsr1 ? 1 : 0);
         cfg.fsr_quality = Math.Clamp(settings.FsrQualityMode, 0, 5);
         if (File.Exists(settings.Bios64ddIplPath)) cfg.SetBios64ddIplPath(settings.Bios64ddIplPath);
@@ -192,10 +192,10 @@ public sealed unsafe class GbcaEmulatorSession : IDisposable
         _audioOut.Volume = 1.0f;
         _turboRateHz = Math.Clamp(settings.TurboRateHz, 5, 30);
         _xInputXyAsTurbo = settings.XInputXYAsTurbo;
-        _rsLeftAction = string.IsNullOrWhiteSpace(settings.RightStickLeftAction) ? "Rewind" : settings.RightStickLeftAction;
-        _rsRightAction = string.IsNullOrWhiteSpace(settings.RightStickRightAction) ? "FastForward" : settings.RightStickRightAction;
-        _rsUpAction = string.IsNullOrWhiteSpace(settings.RightStickUpAction) ? "None" : settings.RightStickUpAction;
-        _rsDownAction = string.IsNullOrWhiteSpace(settings.RightStickDownAction) ? "None" : settings.RightStickDownAction;
+        _rsLeftAction = string.IsNullOrWhiteSpace(settings.RightStickLeftAction) ? "CLeft" : settings.RightStickLeftAction;
+        _rsRightAction = string.IsNullOrWhiteSpace(settings.RightStickRightAction) ? "CRight" : settings.RightStickRightAction;
+        _rsUpAction = string.IsNullOrWhiteSpace(settings.RightStickUpAction) ? "CUp" : settings.RightStickUpAction;
+        _rsDownAction = string.IsNullOrWhiteSpace(settings.RightStickDownAction) ? "CDown" : settings.RightStickDownAction;
         _fastForwardMult = effHardcore
             ? Math.Clamp(settings.FastForwardMultiplier, 1f, 8f)
             : Math.Clamp(settings.FastForwardMultiplier, 1f, 8f);
@@ -232,7 +232,11 @@ public sealed unsafe class GbcaEmulatorSession : IDisposable
                 {
                     return false;
                 }
-}
+                fixed (byte* p = zipRomBytes)
+                {
+                    rc = NativeCoreBindings.storm_n64_load_rom_buffer(_ctx, p, (nuint)zipRomBytes.Length, $"{rom.FilePath}/{innerEntryName}");
+                }
+            }
             else
             {
                 rc = NativeCoreBindings.storm_n64_load_rom_file(_ctx, rom.FilePath);
@@ -681,6 +685,10 @@ public sealed unsafe class GbcaEmulatorSession : IDisposable
             case "Z": rsKeyMask |= (uint)StormKeyMask.Z; break;
             case "L": rsKeyMask |= (uint)StormKeyMask.L; break;
             case "R": rsKeyMask |= (uint)StormKeyMask.R; break;
+            case "CUp": rsKeyMask |= (uint)StormKeyMask.CUp; break;
+            case "CDown": rsKeyMask |= (uint)StormKeyMask.CDown; break;
+            case "CLeft": rsKeyMask |= (uint)StormKeyMask.CLeft; break;
+            case "CRight": rsKeyMask |= (uint)StormKeyMask.CRight; break;
             case "DdFlip": rsKeyMask |= (uint)StormKeyMask.DdFlip; break;
             case "DdEject": rsKeyMask |= (uint)StormKeyMask.DdEject; break;
             case "Coin":
@@ -781,6 +789,11 @@ public sealed unsafe class GbcaEmulatorSession : IDisposable
                         wasRewinding = false;
                         NativeCoreBindings.storm_n64_set_rewind_active(_ctx, 0);
                     }
+                    NativeCoreBindings.storm_n64_set_player_analog(
+                        _ctx,
+                        0,
+                        (short)Math.Clamp(stickX * 32767f, -32767f, 32767f),
+                        (short)Math.Clamp(-stickY * 32767f, -32767f, 32767f));
                     NativeCoreBindings.storm_n64_set_keys(_ctx, combinedMask);
 
                     for (int s = 0; s < steps; s++)

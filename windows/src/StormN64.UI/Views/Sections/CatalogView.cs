@@ -27,12 +27,13 @@ public sealed class CatalogView : Grid
 {
     private enum CatalogFilterKind
     {
-        N64 = 0,
-        N64DD = 1,
-        Ique = 2,
-        Aleck64 = 3,
-        Translations = 4,
-        Updates = 5,
+        All = 0,
+        N64 = 1,
+        N64DD = 2,
+        Ique = 3,
+        Aleck64 = 4,
+        Translations = 5,
+        Updates = 6,
     }
 
     private readonly Border _headerIconBox;
@@ -61,7 +62,7 @@ public sealed class CatalogView : Grid
     private readonly List<(CatalogFilterKind Kind, Color Accent, Border Chip, TextBlock Label)> _chips = [];
     private readonly SemaphoreSlim _coverSemaphore = new(4, 4);
     private CancellationTokenSource? _coverCts;
-    private CatalogFilterKind _activeFilter = CatalogFilterKind.N64;
+    private CatalogFilterKind _activeFilter = CatalogFilterKind.All;
     private string _searchQuery = string.Empty;
     private bool _isLoading;
     private bool _isDownloading;
@@ -179,7 +180,8 @@ public sealed class CatalogView : Grid
 
         // 2. Platform & Section Tabs Row
         _chipsPanel = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-                AddFilterChip(CatalogFilterKind.N64, AuroraIconKind.RomCartridge, "Nintendo 64 (0)", Color.Parse("#DC2626"));
+        AddFilterChip(CatalogFilterKind.All, AuroraIconKind.WifiGlobe, $"{GbcaLoc.T("CatalogFilterAll")} (0)", Color.Parse("#38BDF8"));
+        AddFilterChip(CatalogFilterKind.N64, AuroraIconKind.RomCartridge, "Nintendo 64 (0)", Color.Parse("#DC2626"));
         AddFilterChip(CatalogFilterKind.N64DD, AuroraIconKind.RomCartridge, "Nintendo 64DD (0)", Color.Parse("#D97706"));
         AddFilterChip(CatalogFilterKind.Ique, AuroraIconKind.RomCartridge, "Nintendo iQue Player (0)", Color.Parse("#059669"));
         AddFilterChip(CatalogFilterKind.Aleck64, AuroraIconKind.RomCartridge, "Seta Aleck 64 (0)", Color.Parse("#7C3AED"));
@@ -428,6 +430,7 @@ public sealed class CatalogView : Grid
             chip.IsVisible = true;
             label.Text = kind switch
             {
+                CatalogFilterKind.All => $"{GbcaLoc.T("CatalogFilterAll")} ({allGames.Count})",
                 CatalogFilterKind.N64 => $"Nintendo 64 ({c0})",
                 CatalogFilterKind.N64DD => $"Nintendo 64DD ({c1})",
                 CatalogFilterKind.Ique => $"Nintendo iQue Player ({c2})",
@@ -468,7 +471,8 @@ public sealed class CatalogView : Grid
 
         IEnumerable<SgwCatalogGame> filtered = _activeFilter switch
         {
-                        CatalogFilterKind.N64 => allGames.Where(g => StormPlatform.N64.MatchesLinkedGroup(g.Platform)),
+            CatalogFilterKind.All => allGames,
+            CatalogFilterKind.N64 => allGames.Where(g => StormPlatform.N64.MatchesLinkedGroup(g.Platform)),
             CatalogFilterKind.N64DD => allGames.Where(g => StormPlatform.N64DD.MatchesLinkedGroup(g.Platform)),
             CatalogFilterKind.Ique => allGames.Where(g => StormPlatform.Ique.MatchesLinkedGroup(g.Platform)),
             CatalogFilterKind.Aleck64 => allGames.Where(g => StormPlatform.Aleck64.MatchesLinkedGroup(g.Platform)),
@@ -596,7 +600,7 @@ public sealed class CatalogView : Grid
         }
         if (game.HasRetroAchievements)
         {
-            badges.Children.Add(BentoRomCard.CreateTagBadge("RetroAchievements", Color.Parse("#F59E0B"), true));
+            badges.Children.Add(BentoRomCard.CreateTagBadge("RA", Color.Parse("#F59E0B"), true));
         }
         infoCol.Children.Add(badges);
 

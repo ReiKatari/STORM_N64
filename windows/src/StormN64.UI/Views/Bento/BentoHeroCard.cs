@@ -89,7 +89,7 @@ public class BentoHeroCard : AuroraGlassCard
 
         _metaText = new TextBlock
         {
-            Text = "NES / Famicom / FDS / Dendy / Vs. / PC-10 / NESmaker | STORM CORE",
+            Text = "N64 / 64DD / iQue Player / Aleck 64 | STORM CORE",
             FontSize = 11.5,
             Foreground = StormThemeBrushes.SecondaryText,
             TextTrimming = TextTrimming.CharacterEllipsis
@@ -147,7 +147,7 @@ public class BentoHeroCard : AuroraGlassCard
                     [
                         new FilePickerFileType(GbcaLoc.T("DialogRomFilterName"))
                         {
-                            Patterns = ["*.nes", "*.fds", "*.unif", "*.unf", "*.dendy", "*.zip", "*.7z"]
+                            Patterns = ["*.z64", "*.n64", "*.v64", "*.ndd", "*.d64", "*.wad", "*.cmd", "*.u3", "*.u1", "*.zip", "*.7z"]
                         },
                         FilePickerFileTypes.All
                     ]
@@ -298,7 +298,7 @@ public class BentoHeroCard : AuroraGlassCard
         }
         if (s.ShowRaBadge)
         {
-            _badgesRow.Children.Add(BentoRomCard.CreateTagBadge("RetroAchievements", Color.Parse("#F59E0B"), true));
+            _badgesRow.Children.Add(BentoRomCard.CreateTagBadge("RA", Color.Parse("#F59E0B"), true));
         }
         _badgesRow.IsVisible = _badgesRow.Children.Count > 0;
 

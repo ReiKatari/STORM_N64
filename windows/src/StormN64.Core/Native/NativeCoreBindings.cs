@@ -365,11 +365,11 @@ public unsafe struct StormNetplayStatus
     public int ping_ms;
     public ulong tx_packets;
     public ulong rx_packets;
-    public fixed byte room_code[64];
-    public fixed byte status_text[64];
+    public fixed byte room_code[16];
+    public fixed byte status_text[128];
 
-    public readonly string GetRoomCode() { fixed (byte* p = room_code) return ReadFixedUtf8(p, 64); }
-    public readonly string GetStatusText() { fixed (byte* p = status_text) return ReadFixedUtf8(p, 64); }
+    public readonly string GetRoomCode() { fixed (byte* p = room_code) return ReadFixedUtf8(p, 16); }
+    public readonly string GetStatusText() { fixed (byte* p = status_text) return ReadFixedUtf8(p, 128); }
     internal static string ReadFixedUtf8(byte* ptr, int maxLen)
     {
         int len = 0;
@@ -385,13 +385,13 @@ public unsafe struct StormNetplayLanRoom
     public ushort port;
     public fixed byte room_name[64];
     public fixed byte emulator[32];
-    public fixed byte game_title[128];
+    public fixed byte game_title[64];
     public int player_count;
 
     public readonly string GetHostIp() { fixed (byte* p = host_ip) return StormNetplayStatus.ReadFixedUtf8(p, 64); }
     public readonly string GetRoomName() { fixed (byte* p = room_name) return StormNetplayStatus.ReadFixedUtf8(p, 64); }
     public readonly string GetEmulator() { fixed (byte* p = emulator) return StormNetplayStatus.ReadFixedUtf8(p, 32); }
-    public readonly string GetGameTitle() { fixed (byte* p = game_title) return StormNetplayStatus.ReadFixedUtf8(p, 128); }
+    public readonly string GetGameTitle() { fixed (byte* p = game_title) return StormNetplayStatus.ReadFixedUtf8(p, 64); }
 }
 
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -415,7 +415,7 @@ public static unsafe class NativeCoreBindings
                 Path.Combine(baseDir, "storm_n64_core.dll"),
                 Path.Combine(baseDir, "native", "storm_n64_core.dll"),
                 Path.Combine(baseDir, "runtimes", "win-x64", "native", "storm_n64_core.dll"),
-                @"F:\STORM N64\coreuild_win\storm_n64_core.dll"
+                @"F:\STORM N64\core\build_win\storm_n64_core.dll"
             ];
             foreach (string candidate in candidates)
             {
@@ -451,7 +451,7 @@ public static unsafe class NativeCoreBindings
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_free_buffer(void* ptr);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_keys(nint ctx, uint mask);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_player_keys(nint ctx, int player_0_to_3, uint mask);
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_player_analog(nint ctx, int player_0_to_3, sbyte stick_x, sbyte stick_y);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_player_analog(nint ctx, int player_0_to_3, short stick_x, short stick_y);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_player_pak(nint ctx, int player_0_to_3, int pak_mode);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern float storm_n64_get_rumble_strength(nint ctx, int player_0_to_3);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_dd_flip_side(nint ctx);

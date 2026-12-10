@@ -174,7 +174,7 @@ public sealed class GbcaAppSettings
     public bool ShowTranslateButton { get; set; } = false; // Hidden by default
 
     // Badges & Covers
-    public bool ShowLibretroCovers { get; set; } = false;
+    public bool ShowLibretroCovers { get; set; } = true;
     public bool ShowRaCovers { get; set; } = false;
     public bool ShowPlatformBadge { get; set; } = true;
     public bool ShowRegionBadge { get; set; } = true;
@@ -187,7 +187,7 @@ public sealed class GbcaAppSettings
     public bool EnableStormCompiler { get; set; } = true;
     public int StormCompilerMode { get; set; } = (int)StormN64.Core.Native.StormCompilerMode.Auto; // 0..5
 
-    // NES / Famicom / FDS / Dendy Hardware & Peripherals
+    // N64 / 64DD / iQue Player / Aleck 64 Hardware & Peripherals
     public StormN64Region RegionMode { get; set; } = StormN64Region.Auto;
     public StormN64RdpPlugin RdpPlugin { get; set; } = StormN64RdpPlugin.Auto;
     public StormN64CpuCore CpuCore { get; set; } = StormN64CpuCore.Auto;
@@ -197,7 +197,7 @@ public sealed class GbcaAppSettings
     public StormN64ControllerPak Pak3 { get; set; } = StormN64ControllerPak.MemPak;
     public StormN64ControllerPak Pak4 { get; set; } = StormN64ControllerPak.MemPak;
     public bool Widescreen169 { get; set; } = false;
-    public bool ThreadedRenderer { get; set; } = true;
+    public bool ThreadedRenderer { get; set; } = false;
     public string Bios64ddIplPath { get; set; } = string.Empty;
     public string BiosAleck64Path { get; set; } = string.Empty;
     public string DdDiskPath { get; set; } = string.Empty;
@@ -273,10 +273,10 @@ public sealed class GbcaAppSettings
     // Peripherals, Turbo & Right Stick
     public int TurboRateHz { get; set; } = 15;
     public bool XInputXYAsTurbo { get; set; } = true;
-    public string RightStickLeftAction { get; set; } = "Rewind";
-    public string RightStickRightAction { get; set; } = "FastForward";
-    public string RightStickUpAction { get; set; } = "None";
-    public string RightStickDownAction { get; set; } = "None";
+    public string RightStickLeftAction { get; set; } = "CLeft";
+    public string RightStickRightAction { get; set; } = "CRight";
+    public string RightStickUpAction { get; set; } = "CUp";
+    public string RightStickDownAction { get; set; } = "CDown";
 
     public Dictionary<string, string> KeyBindings { get; set; } = new()
     {
@@ -516,10 +516,41 @@ public static class GbcaSettingsStore
 
     private static void Normalize(GbcaAppSettings s)
     {
-        string ddDefault = Path.Combine(AppContext.BaseDirectory, "assets", "bios", "64DD_IPL.bin");
+        s.ThreadedRenderer = false;
+        string biosBase = Path.Combine(AppContext.BaseDirectory, "assets", "bios");
+        string ddDefault = Path.Combine(biosBase, "64DD_IPL.bin");
         if (string.IsNullOrWhiteSpace(s.Bios64ddIplPath) && File.Exists(ddDefault)) s.Bios64ddIplPath = ddDefault;
-        string aleckDefault = Path.Combine(AppContext.BaseDirectory, "assets", "bios", "aleck64.zip");
+        string mupenIpl = Path.Combine(biosBase, "Mupen64plus", "IPL.n64");
+        if (!File.Exists(mupenIpl) && File.Exists(ddDefault))
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(mupenIpl)!);
+                File.Copy(ddDefault, mupenIpl, overwrite: false);
+            }
+            catch { }
+        }
+        string aleckDefault = Path.Combine(biosBase, "aleck64.zip");
         if (string.IsNullOrWhiteSpace(s.BiosAleck64Path) && File.Exists(aleckDefault)) s.BiosAleck64Path = aleckDefault;
+        if (File.Exists(aleckDefault))
+        {
+            try
+            {
+                using var archive = System.IO.Compression.ZipFile.OpenRead(aleckDefault);
+                foreach (var entry in archive.Entries)
+                {
+                    if (string.IsNullOrEmpty(entry.Name)) continue;
+                    string dst = Path.Combine(biosBase, Path.GetFileName(entry.Name));
+                    if (!File.Exists(dst))
+                    {
+                        using var src = entry.Open();
+                        using var fs = File.Create(dst);
+                        src.CopyTo(fs);
+                    }
+                }
+            }
+            catch { }
+        }
         if (s.ChannelVolumes == null || s.ChannelVolumes.Length != 6)
         {
             s.ChannelVolumes = [1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f];
@@ -533,7 +564,7 @@ public static class GbcaSettingsStore
             s.GetOverlayProfileForPlatform(plat).ScreenRect ??= new ScreenRectSettings();
         }
         s.GraphicsBackend = Math.Clamp(s.GraphicsBackend, 0, 1);
-        s.ResolutionScale = Math.Clamp(s.ResolutionScale, 1, 4);
+        s.ResolutionScale = Math.Clamp(s.ResolutionScale, 1, 8);
         s.FsrSharpness = Math.Clamp(s.FsrSharpness, 0, 100);
         s.FsrQualityMode = Math.Clamp(s.FsrQualityMode, 0, 3);
         s.Depth3dMode = Math.Clamp(s.Depth3dMode, 0, 3);
@@ -542,18 +573,22 @@ public static class GbcaSettingsStore
         s.FrameSkip = Math.Clamp(s.FrameSkip, 0, 4);
         s.StormCompilerMode = s.EnableStormCompiler ? Math.Clamp(s.StormCompilerMode, 0, 5) : (int)StormCompilerMode.Accuracy;
         s.KeyBindings ??= new Dictionary<string, string>();
-        s.KeyBindings.TryAdd("L", "Q");
-        s.KeyBindings.TryAdd("R", "E");
-        s.KeyBindings.TryAdd("Z", "Shift");
-        s.KeyBindings.TryAdd("AleckCoin", "5");
+        s.KeyBindings.TryAdd("L", "A");
+        s.KeyBindings.TryAdd("R", "S");
+        s.KeyBindings.TryAdd("Z", "ShiftLeft");
+        s.KeyBindings.TryAdd("CUp", "I");
+        s.KeyBindings.TryAdd("CDown", "K");
+        s.KeyBindings.TryAdd("CLeft", "J");
+        s.KeyBindings.TryAdd("CRight", "L");
+        s.KeyBindings.TryAdd("AleckCoin", "C");
         s.KeyBindings.TryAdd("Power", "Enter");
         s.KeyBindings.TryAdd("TurboA", "V");
         s.KeyBindings.TryAdd("TurboB", "B");
         s.TurboRateHz = Math.Clamp(s.TurboRateHz, 5, 30);
-        if (string.IsNullOrWhiteSpace(s.RightStickLeftAction)) s.RightStickLeftAction = "Rewind";
-        if (string.IsNullOrWhiteSpace(s.RightStickRightAction)) s.RightStickRightAction = "FastForward";
-        if (string.IsNullOrWhiteSpace(s.RightStickUpAction)) s.RightStickUpAction = "None";
-        if (string.IsNullOrWhiteSpace(s.RightStickDownAction)) s.RightStickDownAction = "None";
+        if (string.IsNullOrWhiteSpace(s.RightStickLeftAction)) s.RightStickLeftAction = "CLeft";
+        if (string.IsNullOrWhiteSpace(s.RightStickRightAction)) s.RightStickRightAction = "CRight";
+        if (string.IsNullOrWhiteSpace(s.RightStickUpAction)) s.RightStickUpAction = "CUp";
+        if (string.IsNullOrWhiteSpace(s.RightStickDownAction)) s.RightStickDownAction = "CDown";
         s.RomDirectories ??= [];
         s.FavoriteRoms ??= [];
         s.RecentRoms ??= [];

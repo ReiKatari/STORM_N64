@@ -487,7 +487,12 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                         },
                         onAnalogStickChanged = { ax, ay ->
                             if (nativeHandle != 0L) {
-                                NativeCore.nativeSetPlayerAnalog(nativeHandle, 0, (ax * 127f).toInt(), (ay * 127f).toInt())
+                                NativeCore.nativeSetPlayerAnalog(
+                                    nativeHandle,
+                                    0,
+                                    (ax * 32767f).toInt().coerceIn(-32767, 32767),
+                                    (ay * 32767f).toInt().coerceIn(-32767, 32767),
+                                )
                             }
                         },
                         onQuickSave = { saveStateSlot(0) },
@@ -1410,6 +1415,17 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                         for (i in 0 until mult) {
                             NativeCore.nativeRunFrame(nativeHandle)
                         }
+                        if ((frameCounter % 30) == 0) {
+                            val whCheck = IntArray(2)
+                            NativeCore.nativeGetVideoInfo(nativeHandle, whCheck)
+                            if (whCheck[0] > 0 && whCheck[1] > 0 &&
+                                (whCheck[0] != videoWidthState.intValue || whCheck[1] != videoHeightState.intValue)
+                            ) {
+                                videoWidthState.intValue = whCheck[0]
+                                videoHeightState.intValue = whCheck[1]
+                                syncViewportForSurface(glSurfaceW, glSurfaceH)
+                            }
+                        }
                     }
                 }
 
@@ -1495,14 +1511,14 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
             cfg.regionMode,
             cfg.rdpPlugin,
             cfg.cpuCore,
-            cfg.resolutionScale.coerceIn(1, 4),
+            cfg.resolutionScale.coerceIn(1, 8),
             cfg.enableExpansionPak,
             cfg.pak1,
             cfg.pak2,
             cfg.pak3,
             cfg.pak4,
             cfg.widescreen169,
-            cfg.threadedRenderer,
+            false,
             if (effFilter == NativeCore.FILTER_FSR3) 2 else if (effFilter == NativeCore.FILTER_FSR1) 1 else 0,
             cfg.fsrQualityMode,
             cfg.bios64ddIplPath,
@@ -1655,7 +1671,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 }
                 val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 bmp.setPixels(px, 0, w, 0, 0, w, h)
-                val dir = java.io.File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "STORM_NES").apply { mkdirs() }
+                val dir = java.io.File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "STORM_N64").apply { mkdirs() }
                 val safeTitle = rom.displayTitle.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(32).ifBlank { "shot" }
                 val outFile = java.io.File(dir, "${safeTitle}_${System.currentTimeMillis()}.png")
                 val saved = runCatching {
@@ -2178,14 +2194,23 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
             val hatY = if (MotionEvent.AXIS_HAT_Y in boundAxes) 0f else event.getAxisValue(MotionEvent.AXIS_HAT_Y)
             val stickX = if (MotionEvent.AXIS_X in boundAxes) 0f else event.getAxisValue(MotionEvent.AXIS_X)
             val stickY = if (MotionEvent.AXIS_Y in boundAxes) 0f else event.getAxisValue(MotionEvent.AXIS_Y)
-            val ax = if (kotlin.math.abs(hatX) > 0.3f) hatX else stickX
-            val ay = if (kotlin.math.abs(hatY) > 0.3f) hatY else stickY
+            val deadStick = 0.08f
+            val cleanStickX = if (kotlin.math.abs(stickX) > deadStick) stickX else 0f
+            val cleanStickY = if (kotlin.math.abs(stickY) > deadStick) stickY else 0f
+            if (nativeHandle != 0L) {
+                NativeCore.nativeSetPlayerAnalog(
+                    nativeHandle,
+                    0,
+                    (cleanStickX * 32767f).toInt().coerceIn(-32767, 32767),
+                    (cleanStickY * 32767f).toInt().coerceIn(-32767, 32767),
+                )
+            }
 
             var maskBits = 0
-            if (ax < -0.45f) maskBits = maskBits or NativeCore.KEY_LEFT
-            if (ax > 0.45f) maskBits = maskBits or NativeCore.KEY_RIGHT
-            if (ay < -0.45f) maskBits = maskBits or NativeCore.KEY_UP
-            if (ay > 0.45f) maskBits = maskBits or NativeCore.KEY_DOWN
+            if (hatX < -0.45f) maskBits = maskBits or NativeCore.KEY_LEFT
+            if (hatX > 0.45f) maskBits = maskBits or NativeCore.KEY_RIGHT
+            if (hatY < -0.45f) maskBits = maskBits or NativeCore.KEY_UP
+            if (hatY > 0.45f) maskBits = maskBits or NativeCore.KEY_DOWN
 
             val axisControlled = NativeCore.KEY_LEFT or NativeCore.KEY_RIGHT or
                 NativeCore.KEY_UP or NativeCore.KEY_DOWN

@@ -88,7 +88,7 @@ public sealed partial class GbcaRomLibrary
 
     public GbcaRomLibrary()
     {
-        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("STORM-NES/1.0.0 (Windows)");
+        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("STORM-N64/1.0.1 (Windows)");
         try
         {
             var initial = GbcaSettingsStore.Load();
@@ -152,7 +152,7 @@ public sealed partial class GbcaRomLibrary
     public static bool IsSupportedRomExtension(string filePath)
     {
         string ext = Path.GetExtension(filePath).ToLowerInvariant();
-        return ext is ".z64" or ".n64" or ".v64" or ".ndd" or ".d64" or ".wad" or ".cmd" or ".zip" or ".7z";
+        return ext is ".z64" or ".n64" or ".v64" or ".ndd" or ".d64" or ".wad" or ".cmd" or ".u3" or ".u1" or ".zip" or ".7z";
     }
 
     public async Task ScanDirectoriesAsync(IEnumerable<string>? userFolders, CancellationToken ct = default)
@@ -238,15 +238,33 @@ public sealed partial class GbcaRomLibrary
             var psi = new System.Diagnostics.ProcessStartInfo(exe, $"x -y \"-o{tmp}\" \"{archivePath}\"") { CreateNoWindow = true, UseShellExecute = false };
             using var proc = System.Diagnostics.Process.Start(psi);
             proc?.WaitForExit(15000);
+            string? bestFile = null;
+            int bestPrio = 0;
             foreach (var f in Directory.EnumerateFiles(tmp, "*.*", SearchOption.AllDirectories))
             {
+                string low = Path.GetFileName(f).ToLowerInvariant();
+                if (low.Contains("pifdata") || low.Contains("normpnt") || low.Contains("normslp") || low == "ipl.n64") continue;
                 string ext = Path.GetExtension(f).ToLowerInvariant();
-                if (ext is ".z64" or ".n64" or ".v64" or ".ndd" or ".d64" or ".wad" or ".cmd")
+                int prio = ext switch
                 {
-                    romBytes = File.ReadAllBytes(f);
-                    innerEntryName = Path.GetFileName(f);
-                    return true;
+                    ".z64" or ".n64" or ".v64" => 100,
+                    ".ndd" or ".d64" => 95,
+                    ".wad" or ".cmd" => 90,
+                    ".u3" or ".u1" => 80,
+                    ".rom" or ".bin" => 40,
+                    _ => 0,
+                };
+                if (prio > bestPrio)
+                {
+                    bestPrio = prio;
+                    bestFile = f;
                 }
+            }
+            if (bestFile != null)
+            {
+                romBytes = File.ReadAllBytes(bestFile);
+                innerEntryName = Path.GetFileName(bestFile);
+                return true;
             }
         }
         catch { }
@@ -266,14 +284,26 @@ public sealed partial class GbcaRomLibrary
         {
             using var archive = ZipFile.OpenRead(zipPath);
             ZipArchiveEntry? match = null;
+            int bestPrio = 0;
             foreach (var entry in archive.Entries)
             {
                 if (string.IsNullOrEmpty(entry.Name) || entry.Length <= 0 || entry.Length > maxRomBytes) continue;
+                string low = entry.Name.ToLowerInvariant();
+                if (low.Contains("pifdata") || low.Contains("normpnt") || low.Contains("normslp") || low == "ipl.n64") continue;
                 string ext = Path.GetExtension(entry.Name).ToLowerInvariant();
-                if (ext is ".z64" or ".n64" or ".v64" or ".ndd" or ".d64" or ".wad" or ".cmd")
+                int prio = ext switch
                 {
+                    ".z64" or ".n64" or ".v64" => 100,
+                    ".ndd" or ".d64" => 95,
+                    ".wad" or ".cmd" => 90,
+                    ".u3" or ".u1" => 80,
+                    ".rom" or ".bin" => 40,
+                    _ => 0,
+                };
+                if (prio > bestPrio || (prio == bestPrio && prio > 0 && match != null && entry.Length > match.Length))
+                {
+                    bestPrio = prio;
                     match = entry;
-                    break;
                 }
             }
 
@@ -408,12 +438,12 @@ public sealed partial class GbcaRomLibrary
             plat = StormPlatform.Ique;
             info.hw_flags |= (uint)StormHwFlags.Ique;
         }
-        else if (lower.Contains("aleck") || ext == ".zip")
+        else if (ext is ".u3" or ".u1" || lower.Contains("aleck") || lower.Contains("nus-"))
         {
             plat = StormPlatform.Aleck64;
             info.hw_flags |= (uint)StormHwFlags.Aleck64;
         }
-        else if (ext is ".z64" or ".n64" or ".v64")
+        else if (ext is ".z64" or ".n64" or ".v64" or ".rom" or ".bin")
         {
             plat = StormPlatform.N64;
         }
@@ -710,6 +740,14 @@ public sealed partial class GbcaRomLibrary
             if (!string.IsNullOrWhiteSpace(baseClean)) titleCandidates.Add(baseClean);
             if (!string.IsNullOrWhiteSpace(rawName)) titleCandidates.Add(rawName);
             if (!string.IsNullOrWhiteSpace(rom.Title) && rom.Title.Length >= 3) titleCandidates.Add(rom.Title);
+            if (titleCandidates.Count > 0)
+            {
+                string stem = Path.GetFileNameWithoutExtension(titleCandidates[0]).Trim();
+                if (s_arcadeShortNameAliases.TryGetValue(stem, out string? fullTitle))
+                {
+                    titleCandidates.Insert(0, fullTitle);
+                }
+            }
             AppendJapanRomajiAliases(titleCandidates, preferredRegions);
 
             foreach (string sysKey in systemsToTry)
@@ -900,9 +938,9 @@ public sealed partial class GbcaRomLibrary
         string encoded = Uri.EscapeDataString(fileName);
         return
         [
-            $"https://cdn.jsdelivr.net/gh/libretro-thumbnails/{repo}@master/{folder}/{encoded}",
-            $"https://fastly.jsdelivr.net/gh/libretro-thumbnails/{repo}@master/{folder}/{encoded}",
             $"https://raw.githubusercontent.com/libretro-thumbnails/{repo}/master/{folder}/{encoded}",
+            $"https://cdn.jsdelivr.net/gh/libretro-thumbnails/{repo}@master/{folder}/{encoded}",
+            $"https://fastly.jsdelivr.net/gh/libretro-thumbnails/{repo}@master/{folder}/{encoded}"
         ];
     }
 
@@ -957,6 +995,14 @@ public sealed partial class GbcaRomLibrary
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         if (cleanCandidates.Count == 0) return [];
+        if (cleanCandidates.Count > 0)
+        {
+            string stem = Path.GetFileNameWithoutExtension(cleanCandidates[0]).Trim();
+            if (s_arcadeShortNameAliases.TryGetValue(stem, out string? fullTitle))
+            {
+                cleanCandidates.Insert(0, fullTitle);
+            }
+        }
         AppendJapanRomajiAliases(cleanCandidates, normPreferred);
 
         var urls = new List<string>();
@@ -1018,6 +1064,14 @@ public sealed partial class GbcaRomLibrary
         }
         return aliases;
     }
+
+    private static readonly Dictionary<string, string> s_arcadeShortNameAliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["vivdolls"] = "Vivid Dolls",
+        ["twcup98"] = "Tecmo World Cup '98",
+        ["mtetrisc"] = "Magical Tetris Challenge",
+        ["starsldr"] = "Star Soldier",
+    };
 
     private static void AppendJapanRomajiAliases(List<string> candidates, IReadOnlyList<string> preferredRegions)
     {
@@ -1125,12 +1179,14 @@ public sealed partial class GbcaRomLibrary
 
                 foreach (string path in bundledCandidates)
                 {
-                    if (File.Exists(path) && new FileInfo(path).Length > 1024)
+                    if (File.Exists(path) && new FileInfo(path).Length > 128)
                     {
                         var readLines = (await File.ReadAllLinesAsync(path, ct).ConfigureAwait(false))
-                            .Where(l => l.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                            .Select(l => l.Trim())
+                            .Where(l => l.Length > 0)
+                            .Select(l => l.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? l : l + ".png")
                             .ToList();
-                        if (readLines.Count > 50)
+                        if (readLines.Count > 0)
                         {
                             lines = readLines;
                             _indexCache[sysKey] = lines;
@@ -1164,7 +1220,7 @@ public sealed partial class GbcaRomLibrary
                             }
                         }
                     }
-                    if (names.Count > 50)
+                    if (names.Count > 0)
                     {
                         Directory.CreateDirectory(StormN64Paths.CacheDirectory);
                         string cacheFile = Path.Combine(StormN64Paths.CacheDirectory, $"gh_idx_{sysKey}_v2.txt");
@@ -1193,8 +1249,9 @@ public sealed partial class GbcaRomLibrary
         var idx = new LibretroSystemIndex();
         foreach (string line in lines)
         {
-            string fileName = line.Trim();
-            if (fileName.Length == 0 || !fileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) continue;
+            string trimmed = line.Trim();
+            if (trimmed.Length == 0) continue;
+            string fileName = trimmed.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? trimmed : trimmed + ".png";
 
             string stem = Path.GetFileNameWithoutExtension(fileName);
             string stemBase = s_parensTagRegex.Replace(stem, string.Empty).Trim();

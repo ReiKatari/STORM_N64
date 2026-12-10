@@ -13,13 +13,13 @@
     <RootNamespace>StormN64.Installer</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
     <Product>STORM N64</Product>
     <Company>STORM TEAM</Company>
     <Copyright>Copyright (c) 2026 STORM TEAM. All rights reserved.</Copyright>
-    <Description>STORM N64 - NES, Famicom, FDS, Dendy, Vs. System, PlayChoice-10 and NESmaker Emulator</Description>
+    <Description>STORM N64 - Nintendo 64, Nintendo 64DD, Nintendo iQue Player and Seta Aleck 64 Emulator</Description>
     <NoWarn>$(NoWarn);WFO1000;SYSLIB0057</NoWarn>
   </PropertyGroup>
 

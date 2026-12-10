@@ -23,6 +23,7 @@ extern "C" {
 #include <cstring>
 #include <mutex>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #ifdef _WIN32
@@ -30,6 +31,10 @@ extern "C" {
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#include <direct.h>
+#else
+#include <sys/stat.h>
+#include <sys/types.h>
 #endif
 
 namespace {
@@ -182,10 +187,63 @@ static std::string basename_no_ext(const char* path) {
     return s.empty() ? std::string("N64") : s;
 }
 
+static void ensure_dir_recursive(const std::string& dir_path) {
+    if (dir_path.empty() || dir_path == ".") return;
+    std::string cur;
+    cur.reserve(dir_path.size());
+    for (size_t i = 0; i < dir_path.size(); ++i) {
+        char c = dir_path[i];
+        cur.push_back(c);
+        if (c == '/' || c == '\\' || i + 1 == dir_path.size()) {
+#ifdef _WIN32
+            if (cur.size() == 2 && cur[1] == ':') continue;
+            if (cur.size() == 3 && cur[1] == ':' && (cur[2] == '\\' || cur[2] == '/')) continue;
+            int wlen = MultiByteToWideChar(CP_UTF8, 0, cur.c_str(), -1, nullptr, 0);
+            if (wlen > 0) {
+                std::wstring wcur(static_cast<size_t>(wlen), L'\0');
+                MultiByteToWideChar(CP_UTF8, 0, cur.c_str(), -1, &wcur[0], wlen);
+                _wmkdir(wcur.c_str());
+            }
+#else
+            mkdir(cur.c_str(), 0755);
+#endif
+        }
+    }
+}
+
+static bool file_exists_nonempty(const char* path) {
+    if (!path || !path[0]) return false;
+    FILE* f = storm_fopen_utf8(path, "rb");
+    if (!f) return false;
+    std::fseek(f, 0, SEEK_END);
+    long sz = std::ftell(f);
+    std::fclose(f);
+    return sz > 0;
+}
+
 static bool is_n64_rom_ext(const std::string& ext) {
     return ext == ".z64" || ext == ".v64" || ext == ".n64" ||
            ext == ".ndd" || ext == ".d64" || ext == ".wad" ||
-           ext == ".cmd" || ext == ".bin" || ext == ".rom";
+           ext == ".cmd" || ext == ".u3"  || ext == ".u1"  ||
+           ext == ".bin" || ext == ".rom";
+}
+
+static int rom_entry_priority(const std::string& lower_name, const std::string& ext, uint32_t uncomp_sz) {
+    if (ext == ".z64" || ext == ".v64" || ext == ".n64") return 100;
+    if (ext == ".ndd" || ext == ".d64") return 95;
+    if (ext == ".wad" || ext == ".cmd") return 90;
+    if (lower_name.find("pifdata") != std::string::npos ||
+        lower_name.find("normpnt") != std::string::npos ||
+        lower_name.find("normslp") != std::string::npos ||
+        lower_name.find("64dd_ipl") != std::string::npos ||
+        lower_name == "ipl.n64" ||
+        (lower_name.size() >= 8 && lower_name.compare(lower_name.size() - 8, 8, "/ipl.n64") == 0)) {
+        return 0;
+    }
+    if (ext == ".u3" || ext == ".u1") return 80;
+    if ((ext == ".rom" || ext == ".bin") && uncomp_sz >= 65536u) return 60;
+    if (ext == ".rom" || ext == ".bin") return 10;
+    return 0;
 }
 
 static bool extract_n64_from_zip(const std::vector<uint8_t>& zip_bytes,
@@ -202,6 +260,13 @@ static bool extract_n64_from_zip(const std::vector<uint8_t>& zip_bytes,
                (static_cast<uint32_t>(d[2]) << 16) | (static_cast<uint32_t>(d[3]) << 24);
     };
 
+    int best_prio = 0;
+    uint32_t best_size = 0;
+    uint16_t best_method = 0;
+    const uint8_t* best_src = nullptr;
+    uint32_t best_comp_sz = 0;
+    std::string best_name;
+
     while (off + 30 <= n) {
         if (p[off] != 0x50 || p[off + 1] != 0x4B || p[off + 2] != 0x03 || p[off + 3] != 0x04) break;
         uint16_t method = rd16(p + off + 8);
@@ -213,23 +278,31 @@ static bool extract_n64_from_zip(const std::vector<uint8_t>& zip_bytes,
         if (hdr_end > n || hdr_end + comp_sz > n) break;
 
         std::string ename(reinterpret_cast<const char*>(p + off + 30), name_len);
+        std::string elower = to_lower_str(ename.c_str());
         std::string eext = to_lower_ext(ename.c_str());
-        if (is_n64_rom_ext(eext) && uncomp_sz > 0 && uncomp_sz <= 128u * 1024u * 1024u) {
-            const uint8_t* src = p + hdr_end;
-            if (method == 0) {
-                out_rom.assign(src, src + comp_sz);
-                out_name = ename;
-                return true;
-            } else if (method == 8) {
-                if (storm::zip::inflate_raw(src, comp_sz, uncomp_sz, out_rom)) {
-                    out_name = ename;
-                    return !out_rom.empty();
-                }
+        if (is_n64_rom_ext(eext) && uncomp_sz > 0 && uncomp_sz <= 128u * 1024u * 1024u &&
+            (method == 0 || method == 8)) {
+            int prio = rom_entry_priority(elower, eext, uncomp_sz);
+            if (prio > best_prio || (prio == best_prio && prio > 0 && uncomp_sz > best_size)) {
+                best_prio = prio;
+                best_size = uncomp_sz;
+                best_method = method;
+                best_src = p + hdr_end;
+                best_comp_sz = comp_sz;
+                best_name = ename;
             }
         }
         off = hdr_end + comp_sz;
     }
-    return false;
+
+    if (best_prio <= 0 || !best_src) return false;
+    if (best_method == 0) {
+        out_rom.assign(best_src, best_src + best_comp_sz);
+    } else if (!storm::zip::inflate_raw(best_src, best_comp_sz, best_size, out_rom)) {
+        return false;
+    }
+    out_name = best_name;
+    return !out_rom.empty();
 }
 
 static bool load_rom_from_path(const char* path, std::vector<uint8_t>& out, std::string& out_name, int* out_was_zip = nullptr) {
@@ -277,11 +350,26 @@ static void normalize_to_z64(std::vector<uint8_t>& buf, int rom_fmt) {
     }
 }
 
+static void prepare_rom_payload(std::vector<uint8_t>& buf, const std::string& name_hint) {
+    if (buf.empty()) return;
+    std::string ext = to_lower_ext(name_hint.c_str());
+    if (ext == ".ndd" || ext == ".d64") return;
+    if ((buf.size() % 4) != 0) {
+        buf.resize((buf.size() + 3u) & ~size_t(3u), 0);
+    }
+    int fmt = detect_rom_format(buf.data(), buf.size(), name_hint.c_str());
+    if (fmt == 1 || fmt == 2) {
+        normalize_to_z64(buf, fmt);
+    }
+}
+
 static int detect_n64_platform(const uint8_t* data, size_t size, const char* name_hint, int was_zip) {
+    (void)was_zip;
     std::string lower = to_lower_str(name_hint);
     std::string ext = to_lower_ext(name_hint);
 
     if (ext == ".ndd" || ext == ".d64" || lower.find("64dd") != std::string::npos ||
+        lower.find("nintendo 64dd") != std::string::npos ||
         (size >= 16 && std::memcmp(data, "NINTENDO64DD", 12) == 0)) {
         return STORM_PLATFORM_N64DD;
     }
@@ -289,10 +377,13 @@ static int detect_n64_platform(const uint8_t* data, size_t size, const char* nam
         lower.find("(china)") != std::string::npos || lower.find("[ique]") != std::string::npos) {
         return STORM_PLATFORM_IQUE;
     }
-    if (was_zip || lower.find("aleck") != std::string::npos || lower.find("aleck64") != std::string::npos ||
+    if (ext == ".u3" || ext == ".u1" || lower.find("aleck") != std::string::npos ||
+        lower.find("aleck64") != std::string::npos || lower.find("nus-") != std::string::npos ||
         lower.find("k11a") != std::string::npos || lower.find("mtetrisc") != std::string::npos ||
         lower.find("twins") != std::string::npos || lower.find("vivdolls") != std::string::npos ||
-        lower.find("srmvs") != std::string::npos || lower.find("11beat") != std::string::npos) {
+        lower.find("srmvs") != std::string::npos || lower.find("11beat") != std::string::npos ||
+        lower.find("twcup98") != std::string::npos || lower.find("starsldr") != std::string::npos ||
+        lower.find("kurikint") != std::string::npos || lower.find("revolt") != std::string::npos) {
         return STORM_PLATFORM_ALECK64;
     }
     return STORM_PLATFORM_N64;
@@ -452,6 +543,10 @@ struct StormN64Context {
     LibretroApi libretro{};
     std::vector<uint8_t> rom_data;
     std::string rom_virtual_name;
+    std::string rom_entry_name;
+    std::string staged_dd_disk_path;
+    std::string staged_dd_boot_cart_path;
+    unsigned dd_subsystem_id = 0x201;
     std::string ext_dir;
     std::string ext_name;
     std::string ext_ext;
@@ -459,6 +554,7 @@ struct StormN64Context {
     std::string system_dir = ".";
     std::string save_dir = ".";
     bool vars_dirty = true;
+    std::unordered_map<std::string, std::string> core_var_defaults;
 
     // HW OpenGL/GLES3 render host for GLideN64
     storm::StormHwGlHost hw_gl;
@@ -550,10 +646,23 @@ static bool RETRO_CALLCONV storm_set_rumble_state(unsigned port, enum retro_rumb
     return true;
 }
 
+static void target_render_size(const StormN64Context* ctx, uint32_t& out_w, uint32_t& out_h) {
+    int s = ctx ? std::clamp(ctx->cfg.resolution_scale, 1, 8) : 2;
+    if (ctx && ctx->cfg.widescreen_16_9) {
+        if (s >= 4) { out_w = 1920u; out_h = 1080u; }
+        else if (s == 3) { out_w = 1280u; out_h = 720u; }
+        else if (s == 2) { out_w = 960u; out_h = 540u; }
+        else { out_w = 640u; out_h = 360u; }
+    } else {
+        out_w = static_cast<uint32_t>(320 * s);
+        out_h = static_cast<uint32_t>(240 * s);
+    }
+}
+
 static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) {
     if (!ctx || !var || !var->key) return false;
     const char* k = var->key;
-    static thread_local char val_buf[64];
+    static thread_local char val_buf[256];
 
     auto set_val = [&](const char* v) -> bool {
         std::snprintf(val_buf, sizeof(val_buf), "%s", v);
@@ -562,43 +671,43 @@ static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) 
     };
 
     if (std::strcmp(k, "mupen64plus-rdp-plugin") == 0) {
-        if (ctx->cfg.rdp_plugin == STORM_N64_RDP_ANGRYLION) return set_val("angrylion");
-        if (ctx->cfg.rdp_plugin == STORM_N64_RDP_PARALLEL) return set_val("parallel");
         return set_val("gliden64");
     }
     if (std::strcmp(k, "mupen64plus-rsp-plugin") == 0) {
-        if (ctx->cfg.rdp_plugin == STORM_N64_RDP_ANGRYLION || ctx->cfg.rdp_plugin == STORM_N64_RDP_PARALLEL) {
-            return set_val("cxd4");
-        }
         return set_val("hle");
     }
     if (std::strcmp(k, "mupen64plus-cpucore") == 0) {
-        if (ctx->cfg.cpu_core == STORM_N64_CPU_PURE_INTERP || ctx->compiler.mode() == STORM_COMPILER_ACCURACY) {
-            return set_val("pure_interpreter");
-        }
+        if (ctx->cfg.cpu_core == STORM_N64_CPU_PURE_INTERP) return set_val("pure_interpreter");
         if (ctx->cfg.cpu_core == STORM_N64_CPU_CACHED_INTERP) return set_val("cached_interpreter");
-#ifdef _WIN32
-        return set_val("cached_interpreter");
-#else
         return set_val("dynamic_recompiler");
-#endif
     }
     if (std::strcmp(k, "mupen64plus-ThreadedRenderer") == 0) {
-        return set_val(ctx->cfg.threaded_renderer ? "True" : "False");
+        return set_val("False");
+    }
+    if (std::strcmp(k, "mupen64plus-EnableFBEmulation") == 0) {
+        return set_val("True");
+    }
+    if (std::strcmp(k, "mupen64plus-EnableNativeResFactor") == 0) {
+        return set_val("0");
     }
     if (std::strcmp(k, "mupen64plus-aspect") == 0) {
         return set_val(ctx->cfg.widescreen_16_9 ? "16:9 adjusted" : "4:3");
     }
     if (std::strcmp(k, "mupen64plus-43screensize") == 0) {
-        int s = std::clamp(ctx->cfg.resolution_scale, 1, 4);
-        if (s >= 4) return set_val("1280x960");
+        int s = std::clamp(ctx->cfg.resolution_scale, 1, 8);
+        if (s >= 8) return set_val("2560x1920");
+        if (s == 7) return set_val("2240x1680");
+        if (s == 6) return set_val("1920x1440");
+        if (s == 5) return set_val("1600x1200");
+        if (s == 4) return set_val("1280x960");
         if (s == 3) return set_val("960x720");
         if (s == 2) return set_val("640x480");
         return set_val("320x240");
     }
     if (std::strcmp(k, "mupen64plus-169screensize") == 0) {
-        int s = std::clamp(ctx->cfg.resolution_scale, 1, 4);
-        if (s >= 3) return set_val("1280x720");
+        int s = std::clamp(ctx->cfg.resolution_scale, 1, 8);
+        if (s >= 4) return set_val("1920x1080");
+        if (s == 3) return set_val("1280x720");
         if (s == 2) return set_val("960x540");
         return set_val("640x360");
     }
@@ -606,7 +715,7 @@ static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) 
         return set_val("False");
     }
     if (std::strcmp(k, "mupen64plus-alt-map") == 0) {
-        return set_val("False");
+        return set_val("True");
     }
     if (std::strncmp(k, "mupen64plus-pak", 15) == 0 && k[15] >= '1' && k[15] <= '4') {
         int p = k[15] - '1';
@@ -619,6 +728,22 @@ static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) 
     }
     if (std::strcmp(k, "mupen64plus-CountPerOp") == 0) {
         return set_val(ctx->cpu_overclock_pct > 100 ? "1" : "0");
+    }
+    if (std::strcmp(k, "mupen64plus-MaxTxCacheSize") == 0) {
+        return set_val("8000");
+    }
+    if (std::strcmp(k, "mupen64plus-EnableTextureCache") == 0) {
+        return set_val("True");
+    }
+    if (std::strcmp(k, "mupen64plus-EnableShadersStorage") == 0) {
+        return set_val("False");
+    }
+    if (std::strcmp(k, "mupen64plus-MaxHiResTxVramLimit") == 0) {
+        return set_val("0");
+    }
+    auto it = ctx->core_var_defaults.find(k);
+    if (it != ctx->core_var_defaults.end() && !it->second.empty()) {
+        return set_val(it->second.c_str());
     }
     return false;
 }
@@ -678,11 +803,27 @@ static bool RETRO_CALLCONV storm_environ_cb(unsigned cmd, void* data) {
             if (!ctx->hw_gl.init(cb->context_type, cb->version_major, cb->version_minor, cb->depth, cb->stencil)) {
                 return false;
             }
+            uint32_t target_w = 640u, target_h = 480u;
+            target_render_size(ctx, target_w, target_h);
+            ctx->hw_gl.ensure_fbo(target_w, target_h);
+            ctx->hw_gl.clear_current();
             cb->get_current_framebuffer = storm_hw_get_fbo;
             cb->get_proc_address = storm_hw_get_proc_address;
             ctx->hw_render = *cb;
             ctx->has_hw_render = true;
             ctx->hw_context_reset_done = false;
+            return true;
+        }
+        case RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO: {
+            if (data && ctx) {
+                const auto* subs = static_cast<const struct retro_subsystem_info*>(data);
+                for (const auto* s = subs; s && s->ident; ++s) {
+                    if (std::strcmp(s->ident, "ndd") == 0) {
+                        ctx->dd_subsystem_id = s->id;
+                        break;
+                    }
+                }
+            }
             return true;
         }
         case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO:
@@ -730,11 +871,61 @@ static bool RETRO_CALLCONV storm_environ_cb(unsigned cmd, void* data) {
                 return true;
             }
             return false;
-        case RETRO_ENVIRONMENT_SET_CONTENT_INFO_OVERRIDE:
+        case RETRO_ENVIRONMENT_SET_VARIABLES: {
+            if (data && ctx) {
+                const auto* vars = static_cast<const struct retro_variable*>(data);
+                for (const auto* v = vars; v && v->key; ++v) {
+                    if (!v->value) continue;
+                    const char* semi = std::strchr(v->value, ';');
+                    const char* start = semi ? semi + 1 : v->value;
+                    while (*start == ' ' || *start == '\t') ++start;
+                    const char* pipe = std::strchr(start, '|');
+                    std::string def_val = pipe ? std::string(start, pipe - start) : std::string(start);
+                    if (!def_val.empty()) {
+                        ctx->core_var_defaults[v->key] = def_val;
+                    }
+                }
+            }
+            return true;
+        }
         case RETRO_ENVIRONMENT_SET_CORE_OPTIONS:
-        case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_INTL:
+        case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_INTL: {
+            if (data && ctx) {
+                const struct retro_core_option_definition* defs =
+                    (cmd == RETRO_ENVIRONMENT_SET_CORE_OPTIONS_INTL)
+                        ? static_cast<const struct retro_core_options_intl*>(data)->us
+                        : static_cast<const struct retro_core_option_definition*>(data);
+                for (const auto* d = defs; d && d->key; ++d) {
+                    const char* def_val = (d->default_value && d->default_value[0])
+                        ? d->default_value
+                        : d->values[0].value;
+                    if (def_val && def_val[0]) {
+                        ctx->core_var_defaults[d->key] = def_val;
+                    }
+                }
+            }
+            return true;
+        }
         case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2:
-        case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2_INTL:
+        case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2_INTL: {
+            if (data && ctx) {
+                const struct retro_core_options_v2* v2 =
+                    (cmd == RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2_INTL)
+                        ? static_cast<const struct retro_core_options_v2_intl*>(data)->us
+                        : static_cast<const struct retro_core_options_v2*>(data);
+                const struct retro_core_option_v2_definition* defs = v2 ? v2->definitions : nullptr;
+                for (const auto* d = defs; d && d->key; ++d) {
+                    const char* def_val = (d->default_value && d->default_value[0])
+                        ? d->default_value
+                        : d->values[0].value;
+                    if (def_val && def_val[0]) {
+                        ctx->core_var_defaults[d->key] = def_val;
+                    }
+                }
+            }
+            return true;
+        }
+        case RETRO_ENVIRONMENT_SET_CONTENT_INFO_OVERRIDE:
         case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY:
         case RETRO_ENVIRONMENT_SET_CONTROLLER_INFO:
         case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS:
@@ -823,16 +1014,19 @@ static uint16_t map_storm_keys_to_retro_mask(const StormN64Context* ctx, unsigne
     if (!ctx || port >= 4) return 0;
     uint32_t k = ctx->player_keys[port];
     uint16_t mask = 0;
+    // Matches mupen64plus-alt-map = True (independent C-buttons + L/R/Z)
     if (k & STORM_KEY_A)       mask |= (1u << RETRO_DEVICE_ID_JOYPAD_B);
     if (k & STORM_KEY_B)       mask |= (1u << RETRO_DEVICE_ID_JOYPAD_Y);
     if (k & STORM_KEY_Z)       mask |= (1u << RETRO_DEVICE_ID_JOYPAD_L2);
     if (k & STORM_KEY_START)   mask |= (1u << RETRO_DEVICE_ID_JOYPAD_START);
-    if (k & STORM_KEY_L)       mask |= (1u << RETRO_DEVICE_ID_JOYPAD_L);
-    if (k & STORM_KEY_R)       mask |= (1u << RETRO_DEVICE_ID_JOYPAD_R);
+    if (k & STORM_KEY_L)       mask |= (1u << RETRO_DEVICE_ID_JOYPAD_SELECT);
+    if (k & STORM_KEY_R)       mask |= (1u << RETRO_DEVICE_ID_JOYPAD_R2);
     if (k & STORM_KEY_UP)      mask |= (1u << RETRO_DEVICE_ID_JOYPAD_UP);
     if (k & STORM_KEY_DOWN)    mask |= (1u << RETRO_DEVICE_ID_JOYPAD_DOWN);
     if (k & STORM_KEY_LEFT)    mask |= (1u << RETRO_DEVICE_ID_JOYPAD_LEFT);
     if (k & STORM_KEY_RIGHT)   mask |= (1u << RETRO_DEVICE_ID_JOYPAD_RIGHT);
+    if (k & STORM_KEY_C_RIGHT) mask |= (1u << RETRO_DEVICE_ID_JOYPAD_R);
+    if (k & STORM_KEY_C_LEFT)  mask |= (1u << RETRO_DEVICE_ID_JOYPAD_L);
     if (k & STORM_KEY_C_DOWN)  mask |= (1u << RETRO_DEVICE_ID_JOYPAD_A);
     if (k & STORM_KEY_C_UP)    mask |= (1u << RETRO_DEVICE_ID_JOYPAD_X);
     if (port == 0 && ((k & STORM_KEY_ALECK_COIN) || ctx->coin_frames > 0)) {
@@ -896,19 +1090,111 @@ static void reapply_cheats(StormN64Context* ctx) {
     }
 }
 
+static void stage_dd_ipl_if_needed(StormN64Context* ctx) {
+    if (!ctx || ctx->system_dir.empty() || ctx->system_dir == ".") return;
+    std::string mupen_dir = ctx->system_dir + "/Mupen64plus";
+    std::string ipl_dst = mupen_dir + "/IPL.n64";
+    if (file_exists_nonempty(ipl_dst.c_str())) return;
+
+    const char* candidates[4] = {
+        ctx->cfg.bios_64dd_ipl_path[0] ? ctx->cfg.bios_64dd_ipl_path : nullptr,
+        nullptr,
+        nullptr,
+        nullptr
+    };
+    std::string c1 = ctx->system_dir + "/64DD_IPL.bin";
+    std::string c2 = ctx->system_dir + "/64dd/64DD_IPL_JPN_v1.2.bin";
+    std::string c3 = ctx->system_dir + "/64dd/64DD_IPL_USA.bin";
+    candidates[1] = c1.c_str();
+    candidates[2] = c2.c_str();
+    candidates[3] = c3.c_str();
+
+    for (const char* src : candidates) {
+        if (!src || !src[0]) continue;
+        std::vector<uint8_t> ipl_bytes;
+        if (read_file_bytes(src, ipl_bytes) && ipl_bytes.size() >= 0x400000u) {
+            ensure_dir_recursive(mupen_dir);
+            write_file_bytes(ipl_dst.c_str(), ipl_bytes.data(), ipl_bytes.size());
+            return;
+        }
+    }
+}
+
+static std::string find_paired_dd_cart_path(const std::string& disk_virtual_path) {
+    if (disk_virtual_path.empty()) return {};
+    std::string dir = dirname_of(disk_virtual_path.c_str());
+    std::string stem = basename_no_ext(disk_virtual_path.c_str());
+    const char* suffixes[] = { ".z64", ".n64", ".v64" };
+    // Direct cart alongside disk: e.g., game.z64.ndd -> game.z64 or stem.z64
+    for (const char* ext : suffixes) {
+        std::string cand = dir + "/" + stem + ext;
+        if (file_exists_nonempty(cand.c_str())) return cand;
+    }
+    // Strip ".z64"/".v64"/".n64" if disk was named foo.z64.ndd
+    if (disk_virtual_path.size() > 4) {
+        std::string without_ndd = disk_virtual_path.substr(0, disk_virtual_path.size() - 4);
+        if (file_exists_nonempty(without_ndd.c_str())) return without_ndd;
+    }
+    return {};
+}
+
+static bool build_standalone_dd_boot_stub(const StormN64Context* ctx, const std::string& out_stub_path) {
+    if (!ctx || out_stub_path.empty()) return false;
+    std::string ipl_path = ctx->system_dir + "/Mupen64plus/IPL.n64";
+    std::vector<uint8_t> ipl;
+    if (!read_file_bytes(ipl_path.c_str(), ipl) || ipl.size() < 0x1000u) {
+        if (!ctx->cfg.bios_64dd_ipl_path[0] || !read_file_bytes(ctx->cfg.bios_64dd_ipl_path, ipl) || ipl.size() < 0x1000u) {
+            return false;
+        }
+    }
+    // Normalize IPL header + IPL3 (first 4096 bytes) to big-endian
+    if (ipl[0] == 0x27 && ipl[1] == 0x80 && ipl[2] == 0x40 && ipl[3] == 0x07) {
+        for (size_t i = 0; i + 1 < 0x1000u; i += 2) std::swap(ipl[i], ipl[i + 1]);
+    } else if (ipl[0] == 0x40 && ipl[1] == 0x07 && ipl[2] == 0x27 && ipl[3] == 0x80) {
+        for (size_t i = 0; i + 3 < 0x1000u; i += 4) {
+            std::swap(ipl[i], ipl[i + 3]);
+            std::swap(ipl[i + 1], ipl[i + 2]);
+        }
+    }
+    std::vector<uint8_t> stub(64u * 1024u, 0);
+    std::memcpy(stub.data(), ipl.data(), 0x1000u);
+    // Z64 header signature so open_rom() accepts it, while CIC-8303 IPL3 boots MM_DD_ROM
+    stub[0] = 0x80;
+    stub[1] = 0x37;
+    stub[2] = 0x12;
+    stub[3] = 0x40;
+    return write_file_bytes(out_stub_path.c_str(), stub.data(), stub.size());
+}
+
+static void cleanup_staged_dd_files(StormN64Context* ctx) {
+    if (!ctx) return;
+    if (!ctx->staged_dd_disk_path.empty()) {
+        std::remove(ctx->staged_dd_disk_path.c_str());
+        ctx->staged_dd_disk_path.clear();
+    }
+    if (!ctx->staged_dd_boot_cart_path.empty()) {
+        std::remove(ctx->staged_dd_boot_cart_path.c_str());
+        ctx->staged_dd_boot_cart_path.clear();
+    }
+}
+
 static void unload_backend_locked(StormN64Context* ctx) {
     if (!ctx) return;
     if (ctx->rom_loaded && ctx->libretro.lib.is_loaded()) {
         g_active_ctx = ctx;
-        if (ctx->has_hw_render && ctx->hw_render.context_destroy && ctx->hw_gl.is_ready()) {
-            ctx->hw_gl.make_current();
-            ctx->hw_render.context_destroy();
+        if (ctx->has_hw_render && ctx->hw_context_reset_done && ctx->hw_render.context_destroy && ctx->hw_gl.is_ready()) {
+            if (ctx->hw_gl.make_current()) {
+                ctx->hw_render.context_destroy();
+            }
+            ctx->hw_gl.clear_current();
         }
         ctx->libretro.unload_game();
         ctx->libretro.deinit();
         if (g_loaded_ctx == ctx) g_loaded_ctx = nullptr;
     }
+    ctx->hw_gl.clear_current();
     ctx->hw_gl.destroy();
+    cleanup_staged_dd_files(ctx);
     ctx->has_hw_render = false;
     ctx->hw_context_reset_done = false;
     ctx->rom_loaded = false;
@@ -938,7 +1224,12 @@ static int init_backend_with_rom_locked(StormN64Context* ctx, int was_zip = 0) {
     int mode = storm_n64_resolve_compiler_mode(ctx->cfg.compiler_mode);
     ctx->compiler.configure(true, mode);
 
-    fill_rom_info(ctx->rom_data.data(), ctx->rom_data.size(), ctx->rom_virtual_name.c_str(), was_zip, &ctx->rom_info);
+    std::string detect_hint = ctx->rom_virtual_name;
+    if (!ctx->rom_entry_name.empty()) {
+        detect_hint += "/" + ctx->rom_entry_name;
+    }
+    prepare_rom_payload(ctx->rom_data, !ctx->rom_entry_name.empty() ? ctx->rom_entry_name : ctx->rom_virtual_name);
+    fill_rom_info(ctx->rom_data.data(), ctx->rom_data.size(), detect_hint.c_str(), was_zip, &ctx->rom_info);
     if (ctx->cfg.bios_64dd_ipl_path[0]) {
         ctx->system_dir = dirname_of(ctx->cfg.bios_64dd_ipl_path);
     } else if (ctx->cfg.bios_aleck64_path[0]) {
@@ -946,12 +1237,14 @@ static int init_backend_with_rom_locked(StormN64Context* ctx, int was_zip = 0) {
     } else if (!ctx->rom_virtual_name.empty() && ctx->rom_virtual_name.find_first_of("/\\") != std::string::npos) {
         ctx->system_dir = dirname_of(ctx->rom_virtual_name.c_str());
     }
+    stage_dd_ipl_if_needed(ctx);
 
     g_active_ctx = ctx;
     ctx->vars_dirty = true;
     ctx->libretro_pixfmt = RETRO_PIXEL_FORMAT_XRGB8888;
     ctx->has_hw_render = false;
     ctx->hw_context_reset_done = false;
+    ctx->dd_subsystem_id = 0x201;
 
     ctx->libretro.set_environment(storm_environ_cb);
     ctx->libretro.set_video_refresh(storm_video_refresh_cb);
@@ -963,7 +1256,7 @@ static int init_backend_with_rom_locked(StormN64Context* ctx, int was_zip = 0) {
 
     ctx->ext_dir = dirname_of(ctx->rom_virtual_name.c_str());
     ctx->ext_name = basename_no_ext(ctx->rom_virtual_name.c_str());
-    ctx->ext_ext = to_lower_ext(ctx->rom_virtual_name.c_str());
+    ctx->ext_ext = to_lower_ext(!ctx->rom_entry_name.empty() ? ctx->rom_entry_name.c_str() : ctx->rom_virtual_name.c_str());
     if (!ctx->ext_ext.empty() && ctx->ext_ext[0] == '.') ctx->ext_ext.erase(0, 1);
 
     std::memset(&ctx->game_info_ext, 0, sizeof(ctx->game_info_ext));
@@ -979,20 +1272,48 @@ static int init_backend_with_rom_locked(StormN64Context* ctx, int was_zip = 0) {
     ginfo.data = ctx->rom_data.data();
     ginfo.size = ctx->rom_data.size();
 
-    if (!ctx->libretro.load_game(&ginfo)) {
-        ctx->libretro.deinit();
-        ctx->hw_gl.destroy();
-        return -3;
+    bool loaded = false;
+    std::string ext_lower = "." + ctx->ext_ext;
+    if (ctx->rom_info.platform == STORM_PLATFORM_N64DD && (ext_lower == ".ndd" || ext_lower == ".d64") &&
+        ctx->libretro.load_game_special && ctx->dd_subsystem_id != 0) {
+        std::string work_dir = (!ctx->save_dir.empty() && ctx->save_dir != ".") ? ctx->save_dir : ctx->system_dir;
+        if (work_dir.empty() || work_dir == ".") work_dir = ctx->ext_dir;
+        ensure_dir_recursive(work_dir);
+
+        std::string disk_path = (!was_zip && file_exists_nonempty(ctx->rom_virtual_name.c_str()))
+            ? ctx->rom_virtual_name
+            : (work_dir + "/storm_dd_active.ndd");
+        if (disk_path != ctx->rom_virtual_name) {
+            if (write_file_bytes(disk_path.c_str(), ctx->rom_data.data(), ctx->rom_data.size())) {
+                ctx->staged_dd_disk_path = disk_path;
+            }
+        }
+        std::string cart_path = find_paired_dd_cart_path(ctx->rom_virtual_name);
+        if (cart_path.empty()) {
+            std::string stub_path = work_dir + "/storm_dd_boot_stub.z64";
+            if (build_standalone_dd_boot_stub(ctx, stub_path)) {
+                ctx->staged_dd_boot_cart_path = stub_path;
+                cart_path = stub_path;
+            }
+        }
+        if (!cart_path.empty() && file_exists_nonempty(disk_path.c_str())) {
+            struct retro_game_info dd_info[2] = {};
+            dd_info[0].path = disk_path.c_str();
+            dd_info[1].path = cart_path.c_str();
+            loaded = ctx->libretro.load_game_special(ctx->dd_subsystem_id, dd_info, 2);
+        }
     }
 
-    if (ctx->has_hw_render && ctx->hw_gl.is_ready()) {
-        ctx->hw_gl.make_current();
-        ctx->hw_gl.ensure_fbo(static_cast<uint32_t>(std::max(320, ctx->video_w)),
-                              static_cast<uint32_t>(std::max(240, ctx->video_h)));
-        if (ctx->hw_render.context_reset) {
-            ctx->hw_render.context_reset();
-            ctx->hw_context_reset_done = true;
-        }
+    if (!loaded) {
+        loaded = ctx->libretro.load_game(&ginfo);
+    }
+
+    if (!loaded) {
+        ctx->hw_gl.clear_current();
+        ctx->libretro.deinit();
+        ctx->hw_gl.destroy();
+        cleanup_staged_dd_files(ctx);
+        return -3;
     }
 
     struct retro_system_av_info av{};
@@ -1000,9 +1321,19 @@ static int init_backend_with_rom_locked(StormN64Context* ctx, int was_zip = 0) {
     if (av.geometry.base_width > 0 && av.geometry.base_height > 0) {
         ctx->video_w = static_cast<int>(av.geometry.base_width);
         ctx->video_h = static_cast<int>(av.geometry.base_height);
+    } else {
+        uint32_t tw = 640u, th = 480u;
+        target_render_size(ctx, tw, th);
+        ctx->video_w = static_cast<int>(tw);
+        ctx->video_h = static_cast<int>(th);
     }
     if (av.timing.fps > 1.0) ctx->fps = static_cast<float>(av.timing.fps);
     if (av.timing.sample_rate > 1000.0) ctx->src_sample_rate = av.timing.sample_rate;
+
+    // Defer hw_render.context_reset() to first storm_n64_run_frame() on the actual emu thread!
+    if (ctx->has_hw_render && ctx->hw_gl.is_ready()) {
+        ctx->hw_gl.clear_current();
+    }
 
     for (unsigned p = 0; p < 4; ++p) {
         ctx->libretro.set_controller_port_device(p, RETRO_DEVICE_JOYPAD);
@@ -1151,6 +1482,7 @@ STORM_N64_API int storm_n64_load_rom_file(StormN64Context* ctx, const char* rom_
     if (!load_rom_from_path(rom_path, buf, vname, &was_zip)) return -1;
     ctx->rom_data = std::move(buf);
     ctx->rom_virtual_name = rom_path;
+    ctx->rom_entry_name = vname;
     return init_backend_with_rom_locked(ctx, was_zip);
 }
 
@@ -1164,12 +1496,14 @@ STORM_N64_API int storm_n64_load_rom_buffer(StormN64Context* ctx, const void* da
         std::string ename;
         if (extract_n64_from_zip(raw, ctx->rom_data, ename)) {
             was_zip = 1;
-            ctx->rom_virtual_name = virtual_name ? virtual_name : ename;
+            ctx->rom_virtual_name = (virtual_name && virtual_name[0]) ? virtual_name : ename;
+            ctx->rom_entry_name = ename;
             return init_backend_with_rom_locked(ctx, was_zip);
         }
     }
     ctx->rom_data.assign(bytes, bytes + size);
     ctx->rom_virtual_name = (virtual_name && virtual_name[0]) ? virtual_name : "game.z64";
+    ctx->rom_entry_name = ctx->rom_virtual_name;
     return init_backend_with_rom_locked(ctx, was_zip);
 }
 
@@ -1186,7 +1520,8 @@ STORM_N64_API int storm_n64_inspect_rom_file(const char* rom_path, StormN64RomIn
     std::string vname;
     int was_zip = 0;
     if (!load_rom_from_path(rom_path, buf, vname, &was_zip)) return -1;
-    fill_rom_info(buf.data(), buf.size(), rom_path, was_zip, out_info);
+    std::string hint = std::string(rom_path) + (vname.empty() ? std::string() : ("/" + vname));
+    fill_rom_info(buf.data(), buf.size(), hint.c_str(), was_zip, out_info);
     return 0;
 }
 
@@ -1199,11 +1534,15 @@ STORM_N64_API int storm_n64_inspect_rom_buffer(const void* data, size_t size, co
         std::vector<uint8_t> extracted;
         std::string ename;
         if (extract_n64_from_zip(raw, extracted, ename)) {
-            fill_rom_info(extracted.data(), extracted.size(), virtual_name ? virtual_name : ename.c_str(), 1, out_info);
+            std::string hint = (virtual_name && virtual_name[0])
+                ? (std::string(virtual_name) + "/" + ename)
+                : ename;
+            fill_rom_info(extracted.data(), extracted.size(), hint.c_str(), 1, out_info);
             return 0;
         }
     }
-    fill_rom_info(bytes, size, virtual_name ? virtual_name : "game.z64", was_zip, out_info);
+    std::string hint = (virtual_name && virtual_name[0]) ? virtual_name : "game.z64";
+    fill_rom_info(bytes, size, hint.c_str(), was_zip, out_info);
     return 0;
 }
 
@@ -1337,9 +1676,15 @@ STORM_N64_API int storm_n64_run_frame(StormN64Context* ctx) {
     g_active_ctx = ctx;
 
     if (ctx->has_hw_render && ctx->hw_gl.is_ready()) {
-        ctx->hw_gl.make_current();
-        ctx->hw_gl.ensure_fbo(static_cast<uint32_t>(std::max(320, ctx->video_w)),
-                              static_cast<uint32_t>(std::max(240, ctx->video_h)));
+        if (!ctx->hw_gl.make_current()) return -1;
+        uint32_t target_w = static_cast<uint32_t>(std::max(320, ctx->video_w));
+        uint32_t target_h = static_cast<uint32_t>(std::max(240, ctx->video_h));
+        target_render_size(ctx, target_w, target_h);
+        ctx->hw_gl.ensure_fbo(target_w, target_h);
+        if (!ctx->hw_context_reset_done && ctx->hw_render.context_reset) {
+            ctx->hw_render.context_reset();
+            ctx->hw_context_reset_done = true;
+        }
     }
 
     int ra_frames = ctx->hardcore_mode ? 0 : std::clamp(ctx->cfg.run_ahead_frames, 0, 2);

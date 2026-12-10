@@ -55,16 +55,16 @@ class StormDsParityAndUpdaterTest {
     @Test
     fun stormUpdateMirrorSanitizesUrlsCorrectly() {
         assertEquals(
-            "https://stormgamesworld.ru/uploads/programs/storm_n64/STORM_N64_1.0.0.apk",
-            StormUpdateMirrorClient.sanitizeSgwUrl("/uploads/programs/storm_n64/STORM_N64_1.0.0.apk")
+            "https://stormgamesworld.ru/uploads/programs/storm_n64/STORM_N64_1.0.1.apk",
+            StormUpdateMirrorClient.sanitizeSgwUrl("/uploads/programs/storm_n64/STORM_N64_1.0.1.apk")
         )
         assertEquals(
-            "https://stormgamesworld.ru/uploads/programs/storm_n64/STORM_N64_1.0.0.apk",
-            StormUpdateMirrorClient.sanitizeSgwUrl("https://0.0.0.0:4000/uploads/programs/storm_n64/STORM_N64_1.0.0.apk")
+            "https://stormgamesworld.ru/uploads/programs/storm_n64/STORM_N64_1.0.1.apk",
+            StormUpdateMirrorClient.sanitizeSgwUrl("https://0.0.0.0:4000/uploads/programs/storm_n64/STORM_N64_1.0.1.apk")
         )
         assertEquals(
-            "https://stormgamesworld.ru/uploads/programs/storm_n64/STORM_N64_1.0.0.apk",
-            StormUpdateMirrorClient.sanitizeSgwUrl("http://0.0.0.0:4000/uploads/programs/storm_n64/STORM_N64_1.0.0.apk")
+            "https://stormgamesworld.ru/uploads/programs/storm_n64/STORM_N64_1.0.1.apk",
+            StormUpdateMirrorClient.sanitizeSgwUrl("http://0.0.0.0:4000/uploads/programs/storm_n64/STORM_N64_1.0.1.apk")
         )
         assertEquals(
             "https://stormgamesworld.ru/api/programs/releases?repo=STORM_N64",
@@ -661,11 +661,11 @@ class StormDsParityAndUpdaterTest {
         val repoRoot = resolveRepoRoot()
 
         val gradle = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradle.contains("versionCode = 100"))
-        assertTrue(gradle.contains("versionName = \"1.0.0\""))
+        assertTrue(gradle.contains("versionCode = 101"))
+        assertTrue(gradle.contains("versionName = \"1.0.1\""))
 
         val coreHeader = File(repoRoot, "core/include/storm_n64_core.h").readText(Charsets.UTF_8)
-        assertTrue(Regex("""#define\s+STORM_N64_VERSION_STRING\s+"1\.0\.0"""").containsMatchIn(coreHeader))
+        assertTrue(Regex("""#define\s+STORM_N64_VERSION_STRING\s+"1\.0\.1"""").containsMatchIn(coreHeader))
 
         val installerPs1 = File(repoRoot, "windows/Build_Installer.ps1").readText(Charsets.UTF_8)
         assertTrue(Regex("\\\$appVersion\\s*=\\s*\"\\d+\\.\\d+\\.\\d+\"").containsMatchIn(installerPs1))
@@ -854,11 +854,11 @@ class StormDsParityAndUpdaterTest {
     fun storm_n64_single_core_and_vulkan_portability_contracts_hold() {
         val repoRoot = resolveRepoRoot()
         val gradleText = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradleText.contains("versionName = \"1.0.0\""))
+        assertTrue(gradleText.contains("versionName = \"1.0.1\""))
         assertTrue(gradleText.contains("targets(\"storm_n64_core\")"))
 
         val headerText = File(repoRoot, "core/include/storm_n64_core.h").readText(Charsets.UTF_8)
-        assertTrue(Regex("""STORM_N64_VERSION_STRING\s+"1\.0\.0"""").containsMatchIn(headerText))
+        assertTrue(Regex("""STORM_N64_VERSION_STRING\s+"1\.0\.1"""").containsMatchIn(headerText))
 
         val compilerHpp = File(repoRoot, "core/src/storm_compiler.hpp").readText(Charsets.UTF_8)
         assertTrue(compilerHpp.contains("FASTMEM_SLOT_COUNT = 16"))

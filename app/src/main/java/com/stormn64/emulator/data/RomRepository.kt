@@ -21,12 +21,13 @@ import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 object RomRepository {
-    private val ROM_EXTENSIONS = setOf("z64", "n64", "v64", "ndd", "d64", "wad", "cmd")
+    private val ROM_EXTENSIONS = setOf("z64", "n64", "v64", "ndd", "d64", "wad", "cmd", "u3", "u1")
     private val ARCHIVE_EXTENSIONS = setOf("zip", "7z")
     private val AUTO_DISCOVERY_SUBDIRS = listOf(
         "CONSOLES/Nintendo 64",
         "CONSOLES/Nintendo 64DD",
         "CONSOLES/Nintendo iQue Player",
+        "ARCADES/Seta Aleck 64",
         "CONSOLES/Seta Aleck 64",
         "N64",
         "64DD",
@@ -325,20 +326,43 @@ object RomRepository {
         }.getOrNull()
     }
 
+    private fun romArchivePriority(entryName: String): Int {
+        val base = entryName.substringAfterLast('/').lowercase()
+        val ext = base.substringAfterLast('.', "")
+        if (base.contains("pifdata") || base.contains("normpnt") || base.contains("normslp") || base == "ipl.n64") return 0
+        return when (ext) {
+            "z64", "n64", "v64" -> 100
+            "ndd", "d64" -> 95
+            "wad", "cmd" -> 90
+            "u3", "u1" -> 80
+            "rom", "bin" -> 40
+            else -> 0
+        }
+    }
+
     private fun extractRomBytes(context: Context, uri: Uri, name: String, ext: String): Pair<ByteArray, String>? {
         if (ext == "zip") {
+            var bestBytes: ByteArray? = null
+            var bestName = ""
+            var bestPrio = 0
             context.contentResolver.openInputStream(uri)?.use { stream ->
                 ZipInputStream(stream).use { zis ->
                     while (true) {
                         val entry = zis.nextEntry ?: break
                         if (entry.isDirectory) continue
-                        val eExt = entry.name.substringAfterLast('.', "").lowercase()
-                        if (eExt in ROM_EXTENSIONS) {
-                            return zis.readBytes() to entry.name.substringAfterLast('/')
+                        val prio = romArchivePriority(entry.name)
+                        if (prio > bestPrio) {
+                            val bytes = zis.readBytes()
+                            if (bytes.isNotEmpty()) {
+                                bestPrio = prio
+                                bestBytes = bytes
+                                bestName = entry.name.substringAfterLast('/')
+                            }
                         }
                     }
                 }
             }
+            if (bestBytes != null) return bestBytes!! to bestName
             context.contentResolver.openInputStream(uri)?.use { stream ->
                 return stream.readBytes() to name
             }
@@ -351,12 +375,15 @@ object RomRepository {
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     FileOutputStream(tmpArchive).use { output -> input.copyTo(output) }
                 } ?: return null
+                var bestBytes: ByteArray? = null
+                var bestName = ""
+                var bestPrio = 0
                 SevenZFile.builder().setFile(tmpArchive).get().use { sz ->
                     while (true) {
                         val entry = sz.nextEntry ?: break
                         if (entry.isDirectory) continue
-                        val eExt = entry.name.substringAfterLast('.', "").lowercase()
-                        if (eExt in ROM_EXTENSIONS) {
+                        val prio = romArchivePriority(entry.name)
+                        if (prio > bestPrio && entry.size > 0 && entry.size <= 128L * 1024L * 1024L) {
                             val bytes = ByteArray(entry.size.toInt())
                             var offset = 0
                             while (offset < bytes.size) {
@@ -364,10 +391,15 @@ object RomRepository {
                                 if (rd <= 0) break
                                 offset += rd
                             }
-                            return bytes to entry.name.substringAfterLast('/')
+                            if (offset > 0) {
+                                bestPrio = prio
+                                bestBytes = bytes
+                                bestName = entry.name.substringAfterLast('/')
+                            }
                         }
                     }
                 }
+                if (bestBytes != null) return bestBytes!! to bestName
             } finally {
                 tmpArchive.delete()
             }

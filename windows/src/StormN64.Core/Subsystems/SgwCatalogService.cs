@@ -189,7 +189,7 @@ public sealed class SgwCatalogService
     public const string PrimaryHost = "https://stormgamesworld.ru";
     public const string SgwHostname = "stormgamesworld.ru";
     public const string SgwFallbackIp = "87.255.6.63";
-    public const string UserAgentHeader = "STORM-N64/1.0.0 (Windows)";
+    public const string UserAgentHeader = "STORM-N64/1.0.1 (Windows)";
     public const int FallbackN64PlatformId = 181;
     public const int FallbackN64DdPlatformId = 182;
     public const int FallbackIquePlatformId = 195;
@@ -1744,7 +1744,7 @@ public sealed class SgwCatalogService
             {
                 finalRomFileName = SanitizeFileName(baseFileName);
                 string ext = Path.GetExtension(finalRomFileName).ToLowerInvariant();
-                if (ext is not (".nes" or ".fds" or ".unif" or ".unf" or ".dendy"))
+                if (ext is not (".z64" or ".n64" or ".v64" or ".ndd" or ".d64" or ".wad" or ".cmd" or ".u3" or ".u1"))
                 {
                     finalRomFileName = Path.GetFileNameWithoutExtension(finalRomFileName) + preferredExt;
                 }
@@ -2304,7 +2304,7 @@ public sealed class SgwCatalogService
                         .FirstOrDefault(f =>
                         {
                             string ext = Path.GetExtension(f).ToLowerInvariant();
-                            return ext is ".nes" or ".fds" or ".unif" or ".unf" or ".dendy" && new FileInfo(f).Length > 512;
+                            return ext is ".z64" or ".n64" or ".v64" or ".ndd" or ".d64" or ".wad" or ".cmd" or ".u3" or ".u1" && new FileInfo(f).Length > 512;
                         });
                     if (!string.IsNullOrWhiteSpace(foundRom))
                     {
@@ -2344,7 +2344,7 @@ public sealed class SgwCatalogService
         {
             if (string.IsNullOrWhiteSpace(entry.Name) || entry.Length <= 0 || entry.Length > maxRomBytes) continue;
             string ext = Path.GetExtension(entry.Name).ToLowerInvariant();
-            if (ext is ".nes" or ".fds" or ".unif" or ".unf" or ".dendy")
+            if (ext is ".z64" or ".n64" or ".v64" or ".ndd" or ".d64" or ".wad" or ".cmd" or ".u3" or ".u1")
             {
                 match = entry;
                 break;

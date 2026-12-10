@@ -753,14 +753,16 @@ class MainActivity : AppCompatActivity() {
                 }
                 found to toFetch
             }
-            boxArtMap.clear()
+            val activeUris = roms.mapTo(HashSet(roms.size)) { it.uriString }
+            boxArtMap.keys.toList().forEach { key ->
+                if (key !in activeUris) boxArtMap.remove(key)
+            }
             if (cachedMap.isNotEmpty()) {
                 boxArtMap.putAll(cachedMap)
             }
             if (pending.isEmpty()) return@launch
 
             val semaphore = Semaphore(6)
-            val fetchedBatch = ConcurrentHashMap<String, String>()
             coroutineScope {
                 pending.forEach { rom ->
                     launch(Dispatchers.IO) {
@@ -772,14 +774,13 @@ class MainActivity : AppCompatActivity() {
                                 useRa = useRa,
                             )
                             if (fetched != null) {
-                                fetchedBatch[rom.uriString] = fetched
+                                withContext(Dispatchers.Main) {
+                                    boxArtMap[rom.uriString] = fetched
+                                }
                             }
                         }
                     }
                 }
-            }
-            if (fetchedBatch.isNotEmpty()) {
-                boxArtMap.putAll(fetchedBatch)
             }
         }
     }

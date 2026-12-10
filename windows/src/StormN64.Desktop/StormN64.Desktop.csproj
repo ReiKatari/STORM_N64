@@ -8,12 +8,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>STORM N64</AssemblyName>
     <RootNamespace>StormN64.Desktop</RootNamespace>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
     <Company>STORM TEAM</Company>
     <Product>STORM N64</Product>
-    <Description>STORM N64 - NES, Famicom, FDS, Dendy, Vs. System, PlayChoice-10 and NESmaker Emulator</Description>
+    <Description>STORM N64 - Nintendo 64, Nintendo 64DD, Nintendo iQue Player and Seta Aleck 64 Emulator</Description>
     <ApplicationIcon>..\..\..\assets\AppIcon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -43,6 +43,7 @@
     <None Include="..\..\assets\shaders\**\*.*" Link="shaders\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\assets\shaders')" />
     <None Include="..\..\assets\bezels\**\*.*" Link="assets\bezels\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\assets\bezels')" />
     <None Include="..\..\assets\bios\**\*.*" Link="assets\bios\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\assets\bios')" />
+    <None Include="..\..\assets\boxart_index\**\*.*" Link="assets\boxart_index\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\assets\boxart_index')" />
   </ItemGroup>
 
 </Project>

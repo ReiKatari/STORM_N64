@@ -151,6 +151,8 @@ private fun snapFraction(v: Float, enabled: Boolean, min: Float, max: Float): Fl
 
 private enum class EditorElement {
     DPAD,
+    ANALOG_STICK,
+    C_BUTTONS,
     RIGHT_STICK,
     AB_CLUSTER,
     BTN_A,
@@ -402,6 +404,8 @@ private fun LayoutEditorScreen(
             val selEl = selectedElement!!
             val selPos: CustomControlPos? = when (selEl) {
                 EditorElement.DPAD -> currentControls.dpadPos
+                EditorElement.ANALOG_STICK -> currentControls.analogPos
+                EditorElement.C_BUTTONS -> currentControls.cButtonsPos
                 EditorElement.RIGHT_STICK -> currentControls.rightStickPos
                 EditorElement.AB_CLUSTER -> currentControls.abPos
                 EditorElement.BTN_A -> currentControls.btnAPos
@@ -420,7 +424,9 @@ private fun LayoutEditorScreen(
                 EditorElement.MENU -> currentControls.menuBtnPos
             }
             val selLabel = when (selEl) {
-                EditorElement.DPAD -> stringResource(if (profile.useAnalogStick) R.string.layout_stick else R.string.layout_dpad)
+                EditorElement.DPAD -> stringResource(R.string.layout_dpad)
+                EditorElement.ANALOG_STICK -> stringResource(R.string.layout_stick)
+                EditorElement.C_BUTTONS -> "C▲▼◄►"
                 EditorElement.RIGHT_STICK -> stringResource(R.string.layout_rstick)
                 EditorElement.AB_CLUSTER -> "B / A"
                 EditorElement.BTN_A -> "A"
@@ -470,6 +476,8 @@ private fun LayoutEditorScreen(
                             updateControls(recordUndo = false) { ctrl ->
                                 when (selEl) {
                                     EditorElement.DPAD -> ctrl.copy(dpadPos = ctrl.dpadPos.copy(scale = clamped))
+                                    EditorElement.ANALOG_STICK -> ctrl.copy(analogPos = ctrl.analogPos.copy(scale = clamped))
+                                    EditorElement.C_BUTTONS -> ctrl.copy(cButtonsPos = ctrl.cButtonsPos.copy(scale = clamped))
                                     EditorElement.RIGHT_STICK -> ctrl.copy(rightStickPos = ctrl.rightStickPos.copy(scale = clamped))
                                     EditorElement.AB_CLUSTER -> ctrl.copy(abPos = ctrl.abPos.copy(scale = clamped))
                                     EditorElement.BTN_A -> ctrl.copy(btnAPos = ctrl.btnAPos.copy(scale = clamped))
@@ -501,6 +509,8 @@ private fun LayoutEditorScreen(
                             .clickable {
                                 val next = when (selEl) {
                                     EditorElement.DPAD -> profile.copy(showDpad = false)
+                                    EditorElement.ANALOG_STICK -> profile.copy(showLeftAnalog = false)
+                                    EditorElement.C_BUTTONS -> profile.copy(showCButtons = false)
                                     EditorElement.RIGHT_STICK -> profile.copy(showRightStick = false)
                                     EditorElement.AB_CLUSTER, EditorElement.BTN_A, EditorElement.BTN_B -> profile.copy(showABButtons = false)
                                     EditorElement.TURBO_A, EditorElement.TURBO_B -> profile.copy(showTurboButtons = false)
@@ -750,13 +760,13 @@ private fun LayoutEditorScreen(
 
         // Draggable & Resizable Main Virtual Controls (per-orientation!)
         if (profile.showDpad) {
-            val dpadLabel = stringResource(if (profile.useAnalogStick) R.string.layout_stick else R.string.layout_dpad)
+            val dpadLabel = stringResource(R.string.layout_dpad)
             DraggableNode(
                 label = dpadLabel,
                 pos = currentControls.dpadPos,
                 containerW = w,
                 containerH = h,
-                sizeDp = 96,
+                sizeDp = 82,
                 accent = colors.green,
                 snapToGrid = snapToGrid,
                 liveTestMode = liveTestMode,
@@ -766,6 +776,46 @@ private fun LayoutEditorScreen(
                 onLivePressChange = { pressed -> livePressedLabel = if (pressed) dpadLabel else if (livePressedLabel == dpadLabel) null else livePressedLabel },
                 onDragStart = { selectedElement = EditorElement.DPAD; pushUndoSnapshot() },
                 onMove = { next -> updateControls(false) { it.copy(dpadPos = next) } },
+            )
+        }
+
+        if (profile.showLeftAnalog && profile.useAnalogStick) {
+            val stickLabel = stringResource(R.string.layout_stick)
+            DraggableNode(
+                label = stickLabel,
+                pos = currentControls.analogPos,
+                containerW = w,
+                containerH = h,
+                sizeDp = 86,
+                accent = Color(0xFF38BDF8),
+                snapToGrid = snapToGrid,
+                liveTestMode = liveTestMode,
+                isSelected = selectedElement == EditorElement.ANALOG_STICK,
+                isLivePressed = livePressedLabel == stickLabel,
+                onSelect = { selectedElement = EditorElement.ANALOG_STICK },
+                onLivePressChange = { pressed -> livePressedLabel = if (pressed) stickLabel else if (livePressedLabel == stickLabel) null else livePressedLabel },
+                onDragStart = { selectedElement = EditorElement.ANALOG_STICK; pushUndoSnapshot() },
+                onMove = { next -> updateControls(false) { it.copy(analogPos = next) } },
+            )
+        }
+
+        if (profile.showCButtons && !profile.showRightStick) {
+            val cLabel = "C▲▼◄►"
+            DraggableNode(
+                label = cLabel,
+                pos = currentControls.cButtonsPos,
+                containerW = w,
+                containerH = h,
+                sizeDp = 86,
+                accent = Color(0xFFFACC15),
+                snapToGrid = snapToGrid,
+                liveTestMode = liveTestMode,
+                isSelected = selectedElement == EditorElement.C_BUTTONS,
+                isLivePressed = livePressedLabel == cLabel,
+                onSelect = { selectedElement = EditorElement.C_BUTTONS },
+                onLivePressChange = { pressed -> livePressedLabel = if (pressed) cLabel else if (livePressedLabel == cLabel) null else livePressedLabel },
+                onDragStart = { selectedElement = EditorElement.C_BUTTONS; pushUndoSnapshot() },
+                onMove = { next -> updateControls(false) { it.copy(cButtonsPos = next) } },
             )
         }
 

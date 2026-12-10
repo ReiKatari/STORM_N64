@@ -284,7 +284,7 @@ object NetplayRelayCodec {
 
 class StormInternetRelayClient(
     private val endpointUrl: String = SGW_NETPLAY_API_URL,
-    private val defaultEmulator: String = "NES",
+    private val defaultEmulator: String = "N64",
 ) {
     companion object {
         const val SGW_NETPLAY_API_URL = "https://stormgamesworld.ru/api/emulator/netplay"

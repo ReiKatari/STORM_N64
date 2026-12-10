@@ -137,10 +137,10 @@ public sealed unsafe class XInputGamepadService
         }
         if ((b & XINPUT_GAMEPAD_BACK) != 0) mask |= (uint)StormKeyMask.Z;
 
-        if ((b & XINPUT_GAMEPAD_DPAD_RIGHT) != 0 || state.Gamepad.sThumbLX > Deadzone) mask |= (uint)StormKeyMask.Right;
-        if ((b & XINPUT_GAMEPAD_DPAD_LEFT) != 0 || state.Gamepad.sThumbLX < -Deadzone) mask |= (uint)StormKeyMask.Left;
-        if ((b & XINPUT_GAMEPAD_DPAD_UP) != 0 || state.Gamepad.sThumbLY > Deadzone) mask |= (uint)StormKeyMask.Up;
-        if ((b & XINPUT_GAMEPAD_DPAD_DOWN) != 0 || state.Gamepad.sThumbLY < -Deadzone) mask |= (uint)StormKeyMask.Down;
+        if ((b & XINPUT_GAMEPAD_DPAD_RIGHT) != 0) mask |= (uint)StormKeyMask.Right;
+        if ((b & XINPUT_GAMEPAD_DPAD_LEFT) != 0) mask |= (uint)StormKeyMask.Left;
+        if ((b & XINPUT_GAMEPAD_DPAD_UP) != 0) mask |= (uint)StormKeyMask.Up;
+        if ((b & XINPUT_GAMEPAD_DPAD_DOWN) != 0) mask |= (uint)StormKeyMask.Down;
 
         if ((b & XINPUT_GAMEPAD_START) != 0) mask |= (uint)StormKeyMask.Start;
         if ((b & XINPUT_GAMEPAD_LEFT_SHOULDER) != 0) mask |= (uint)StormKeyMask.L;
@@ -149,7 +149,10 @@ public sealed unsafe class XInputGamepadService
         if (CurrentPlatform == StormPlatform.N64DD && state.Gamepad.bRightTrigger > 80) mask |= (uint)StormKeyMask.DdFlip;
         if (CurrentPlatform == StormPlatform.Aleck64 && state.Gamepad.bRightTrigger > 80) mask |= (uint)StormKeyMask.AleckCoin;
 
-        return new GamepadPollResult(mask, turboMask, lx, ly, rx, ry);
+        return new GamepadPollResult(mask, turboMask,
+            Math.Abs(state.Gamepad.sThumbLX) > Deadzone / 2 ? lx : 0f,
+            Math.Abs(state.Gamepad.sThumbLY) > Deadzone / 2 ? ly : 0f,
+            rx, ry);
     }
 
     /// <summary>

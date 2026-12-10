@@ -181,32 +181,96 @@ bool StormHwGlHost::init(uint32_t hw_context_type, unsigned major, unsigned mino
     (void)major;
     (void)minor;
     impl_->display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
-    if (impl_->display == EGL_NO_DISPLAY || !eglInitialize(impl_->display, nullptr, nullptr)) {
+    EGLint egl_maj = 0;
+    EGLint egl_min = 0;
+    if (impl_->display == EGL_NO_DISPLAY || !eglInitialize(impl_->display, &egl_maj, &egl_min)) {
         destroy();
         return false;
     }
-    const EGLint cfg_attribs[] = {
-        EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
-        EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
-        EGL_RED_SIZE, 8,
-        EGL_GREEN_SIZE, 8,
-        EGL_BLUE_SIZE, 8,
-        EGL_ALPHA_SIZE, 8,
-        EGL_DEPTH_SIZE, depth ? 24 : 0,
-        EGL_STENCIL_SIZE, stencil ? 8 : 0,
-        EGL_NONE
+    eglBindAPI(EGL_OPENGL_ES_API);
+
+    const char* egl_exts = eglQueryString(impl_->display, EGL_EXTENSIONS);
+    const bool has_khr_create_ctx = (egl_maj > 1 || (egl_maj == 1 && egl_min >= 5)) ||
+                                    (egl_exts && std::strstr(egl_exts, "EGL_KHR_create_context") != nullptr);
+#ifndef EGL_CONTEXT_MAJOR_VERSION_KHR
+#define EGL_CONTEXT_MAJOR_VERSION_KHR 0x3098
+#endif
+#ifndef EGL_CONTEXT_MINOR_VERSION_KHR
+#define EGL_CONTEXT_MINOR_VERSION_KHR 0x3099
+#endif
+#ifndef EGL_OPENGL_ES3_BIT_KHR
+#define EGL_OPENGL_ES3_BIT_KHR 0x00000040
+#endif
+
+    const EGLint depth_bits = depth ? 24 : 0;
+    const EGLint stencil_bits = stencil ? 8 : 0;
+    const EGLint cfg_candidates[3][17] = {
+        {
+            EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR,
+            EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
+            EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+            EGL_DEPTH_SIZE, depth_bits,
+            EGL_STENCIL_SIZE, stencil_bits,
+            EGL_NONE
+        },
+        {
+            EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR,
+            EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
+            EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+            EGL_DEPTH_SIZE, depth ? 16 : 0,
+            EGL_STENCIL_SIZE, 0,
+            EGL_NONE
+        },
+        {
+            EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
+            EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
+            EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+            EGL_DEPTH_SIZE, depth ? 16 : 0,
+            EGL_STENCIL_SIZE, 0,
+            EGL_NONE
+        }
     };
+
     EGLConfig cfg = nullptr;
     EGLint num_cfg = 0;
-    if (!eglChooseConfig(impl_->display, cfg_attribs, &cfg, 1, &num_cfg) || num_cfg <= 0) {
+    for (int ci = 0; ci < 3; ++ci) {
+        if (eglChooseConfig(impl_->display, cfg_candidates[ci], &cfg, 1, &num_cfg) && num_cfg > 0 && cfg != nullptr) {
+            break;
+        }
+        cfg = nullptr;
+        num_cfg = 0;
+    }
+    if (!cfg) {
         destroy();
         return false;
     }
     const EGLint pb_attribs[] = { EGL_WIDTH, 16, EGL_HEIGHT, 16, EGL_NONE };
     impl_->surface = eglCreatePbufferSurface(impl_->display, cfg, pb_attribs);
-    const EGLint ctx_attribs[] = { EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE };
-    impl_->context = eglCreateContext(impl_->display, cfg, EGL_NO_CONTEXT, ctx_attribs);
-    if (impl_->surface == EGL_NO_SURFACE || impl_->context == EGL_NO_CONTEXT ||
+    if (impl_->surface == EGL_NO_SURFACE) {
+        destroy();
+        return false;
+    }
+
+    if (has_khr_create_ctx) {
+        const EGLint gl_vers[3][2] = { {3, 2}, {3, 1}, {3, 0} };
+        for (int vi = 0; vi < 3 && impl_->context == EGL_NO_CONTEXT; ++vi) {
+            const EGLint attribs[] = {
+                EGL_CONTEXT_MAJOR_VERSION_KHR, gl_vers[vi][0],
+                EGL_CONTEXT_MINOR_VERSION_KHR, gl_vers[vi][1],
+                EGL_NONE
+            };
+            impl_->context = eglCreateContext(impl_->display, cfg, EGL_NO_CONTEXT, attribs);
+        }
+    }
+    if (impl_->context == EGL_NO_CONTEXT) {
+        const EGLint es3_attribs[] = { EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE };
+        impl_->context = eglCreateContext(impl_->display, cfg, EGL_NO_CONTEXT, es3_attribs);
+    }
+    if (impl_->context == EGL_NO_CONTEXT) {
+        const EGLint es2_attribs[] = { EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE };
+        impl_->context = eglCreateContext(impl_->display, cfg, EGL_NO_CONTEXT, es2_attribs);
+    }
+    if (impl_->context == EGL_NO_CONTEXT ||
         !eglMakeCurrent(impl_->display, impl_->surface, impl_->surface, impl_->context)) {
         destroy();
         return false;
@@ -233,13 +297,16 @@ bool StormHwGlHost::make_current() {
 #endif
 }
 
-void StormHwGlHost::clear_current() {
+bool StormHwGlHost::clear_current() {
 #ifdef _WIN32
-    wglMakeCurrent(nullptr, nullptr);
+    return wglMakeCurrent(nullptr, nullptr) != FALSE;
 #elif defined(__ANDROID__)
     if (impl_ && impl_->display != EGL_NO_DISPLAY) {
-        eglMakeCurrent(impl_->display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        return eglMakeCurrent(impl_->display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT) == EGL_TRUE;
     }
+    return true;
+#else
+    return false;
 #endif
 }
 
@@ -356,22 +423,28 @@ bool StormHwGlHost::read_framebuffer_rgba(uint32_t width, uint32_t height, std::
     if (!ready_ || !impl_ || fbo_ == 0 || width == 0 || height == 0) return false;
     if (!make_current()) return false;
 
+    const uint32_t rw = (fbo_w_ > 0) ? std::min(width, fbo_w_) : width;
+    const uint32_t rh = (fbo_h_ > 0) ? std::min(height, fbo_h_) : height;
     const size_t total = static_cast<size_t>(width) * static_cast<size_t>(height);
-    out_rgba.resize(total);
+    out_rgba.assign(total, 0xFF000000u);
 
 #ifdef _WIN32
     impl_->glBindFramebuffer(GL_READ_FRAMEBUFFER_EXT_C, fbo_);
     glReadBuffer(GL_COLOR_ATTACHMENT0_EXT_C);
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
-    glReadPixels(0, 0, static_cast<GLsizei>(width), static_cast<GLsizei>(height),
+    glPixelStorei(GL_PACK_ROW_LENGTH, static_cast<GLint>(width));
+    glReadPixels(0, 0, static_cast<GLsizei>(rw), static_cast<GLsizei>(rh),
                  GL_RGBA, GL_UNSIGNED_BYTE, out_rgba.data());
+    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
     impl_->glBindFramebuffer(GL_FRAMEBUFFER_EXT_C, fbo_);
 #elif defined(__ANDROID__)
     glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo_);
     glReadBuffer(GL_COLOR_ATTACHMENT0);
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
-    glReadPixels(0, 0, static_cast<GLsizei>(width), static_cast<GLsizei>(height),
+    glPixelStorei(GL_PACK_ROW_LENGTH, static_cast<GLint>(width));
+    glReadPixels(0, 0, static_cast<GLsizei>(rw), static_cast<GLsizei>(rh),
                  GL_RGBA, GL_UNSIGNED_BYTE, out_rgba.data());
+    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo_);
 #endif
 

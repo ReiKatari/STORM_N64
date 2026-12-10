@@ -137,7 +137,7 @@ public class BentoRomCard : AuroraGlassCard
         artLayer.Children.Add(_platPill);
 
         // Bottom-right RetroAchievements Trophy Badge (independent toggle)
-        _raPill = CreateTagBadge("RetroAchievements", Color.Parse("#F59E0B"), isSolid: true);
+        _raPill = CreateTagBadge("RA", Color.Parse("#F59E0B"), isSolid: true);
         _raPill.HorizontalAlignment = HorizontalAlignment.Right;
         _raPill.VerticalAlignment = VerticalAlignment.Bottom;
         _raPill.Margin = new Thickness(0, 0, 7, 7);

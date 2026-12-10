@@ -695,7 +695,7 @@ public:
 
         VkApplicationInfo app{};
         app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-        app.pApplicationName = "STORM NES";
+        app.pApplicationName = "STORM N64";
         app.apiVersion = req_api;
         const char* exts[] = { VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_ANDROID_SURFACE_EXTENSION_NAME };
         VkInstanceCreateInfo ci{};
@@ -778,10 +778,10 @@ public:
 
         VkApplicationInfo app{};
         app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-        app.pApplicationName = "STORM NES";
-        app.applicationVersion = VK_MAKE_VERSION(2, 9, 5);
-        app.pEngineName = "STORM NES Core";
-        app.engineVersion = VK_MAKE_VERSION(2, 9, 5);
+        app.pApplicationName = "STORM N64";
+        app.applicationVersion = VK_MAKE_VERSION(1, 0, 1);
+        app.pEngineName = "STORM N64 Core";
+        app.engineVersion = VK_MAKE_VERSION(1, 0, 1);
         app.apiVersion = req_api;
 
         const char* inst_exts[] = { VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_ANDROID_SURFACE_EXTENSION_NAME };

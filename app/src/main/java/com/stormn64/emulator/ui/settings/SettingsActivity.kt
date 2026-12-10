@@ -1913,7 +1913,7 @@ private fun SettingsScreen(
                     // 3. CREDITS section (matching pref_about.xml credits category)
                     StormDsPreferenceCategory(stringResource(R.string.about_cat_credits))
                     val creditsList = listOf(
-                        "STORM CORE" to "MPL-2.0 / MIT / GPL-2.0+ - Unified NES, Famicom, FDS, Dendy, Vs. System, PlayChoice-10 & NESmaker core",
+                        "STORM CORE" to "MPL-2.0 / MIT / GPL-2.0+ - Unified Nintendo 64, 64DD, iQue Player & Aleck 64 core",
                         "rcheevos" to "MIT - RetroAchievements runtime & memory evaluation",
                         "Oboe" to "Apache-2.0 - Low-latency Android C++ audio engine",
                         "librashader" to "MPL-2.0/GPL-3.0 - RetroArch .slangp shader runtime",

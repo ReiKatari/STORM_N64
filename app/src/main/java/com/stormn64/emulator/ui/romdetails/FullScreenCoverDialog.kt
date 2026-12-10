@@ -126,14 +126,14 @@ fun FullScreenCoverDialog(
                 }
 
                 val safeTitle = title.replace(Regex("[^a-zA-Z0-9_-]"), "_").ifBlank { "game" }
-                val filename = "STORM_NES_${safeTitle}_cover.$extension"
+                val filename = "STORM_N64_${safeTitle}_cover.$extension"
 
                 var outputStream: OutputStream? = null
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     val contentValues = ContentValues().apply {
                         put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
                         put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/STORM_NES")
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/STORM_N64")
                     }
                     val uri: Uri? = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
                     if (uri != null) {
@@ -141,7 +141,7 @@ fun FullScreenCoverDialog(
                     }
                 } else {
                     @Suppress("DEPRECATION")
-                    val imagesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES).toString() + "/STORM_NES"
+                    val imagesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES).toString() + "/STORM_N64"
                     val fileDir = File(imagesDir).apply { if (!exists()) mkdirs() }
                     outputStream = FileOutputStream(File(fileDir, filename))
                 }

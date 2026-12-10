@@ -226,7 +226,7 @@ fun RaTrophyBadge(
             )
             Spacer(Modifier.width(2.dp))
             Text(
-                text = "RetroAchievements",
+                text = "RA",
                 color = WatermelonColors.gold,
                 fontSize = fontSize,
                 fontWeight = FontWeight.ExtraBold,
@@ -763,11 +763,13 @@ fun RomListRow(
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
+                    val initials = title.split(' ', '-', ':', '_').filter { it.isNotBlank() }.take(2)
+                        .joinToString("") { it.take(1).uppercase() }.ifBlank { rom.platformLabel.take(2) }
                     Text(
-                        text = rom.platformLabel,
-                        color = Color.White,
-                        fontFamily = WatermelonMono,
-                        fontSize = 11.sp,
+                        text = initials,
+                        color = Color.White.copy(alpha = 0.22f),
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -785,9 +787,6 @@ fun RomListRow(
                             text = rom.platformLabel,
                             accent = platformCoverPillColor(rom.platform),
                         )
-                    }
-                    if (cfg.showHardwareBadges && hwTags.isNotEmpty()) {
-                        CoverHardwareChip(hwTags.first())
                     }
                 }
 
