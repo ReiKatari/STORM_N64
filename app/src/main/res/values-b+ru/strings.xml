@@ -428,8 +428,8 @@
     <string name="filter_fsr3">AMD FSR 3.1 (Темпоральное + Реактивная маска + RCAS)</string>
     <string name="vid_builtin_filter">Фильтрация текстур</string>
     <string name="vid_gpu_info_title">Графический API и GPU</string>
-    <string name="vid_min_vk_fmt">Vulkan: %1$s (минимум 1.1)</string>
-    <string name="vid_vk_not_supported">Vulkan: не поддерживается (минимум 1.1)</string>
+    <string name="vid_min_vk_fmt">Vulkan: %1$s (минимум 1.0)</string>
+    <string name="vid_vk_not_supported">Vulkan: не поддерживается (минимум 1.0)</string>
     <string name="vid_min_gles_fmt">OpenGL: %1$s (минимум 3.0)</string>
     <string name="vid_driver_mgr_btn">Менеджер драйверов GPU (Turnip / Adreno)</string>
     <string name="vid_driver_active_system">Активен: системный драйвер</string>
@@ -569,7 +569,7 @@
     <string name="library_filter_recent">Недавно играли</string>
     <string name="library_filter_unplayed">Не запускались</string>
     <string name="library_filter_has_saves">С сохранениями</string>
-    <string name="library_filter_ra">RetroAchievements</string>
+    <string name="library_filter_ra">RA</string>
     <string name="library_continue_playing">Продолжить игру</string>
     <string name="library_all_games">Все игры</string>
     <string name="library_games_count">Всего игр: %1$d</string>
@@ -1157,7 +1157,7 @@
     <string name="rom_browser_navigate_up">Наверх</string>
     <string name="vid_scale_native_res_fmt">%1$dx Нативное (%2$s)</string>
     <string name="renderer_opengl_desc">Максимальная совместимость со старыми видеочипами и драйверами (минимум OpenGL 3.0)</string>
-    <string name="renderer_vulkan_desc">Основной быстрый графический конвейер с безопасным откатом на OpenGL (минимум Vulkan 1.1)</string>
+    <string name="renderer_vulkan_desc">Основной быстрый графический конвейер с безопасным откатом на OpenGL (минимум Vulkan 1.0)</string>
     <string name="opt_lite_desc">Минимальная нагрузка: отключает тяжёлые шейдеры, FSR 3 и генерацию кадров на слабых устройствах</string>
     <string name="opt_balanced_desc">Оптимальный баланс скорости 60 FPS, перемотки (16 МБ) и чёткой графики LCD</string>
     <string name="opt_performance_desc">Максимальная отзывчивость (Run-Ahead 1 кадр) и полный GPU-апскейлинг для мощных устройств</string>

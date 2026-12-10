@@ -52,6 +52,7 @@ enum class MaliArchFamily(
     V10_VALHALL("Arm Mali Valhall v10 (G310/G510/G610/G710)"),
     V11_VALHALL("Arm Mali Valhall v11 (G615/G715)"),
     V12_FIFTH_GEN("Arm Mali 5th Gen v12 (G620/G720)"),
+    V13_FIFTH_GEN("Arm Mali 5th Gen v13 (G725/G925)"),
     UNSUPPORTED_MIDGARD_OR_V6("Unsupported Mali Midgard / Bifrost v6", R.string.vk_mali_unsupported_midgard),
     UNSUPPORTED_V13_PLUS("Unsupported Mali 5th Gen v13+", R.string.vk_mali_unsupported_v13),
     UNKNOWN_MALI("Unknown Arm Mali GPU", R.string.vk_mali_unknown),
@@ -70,6 +71,7 @@ enum class MaliArchFamily(
         V10_VALHALL,
         V11_VALHALL,
         V12_FIFTH_GEN,
+        V13_FIFTH_GEN,
         -> true
         else -> false
     }

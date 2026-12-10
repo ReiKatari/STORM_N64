@@ -63,7 +63,7 @@ public sealed class RetroAchievementsService
     private readonly HttpClient _httpClient;
     private readonly List<RetroAchievementsQueueItem> _offlineQueue = [];
     private readonly object _lock = new();
-    private static volatile string s_activeCoreSegment = "STORM CORE/1.0.1";
+    private static volatile string s_activeCoreSegment = "STORM CORE/1.1.0";
 
     public string Username { get; set; } = string.Empty;
     public string Token { get; set; } = string.Empty;

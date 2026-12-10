@@ -442,6 +442,25 @@ fun OverlayPickerDialog(
                         )
                     }
 
+                    // Flexible Controls Customization: Accent Color, Stick Style, Hotkey Style & Button Icons
+                    OverlayCustomizationSection(
+                        customAccentHex = profile.customAccentColorHex,
+                        stickStyle = profile.stickStyle,
+                        hotkeyStyle = profile.hotkeyStyle,
+                        buttonIconOverrides = profile.buttonIconOverrides,
+                        onAccentChanged = { hex -> GbcaPrefs.updateOverlayProfile(activeTab) { it.copy(customAccentColorHex = hex) } },
+                        onStickStyleChanged = { sk -> GbcaPrefs.updateOverlayProfile(activeTab) { it.copy(stickStyle = sk) } },
+                        onHotkeyStyleChanged = { hk -> GbcaPrefs.updateOverlayProfile(activeTab) { it.copy(hotkeyStyle = hk) } },
+                        onButtonIconChanged = { btnId, iconKey ->
+                            GbcaPrefs.updateOverlayProfile(activeTab) { p ->
+                                val next = p.buttonIconOverrides.toMutableMap()
+                                if (iconKey.isBlank()) next.remove(btnId) else next[btnId] = iconKey
+                                p.copy(buttonIconOverrides = next)
+                            }
+                        },
+                    )
+
+
                     // Sliders & Toggles
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(stringResource(R.string.overlay_opacity), color = colors.text, fontSize = 13.sp)

@@ -428,8 +428,8 @@
     <string name="filter_fsr3">AMD FSR 3.1 (Temporal + Reaktiv + RCAS)</string>
     <string name="vid_builtin_filter">Filter</string>
     <string name="vid_gpu_info_title">Grafik-API &amp; GPU-Info</string>
-    <string name="vid_min_vk_fmt">Vulkan: %1$s (min. 1.1)</string>
-    <string name="vid_vk_not_supported">Vulkan: Nicht unterstützt (min. 1.1)</string>
+    <string name="vid_min_vk_fmt">Vulkan: %1$s (min. 1.0)</string>
+    <string name="vid_vk_not_supported">Vulkan: Nicht unterstützt (min. 1.0)</string>
     <string name="vid_min_gles_fmt">OpenGL: %1$s (min. 3.0)</string>
     <string name="vid_driver_mgr_btn">GPU-Treiber-Manager (Turnip / Adreno)</string>
     <string name="vid_driver_active_system">Aktiv: Systemstandard</string>
@@ -569,7 +569,7 @@
     <string name="library_filter_recent">Zuletzt gespielt</string>
     <string name="library_filter_unplayed">Ungespielt</string>
     <string name="library_filter_has_saves">Mit Spielständen</string>
-    <string name="library_filter_ra">RetroAchievements</string>
+    <string name="library_filter_ra">RA</string>
     <string name="library_continue_playing">Weiterspielen</string>
     <string name="library_all_games">Alle Spiele</string>
     <string name="library_games_count">%1$d Spiele</string>
@@ -1157,7 +1157,7 @@
     <string name="rom_browser_navigate_up">Nach oben</string>
     <string name="vid_scale_native_res_fmt">%1$dx Nativ (%2$s)</string>
     <string name="renderer_opengl_desc">Maximale Kompatibilität mit älteren GPUs und Treibern (min. OpenGL 3.0)</string>
-    <string name="renderer_vulkan_desc">Standard-Hochleistungs-Pipeline mit automatischem OpenGL-Fallback (min. Vulkan 1.1)</string>
+    <string name="renderer_vulkan_desc">Standard-Hochleistungs-Pipeline mit automatischem OpenGL-Fallback (min. Vulkan 1.0)</string>
     <string name="opt_lite_desc">Minimale Last: deaktiviert schwere Shader, FSR 3 und Frame-Gen auf älteren Geräten</string>
     <string name="opt_balanced_desc">Optimale Balance aus 60 FPS, Rewind-Puffer (16 MB) und klarem LCD-Bild</string>
     <string name="opt_performance_desc">Maximaler Durchsatz mit 1-Frame Run-Ahead und vollem GPU-Upscaling</string>

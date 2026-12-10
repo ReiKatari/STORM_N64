@@ -162,7 +162,7 @@ object GbcaPrefs {
             }
             prefs.edit().putString("core_config_json", json.encodeToString(loaded)).apply()
         }
-        if (!prefs.getBoolean("bios_n64_seeded_v2", false)) {
+        if (!prefs.getBoolean("bios_n64_seeded_v3", false) || loaded.bios64ddIplPath.isBlank() || !java.io.File(loaded.bios64ddIplPath).isFile || loaded.biosAleck64Path.isBlank() || !java.io.File(loaded.biosAleck64Path).isFile) {
             val biosDir = bundledBiosDir(appCtx)
             val ddIpl = java.io.File(biosDir, "64DD_IPL.bin")
             val mupenIpl = java.io.File(biosDir, "Mupen64plus/IPL.n64")
@@ -179,11 +179,13 @@ object GbcaPrefs {
             } else if (aleckZip.isFile) {
                 aleckZip.absolutePath
             } else loaded.biosAleck64Path
-            loaded = loaded.copy(bios64ddIplPath = nextDdPath, biosAleck64Path = nextAleckPath, threadedRenderer = false)
+            val nextPak1 = if (!prefs.getBoolean("bios_n64_seeded_v3", false) && loaded.pak1 == NativeCore.PAK_RUMBLE) NativeCore.PAK_MEMPAK else loaded.pak1
+            loaded = loaded.copy(bios64ddIplPath = nextDdPath, biosAleck64Path = nextAleckPath, pak1 = nextPak1, threadedRenderer = false)
             prefs.edit()
                 .putString("core_config_json", json.encodeToString(loaded))
                 .putBoolean("bios_n64_seeded_v1", true)
                 .putBoolean("bios_n64_seeded_v2", true)
+                .putBoolean("bios_n64_seeded_v3", true)
                 .apply()
         }
         if (prefs.getInt("ui_badge_defaults_version", 0) < 1) {

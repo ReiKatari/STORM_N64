@@ -428,8 +428,8 @@
     <string name="filter_fsr3">AMD FSR 3.1 (时间抗锯齿 + 反应遮罩 + RCAS)</string>
     <string name="vid_builtin_filter">过滤器</string>
     <string name="vid_gpu_info_title">图形 API 与 GPU 信息</string>
-    <string name="vid_min_vk_fmt">Vulkan: %1$s (最低 1.1)</string>
-    <string name="vid_vk_not_supported">Vulkan: 不支持 (最低 1.1)</string>
+    <string name="vid_min_vk_fmt">Vulkan: %1$s (最低 1.0)</string>
+    <string name="vid_vk_not_supported">Vulkan: 不支持 (最低 1.0)</string>
     <string name="vid_min_gles_fmt">OpenGL: %1$s (最低 3.0)</string>
     <string name="vid_driver_mgr_btn">GPU 驱动管理器 (Turnip / Adreno)</string>
     <string name="vid_driver_active_system">当前: 系统默认驱动</string>
@@ -569,7 +569,7 @@
     <string name="library_filter_recent">最近游玩</string>
     <string name="library_filter_unplayed">未运行过</string>
     <string name="library_filter_has_saves">有存档</string>
-    <string name="library_filter_ra">RetroAchievements</string>
+    <string name="library_filter_ra">RA</string>
     <string name="library_continue_playing">继续游玩</string>
     <string name="library_all_games">全部游戏</string>
     <string name="library_games_count">%1$d 款游戏</string>
@@ -1157,7 +1157,7 @@
     <string name="rom_browser_navigate_up">返回上级</string>
     <string name="vid_scale_native_res_fmt">%1$dx 原生 (%2$s)</string>
     <string name="renderer_opengl_desc">兼容老旧 GPU 与传统驱动 (最低 OpenGL 3.0)</string>
-    <string name="renderer_vulkan_desc">默认高性能低开销 GPU 管线，支持自动回退 OpenGL (最低 Vulkan 1.1)</string>
+    <string name="renderer_vulkan_desc">默认高性能低开销 GPU 管线，支持自动回退 OpenGL (最低 Vulkan 1.0)</string>
     <string name="opt_lite_desc">最低负载：禁用重度着色器、FSR 3 与插帧，适合老旧设备</string>
     <string name="opt_balanced_desc">兼顾 60 FPS 流畅度、回溯缓冲 (16 MB) 与清晰 LCD 画质</string>
     <string name="opt_performance_desc">面向现代硬件的最高吞吐量，开启 1 帧 Run-Ahead 与完整 GPU 缩放</string>

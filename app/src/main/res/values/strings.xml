@@ -428,8 +428,8 @@
     <string name="filter_fsr3">AMD FSR 3.1 (Temporal + Reactive + RCAS)</string>
     <string name="vid_builtin_filter">Filter</string>
     <string name="vid_gpu_info_title">Graphics API &amp; GPU Info</string>
-    <string name="vid_min_vk_fmt">Vulkan: %1$s (min 1.1)</string>
-    <string name="vid_vk_not_supported">Vulkan: Not supported (min 1.1)</string>
+    <string name="vid_min_vk_fmt">Vulkan: %1$s (min 1.0)</string>
+    <string name="vid_vk_not_supported">Vulkan: Not supported (min 1.0)</string>
     <string name="vid_min_gles_fmt">OpenGL: %1$s (min 3.0)</string>
     <string name="vid_driver_mgr_btn">GPU Driver Manager (Turnip / Adreno)</string>
     <string name="vid_driver_active_system">Active: System Default</string>
@@ -569,7 +569,7 @@
     <string name="library_filter_recent">Recently played</string>
     <string name="library_filter_unplayed">Unplayed</string>
     <string name="library_filter_has_saves">Has saves</string>
-    <string name="library_filter_ra">RetroAchievements</string>
+    <string name="library_filter_ra">RA</string>
     <string name="library_continue_playing">Continue playing</string>
     <string name="library_all_games">All games</string>
     <string name="library_games_count">%1$d games</string>
@@ -1157,7 +1157,7 @@
     <string name="rom_browser_navigate_up">Navigate up</string>
     <string name="vid_scale_native_res_fmt">%1$dx native (%2$s)</string>
     <string name="renderer_opengl_desc">Maximum compatibility with older GPUs and legacy drivers (min OpenGL 3.0)</string>
-    <string name="renderer_vulkan_desc">Default high-speed low-overhead GPU pipeline with automatic OpenGL fallback (min Vulkan 1.1)</string>
+    <string name="renderer_vulkan_desc">Default high-speed low-overhead GPU pipeline with automatic OpenGL fallback (min Vulkan 1.0)</string>
     <string name="opt_lite_desc">Minimal RAM &amp; CPU load: disables heavy shaders, FSR 3, and frame generation for old devices</string>
     <string name="opt_balanced_desc">Optimal balance of 60 FPS speed, rewind buffer (16 MB), and clean LCD visuals</string>
     <string name="opt_performance_desc">Maximum throughput with 1-frame Run-Ahead and full GPU upscaling on modern hardware</string>

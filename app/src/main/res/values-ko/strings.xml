@@ -428,8 +428,8 @@
     <string name="filter_fsr3">AMD FSR 3.1 (템포럴 + 리액티브 + RCAS)</string>
     <string name="vid_builtin_filter">필터</string>
     <string name="vid_gpu_info_title">그래픽 API 및 GPU 정보</string>
-    <string name="vid_min_vk_fmt">Vulkan: %1$s (최소 1.1)</string>
-    <string name="vid_vk_not_supported">Vulkan: 지원되지 않음 (최소 1.1)</string>
+    <string name="vid_min_vk_fmt">Vulkan: %1$s (최소 1.0)</string>
+    <string name="vid_vk_not_supported">Vulkan: 지원되지 않음 (최소 1.0)</string>
     <string name="vid_min_gles_fmt">OpenGL: %1$s (최소 3.0)</string>
     <string name="vid_driver_mgr_btn">GPU 드라이버 관리자 (Turnip / Adreno)</string>
     <string name="vid_driver_active_system">활성: 시스템 기본값</string>
@@ -569,7 +569,7 @@
     <string name="library_filter_recent">최근 플레이</string>
     <string name="library_filter_unplayed">미플레이</string>
     <string name="library_filter_has_saves">저장 데이터 있음</string>
-    <string name="library_filter_ra">RetroAchievements</string>
+    <string name="library_filter_ra">RA</string>
     <string name="library_continue_playing">계속 플레이</string>
     <string name="library_all_games">모든 게임</string>
     <string name="library_games_count">%1$d개 게임</string>
@@ -1157,7 +1157,7 @@
     <string name="rom_browser_navigate_up">상위로 이동</string>
     <string name="vid_scale_native_res_fmt">%1$dx 네이티브 (%2$s)</string>
     <string name="renderer_opengl_desc">구형 GPU 및 레거시 드라이버와의 최대 호환성 (최소 OpenGL 3.0)</string>
-    <string name="renderer_vulkan_desc">기본 고속 저오버헤드 GPU 파이프라인 및 자동 OpenGL 폴백 (최소 Vulkan 1.1)</string>
+    <string name="renderer_vulkan_desc">기본 고속 저오버헤드 GPU 파이프라인 및 자동 OpenGL 폴백 (최소 Vulkan 1.0)</string>
     <string name="opt_lite_desc">최소 부하: 구형 기기를 위해 무거운 셰이더, FSR 3 및 프레임 생성을 비활성화</string>
     <string name="opt_balanced_desc">60 FPS 속도, 되감기(16 MB), 선명한 LCD 화질의 최적 균형</string>
     <string name="opt_performance_desc">최신 기기용 1프레임 Run-Ahead 및 전체 GPU 업스케일링 최대 성능</string>

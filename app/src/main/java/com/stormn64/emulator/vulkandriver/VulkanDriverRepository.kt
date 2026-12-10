@@ -397,7 +397,7 @@ object VulkanDriverRepository {
                 "g615", "g715" -> return MaliArchFamily.V11_VALHALL
                 "g620", "g720" -> return MaliArchFamily.V12_FIFTH_GEN
                 "g71", "g72" -> return MaliArchFamily.UNSUPPORTED_MIDGARD_OR_V6
-                "g925" -> return MaliArchFamily.UNSUPPORTED_V13_PLUS
+                "g725", "g925" -> return MaliArchFamily.V13_FIFTH_GEN
             }
             if (token.startsWith("t") && token.drop(1).all { it.isDigit() }) {
                 return MaliArchFamily.UNSUPPORTED_MIDGARD_OR_V6
@@ -434,9 +434,9 @@ object VulkanDriverRepository {
         }
 
         val malisx2Supported = maliArch.isSupportedByMalisx2() &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
             is64BitArmProcess() &&
-            hasMaliKbaseKernel()
+            (hasMaliKbaseKernel() || detectPanfrostKernel())
 
         val turnipCapable = adrenoSub != AdrenoSubFamily.NON_ADRENO &&
             adrenoSub != AdrenoSubFamily.ADRENO_LEGACY_OR_UNKNOWN
@@ -930,6 +930,25 @@ object VulkanDriverRepository {
                             downloadUrl = STORM_DRIVER_MIRRORS.first(),
                             sizeBytes = 0L,
                             mirrorUrls = STORM_DRIVER_MIRRORS.drop(1),
+                        )
+                    ),
+                    isFromOfflineFallback = true,
+                )
+            )
+            "malisx2" -> listOf(
+                VulkanDriverRelease(
+                    id = "offline:malisx2:v0.7.0",
+                    repoId = spec.id,
+                    repoDisplayName = spec.displayName,
+                    title = "malisx2 0.7.0 (Arm Mali PanVK)",
+                    tagName = "v0.7.0",
+                    publishedAt = "2026-04-06",
+                    releaseNotes = "Open-source Mesa PanVK Vulkan driver for Arm Mali Bifrost v7, Valhall v9-v11, and 5th Gen v12/v13 GPUs (bmdhacks/malisx2).",
+                    assets = listOf(
+                        VulkanDriverAsset(
+                            name = "malisx2-0.7.0-7ff78affed.zip",
+                            downloadUrl = "https://github.com/bmdhacks/malisx2/releases/download/v0.7.0/malisx2-0.7.0-7ff78affed.zip",
+                            sizeBytes = 4249412L,
                         )
                     ),
                     isFromOfflineFallback = true,

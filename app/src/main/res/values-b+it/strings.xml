@@ -428,8 +428,8 @@
     <string name="filter_fsr3">AMD FSR 3.1 (Temporale + Reattiva + RCAS)</string>
     <string name="vid_builtin_filter">Filtri</string>
     <string name="vid_gpu_info_title">API grafica e info GPU</string>
-    <string name="vid_min_vk_fmt">Vulkan: %1$s (min 1.1)</string>
-    <string name="vid_vk_not_supported">Vulkan: Non supportato (min 1.1)</string>
+    <string name="vid_min_vk_fmt">Vulkan: %1$s (min 1.0)</string>
+    <string name="vid_vk_not_supported">Vulkan: Non supportato (min 1.0)</string>
     <string name="vid_min_gles_fmt">OpenGL: %1$s (min 3.0)</string>
     <string name="vid_driver_mgr_btn">Gestore driver GPU (Turnip / Adreno)</string>
     <string name="vid_driver_active_system">Attivo: Predefinito di sistema</string>
@@ -569,7 +569,7 @@
     <string name="library_filter_recent">Giocati di recente</string>
     <string name="library_filter_unplayed">Mai giocati</string>
     <string name="library_filter_has_saves">Con salvataggi</string>
-    <string name="library_filter_ra">RetroAchievements</string>
+    <string name="library_filter_ra">RA</string>
     <string name="library_continue_playing">Continua a giocare</string>
     <string name="library_all_games">Tutti i giochi</string>
     <string name="library_games_count">%1$d giochi</string>
@@ -1157,7 +1157,7 @@
     <string name="rom_browser_navigate_up">Livello superiore</string>
     <string name="vid_scale_native_res_fmt">%1$dx Nativo (%2$s)</string>
     <string name="renderer_opengl_desc">Massima compatibilità con GPU meno recenti e driver (min OpenGL 3.0)</string>
-    <string name="renderer_vulkan_desc">Pipeline GPU ad alta velocità predefinita con fallback automatico su OpenGL (min Vulkan 1.1)</string>
+    <string name="renderer_vulkan_desc">Pipeline GPU ad alta velocità predefinita con fallback automatico su OpenGL (min Vulkan 1.0)</string>
     <string name="opt_lite_desc">Carico minimo: disattiva shader pesanti, FSR 3 e generazione fotogrammi</string>
     <string name="opt_balanced_desc">Equilibrio ottimale tra 60 FPS, riavvolgimento (16 MB) e resa LCD nitida</string>
     <string name="opt_performance_desc">Massime prestazioni con Run-Ahead di 1 fotogramma e upscaling GPU completo</string>

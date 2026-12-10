@@ -736,7 +736,16 @@ static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) 
         return set_val("True");
     }
     if (std::strcmp(k, "mupen64plus-EnableShadersStorage") == 0) {
+        return set_val("True");
+    }
+    if (std::strcmp(k, "mupen64plus-HybridFilter") == 0) {
         return set_val("False");
+    }
+    if (std::strcmp(k, "mupen64plus-BilinearMode") == 0) {
+        return set_val("standard");
+    }
+    if (std::strcmp(k, "mupen64plus-EnableCopyColorToRDRAM") == 0) {
+        return set_val("Async");
     }
     if (std::strcmp(k, "mupen64plus-MaxHiResTxVramLimit") == 0) {
         return set_val("0");
@@ -1030,7 +1039,11 @@ static uint16_t map_storm_keys_to_retro_mask(const StormN64Context* ctx, unsigne
     if (k & STORM_KEY_C_DOWN)  mask |= (1u << RETRO_DEVICE_ID_JOYPAD_A);
     if (k & STORM_KEY_C_UP)    mask |= (1u << RETRO_DEVICE_ID_JOYPAD_X);
     if (port == 0 && ((k & STORM_KEY_ALECK_COIN) || ctx->coin_frames > 0)) {
-        mask |= (1u << RETRO_DEVICE_ID_JOYPAD_SELECT);
+        if (ctx->rom_info.platform == STORM_PLATFORM_ALECK64) {
+            mask |= (1u << RETRO_DEVICE_ID_JOYPAD_L2);
+        } else {
+            mask |= (1u << RETRO_DEVICE_ID_JOYPAD_SELECT);
+        }
     }
     return mask;
 }
@@ -1059,6 +1072,24 @@ static int16_t RETRO_CALLCONV storm_input_state_cb(unsigned port, unsigned devic
                 if (k & STORM_KEY_C_UP) return -32767;
             }
         }
+        return 0;
+    }
+    if (device == RETRO_DEVICE_MOUSE && port == 0) {
+        uint32_t k = ctx->player_keys[0];
+        if (id == RETRO_DEVICE_ID_MOUSE_X) {
+            int dx = static_cast<int>(ctx->stick_x[0]) / 2400;
+            if (k & STORM_KEY_RIGHT) dx += 6;
+            if (k & STORM_KEY_LEFT)  dx -= 6;
+            return static_cast<int16_t>(std::clamp(dx, -24, 24));
+        }
+        if (id == RETRO_DEVICE_ID_MOUSE_Y) {
+            int dy = static_cast<int>(ctx->stick_y[0]) / 2400;
+            if (k & STORM_KEY_DOWN) dy += 6;
+            if (k & STORM_KEY_UP)   dy -= 6;
+            return static_cast<int16_t>(std::clamp(dy, -24, 24));
+        }
+        if (id == RETRO_DEVICE_ID_MOUSE_LEFT)  return (k & (STORM_KEY_A | STORM_KEY_Z)) ? 1 : 0;
+        if (id == RETRO_DEVICE_ID_MOUSE_RIGHT) return (k & STORM_KEY_B) ? 1 : 0;
         return 0;
     }
     return 0;
@@ -1335,8 +1366,17 @@ static int init_backend_with_rom_locked(StormN64Context* ctx, int was_zip = 0) {
         ctx->hw_gl.clear_current();
     }
 
+    bool use_dd_mouse = false;
+    if (ctx->rom_info.platform == STORM_PLATFORM_N64DD) {
+        std::string low = to_lower_str(ctx->rom_virtual_name.c_str());
+        if (low.find("mario artist") != std::string::npos || low.find("paint studio") != std::string::npos ||
+            low.find("talent studio") != std::string::npos || low.find("polygon studio") != std::string::npos ||
+            low.find("communication") != std::string::npos || low.find("simcity") != std::string::npos) {
+            use_dd_mouse = true;
+        }
+    }
     for (unsigned p = 0; p < 4; ++p) {
-        ctx->libretro.set_controller_port_device(p, RETRO_DEVICE_JOYPAD);
+        ctx->libretro.set_controller_port_device(p, (p == 0 && use_dd_mouse) ? RETRO_DEVICE_MOUSE : RETRO_DEVICE_JOYPAD);
     }
 
     ctx->rom_loaded = true;
@@ -1424,7 +1464,7 @@ STORM_N64_API void storm_n64_get_default_config(StormN64Config* out_cfg) {
     out_cfg->cpu_core = STORM_N64_CPU_AUTO;
     out_cfg->resolution_scale = 2;
     out_cfg->enable_expansion_pak = 1;
-    out_cfg->controller_pak[0] = STORM_N64_PAK_RUMBLE;
+    out_cfg->controller_pak[0] = STORM_N64_PAK_MEMPAK;
     out_cfg->controller_pak[1] = STORM_N64_PAK_NONE;
     out_cfg->controller_pak[2] = STORM_N64_PAK_NONE;
     out_cfg->controller_pak[3] = STORM_N64_PAK_NONE;

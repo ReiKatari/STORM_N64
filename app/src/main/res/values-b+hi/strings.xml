@@ -428,8 +428,8 @@
     <string name="filter_fsr3">AMD FSR 3.1 (टेम्पोरल + रिएक्टिव + RCAS)</string>
     <string name="vid_builtin_filter">फिल्टर</string>
     <string name="vid_gpu_info_title">ग्राफ़िक्स API और GPU जानकारी</string>
-    <string name="vid_min_vk_fmt">Vulkan: %1$s (न्यूनतम 1.1)</string>
-    <string name="vid_vk_not_supported">Vulkan: समर्थित नहीं (न्यूनतम 1.1)</string>
+    <string name="vid_min_vk_fmt">Vulkan: %1$s (न्यूनतम 1.0)</string>
+    <string name="vid_vk_not_supported">Vulkan: समर्थित नहीं (न्यूनतम 1.0)</string>
     <string name="vid_min_gles_fmt">OpenGL: %1$s (न्यूनतम 3.0)</string>
     <string name="vid_driver_mgr_btn">GPU ड्राइवर प्रबंधक (Turnip / Adreno)</string>
     <string name="vid_driver_active_system">सक्रिय: सिस्टम डिफ़ॉल्ट</string>
@@ -569,7 +569,7 @@
     <string name="library_filter_recent">हाल ही में खेले गए</string>
     <string name="library_filter_unplayed">कभी नहीं खेले गए</string>
     <string name="library_filter_has_saves">सेव के साथ</string>
-    <string name="library_filter_ra">RetroAchievements</string>
+    <string name="library_filter_ra">RA</string>
     <string name="library_continue_playing">खेलना जारी रखें</string>
     <string name="library_all_games">सभी गेम</string>
     <string name="library_games_count">%1$d गेम</string>
@@ -1157,7 +1157,7 @@
     <string name="rom_browser_navigate_up">ऊपर जाएँ</string>
     <string name="vid_scale_native_res_fmt">%1$dx नेटिव (%2$s)</string>
     <string name="renderer_opengl_desc">पुराने GPU और ड्राइवरों के साथ अधिकतम संगतता (न्यूनतम OpenGL 3.0)</string>
-    <string name="renderer_vulkan_desc">स्वचालित OpenGL फ़ॉलबैक के साथ डिफ़ॉल्ट हाई-स्पीड GPU पाइपलाइन (न्यूनतम Vulkan 1.1)</string>
+    <string name="renderer_vulkan_desc">स्वचालित OpenGL फ़ॉलबैक के साथ डिफ़ॉल्ट हाई-स्पीड GPU पाइपलाइन (न्यूनतम Vulkan 1.0)</string>
     <string name="opt_lite_desc">न्यूनतम लोड: पुराने डिवाइस के लिए भारी शेडर, FSR 3 और फ़्रेम जनरेशन अक्षम</string>
     <string name="opt_balanced_desc">60 FPS गति, रिवाइंड बफ़र (16 MB) और स्पष्ट LCD विज़ुअल्स का संतुलन</string>
     <string name="opt_performance_desc">आधुनिक हार्डवेयर पर 1-फ़्रेम Run-Ahead और पूर्ण GPU अपस्केलिंग के साथ अधिकतम गति</string>

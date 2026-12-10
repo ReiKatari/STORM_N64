@@ -428,8 +428,8 @@
     <string name="filter_fsr3">AMD FSR 3.1 (テンポラル + リアクティブ + RCAS)</string>
     <string name="vid_builtin_filter">フィルター</string>
     <string name="vid_gpu_info_title">グラフィックスAPIとGPU情報</string>
-    <string name="vid_min_vk_fmt">Vulkan: %1$s (最小 1.1)</string>
-    <string name="vid_vk_not_supported">Vulkan: 非対応 (最小 1.1)</string>
+    <string name="vid_min_vk_fmt">Vulkan: %1$s (最小 1.0)</string>
+    <string name="vid_vk_not_supported">Vulkan: 非対応 (最小 1.0)</string>
     <string name="vid_min_gles_fmt">OpenGL: %1$s (最小 3.0)</string>
     <string name="vid_driver_mgr_btn">GPUドライバーマネージャー (Turnip / Adreno)</string>
     <string name="vid_driver_active_system">有効: システム標準</string>
@@ -569,7 +569,7 @@
     <string name="library_filter_recent">最近プレイしたゲーム</string>
     <string name="library_filter_unplayed">未プレイ</string>
     <string name="library_filter_has_saves">セーブデータあり</string>
-    <string name="library_filter_ra">RetroAchievements</string>
+    <string name="library_filter_ra">RA</string>
     <string name="library_continue_playing">続きをプレイ</string>
     <string name="library_all_games">すべてのゲーム</string>
     <string name="library_games_count">%1$d 本</string>
@@ -1157,7 +1157,7 @@
     <string name="rom_browser_navigate_up">上へ</string>
     <string name="vid_scale_native_res_fmt">%1$dx ネイティブ (%2$s)</string>
     <string name="renderer_opengl_desc">旧型GPUおよびドライバーとの高い互換性 (最小 OpenGL 3.0)</string>
-    <string name="renderer_vulkan_desc">高速・低オーバーヘッドの標準パイプライン（OpenGL自動フォールバック付、最小 Vulkan 1.1）</string>
+    <string name="renderer_vulkan_desc">高速・低オーバーヘッドの標準パイプライン（OpenGL自動フォールバック付、最小 Vulkan 1.0）</string>
     <string name="opt_lite_desc">負荷最小化：重いシェーダー、FSR 3、フレーム生成を無効化</string>
     <string name="opt_balanced_desc">60 FPS の速度、巻き戻し(16 MB)、鮮明なLCD表示の最適バランス</string>
     <string name="opt_performance_desc">1フレーム Run-Ahead とフルGPUアップスケーリングによる最高スループット</string>
