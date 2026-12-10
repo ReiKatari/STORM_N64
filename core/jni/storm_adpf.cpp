@@ -1,0 +1,63 @@
+#ifdef ANDROID
+
+#include "storm_adpf.hpp"
+#include <dlfcn.h>
+#include <unistd.h>
+#include <sys/syscall.h>
+
+namespace storm {
+
+AdpfHintSession::AdpfHintSession() {
+    void* handle = dlopen("libandroid.so", RTLD_NOW);
+    if (!handle) return;
+
+    fn_get_manager_ = reinterpret_cast<PFN_getManager>(dlsym(handle, "APerformanceHint_getManager"));
+    fn_create_session_ = reinterpret_cast<PFN_createSession>(dlsym(handle, "APerformanceHint_createSession"));
+    fn_close_session_ = reinterpret_cast<PFN_closeSession>(dlsym(handle, "APerformanceHint_closeSession"));
+    fn_report_actual_ = reinterpret_cast<PFN_reportActual>(dlsym(handle, "APerformanceHint_reportActualWorkDuration"));
+    fn_update_target_ = reinterpret_cast<PFN_updateTarget>(dlsym(handle, "APerformanceHint_updateTargetWorkDuration"));
+
+    if (!fn_get_manager_ || !fn_create_session_ || !fn_close_session_ || !fn_report_actual_ || !fn_update_target_) {
+        fn_get_manager_ = nullptr;
+        return;
+    }
+    manager_ = fn_get_manager_();
+}
+
+AdpfHintSession::~AdpfHintSession() {
+    close_session();
+}
+
+void AdpfHintSession::begin_session(pid_t tid, int64_t target_duration_ns) {
+    if (!manager_) return;
+    if (tid <= 0) {
+        tid = static_cast<pid_t>(syscall(SYS_gettid));
+    }
+    if (session_ && bound_tid_ == tid) return;
+    close_session();
+    int32_t tids[1] = { static_cast<int32_t>(tid) };
+    session_ = fn_create_session_(manager_, tids, 1, target_duration_ns);
+    bound_tid_ = tid;
+}
+
+void AdpfHintSession::report_actual_duration(int64_t actual_duration_ns) {
+    if (!session_ || actual_duration_ns <= 0) return;
+    fn_report_actual_(session_, actual_duration_ns);
+}
+
+void AdpfHintSession::update_target_duration(int64_t target_duration_ns) {
+    if (!session_ || target_duration_ns <= 0) return;
+    fn_update_target_(session_, target_duration_ns);
+}
+
+void AdpfHintSession::close_session() {
+    if (session_ && fn_close_session_) {
+        fn_close_session_(session_);
+    }
+    session_ = nullptr;
+    bound_tid_ = 0;
+}
+
+} // namespace storm
+
+#endif

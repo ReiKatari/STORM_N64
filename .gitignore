@@ -1,0 +1,56 @@
+# Build outputs and caches
+build/
+app/build/
+app/.cxx/
+core/build*/
+.gradle/
+.kotlin/
+.idea/
+.vs/
+*.iml
+local.properties
+
+# Windows .NET build outputs & embedded installer payload
+windows/**/bin/
+windows/**/obj/
+windows/**/publish/
+windows/installer/Payload/
+windows/installer/Payload.zip
+windows/src/StormNes.Desktop/storm_nes_core.dll
+
+# Packaged release artifacts (published to Releases, not committed into Git tree)
+Files/
+releases/
+*.apk
+*.aab
+*.exe
+*.zip
+*.dll
+*.so
+!app/src/main/jniLibs/**/*.so
+*.pdb
+*.obj
+*.lib
+*.cer
+*.crt
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+WORK/
+core/build_win/
+core/build/
+masterswitch/build/
+windows/src/*/bin/
+windows/src/*/obj/
+windows/src/*/publish/
+windows/installer/bin/
+windows/installer/obj/
