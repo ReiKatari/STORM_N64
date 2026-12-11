@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>StormN64.UI</RootNamespace>
     <AssemblyName>StormN64.UI</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <AssemblyVersion>1.0.1.0</AssemblyVersion>
     <FileVersion>1.0.1.0</FileVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

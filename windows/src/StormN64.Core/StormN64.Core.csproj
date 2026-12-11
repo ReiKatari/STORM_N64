@@ -11,7 +11,7 @@
     <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
     <RootNamespace>StormN64.Core</RootNamespace>
     <AssemblyName>StormN64.Core</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <AssemblyVersion>1.0.1.0</AssemblyVersion>
     <FileVersion>1.0.1.0</FileVersion>
   </PropertyGroup>

@@ -403,6 +403,8 @@ public sealed class GbcaRomRecord
 
     public string GetDisplayTitle()
     {
+        string? arcadeTitle = ArcadeTitleResolver.ResolveOrNull(FileName);
+        if (!string.IsNullOrWhiteSpace(arcadeTitle)) return arcadeTitle;
         string fileTitle = Path.GetFileNameWithoutExtension(FileName);
         if (!string.IsNullOrWhiteSpace(fileTitle)) return fileTitle;
         return !string.IsNullOrWhiteSpace(Title) ? Title : GameCode;

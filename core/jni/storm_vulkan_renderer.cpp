@@ -402,8 +402,15 @@ struct VkFuncs {
         }
         enumerateInstanceExtensionProperties = reinterpret_cast<PFN_vkEnumerateInstanceExtensionProperties>(
             getInstanceProcAddr(VK_NULL_HANDLE, "vkEnumerateInstanceExtensionProperties"));
+        if (!enumerateInstanceExtensionProperties && !using_direct_icd && lib) {
+            enumerateInstanceExtensionProperties = reinterpret_cast<PFN_vkEnumerateInstanceExtensionProperties>(
+                dlsym(lib, "vkEnumerateInstanceExtensionProperties"));
+        }
         createInstance = reinterpret_cast<PFN_vkCreateInstance>(
             getInstanceProcAddr(VK_NULL_HANDLE, "vkCreateInstance"));
+        if (!createInstance && !using_direct_icd && lib) {
+            createInstance = reinterpret_cast<PFN_vkCreateInstance>(dlsym(lib, "vkCreateInstance"));
+        }
         if (!createInstance) {
             dlclose(lib);
             lib = nullptr;
@@ -445,7 +452,11 @@ struct VkFuncs {
 
     bool load_instance(VkInstance inst) {
         auto g = [&](auto& fn, const char* name) {
-            fn = reinterpret_cast<std::decay_t<decltype(fn)>>(getInstanceProcAddr(inst, name));
+            auto p = reinterpret_cast<std::decay_t<decltype(fn)>>(getInstanceProcAddr(inst, name));
+            if (!p && !using_direct_icd && lib) {
+                p = reinterpret_cast<std::decay_t<decltype(fn)>>(dlsym(lib, name));
+            }
+            fn = p;
         };
         g(getDeviceProcAddr, "vkGetDeviceProcAddr");
         g(destroyInstance, "vkDestroyInstance");
@@ -540,6 +551,9 @@ struct VkFuncs {
         auto d = [&](auto& fn, const char* name) {
             auto p = reinterpret_cast<std::decay_t<decltype(fn)>>(vkGetDeviceProcAddr_dispatch(device, name));
             if (p) fn = p;
+            if (!fn && !using_direct_icd && lib) {
+                fn = reinterpret_cast<std::decay_t<decltype(fn)>>(dlsym(lib, name));
+            }
         };
         d(destroyDevice, "vkDestroyDevice");
         d(getDeviceQueue, "vkGetDeviceQueue");
@@ -839,14 +853,19 @@ public:
             std::vector<VkQueueFamilyProperties> qfs(qfc);
             vk_.getPhysicalDeviceQueueFamilyProperties(candidate, &qfc, qfs.data());
             uint32_t cand_qf = UINT32_MAX;
+            uint32_t first_gfx_qf = UINT32_MAX;
             for (uint32_t i = 0; i < qfc; ++i) {
-                VkBool32 present_ok = VK_FALSE;
-                vk_.getPhysicalDeviceSurfaceSupportKHR(candidate, i, surface_, &present_ok);
-                if ((qfs[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) && present_ok) {
-                    cand_qf = i;
-                    break;
+                if (qfs[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
+                    if (first_gfx_qf == UINT32_MAX) first_gfx_qf = i;
+                    VkBool32 present_ok = VK_FALSE;
+                    if (!vk_.getPhysicalDeviceSurfaceSupportKHR ||
+                        (vk_.getPhysicalDeviceSurfaceSupportKHR(candidate, i, surface_, &present_ok) == VK_SUCCESS && present_ok)) {
+                        cand_qf = i;
+                        break;
+                    }
                 }
             }
+            if (cand_qf == UINT32_MAX) cand_qf = first_gfx_qf;
             if (cand_qf == UINT32_MAX) continue;
 
             std::vector<const char*> enabled_dev_exts = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
@@ -978,6 +997,9 @@ public:
         if (!ready_ || !rgba || w <= 0 || h <= 0 || vp_w <= 0 || vp_h <= 0) return false;
 
         if (need_recreate_) {
+            if (window_ && (ANativeWindow_getWidth(window_) <= 0 || ANativeWindow_getHeight(window_) <= 0)) {
+                return true;
+            }
             if (!recreate_swapchain_locked()) {
                 return false;
             }
@@ -1472,7 +1494,7 @@ public:
         }
         if (pr == VK_ERROR_OUT_OF_DATE_KHR || ((pr == VK_SUBOPTIMAL_KHR || acq_suboptimal) && (!rotated_suboptimal || extent_changed))) {
             need_recreate_ = true;
-        } else if (pr != VK_SUCCESS) {
+        } else if (pr != VK_SUCCESS && pr != VK_SUBOPTIMAL_KHR) {
             return false;
         }
 
@@ -1495,6 +1517,20 @@ private:
         for (uint32_t i = 0; i < mem_props_.memoryTypeCount; ++i) {
             if ((bits & (1u << i)) && (mem_props_.memoryTypes[i].propertyFlags & flags) == flags) {
                 return i;
+            }
+        }
+        if (flags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) {
+            for (uint32_t i = 0; i < mem_props_.memoryTypeCount; ++i) {
+                if ((bits & (1u << i)) && (mem_props_.memoryTypes[i].propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT)) {
+                    return i;
+                }
+            }
+        }
+        if (flags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) {
+            for (uint32_t i = 0; i < mem_props_.memoryTypeCount; ++i) {
+                if (bits & (1u << i)) {
+                    return i;
+                }
             }
         }
         return UINT32_MAX;
@@ -1808,6 +1844,9 @@ private:
         gpci.subpass = 0;
 
         VkResult pres = vk_.createGraphicsPipelines(device_, pipeline_cache_, 1, &gpci, nullptr, &present_pipe_);
+        if ((pres != VK_SUCCESS || present_pipe_ == VK_NULL_HANDLE) && pipeline_cache_ != VK_NULL_HANDLE) {
+            pres = vk_.createGraphicsPipelines(device_, VK_NULL_HANDLE, 1, &gpci, nullptr, &present_pipe_);
+        }
         vk_.destroyShaderModule(device_, vert_mod, nullptr);
         vk_.destroyShaderModule(device_, frag_mod, nullptr);
         if (pres != VK_SUCCESS || present_pipe_ == VK_NULL_HANDLE) {
@@ -2277,6 +2316,40 @@ private:
         if (old_swapchain != VK_NULL_HANDLE) {
             vk_.destroySwapchainKHR(device_, old_swapchain, nullptr);
             old_swapchain = VK_NULL_HANDLE;
+        }
+        if (!created && pre_transform != caps.currentTransform) {
+            const VkExtent2D fallback_ext =
+                (caps.currentExtent.width != UINT32_MAX && caps.currentExtent.height != UINT32_MAX &&
+                 caps.currentExtent.width > 0 && caps.currentExtent.height > 0)
+                    ? caps.currentExtent : swap_extent_;
+            for (VkPresentModeKHR pm : ranked_pms) {
+                for (const VkSurfaceFormatKHR& sf : ranked_fmts) {
+                    VkSwapchainCreateInfoKHR sci{};
+                    sci.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+                    sci.surface = surface_;
+                    sci.minImageCount = img_count;
+                    sci.imageFormat = sf.format;
+                    sci.imageColorSpace = sf.colorSpace;
+                    sci.imageExtent = fallback_ext;
+                    sci.imageArrayLayers = 1;
+                    sci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+                    sci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+                    sci.preTransform = caps.currentTransform;
+                    sci.compositeAlpha = comp_alpha;
+                    sci.presentMode = pm;
+                    sci.clipped = VK_TRUE;
+                    sci.oldSwapchain = VK_NULL_HANDLE;
+                    if (vk_.createSwapchainKHR(device_, &sci, nullptr, &new_swapchain) == VK_SUCCESS &&
+                        new_swapchain != VK_NULL_HANDLE) {
+                        chosen_fmt = sf;
+                        swap_pre_transform_ = caps.currentTransform;
+                        swap_extent_ = fallback_ext;
+                        created = true;
+                        break;
+                    }
+                }
+                if (created) break;
+            }
         }
         if (!created) {
             LOGE("vkCreateSwapchainKHR failed across all (presentMode, format) pairs");

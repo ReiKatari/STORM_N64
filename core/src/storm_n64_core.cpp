@@ -682,10 +682,10 @@ static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) 
         return set_val("dynamic_recompiler");
     }
     if (std::strcmp(k, "mupen64plus-ThreadedRenderer") == 0) {
-        return set_val("False");
+        return set_val("True");
     }
     if (std::strcmp(k, "mupen64plus-EnableFBEmulation") == 0) {
-        return set_val("True");
+        return set_val("False");
     }
     if (std::strcmp(k, "mupen64plus-EnableNativeResFactor") == 0) {
         return set_val("0");
@@ -730,7 +730,7 @@ static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) 
         return set_val(ctx->cpu_overclock_pct > 100 ? "1" : "0");
     }
     if (std::strcmp(k, "mupen64plus-MaxTxCacheSize") == 0) {
-        return set_val("8000");
+        return set_val("1500");
     }
     if (std::strcmp(k, "mupen64plus-EnableTextureCache") == 0) {
         return set_val("True");
@@ -745,7 +745,7 @@ static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) 
         return set_val("standard");
     }
     if (std::strcmp(k, "mupen64plus-EnableCopyColorToRDRAM") == 0) {
-        return set_val("Async");
+        return set_val("Off");
     }
     if (std::strcmp(k, "mupen64plus-MaxHiResTxVramLimit") == 0) {
         return set_val("0");
@@ -1059,8 +1059,19 @@ static int16_t RETRO_CALLCONV storm_input_state_cb(unsigned port, unsigned devic
     }
     if (device == RETRO_DEVICE_ANALOG) {
         if (index == RETRO_DEVICE_INDEX_ANALOG_LEFT) {
-            if (id == RETRO_DEVICE_ID_ANALOG_X) return ctx->stick_x[port];
-            if (id == RETRO_DEVICE_ID_ANALOG_Y) return ctx->stick_y[port];
+            // Allow D-Pad to drive Analog Stick when stick is neutral (fixes D-Pad responsiveness in N64 & 64DD games)
+            if (id == RETRO_DEVICE_ID_ANALOG_X) {
+                if (ctx->stick_x[port] != 0) return ctx->stick_x[port];
+                if (ctx->player_keys[port] & STORM_KEY_LEFT)  return -28000;
+                if (ctx->player_keys[port] & STORM_KEY_RIGHT) return  28000;
+                return 0;
+            }
+            if (id == RETRO_DEVICE_ID_ANALOG_Y) {
+                if (ctx->stick_y[port] != 0) return ctx->stick_y[port];
+                if (ctx->player_keys[port] & STORM_KEY_UP)   return -28000;
+                if (ctx->player_keys[port] & STORM_KEY_DOWN) return  28000;
+                return 0;
+            }
         } else if (index == RETRO_DEVICE_INDEX_ANALOG_RIGHT) {
             uint32_t k = ctx->player_keys[port];
             if (id == RETRO_DEVICE_ID_ANALOG_X) {

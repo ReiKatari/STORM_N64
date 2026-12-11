@@ -114,7 +114,7 @@ void test_n64_core_execution() {
 
     StormN64Context* ctx = storm_n64_create();
     TEST_CHECK(ctx != nullptr);
-    TEST_CHECK(std::strcmp(storm_n64_version(), "1.1.0") == 0);
+    TEST_CHECK(std::strcmp(storm_n64_version(), "1.2.0") == 0);
 
     StormN64Config cfg{};
     storm_n64_get_default_config(&cfg);

@@ -129,14 +129,14 @@ data class OrientationControlsLayout(
         fun defaultPortrait(system: ConsoleSystem = ConsoleSystem.N64): OrientationControlsLayout {
             val qy = 0.048f
             return OrientationControlsLayout(
-                dpadPos = CustomControlPos(0.185f, 0.840f, 1.0f),
-                abPos = CustomControlPos(0.805f, 0.845f, 1.0f),
-                btnAPos = CustomControlPos(0.880f, 0.825f, 1.0f),
-                btnBPos = CustomControlPos(0.725f, 0.865f, 1.0f),
+                dpadPos = CustomControlPos(0.185f, 0.620f, 0.96f),
+                abPos = CustomControlPos(0.805f, 0.840f, 1.0f),
+                btnAPos = CustomControlPos(0.880f, 0.820f, 1.0f),
+                btnBPos = CustomControlPos(0.725f, 0.860f, 1.0f),
                 selectPos = CustomControlPos(0.355f, 0.945f, 1.0f),
                 startPos = CustomControlPos(0.645f, 0.945f, 1.0f),
-                lPos = CustomControlPos(0.130f, 0.515f, 1.0f),
-                rPos = CustomControlPos(0.870f, 0.515f, 1.0f),
+                lPos = CustomControlPos(0.130f, 0.505f, 1.0f),
+                rPos = CustomControlPos(0.870f, 0.505f, 1.0f),
                 rewindBtnPos = CustomControlPos(0.090f, qy, 1.0f),
                 fastForwardBtnPos = CustomControlPos(0.254f, qy, 1.0f),
                 menuBtnPos = CustomControlPos(0.418f, qy, 1.0f),
@@ -145,16 +145,16 @@ data class OrientationControlsLayout(
                 screenshotBtnPos = CustomControlPos(0.910f, qy, 1.0f),
                 turboAPos = CustomControlPos(0.880f, 0.750f, 1.0f),
                 turboBPos = CustomControlPos(0.725f, 0.790f, 1.0f),
-                rightStickPos = CustomControlPos(0.805f, 0.618f, 0.95f),
-                analogPos = CustomControlPos(0.185f, 0.655f, 1.0f),
-                cButtonsPos = CustomControlPos(0.805f, 0.618f, 1.0f),
+                rightStickPos = CustomControlPos(0.805f, 0.625f, 0.95f),
+                analogPos = CustomControlPos(0.185f, 0.815f, 1.02f),
+                cButtonsPos = CustomControlPos(0.805f, 0.625f, 0.96f),
                 platActionPos = CustomControlPos(0.500f, 0.515f, 1.0f),
             )
         }
 
         fun defaultLandscape(system: ConsoleSystem = ConsoleSystem.N64): OrientationControlsLayout {
             return OrientationControlsLayout(
-                dpadPos = CustomControlPos(0.095f, 0.770f, 0.92f),
+                dpadPos = CustomControlPos(0.095f, 0.420f, 0.90f),
                 abPos = CustomControlPos(0.895f, 0.790f, 0.94f),
                 btnAPos = CustomControlPos(0.940f, 0.750f, 0.94f),
                 btnBPos = CustomControlPos(0.850f, 0.815f, 0.94f),
@@ -171,7 +171,7 @@ data class OrientationControlsLayout(
                 turboAPos = CustomControlPos(0.940f, 0.605f, 0.92f),
                 turboBPos = CustomControlPos(0.850f, 0.670f, 0.92f),
                 rightStickPos = CustomControlPos(0.895f, 0.355f, 0.90f),
-                analogPos = CustomControlPos(0.095f, 0.435f, 0.94f),
+                analogPos = CustomControlPos(0.095f, 0.745f, 0.98f),
                 cButtonsPos = CustomControlPos(0.895f, 0.355f, 0.94f),
                 platActionPos = CustomControlPos(0.848f, 0.175f, 0.92f),
             )
@@ -194,7 +194,7 @@ data class ScreenRectConfig(
 
 @Serializable
 data class SystemOverlayProfile(
-    val layoutVersion: Int = 11,
+    val layoutVersion: Int = 12,
     val layoutPreset: String = OverlayLayoutPreset.CLASSIC_HANDHELD.key,
     val buttonStyle: String = "storm_neon",
     val customAccentColorHex: String = "",
@@ -225,6 +225,7 @@ data class SystemOverlayProfile(
     val separateABButtons: Boolean = false,
     val abSpacingPercent: Int = 132,
     val useAnalogStick: Boolean = true,
+    val swapDpadAndStick: Boolean = false,
     val showLeftAnalog: Boolean = true,
     val showCButtons: Boolean = true,
     val showRightStick: Boolean = false,
@@ -290,6 +291,7 @@ data class RomEntry(
     }
 
     val displayTitle: String get() {
+        ArcadeTitleResolver.resolveOrNull(fileName)?.let { return it }
         val base = fileName.substringBeforeLast('.').replace('_', ' ').replace(Regex("""\s+"""), " ").trim()
         return if (base.isNotBlank()) base else internalTitle.ifBlank { fileName.replace('_', ' ') }
     }

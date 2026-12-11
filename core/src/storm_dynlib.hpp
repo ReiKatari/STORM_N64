@@ -1,7 +1,9 @@
 #ifndef STORM_DYNLIB_HPP
 #define STORM_DYNLIB_HPP
 
+#include <mutex>
 #include <string>
+#include <unordered_map>
 
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
@@ -26,6 +28,15 @@ public:
         unload();
         if (!lib_filename || !lib_filename[0]) return false;
 
+        std::lock_guard<std::mutex> lock(cache_mutex());
+        auto& cache = handle_cache();
+        auto it = cache.find(lib_filename);
+        if (it != cache.end() && it->second.handle) {
+            handle_ = it->second.handle;
+            loaded_path_ = it->second.path;
+            return true;
+        }
+
 #ifdef _WIN32
         HMODULE self_mod = nullptr;
         GetModuleHandleExW(
@@ -46,6 +57,7 @@ public:
                     handle_ = LoadLibraryExW(full.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
                     if (handle_) {
                         loaded_path_ = narrow_from_wide(full);
+                        cache[lib_filename] = CachedLib{handle_, loaded_path_};
                         return true;
                     }
                 }
@@ -58,6 +70,7 @@ public:
             handle_ = LoadLibraryW(wlib.c_str());
             if (handle_) {
                 loaded_path_ = lib_filename;
+                cache[lib_filename] = CachedLib{handle_, loaded_path_};
                 return true;
             }
         }
@@ -73,6 +86,7 @@ public:
                 handle_ = dlopen(full.c_str(), RTLD_NOW | RTLD_LOCAL);
                 if (handle_) {
                     loaded_path_ = full;
+                    cache[lib_filename] = CachedLib{handle_, loaded_path_};
                     return true;
                 }
             }
@@ -80,24 +94,17 @@ public:
         handle_ = dlopen(lib_filename, RTLD_NOW | RTLD_LOCAL);
         if (handle_) {
             loaded_path_ = lib_filename;
+            cache[lib_filename] = CachedLib{handle_, loaded_path_};
             return true;
         }
         return false;
 #endif
     }
 
+    // Intentionally keep heavy C++/JIT/EGL libretro libraries pinned process-wide
+    // instead of calling dlclose()/FreeLibrary() on game close (prevents SIGSEGV on exit).
     void unload() {
-#ifdef _WIN32
-        if (handle_) {
-            FreeLibrary(handle_);
-            handle_ = nullptr;
-        }
-#else
-        if (handle_) {
-            dlclose(handle_);
-            handle_ = nullptr;
-        }
-#endif
+        handle_ = nullptr;
         loaded_path_.clear();
     }
 
@@ -122,21 +129,35 @@ public:
     const std::string& loaded_path() const { return loaded_path_; }
 
 private:
+#ifdef _WIN32
+    using HandleT = HMODULE;
+#else
+    using HandleT = void*;
+#endif
+    struct CachedLib {
+        HandleT handle = nullptr;
+        std::string path;
+    };
+    static std::mutex& cache_mutex() {
+        static std::mutex mu;
+        return mu;
+    }
+    static std::unordered_map<std::string, CachedLib>& handle_cache() {
+        static std::unordered_map<std::string, CachedLib> map;
+        return map;
+    }
     static void self_anchor() {}
-
 #ifdef _WIN32
     static std::string narrow_from_wide(const std::wstring& ws) {
         if (ws.empty()) return {};
-        int len = WideCharToMultiByte(CP_UTF8, 0, ws.c_str(), -1, nullptr, 0, nullptr, nullptr);
-        if (len <= 1) return {};
-        std::string out(static_cast<size_t>(len - 1), '\0');
-        WideCharToMultiByte(CP_UTF8, 0, ws.c_str(), -1, &out[0], len, nullptr, nullptr);
+        int len = WideCharToMultiByte(CP_UTF8, 0, ws.c_str(), static_cast<int>(ws.size()), nullptr, 0, nullptr, nullptr);
+        if (len <= 0) return {};
+        std::string out(static_cast<size_t>(len), '\0');
+        WideCharToMultiByte(CP_UTF8, 0, ws.c_str(), static_cast<int>(ws.size()), &out[0], len, nullptr, nullptr);
         return out;
     }
-    HMODULE handle_ = nullptr;
-#else
-    void* handle_ = nullptr;
 #endif
+    HandleT handle_ = nullptr;
     std::string loaded_path_;
 };
 
