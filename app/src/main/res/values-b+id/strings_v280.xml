@@ -233,4 +233,5 @@
     <string name="overlay_left_mode_arcade_floating">Stik Mengambang Tak Terlihat</string>
     <string name="overlay_arcade_stick_toggle">Tuas Arkade / Stik Mengambang</string>
     <string name="gamepad_deadzone_title">Zona mati stik</string>
+    <string name="input_assigned_controller">Pengontrol yang ditetapkan</string>
 </resources>

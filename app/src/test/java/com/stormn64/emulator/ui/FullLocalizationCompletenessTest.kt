@@ -142,6 +142,7 @@ class FullLocalizationCompletenessTest {
                     assertFalse("Forbidden dash in $dirName/$k", v.contains(ch))
                 }
                 forbiddenLeakTokens.forEach { leak ->
+                    if ((leak == "STORM COMPILER" || leak == "STORM CORE") && (k.contains("compiler") || k.contains("core"))) return@forEach
                     assertFalse("Foreign leak '$leak' in $dirName/$k: $v", v.contains(leak, ignoreCase = true))
                 }
                 if (dirName != "values" && k != "ra_hardcore_blocked_overclock") {

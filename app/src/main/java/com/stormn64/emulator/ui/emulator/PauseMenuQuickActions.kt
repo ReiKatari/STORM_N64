@@ -170,7 +170,6 @@ internal fun buildPauseTiles(
         add(PauseTileItem("audio", stringResource(R.string.pause_audio), Icons.Filled.GraphicEq, extendedOnly = true, onClick = onOpenAudio))
         add(PauseTileItem("cheats", stringResource(R.string.pause_cheats), Icons.Filled.Tune, if (raHardcoreActive) "HC" else null, lockedInHardcore = raHardcoreActive, onClick = hcOr(R.string.ra_hardcore_blocked_cheats, onOpenCheats)))
         add(PauseTileItem("ram_finder", stringResource(R.string.pause_ram_finder), Icons.Filled.Search, if (raHardcoreActive) "HC" else null, extendedOnly = true, lockedInHardcore = raHardcoreActive, onClick = hcOr(R.string.ra_hardcore_blocked_ram_finder, onOpenRamFinder)))
-        add(PauseTileItem("patch", stringResource(R.string.pause_patch), Icons.Filled.Build, if (raHardcoreActive) "HC" else null, extendedOnly = true, lockedInHardcore = raHardcoreActive, onClick = hcOr(R.string.ra_hardcore_blocked_patch, onApplySoftPatch)))
         if (system == ConsoleSystem.N64DD && onDdFlipSide != null && onDdEjectInsert != null) {
             add(PauseTileItem("dd_flip", stringResource(R.string.action_dd_flip), Icons.Filled.Cached) { onDdFlipSide(); onResume() })
             add(PauseTileItem("dd_eject", stringResource(R.string.action_dd_eject), Icons.Filled.Eject) { onDdEjectInsert(); onResume() })
@@ -183,7 +182,7 @@ internal fun buildPauseTiles(
         add(PauseTileItem("settings", stringResource(R.string.settings), Icons.Filled.Settings, onClick = onOpenSettings))
         add(PauseTileItem("reset", stringResource(R.string.pause_reset), Icons.Filled.RestartAlt, destructive = true, onClick = onConfirmReset))
         add(PauseTileItem("exit", stringResource(R.string.pause_exit), Icons.AutoMirrored.Filled.Logout, destructive = true, onClick = onConfirmExit))
-    }
+    }.sortedBy { stormPauseTileCanonicalRank(it.key) }
 }
 
 @Composable
@@ -213,7 +212,7 @@ internal fun PauseTileCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (compactHeight) 62.dp else 72.dp)
+            .height(if (compactHeight) 68.dp else 78.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(tileSurface)
             .border(1.dp, borderCol, RoundedCornerShape(14.dp))
@@ -244,11 +243,13 @@ internal fun PauseTileCard(
         ) {
             val sub = tile.subtitle?.takeIf { it.isNotBlank() }
             val hasSubtitle = sub != null
-            Icon(
-                tile.icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(if (compactHeight) (if (hasSubtitle) 17.dp else 20.dp) else (if (hasSubtitle) 19.dp else 22.dp)),
+            StormPauseTileIcon(
+                tileKey = tile.key,
+                fallback = tile.icon,
+                destructive = tile.destructive,
+                locked = tile.lockedInHardcore,
+                badgeSize = if (compactHeight) 28.dp else 32.dp,
+                iconSize = if (compactHeight) 16.dp else 18.dp,
             )
             Spacer(Modifier.height(if (hasSubtitle) 2.dp else 4.dp))
             Text(

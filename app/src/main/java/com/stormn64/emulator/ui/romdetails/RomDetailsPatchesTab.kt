@@ -26,6 +26,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.focus.FocusRequester
+import com.stormn64.emulator.ui.common.StormRequestInitialFocus
+import com.stormn64.emulator.ui.common.stormGamepadTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -348,6 +351,8 @@ fun RomCheatsTab(
                         .border(1.dp, colors.line, RoundedCornerShape(12.dp))
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                 ) {
+                    val cheatNameFocus = remember { FocusRequester() }
+                    StormRequestInitialFocus(cheatNameFocus)
                     if (name.isEmpty()) {
                         Text(stringResource(R.string.rom_cheats_name_label), color = colors.text3, fontSize = 14.sp)
                     }
@@ -357,7 +362,7 @@ fun RomCheatsTab(
                         singleLine = true,
                         textStyle = TextStyle(color = colors.text, fontFamily = SpaceGrotesk, fontSize = 14.5.sp),
                         cursorBrush = SolidColor(colors.green),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().stormGamepadTextField(cheatNameFocus, singleLine = true),
                     )
                 }
 
@@ -376,6 +381,7 @@ fun RomCheatsTab(
                         .border(1.dp, colors.line, RoundedCornerShape(12.dp))
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                 ) {
+                    val cheatCodeFocus = remember { FocusRequester() }
                     if (code.isEmpty()) {
                         Text(stringResource(R.string.rom_cheats_code_label), color = colors.text3, fontSize = 13.sp)
                     }
@@ -384,7 +390,7 @@ fun RomCheatsTab(
                         onValueChange = { code = it },
                         textStyle = TextStyle(color = Color(0xFF4ADE80), fontFamily = FontFamily.Monospace, fontSize = 13.sp),
                         cursorBrush = SolidColor(colors.green),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().stormGamepadTextField(cheatCodeFocus, singleLine = false),
                     )
                 }
 

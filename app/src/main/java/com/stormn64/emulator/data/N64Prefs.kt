@@ -147,6 +147,7 @@ object N64Prefs {
         }
 
         romFoldersState.value = loadRomFolders()
+        installedVulkanDriversState.value = loadInstalledVulkanDrivers()
         raHardcoreState.value = prefs.getBoolean("ra_hardcore", false)
         hiddenPauseTilesState.value = prefs.getStringSet("pause_menu_hidden_tiles", emptySet())?.toSet() ?: emptySet()
         pinnedPauseTilesState.value = prefs.getStringSet("pause_menu_pinned_tiles", emptySet())?.toSet() ?: emptySet()
@@ -647,7 +648,7 @@ object N64Prefs {
     fun getInstalledVulkanDrivers(): List<InstalledVulkanDriver> = if (!::prefs.isInitialized) emptyList() else installedVulkanDriversState.value
     fun saveInstalledVulkanDrivers(drivers: List<InstalledVulkanDriver>) {
         installedVulkanDriversState.value = drivers
-        prefs.edit().putString("installed_vulkan_drivers", json.encodeToString(drivers)).apply()
+        prefs.edit().putString("installed_vulkan_drivers", json.encodeToString(drivers)).commit()
     }
     fun getFsrSharpness(): Int = coreConfigState.value.fsrSharpness.coerceIn(0, 100)
     fun getFsrQualityMode(): Int = coreConfigState.value.fsrQualityMode.coerceIn(0, 5)

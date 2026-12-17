@@ -273,7 +273,7 @@ internal fun SettingsScreen(
                     onOpenSkinDialog = { skinDialogSystem = it },
                     onOpenBezelDialog = { bezelDialogSystem = it },
                     onOpenOverlayDialog = { overlayDialogSystem = it },
-                    onOpenGamepadPage = { currentPageName = SettingsPage.GAMEPAD.name },
+                    onOpenGamepadPage = { slot -> onSelectInputPlayer(slot); currentPageName = SettingsPage.GAMEPAD.name },
                 )
                 SettingsPage.GAMEPAD -> SettingsInputSection(
                     awaitingAction = awaitingAction,

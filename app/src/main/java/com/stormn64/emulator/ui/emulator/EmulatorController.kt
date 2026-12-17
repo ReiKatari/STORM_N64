@@ -61,6 +61,7 @@ internal class EmulatorController(
     val rewindHeld = AtomicBoolean(false)
     val rewindHeldState = mutableStateOf(false)
     val isThermalThrottled = AtomicBoolean(false)
+    val isBootCompleted = AtomicBoolean(false)
 
     val fpsValueState = mutableIntStateOf(60)
     val activeCoreLabelState = mutableStateOf(NativeCore.CORE_BRAND_NAME)
@@ -159,8 +160,8 @@ internal class EmulatorController(
     }
 
     fun bootNativeCore(rom: RomEntry) {
-        romEntry = rom
-        activeSystem = rom.consoleSystem
+        romEntry = rom; activeSystem = rom.consoleSystem; isBootCompleted.set(false)
+        raBridge.seedBootHardcoreState()
         activityScope.launch(Dispatchers.IO) {
             if (isDestroying.get()) return@launch
             val patchFile = saveManager.materializePatchToCache(rom)
@@ -217,7 +218,7 @@ internal class EmulatorController(
                 raBridge.raHardcoreActiveState.value = raActiveHardcore
                 surfaceHost.videoWidthState.intValue = outcome.videoW
                 surfaceHost.videoHeightState.intValue = outcome.videoH
-                activeCoreLabelState.value = outcome.coreName
+                activeCoreLabelState.value = outcome.coreName; isBootCompleted.set(true)
             }
             sessionStartMs = System.currentTimeMillis()
             surfaceHost.syncPostProcessConfig()
@@ -305,7 +306,7 @@ internal class EmulatorController(
                         if (h != 0L) NativeCore.nativeSetRewindActive(h, true)
                         NativeCore.nativeAudioPause(shouldMuteAudio())
                     }
-                    val (rwSteps, nextAccum) = EmulatorCoreConfigSync.resolveRewindStepsForTick(rewindStepAccum, cfg.rewindSpeedMultiplier)
+                    val (rwSteps, nextAccum) = EmulatorCoreConfigSync.resolveRewindStepsForTick(rewindStepAccum, cfg.rewindSpeedMultiplier, cfg.rewindInterval)
                     rewindStepAccum = nextAccum
                     if (!EmulatorCoreConfigSync.tickRewindAndCheckAvailable(coreLock, activeHandle(), saveManager, surfaceHost, rwSteps)) {
                         rewindHeld.set(false); wasRewinding = false; rewindStepAccum = 0f
@@ -319,9 +320,9 @@ internal class EmulatorController(
                     }
                     frameCounter++
                     val stepNs = surfaceHost.targetFrameDurationNs
-                    val rem = nextTickNs + stepNs - System.nanoTime()
+                    val targetNs = nextTickNs + stepNs; val nowNs = System.nanoTime()
+                    if (targetNs > nowNs) EmulatorCoreConfigSync.sleepUntilNs(targetNs.coerceAtMost(nowNs + stepNs), isRunning, isPaused)
                     nextTickNs = System.nanoTime()
-                    if (rem > 0L) EmulatorCoreConfigSync.sleepUntilNs(nextTickNs + rem.coerceAtMost(stepNs), isRunning, isPaused)
                     continue
                 }
                 if (wasRewinding) {
@@ -414,7 +415,7 @@ internal class EmulatorController(
                 val nowMs = System.currentTimeMillis()
                 val elapsedMs = nowMs - fpsLastMs
                 if (elapsedMs >= 500L) {
-                    fpsValueState.intValue = ((fpsCount * 1000L) / elapsedMs).toInt().coerceAtLeast(0)
+                    val fpsNow = ((fpsCount * 1000L) / elapsedMs).toInt().coerceAtLeast(0); EmulatorCoreConfigSync.postMain { fpsValueState.intValue = fpsNow }
                     fpsCount = 0
                     fpsLastMs = nowMs
                 }
@@ -490,7 +491,7 @@ internal class EmulatorController(
     fun applyCoreConfigLocked(h: Long, rom: RomEntry) =
         EmulatorCoreConfigSync.applyCoreConfigLocked(
             h, activeSystem, rom, raBridge.raHardcoreActive.get(), isThermalThrottled.get(),
-            saveManager, surfaceHost, compilerModeResolver, { turboRateHz = it }, { activeCoreLabelState.value = it },
+            saveManager, surfaceHost, compilerModeResolver, { turboRateHz = it }, { lbl -> EmulatorCoreConfigSync.postMain { activeCoreLabelState.value = lbl } },
         )
 
     fun applyCheats(cheats: List<CheatItem>) {

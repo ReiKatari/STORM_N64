@@ -7,7 +7,10 @@ import android.content.res.Configuration
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.KeyEvent
+import android.hardware.input.InputManager
 import android.view.MotionEvent
+import android.view.Window
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -24,7 +27,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -34,12 +39,21 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -158,6 +172,19 @@ fun Modifier.stormTvFocusable(
     }
 }
 
+fun hasConnectedPhysicalGamepad(context: Context): Boolean {
+    val im = runCatching { context.getSystemService(Context.INPUT_SERVICE) as? InputManager }.getOrNull() ?: return false
+    return runCatching {
+        im.inputDeviceIds.any { id ->
+            val dev = im.getInputDevice(id) ?: return@any false
+            if (dev.isVirtual) return@any false
+            val src = dev.sources
+            (src and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
+                (src and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
+        }
+    }.getOrDefault(false)
+}
+
 @Composable
 fun StormRequestInitialFocus(
     focusRequester: FocusRequester,
@@ -165,15 +192,96 @@ fun StormRequestInitialFocus(
 ) {
     val isTv = LocalIsTvMode.current
     val view = LocalView.current
+    val context = LocalContext.current
     LaunchedEffect(key, isTv) {
-        if (!isTv && view.isInTouchMode) return@LaunchedEffect
+        if (!isTv && view.isInTouchMode && !hasConnectedPhysicalGamepad(context)) return@LaunchedEffect
         for (attempt in 0 until 6) {
             withFrameNanos { }
-            val ok = runCatching { focusRequester.requestFocus(); true }.getOrDefault(false)
-            if (ok) break
+            if (runCatching { focusRequester.requestFocus(); true }.getOrDefault(false)) break
             delay(30L)
         }
     }
+}
+
+private class StormDialogWindowCallback(
+    private val delegate: Window.Callback,
+    private val dispatcher: StormTvInputDispatcher,
+) : Window.Callback by delegate {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = dispatcher.dispatchKeyEvent(event) { delegate.dispatchKeyEvent(it) }
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean = dispatcher.dispatchGenericMotionEvent(event) { delegate.dispatchGenericMotionEvent(it) }
+}
+
+@Composable
+fun StormDialogGamepadInputEffect(
+    onBack: (() -> Unit)? = null,
+    onPrevTab: (() -> Unit)? = null,
+    onNextTab: (() -> Unit)? = null,
+) {
+    val view = LocalView.current
+    val dialogWindow = (view.parent as? DialogWindowProvider)?.window ?: return
+    val fm = LocalFocusManager.current
+    val curFm = rememberUpdatedState(fm)
+    val curBack = rememberUpdatedState(onBack)
+    val curPrev = rememberUpdatedState(onPrevTab)
+    val curNext = rememberUpdatedState(onNextTab)
+    DisposableEffect(dialogWindow) {
+        val orig = dialogWindow.callback
+        if (orig == null || orig is StormDialogWindowCallback) { onDispose { } } else {
+            val dispatcher = StormTvInputDispatcher(
+                focusManagerProvider = { curFm.value },
+                isGameplayPassthrough = { false },
+                onBack = {
+                    val cb = curBack.value
+                    if (cb != null) { cb(); true } else {
+                        val now = SystemClock.uptimeMillis()
+                        orig.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK, 0))
+                        orig.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK, 0))
+                        true
+                    }
+                },
+                onPrevTab = { val cb = curPrev.value; if (cb != null) { cb(); true } else false },
+                onNextTab = { val cb = curNext.value; if (cb != null) { cb(); true } else false },
+            )
+            val wrapped = StormDialogWindowCallback(orig, dispatcher)
+            dialogWindow.callback = wrapped
+            onDispose { if (dialogWindow.callback === wrapped) dialogWindow.callback = orig }
+        }
+    }
+}
+
+fun Modifier.stormGamepadTextField(
+    focusRequester: FocusRequester,
+    shape: Shape = RoundedCornerShape(12.dp),
+    singleLine: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
+): Modifier = composed {
+    val src = interactionSource ?: remember { MutableInteractionSource() }
+    val kb = LocalSoftwareKeyboardController.current
+    val view = LocalView.current
+    val ctx = LocalContext.current
+    val fm = LocalFocusManager.current
+    this.focusRequester(focusRequester).stormTvFocusRing(interactionSource = src, shape = shape, focusScale = 1.01f)
+        .onPreviewKeyEvent { ev ->
+            if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            when (ev.key) {
+                Key.ButtonA, Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
+                    runCatching { focusRequester.requestFocus() }
+                    kb?.show()
+                    view.post {
+                        val imm = ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                        val target = view.rootView?.findFocus() ?: view
+                        target.requestFocus()
+                        if (imm?.showSoftInput(target, InputMethodManager.SHOW_IMPLICIT) != true) {
+                            @Suppress("DEPRECATION") imm?.showSoftInput(target, InputMethodManager.SHOW_FORCED)
+                        }
+                    }
+                    ev.key == Key.ButtonA || ev.key == Key.DirectionCenter
+                }
+                Key.DirectionDown -> if (singleLine) { fm.moveFocus(FocusDirection.Down); true } else false
+                Key.DirectionUp -> if (singleLine) { fm.moveFocus(FocusDirection.Up); true } else false
+                else -> false
+            }
+        }
 }
 
 fun Modifier.cancelDpadDownIf(isLastRow: Boolean): Modifier =

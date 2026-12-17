@@ -38,7 +38,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.focus.FocusRequester
 import com.stormn64.emulator.R
+import com.stormn64.emulator.ui.common.StormRequestInitialFocus
+import com.stormn64.emulator.ui.common.stormGamepadTextField
 import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.data.RomRepository
 import com.stormn64.emulator.model.CheatItem
@@ -73,6 +76,9 @@ internal fun CheatsDialog(
             modifier = Modifier.weight(1f, fill = false).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            val nameFocus = remember { FocusRequester() }
+            val codeFocus = remember { FocusRequester() }
+            StormRequestInitialFocus(nameFocus)
             val tfColors = TextFieldDefaults.outlinedTextFieldColors(
                 textColor = colors.text,
                 focusedBorderColor = colors.green,
@@ -86,14 +92,14 @@ internal fun CheatsDialog(
                 label = { Text(stringResource(R.string.cheat_name_hint)) },
                 singleLine = true,
                 colors = tfColors,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().stormGamepadTextField(nameFocus, singleLine = true),
             )
             OutlinedTextField(
                 value = newCode,
                 onValueChange = { newCode = it },
                 label = { Text(stringResource(R.string.cheat_code_hint)) },
                 colors = tfColors,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().stormGamepadTextField(codeFocus, singleLine = false),
             )
             val addSrc = remember { MutableInteractionSource() }
             Box(

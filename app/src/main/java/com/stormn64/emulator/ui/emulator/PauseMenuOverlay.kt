@@ -83,6 +83,8 @@ import com.stormn64.emulator.ui.settings.VideoInterlockCompactLine
 import com.stormn64.emulator.ui.settings.computeVideoInterlockState
 import com.stormn64.emulator.ui.settings.readDisplayRefreshHz
 import com.stormn64.emulator.ui.theme.Manrope
+import com.stormn64.emulator.ui.emulator.overlay.formatFastForwardLabel
+import com.stormn64.emulator.ui.emulator.overlay.formatRewindSpeedLabel
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
 import com.stormn64.emulator.ui.theme.WatermelonMono
 import com.stormn64.emulator.ui.theme.watermelon
@@ -351,6 +353,41 @@ fun PauseMenuOverlay(
                     onOpenMultiplayer = { subDialog = PauseSubDialog.NETPLAY },
                     modifier = Modifier.padding(horizontal = horizontalEdge, vertical = 2.dp),
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalEdge, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val ffPresets = listOf(1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f)
+                    val rwPresets = listOf(0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f)
+                    val ffSrc = remember { MutableInteractionSource() }; val rwSrc = remember { MutableInteractionSource() }
+                    Row(
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(10.dp)).stormTvFocusRing(ffSrc, shape = RoundedCornerShape(10.dp))
+                            .clickable(interactionSource = ffSrc, indication = LocalIndication.current) {
+                                val idx = ffPresets.indexOfFirst { kotlin.math.abs(it - cfg.fastForwardMultiplier) < 0.08f }
+                                N64Prefs.updateCoreConfig { it.copy(fastForwardMultiplier = ffPresets[(idx + 1) % ffPresets.size]) }
+                                onConfigApplied()
+                            }.padding(horizontal = 10.dp, vertical = 7.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(R.string.ff_speed_menu_title), color = colors.text2, fontFamily = SpaceGrotesk, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(formatFastForwardLabel(cfg.fastForwardMultiplier, stringResource(R.string.ff_speed_unlimited)), color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Row(
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(10.dp)).stormTvFocusRing(rwSrc, shape = RoundedCornerShape(10.dp))
+                            .clickable(interactionSource = rwSrc, indication = LocalIndication.current) {
+                                val idx = rwPresets.indexOfFirst { kotlin.math.abs(it - cfg.rewindSpeedMultiplier) < 0.08f }
+                                N64Prefs.updateCoreConfig { it.copy(rewindSpeedMultiplier = rwPresets[(idx + 1) % rwPresets.size]) }
+                                onConfigApplied()
+                            }.padding(horizontal = 10.dp, vertical = 7.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(R.string.rewind_speed_menu_title), color = colors.text2, fontFamily = SpaceGrotesk, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(formatRewindSpeedLabel(cfg.rewindSpeedMultiplier), color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
 
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(gridColumns),

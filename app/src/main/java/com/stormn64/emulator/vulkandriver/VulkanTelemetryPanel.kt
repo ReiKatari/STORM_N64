@@ -56,9 +56,9 @@ internal fun GpuTelemetryHeader(
     val tel = profile.telemetry
     val isCustomActive = activeDriverPath.isNotBlank()
     val activeCustom = activeDriverPath.takeIf { it.isNotBlank() }?.let { path ->
-        installedDrivers.firstOrNull { it.soPath == path }
+        VulkanDriverMetaHelper.findInstalledDriverByPath(path, installedDrivers)
     }
-    val activeLabel = activeCustom?.displayName
+    val activeLabel = activeCustom?.formattedDetailedLabel()
         ?: activeDriverPath.takeIf { it.isNotBlank() }?.let { File(it).name }
         ?: stringResource(R.string.vk_mgr_system_title)
 

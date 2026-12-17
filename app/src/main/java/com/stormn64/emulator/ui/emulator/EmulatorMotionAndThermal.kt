@@ -7,6 +7,8 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.view.Surface
 import androidx.annotation.RequiresApi
@@ -26,6 +28,7 @@ internal class EmulatorMotionAndThermal(
 ) {
     private val sensorManager = activity.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
     private val powerManager = activity.getSystemService(Context.POWER_SERVICE) as? PowerManager
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var thermalListenerObj: Any? = null
 
     @Volatile private var activeDepth3dMode = 0
@@ -135,7 +138,7 @@ internal class EmulatorMotionAndThermal(
         val l = (thermalListenerObj as? PowerManager.OnThermalStatusChangedListener)
             ?: PowerManager.OnThermalStatusChangedListener { s ->
                 val t = s >= PowerManager.THERMAL_STATUS_MODERATE
-                if (isThermalThrottled.getAndSet(t) != t) onThermalChanged()
+                if (isThermalThrottled.getAndSet(t) != t) mainHandler.post { onThermalChanged() }
             }.also { thermalListenerObj = it }
         runCatching { pm.addThermalStatusListener(l) }
     }

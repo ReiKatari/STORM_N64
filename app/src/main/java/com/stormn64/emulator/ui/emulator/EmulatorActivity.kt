@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.stormn64.emulator.netplay.StormNetplayUiSync
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -69,6 +70,7 @@ import com.stormn64.emulator.ui.theme.AppOrientationManager
 import com.stormn64.emulator.ui.theme.AppThemeManager
 import com.stormn64.emulator.ui.theme.StormWatermelonTheme
 import com.stormn64.emulator.ui.theme.Theme
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -85,7 +87,9 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val activityScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, _ -> }
+    )
 
     private lateinit var controller: EmulatorController
     private lateinit var surfaceHost: EmulatorSurfaceHost
@@ -462,6 +466,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
             val coverPath = remember(rom) {
                 BoxArtRepository.getCachedBoxArtPath(this@EmulatorActivity, rom, allowLibretro = true, allowRa = true)
             }
+            LaunchedEffect(StormNetplayUiSync.statusVersion.intValue) { netplayBridge.refreshLinkStatus(controller.nativeHandle) }
             PauseMenuOverlay(
                 rom = rom,
                 system = activeSystem,

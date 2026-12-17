@@ -233,4 +233,5 @@
     <string name="overlay_left_mode_arcade_floating">Invisible Floating Stick</string>
     <string name="overlay_arcade_stick_toggle">8-Way Lever / Floating Stick</string>
     <string name="gamepad_deadzone_title">Analog stick deadzone</string>
+    <string name="input_assigned_controller">Assigned controller</string>
 </resources>

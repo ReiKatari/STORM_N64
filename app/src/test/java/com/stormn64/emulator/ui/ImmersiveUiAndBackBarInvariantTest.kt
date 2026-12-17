@@ -76,8 +76,8 @@ class ImmersiveUiAndBackBarInvariantTest {
             val content = file.readText(Charsets.UTF_8)
             if (rawDialogCall.containsMatchIn(content)) {
                 assertTrue(
-                    "Raw Dialog in ${file.name} must invoke StormDialogImmersiveEffect()",
-                    content.contains("StormDialogImmersiveEffect()"),
+                    "Raw Dialog in ${file.name} must invoke StormDialogImmersiveEffect(",
+                    content.contains("StormDialogImmersiveEffect("),
                 )
             }
             if (dropdownMenuCall.containsMatchIn(content)) {

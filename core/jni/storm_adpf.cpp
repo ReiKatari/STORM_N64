@@ -1,6 +1,7 @@
 #ifdef ANDROID
 
 #include "storm_adpf.hpp"
+#include <algorithm>
 #include <dlfcn.h>
 #include <unistd.h>
 #include <sys/syscall.h>
@@ -42,7 +43,14 @@ void AdpfHintSession::begin_session(pid_t tid, int64_t target_duration_ns) {
 
 void AdpfHintSession::report_actual_duration(int64_t actual_duration_ns) {
     if (!session_ || actual_duration_ns <= 0) return;
-    fn_report_actual_(session_, actual_duration_ns);
+    static thread_local uint32_t tl_report_div = 0;
+    if ((++tl_report_div & 7u) != 0u) return;
+    const int64_t clamped = std::clamp<int64_t>(
+        actual_duration_ns,
+        static_cast<int64_t>(100000),
+        static_cast<int64_t>(100000000)
+    );
+    fn_report_actual_(session_, clamped);
 }
 
 void AdpfHintSession::update_target_duration(int64_t target_duration_ns) {

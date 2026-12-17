@@ -75,6 +75,7 @@ public sealed unsafe class N64EmulatorSession : IDisposable
     private HashSet<string> _suppressedXInputTokens = new(StringComparer.OrdinalIgnoreCase);
     private float _fastForwardMult = 1.0f;
     private float _rewindSpeedMult = 1.0f;
+    private volatile int _rewindInterval = 1;
     private float _rewindStepAccum;
     private bool _fastForwardActive;
     private volatile bool _muteAudioOnFastForward;
@@ -240,6 +241,7 @@ public sealed unsafe class N64EmulatorSession : IDisposable
             ? Math.Clamp(settings.FastForwardMultiplier, 1f, 8f)
             : Math.Clamp(settings.FastForwardMultiplier, 1f, 8f);
         _rewindSpeedMult = Math.Clamp(settings.RewindSpeedMultiplier, 0.5f, 4.0f);
+        _rewindInterval = Math.Clamp(settings.RewindInterval <= 0 ? 1 : settings.RewindInterval, 1, 8);
         _swapPlayers12 = settings.SwapPlayers12;
         _fastForwardMode = string.IsNullOrWhiteSpace(settings.FastForwardMode) ? "toggle" : settings.FastForwardMode;
         lock (_hotkeySyncLock)
@@ -1038,7 +1040,7 @@ public sealed unsafe class N64EmulatorSession : IDisposable
                         _audioOut.ResetQueue();
                     }
                     float rwSpeed = Math.Clamp(_rewindSpeedMult, 0.5f, 4.0f);
-                    _rewindStepAccum += rwSpeed;
+                    _rewindStepAccum += rwSpeed / Math.Max(1, _rewindInterval);
                     int rwSteps = (int)MathF.Floor(_rewindStepAccum);
                     _rewindStepAccum -= rwSteps;
                     bool rwStepped = false;

@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.hypot
 
 internal const val SPEED_HOTKEY_HOLD_MS = 260L
-internal const val SPEED_HOTKEY_DOUBLE_TAP_MS = 280L
+internal const val SPEED_HOTKEY_DOUBLE_TAP_MS = 450L
 
 internal sealed interface SpeedHotkeyGestureAction {
     data object None : SpeedHotkeyGestureAction

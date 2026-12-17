@@ -233,4 +233,5 @@
     <string name="overlay_left_mode_arcade_floating">Unsichtbarer schwebender Stick</string>
     <string name="overlay_arcade_stick_toggle">Arcade-Hebel / Schwebender Stick</string>
     <string name="gamepad_deadzone_title">Stick-Totzone</string>
+    <string name="input_assigned_controller">Zugewiesener Controller</string>
 </resources>

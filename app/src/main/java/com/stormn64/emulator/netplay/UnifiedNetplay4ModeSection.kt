@@ -184,6 +184,7 @@ fun UnifiedNetplay4ModeSection(
                                 }
                                 localRelayConnected = false
                                 netStatus = NativeCore.NetplayStatusInfo()
+                                StormNetplayUiSync.bump()
                                 feedback = resources.getString(R.string.np4_status_idle)
                             }
                         }
@@ -270,25 +271,40 @@ fun UnifiedNetplay4ModeSection(
 
             when (selectedMode) {
                 UnifiedMultiplayerMode.LOCAL -> {
+                    val isLocalActive = isSessionActive && (localRelayConnected || netStatus.mode == 0)
                     Np4ActionButton(
-                        label = stringResource(R.string.np4_btn_start_local),
-                        primary = true,
-                        accent = accent,
-                        onAccent = onAccent,
+                        label = stringResource(if (isLocalActive) R.string.np4_btn_disconnect else R.string.np4_btn_start_local),
+                        primary = !isLocalActive,
+                        accent = if (isLocalActive) colors.red else accent,
+                        onAccent = if (isLocalActive) Color.White else onAccent,
                     ) {
                         scope.launch {
-                            relayClient.stopRelayLoop()
-                            if (nativeHandle != 0L) {
-                                withContext(Dispatchers.IO) {
-                                    NativeCore.nativeNetplayStartLocal(nativeHandle, titleForNetplay)
+                            if (isLocalActive) {
+                                relayClient.stopRelayLoop()
+                                if (nativeHandle != 0L) {
+                                    withContext(Dispatchers.IO) {
+                                        NativeCore.nativeNetplayStop(nativeHandle)
+                                    }
                                 }
-                                netStatus = withContext(Dispatchers.IO) {
-                                    NativeCore.parseNetplayStatus(NativeCore.nativeNetplayGetStatus(nativeHandle))
+                                localRelayConnected = false
+                                netStatus = NativeCore.NetplayStatusInfo()
+                                StormNetplayUiSync.bump()
+                                feedback = resources.getString(R.string.np4_status_idle)
+                            } else {
+                                relayClient.stopRelayLoop()
+                                if (nativeHandle != 0L) {
+                                    withContext(Dispatchers.IO) {
+                                        NativeCore.nativeNetplayStartLocal(nativeHandle, titleForNetplay)
+                                    }
+                                    netStatus = withContext(Dispatchers.IO) {
+                                        NativeCore.parseNetplayStatus(NativeCore.nativeNetplayGetStatus(nativeHandle))
+                                    }
                                 }
+                                localRelayConnected = true
+                                StormNetplayUiSync.bump()
+                                onModeActivated?.invoke(UnifiedMultiplayerMode.LOCAL)
+                                feedback = resources.getString(R.string.np4_local_started)
                             }
-                            localRelayConnected = true
-                            onModeActivated?.invoke(UnifiedMultiplayerMode.LOCAL)
-                            feedback = resources.getString(R.string.np4_local_started)
                         }
                     }
                 }
@@ -587,4 +603,9 @@ private fun Np4ActionButton(
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+object StormNetplayUiSync {
+    val statusVersion = androidx.compose.runtime.mutableIntStateOf(0)
+    fun bump() { statusVersion.intValue = statusVersion.intValue + 1 }
 }

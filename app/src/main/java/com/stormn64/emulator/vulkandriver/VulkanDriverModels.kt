@@ -130,7 +130,16 @@ data class InstalledVulkanDriver(
     val sourceRepo: String? = null,
     val assetFileName: String? = null,
     val installedAtEpochMs: Long = 0L,
-)
+) {
+    fun formattedDetailedLabel(): String {
+        val base = displayName.trim().ifBlank { soFileName }
+        val cleanVer = driverVersion?.trim()?.removePrefix("v")?.removePrefix("V")
+            ?.takeIf { it.isNotBlank() && !it.equals("unknown", ignoreCase = true) }
+        val withVer = if (cleanVer != null && !base.contains(cleanVer, ignoreCase = true)) "$base ($cleanVer)" else base
+        val cleanAuthor = author?.trim()?.takeIf { it.isNotBlank() }
+        return if (cleanAuthor != null && !withVer.contains(cleanAuthor, ignoreCase = true)) "$withVer - $cleanAuthor" else withVer
+    }
+}
 
 data class GraphicsTelemetry(
     val vulkanSupported: Boolean,

@@ -62,6 +62,8 @@ import com.stormn64.emulator.ui.theme.DarkWatermelonColors
 import com.stormn64.emulator.ui.theme.Manrope
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
 import com.stormn64.emulator.ui.theme.WatermelonColors
+import androidx.compose.foundation.LocalIndication
+import com.stormn64.emulator.ui.common.stormTvFocusRing
 import com.stormn64.emulator.ui.theme.WatermelonMono
 import com.stormn64.emulator.ui.theme.watermelon
 
@@ -121,7 +123,7 @@ internal fun <T> ConsoleChipRow(
                 modifier = Modifier
                     .clip(RoundedCornerShape(13.dp))
                     .background(if (isSelected) colors.red else colors.surface2)
-                    .clickable { onSelected(option) }
+                    .let { m -> val s = remember(option) { MutableInteractionSource() }; m.stormTvFocusRing(s, RoundedCornerShape(7.dp)).clickable(interactionSource = s, indication = LocalIndication.current) { onSelected(option) } }
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             )
         }

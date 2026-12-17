@@ -11,6 +11,8 @@ import com.stormn64.emulator.model.N64CoreConfig
 import com.stormn64.emulator.model.RomEntry
 import ru.stormgames.n64.NativeCore
 import java.io.File
+import android.os.Handler
+import android.os.Looper
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.LockSupport
 import java.util.concurrent.locks.ReentrantLock
@@ -64,11 +66,16 @@ internal object EmulatorCoreConfigSync {
         }
     }
 
+    private val mainHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
+
+    fun postMain(block: () -> Unit) { mainHandler.post(block) }
+
     fun resolveRewindStepsForTick(
         accumulator: Float,
         speedMultiplier: Float,
+        rewindInterval: Int = 1,
     ): Pair<Int, Float> {
-        val clamped = if (speedMultiplier.isNaN() || speedMultiplier <= 0f) 1.0f else speedMultiplier.coerceIn(0.5f, 4.0f)
+        val clamped = (if (speedMultiplier.isNaN() || speedMultiplier <= 0f) 1.0f else speedMultiplier.coerceIn(0.5f, 4.0f)) / rewindInterval.coerceIn(1, 8).toFloat()
         val total = accumulator.coerceAtLeast(0f) + clamped
         val steps = total.toInt().coerceIn(0, 4)
         val remainder = (total - steps).coerceAtLeast(0f)
@@ -91,7 +98,8 @@ internal object EmulatorCoreConfigSync {
             }
         }
         if (anyStepped) {
-            saveManager.rewindFramesState.intValue = NativeCore.nativeRewindAvailableFrames(nativeHandle)
+            val avail = NativeCore.nativeRewindAvailableFrames(nativeHandle)
+            mainHandler.post { saveManager.rewindFramesState.intValue = avail }
         }
         return anyStepped
     }
@@ -106,12 +114,12 @@ internal object EmulatorCoreConfigSync {
         if (nativeHandle == 0L) return false
         return coreLock.withLock {
             val availBefore = NativeCore.nativeRewindAvailableFrames(nativeHandle)
-            saveManager.rewindFramesState.intValue = availBefore
+            mainHandler.post { saveManager.rewindFramesState.intValue = availBefore }
             if (availBefore <= 0) return@withLock false
             if (steps <= 0) return@withLock true
             val didRewind = stepRewindAndSyncDims(nativeHandle, saveManager, steps)
             if (didRewind) surfaceHost.requestVideoRender()
-            didRewind && saveManager.rewindFramesState.intValue > 0
+            didRewind && NativeCore.nativeRewindAvailableFrames(nativeHandle) > 0
         }
     }
 

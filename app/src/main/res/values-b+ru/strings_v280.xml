@@ -233,4 +233,5 @@
     <string name="overlay_left_mode_arcade_floating">Невидимый плавающий стик</string>
     <string name="overlay_arcade_stick_toggle">Аркадный рычаг / Плавающий стик</string>
     <string name="gamepad_deadzone_title">Мертвая зона стика</string>
+    <string name="input_assigned_controller">Назначенный контроллер</string>
 </resources>

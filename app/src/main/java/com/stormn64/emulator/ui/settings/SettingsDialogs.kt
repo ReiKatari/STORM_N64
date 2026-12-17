@@ -112,11 +112,10 @@ internal fun SettingsChoiceDialogHost(
         SettingsChoiceKind.STORM_COMPILER_MODE -> {
             val modes = listOf(
                 Triple(NativeCore.COMPILER_AUTO, R.string.storm_compiler_mode_auto, R.string.storm_compiler_mode_auto_desc),
-                Triple(NativeCore.COMPILER_LOW_LATENCY, R.string.storm_compiler_mode_low_latency, R.string.storm_compiler_mode_low_latency_desc),
-                Triple(NativeCore.COMPILER_BALANCED, R.string.storm_compiler_mode_balanced, R.string.storm_compiler_mode_balanced_desc),
-                Triple(NativeCore.COMPILER_PERFORMANCE, R.string.storm_compiler_mode_performance, R.string.storm_compiler_mode_performance_desc),
-                Triple(NativeCore.COMPILER_MAXIMUM, R.string.storm_compiler_mode_maximum, R.string.storm_compiler_mode_maximum_desc),
-                Triple(NativeCore.COMPILER_ACCURACY, R.string.storm_compiler_mode_accuracy, R.string.storm_compiler_mode_accuracy_desc),
+            Triple(NativeCore.COMPILER_ACCURACY, R.string.storm_compiler_mode_compatibility, R.string.storm_compiler_mode_compatibility_desc),
+            Triple(NativeCore.COMPILER_BALANCED, R.string.storm_compiler_mode_balanced, R.string.storm_compiler_mode_balanced_desc),
+            Triple(NativeCore.COMPILER_PERFORMANCE, R.string.storm_compiler_mode_performance, R.string.storm_compiler_mode_performance_desc),
+            Triple(NativeCore.COMPILER_MAXIMUM, R.string.storm_compiler_mode_maximum, R.string.storm_compiler_mode_maximum_desc),
             )
             val selIdx = modes.indexOfFirst { it.first == cfg.stormCompilerMode }.let { if (it >= 0) it else 0 }
             val opts = modes.map { (_, r, d) -> StormChoiceOption(stringResource(r), stringResource(d)) }

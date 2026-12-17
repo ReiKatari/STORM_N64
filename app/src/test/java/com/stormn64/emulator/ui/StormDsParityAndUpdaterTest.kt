@@ -390,7 +390,7 @@ class StormDsParityAndUpdaterTest {
         assertTrue(settingsAllSrc.contains("\"OpenGL\"") && settingsAllSrc.contains("\"Vulkan\""))
         assertTrue(settingsAllSrc.contains("R.string.opt_lite_desc"))
         assertTrue(settingsAllSrc.contains("R.string.storm_compiler_mode_maximum_desc"))
-        assertTrue(settingsAllSrc.contains("R.string.storm_compiler_mode_accuracy_desc"))
+        assertTrue(settingsAllSrc.contains("R.string.storm_compiler_mode_compatibility_desc"))
         assertTrue(settingsAllSrc.contains("R.string.storm_compiler_mode_auto_desc"))
 
         val pauseSrc = File(repoRoot, "app/src/main/java/com/stormn64/emulator/ui/emulator/PauseMenuOverlay.kt")
@@ -669,8 +669,8 @@ class StormDsParityAndUpdaterTest {
         val repoRoot = resolveRepoRoot()
 
         val gradle = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradle.contains("versionCode = 135"))
-        assertTrue(gradle.contains("versionName = \"1.3.5\""))
+        assertTrue(gradle.contains("versionCode = 137"))
+        assertTrue(gradle.contains("versionName = \"1.3.7\""))
 
         val coreHeader = File(repoRoot, "core/include/storm_n64_core.h").readText(Charsets.UTF_8)
         assertTrue(Regex("""#define\s+STORM_N64_VERSION_STRING\s+"\d+\.\d+\.\d+"""").containsMatchIn(coreHeader))
@@ -862,7 +862,7 @@ class StormDsParityAndUpdaterTest {
     fun storm_n64_single_core_and_vulkan_portability_contracts_hold() {
         val repoRoot = resolveRepoRoot()
         val gradleText = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradleText.contains("versionName = \"1.3.5\""))
+        assertTrue(gradleText.contains("versionName = \"1.3.7\""))
         assertTrue(gradleText.contains("targets(\"storm_n64_core\")"))
 
         val headerText = File(repoRoot, "core/include/storm_n64_core.h").readText(Charsets.UTF_8)

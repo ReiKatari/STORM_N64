@@ -144,7 +144,7 @@ class Rules25To27EngineeringTest {
     @Test
     fun rule27_unifiedSpeedHotkeyGestureMachineSupportsTapHoldAndDoubleTap() {
         assertEquals(260L, SPEED_HOTKEY_HOLD_MS)
-        assertEquals(280L, SPEED_HOTKEY_DOUBLE_TAP_MS)
+        assertEquals(450L, SPEED_HOTKEY_DOUBLE_TAP_MS)
 
         val machine = SpeedHotkeyGestureMachine()
         var active = false
@@ -156,18 +156,18 @@ class Rules25To27EngineeringTest {
         assertEquals(SpeedHotkeyGestureAction.SetActive(active = true, fromHold = false), tap1Up)
         active = true
 
-        // 2. Second short tap after > 280ms toggles OFF
-        assertEquals(SpeedHotkeyGestureAction.None, machine.onDown(1500L, active))
-        val tap2Up = machine.onUp(1600L)
+        // 2. Second short tap after > 450ms toggles OFF
+        assertEquals(SpeedHotkeyGestureAction.None, machine.onDown(1700L, active))
+        val tap2Up = machine.onUp(1800L)
         assertEquals(SpeedHotkeyGestureAction.SetActive(active = false, fromHold = false), tap2Up)
         active = false
 
         // 3. Hold (>= 260ms) activates momentarily on hold, turns OFF on release, does NOT open radial
-        assertEquals(SpeedHotkeyGestureAction.None, machine.onDown(2000L, active))
+        assertEquals(SpeedHotkeyGestureAction.None, machine.onDown(2400L, active))
         val holdStart = machine.onHoldThresholdReached()
         assertEquals(SpeedHotkeyGestureAction.SetActive(active = true, fromHold = true), holdStart)
         assertTrue(machine.isHoldActive)
-        val holdEnd = machine.onUp(2450L)
+        val holdEnd = machine.onUp(2850L)
         assertEquals(SpeedHotkeyGestureAction.SetActive(active = false, fromHold = true), holdEnd)
         assertFalse(machine.isHoldActive)
         assertFalse(radialOpened)
@@ -179,7 +179,7 @@ class Rules25To27EngineeringTest {
         assertEquals(SpeedHotkeyGestureAction.SetActive(active = false, fromHold = false), firstTapUp)
         active = false
 
-        val secondDown = machine.onDown(3280L, active) // 190ms <= 280ms
+        val secondDown = machine.onDown(3450L, active) // 190ms <= 280ms
         assertEquals(SpeedHotkeyGestureAction.DoubleTapOpenRadial(restoreActive = true), secondDown)
         radialOpened = true
         assertEquals(SpeedHotkeyGestureAction.None, machine.onUp(3350L))

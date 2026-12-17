@@ -233,4 +233,5 @@
     <string name="overlay_left_mode_arcade_floating">투명 플로팅 스틱</string>
     <string name="overlay_arcade_stick_toggle">아케이드 레버 / 플로팅 스틱</string>
     <string name="gamepad_deadzone_title">아날로그 스틱 데드존</string>
+    <string name="input_assigned_controller">할당된 컨트롤러</string>
 </resources>

@@ -233,4 +233,5 @@
     <string name="overlay_left_mode_arcade_floating">隐藏式浮动摇杆</string>
     <string name="overlay_arcade_stick_toggle">街机摇杆 / 浮动摇杆</string>
     <string name="gamepad_deadzone_title">摇杆死区</string>
+    <string name="input_assigned_controller">已分配手柄</string>
 </resources>

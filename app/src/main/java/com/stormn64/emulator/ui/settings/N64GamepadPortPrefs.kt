@@ -99,6 +99,7 @@ internal object N64GamepadPortPrefs {
     fun listConnectedGamepads(context: Context): List<ConnectedGamepadInfo> {
         val im = context.getSystemService(InputManager::class.java) ?: return emptyList()
         val raw = ArrayList<Triple<Int, String, Int>>()
+        val descById = HashMap<Int, String>()
         for (id in im.inputDeviceIds) {
             val dev = im.getInputDevice(id) ?: continue
             if (dev.isVirtual) continue
@@ -116,9 +117,11 @@ internal object N64GamepadPortPrefs {
             if ((isGamepad || hasButton) && !isAlphaOnlyKeyboard) {
                 val devName = dev.name?.takeIf { it.isNotBlank() } ?: "Controller #${raw.size + 1}"
                 raw.add(Triple(dev.id, devName, dev.controllerNumber))
+                descById[dev.id] = dev.descriptor.orEmpty()
             }
         }
-        return assignDeviceSlots(raw, isPlayers12Swapped(context))
+        val base = assignDeviceSlots(raw, isPlayers12Swapped(context))
+        return applyPinnedDescriptors(context, base, descById)
     }
 
     fun getPlayerKeyCodeForAction(context: Context, playerIndex: Int, action: PhysicalAction): Int {
@@ -160,6 +163,92 @@ internal object N64GamepadPortPrefs {
         val edit = portPrefs(context).edit()
         PhysicalAction.entries.forEach { edit.putInt("key_map_p${slot + 1}_${it.name}", 0) }
         edit.apply()
+        N64Prefs.keyMapRevisionState.intValue++
+    }
+
+    private fun applyPinnedDescriptors(
+        context: Context,
+        base: List<ConnectedGamepadInfo>,
+        descById: Map<Int, String>,
+    ): List<ConnectedGamepadInfo> {
+        val pinnedByDesc = HashMap<String, Int>()
+        for (slot in 0 until MAX_PLAYERS) {
+            val desc = getPlayerDeviceDescriptor(context, slot)
+            if (desc.isNotBlank() && !pinnedByDesc.containsKey(desc)) pinnedByDesc[desc] = slot
+        }
+        if (pinnedByDesc.isEmpty()) return base
+        val used = BooleanArray(MAX_PLAYERS)
+        val slots = IntArray(base.size) { -1 }
+        base.forEachIndexed { i, info ->
+            val pinned = pinnedByDesc[descById[info.deviceId]]
+            if (pinned != null && pinned in 0 until MAX_PLAYERS && !used[pinned]) {
+                used[pinned] = true; slots[i] = pinned
+            }
+        }
+        base.forEachIndexed { i, info ->
+            if (slots[i] < 0) {
+                val pref = info.assignedSlot.coerceIn(0, MAX_PLAYERS - 1)
+                val chosen = if (!used[pref]) pref else used.indexOfFirst { !it }.coerceAtLeast(0)
+                used[chosen] = true; slots[i] = chosen
+            }
+        }
+        return base.mapIndexed { i, info -> info.copy(assignedSlot = slots[i]) }
+    }
+
+    fun getPlayerDeviceDescriptor(context: Context, playerIndex: Int): String {
+        val slot = playerIndex.coerceIn(0, MAX_PLAYERS - 1)
+        return portPrefs(context).getString("device_desc_p${slot + 1}", "") ?: ""
+    }
+
+    fun setPlayerDeviceDescriptor(context: Context, playerIndex: Int, descriptor: String) {
+        val slot = playerIndex.coerceIn(0, MAX_PLAYERS - 1)
+        val clean = descriptor.trim()
+        val edit = portPrefs(context).edit()
+        if (clean.isNotEmpty()) {
+            for (other in 0 until MAX_PLAYERS) {
+                if (other != slot && getPlayerDeviceDescriptor(context, other) == clean) edit.putString("device_desc_p${other + 1}", "")
+            }
+        }
+        edit.putString("device_desc_p${slot + 1}", clean).apply()
+        N64Prefs.keyMapRevisionState.intValue++
+    }
+
+    fun getPlayerDeadzonePercent(context: Context, playerIndex: Int): Int {
+        val slot = playerIndex.coerceIn(0, MAX_PLAYERS - 1)
+        if (slot == 0) return N64Prefs.coreConfigState.value.analogDeadzonePercent.coerceIn(0, 35)
+        return portPrefs(context).getInt("deadzone_pct_p${slot + 1}", 15).coerceIn(0, 35)
+    }
+
+    fun setPlayerDeadzonePercent(context: Context, playerIndex: Int, pct: Int) {
+        val slot = playerIndex.coerceIn(0, MAX_PLAYERS - 1)
+        val clamped = pct.coerceIn(0, 35)
+        if (slot == 0) N64Prefs.updateCoreConfig { it.copy(analogDeadzonePercent = clamped) }
+        else portPrefs(context).edit().putInt("deadzone_pct_p${slot + 1}", clamped).apply()
+        N64Prefs.keyMapRevisionState.intValue++
+    }
+
+    fun getPlayerTurboRateHz(context: Context, playerIndex: Int): Int {
+        val slot = playerIndex.coerceIn(0, MAX_PLAYERS - 1)
+        if (slot == 0) return N64Prefs.coreConfigState.value.turboRateHz.coerceIn(5, 30)
+        return portPrefs(context).getInt("turbo_hz_p${slot + 1}", 15).coerceIn(5, 30)
+    }
+
+    fun setPlayerTurboRateHz(context: Context, playerIndex: Int, hz: Int) {
+        val slot = playerIndex.coerceIn(0, MAX_PLAYERS - 1)
+        val clamped = hz.coerceIn(5, 30)
+        if (slot == 0) N64Prefs.updateCoreConfig { it.copy(turboRateHz = clamped) }
+        else portPrefs(context).edit().putInt("turbo_hz_p${slot + 1}", clamped).apply()
+        N64Prefs.keyMapRevisionState.intValue++
+    }
+
+    fun isPlayerVibrationEnabled(context: Context, playerIndex: Int): Boolean {
+        val slot = playerIndex.coerceIn(0, MAX_PLAYERS - 1)
+        return portPrefs(context).getBoolean("vibration_p${slot + 1}", true)
+    }
+
+    fun setPlayerVibrationEnabled(context: Context, playerIndex: Int, enabled: Boolean) {
+        val slot = playerIndex.coerceIn(0, MAX_PLAYERS - 1)
+        portPrefs(context).edit().putBoolean("vibration_p${slot + 1}", enabled).apply()
         N64Prefs.keyMapRevisionState.intValue++
     }
 

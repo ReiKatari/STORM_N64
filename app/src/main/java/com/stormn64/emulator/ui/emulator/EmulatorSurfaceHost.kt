@@ -230,8 +230,7 @@ internal class EmulatorSurfaceHost(
                 val gl = ensureGlView()
                 useVulkanState.value = false
                 activeBackendLabelState.value = "GLES"
-                gl.onResume()
-                gl.requestRender()
+                gl.post { runCatching { gl.onResume() }; runCatching { gl.requestRender() } }
                 controller.showToast(activity.getString(R.string.toast_vulkan_fallback))
                 refreshTelemetryAsync(false)
             }
@@ -265,7 +264,7 @@ internal class EmulatorSurfaceHost(
             }
         }
         if (rendered) vkRenderFailures.set(0)
-        else if (vkRenderFailures.incrementAndGet() >= 20) fallbackToOpenGlFromVulkan()
+        else if (vkRenderFailures.incrementAndGet() >= 45) fallbackToOpenGlFromVulkan()
     }
 
     fun requestVideoRender() {

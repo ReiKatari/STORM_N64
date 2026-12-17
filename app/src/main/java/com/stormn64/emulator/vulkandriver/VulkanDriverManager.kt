@@ -234,6 +234,7 @@ object VulkanDriverManager {
         fallbackDisplayName: String,
         sourceRepo: String?,
         assetFileName: String?,
+        fallbackVersion: String? = null,
         onProgress: (bytesRead: Long, totalBytes: Long, percent: Int) -> Unit,
     ): Result<InstalledVulkanDriver> = withContext(Dispatchers.IO) {
         val profile = VulkanDriverRepository.detectGpuProfile(context)
@@ -298,6 +299,7 @@ object VulkanDriverManager {
                     fallbackDisplayName = fallbackDisplayName,
                     sourceRepo = sourceRepo,
                     assetFileName = assetFileName ?: url.substringAfterLast('/'),
+                    fallbackVersion = fallbackVersion,
                     profile = profile,
                 )
                 return@withContext Result.success(installed)
@@ -324,6 +326,7 @@ object VulkanDriverManager {
         fallbackDisplayName: String,
         sourceRepo: String?,
         assetFileName: String?,
+        fallbackVersion: String? = null,
         profile: GpuDeviceProfile,
     ): InstalledVulkanDriver {
         validateArchiveFile(zipFile)
@@ -410,7 +413,9 @@ object VulkanDriverManager {
                 displayName = importedDisplayName,
                 author = metadata.author,
                 vendor = metadata.vendor,
-                driverVersion = metadata.driverVersion,
+                driverVersion = metadata.driverVersion?.takeIf { it.isNotBlank() && !it.equals("unknown", ignoreCase = true) }
+                    ?: metadata.packageVersion?.takeIf { it.isNotBlank() }
+                    ?: fallbackVersion?.trim()?.removePrefix("v")?.removePrefix("V")?.takeIf { it.isNotBlank() },
                 description = resolvedDesc,
                 minApi = metadata.minApi,
                 sourceRepo = sourceRepo,
@@ -541,31 +546,8 @@ object VulkanDriverManager {
     }
 
     private fun readDriverMetadata(root: File): DriverMetadata {
-        val direct = File(root, "meta.json")
-        val metaFile = if (direct.isFile) {
-            direct
-        } else {
-            root.walkTopDown().maxDepth(2)
-                .firstOrNull { it.isFile && it.name.equals("meta.json", ignoreCase = true) }
-                ?: return DriverMetadata()
-        }
-        if (metaFile.length() > MAX_META_SIZE_BYTES) return DriverMetadata()
-
-        return runCatching {
-            val json = JSONObject(metaFile.readText(Charsets.UTF_8))
-            DriverMetadata(
-                name = json.optString("name").takeIf { it.isNotBlank() },
-                description = json.optString("description").takeIf { it.isNotBlank() },
-                author = json.optString("author").takeIf { it.isNotBlank() },
-                packageVersion = json.optString("packageVersion").takeIf { it.isNotBlank() },
-                vendor = json.optString("vendor").takeIf { it.isNotBlank() },
-                driverVersion = json.optString("driverVersion").takeIf { it.isNotBlank() },
-                minApi = if (json.has("minApi") && !json.isNull("minApi")) {
-                    json.optInt("minApi", -1).takeIf { it > 0 }
-                } else null,
-                libraryName = json.optString("libraryName").takeIf { it.isNotBlank() },
-            )
-        }.getOrDefault(DriverMetadata())
+        val m = VulkanDriverMetaHelper.readMetadata(root)
+        return DriverMetadata(m.name, m.description, m.author, m.packageVersion, m.vendor, m.driverVersion, m.minApi, m.libraryName)
     }
 
     private fun copyCompanionConfigsIfNeeded(root: File, driverDir: File) {

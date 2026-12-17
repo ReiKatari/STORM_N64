@@ -74,7 +74,7 @@ internal fun SettingsOverlaySection(
     onOpenSkinDialog: (ConsoleSystem) -> Unit,
     onOpenBezelDialog: (ConsoleSystem) -> Unit,
     onOpenOverlayDialog: (ConsoleSystem) -> Unit,
-    onOpenGamepadPage: () -> Unit,
+    onOpenGamepadPage: (Int) -> Unit,
 ) {
     val context = LocalContext.current
     val ov = N64Prefs.overlayStateFor(controlsTabSystem).value
@@ -239,9 +239,14 @@ internal fun SettingsOverlaySection(
 
     StormDsPreferenceCategory(stringResource(R.string.ctrl_gamepad))
     StormDsPreferenceCard(
-        title = stringResource(R.string.ctrl_gamepad),
+        title = "${stringResource(R.string.ctrl_gamepad)} - ${stringResource(R.string.gamepad_p1_label)}",
         summary = stringResource(R.string.ctrl_gamepad_sub),
-        onClick = onOpenGamepadPage,
+        onClick = { onOpenGamepadPage(0) },
+    )
+    StormDsPreferenceCard(
+        title = "${stringResource(R.string.ctrl_gamepad)} - ${stringResource(R.string.gamepad_p2_label)}",
+        summary = stringResource(R.string.ctrl_gamepad_sub),
+        onClick = { onOpenGamepadPage(1) },
     )
 }
 

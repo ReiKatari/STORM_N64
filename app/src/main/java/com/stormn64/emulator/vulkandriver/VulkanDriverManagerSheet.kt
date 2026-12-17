@@ -75,6 +75,7 @@ internal data class PendingDriverInstall(
     val urls: List<String>,
     val sourceRepo: String,
     val assetFileName: String,
+    val releaseVersion: String? = null,
 )
 
 @Composable
@@ -177,6 +178,7 @@ fun VulkanDriverManagerSheet(
                 fallbackDisplayName = req.displayName,
                 sourceRepo = req.sourceRepo,
                 assetFileName = req.assetFileName,
+                fallbackVersion = req.releaseVersion,
             ) { bytes, total, pct ->
                 downloadState = DriverDownloadState.Downloading(
                     key = req.downloadKey,
@@ -208,6 +210,7 @@ fun VulkanDriverManagerSheet(
             urls = asset.allUrls(),
             sourceRepo = repo.id,
             assetFileName = asset.name,
+            releaseVersion = release.tagName.takeIf { it.isNotBlank() },
         )
         val warn8xx = gpuProfile.isAdrenoTurnipCapable &&
             VulkanDriverRepository.isDriverPotentiallyIncompatibleWithAdreno8xx(
@@ -239,6 +242,7 @@ fun VulkanDriverManagerSheet(
                 urls = urls,
                 sourceRepo = "storm_driver",
                 assetFileName = liveAsset?.name ?: "STORM_DRIVER_${latestVer}.zip",
+                releaseVersion = liveRelease?.tagName ?: latestVer,
             )
         )
     }

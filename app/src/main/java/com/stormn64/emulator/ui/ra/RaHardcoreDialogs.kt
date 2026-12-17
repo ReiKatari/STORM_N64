@@ -21,7 +21,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.pointer.pointerInput
+import com.stormn64.emulator.ui.common.StormRequestInitialFocus
+import com.stormn64.emulator.ui.common.stormGamepadTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.CircularProgressIndicator
@@ -92,6 +97,8 @@ fun RetroAchievementsLoginModal(
     var username by rememberSaveable { mutableStateOf(existingUsername.orEmpty()) }
     var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    val userFocus = remember { FocusRequester() }; val passFocus = remember { FocusRequester() }
+    StormRequestInitialFocus(userFocus)
     var busy by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
@@ -161,7 +168,7 @@ fun RetroAchievementsLoginModal(
                             ),
                             cursorBrush = SolidColor(colors.green),
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().stormGamepadTextField(userFocus, singleLine = true),
                         )
                     }
                 }
@@ -224,7 +231,7 @@ fun RetroAchievementsLoginModal(
                                 autoCorrectEnabled = false,
                                 keyboardType = KeyboardType.Password,
                             ),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().stormGamepadTextField(passFocus, singleLine = true),
                         )
                     }
                     Spacer(Modifier.width(8.dp))
@@ -403,11 +410,7 @@ fun GameAchievementsDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = if (colors.isDark) 0.82f else 0.65f))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDismiss,
-                ),
+                .pointerInput(Unit) { detectTapGestures { onDismiss() } },
             contentAlignment = Alignment.BottomCenter,
         ) {
             Column(
@@ -419,11 +422,7 @@ fun GameAchievementsDialog(
                     .stormTopSystemBarPadding()
                     .stormHorizontalSafePadding()
                     .padding(top = if (isLandscape) 4.dp else 8.dp, bottom = StormBackButtonBottomPadding)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {},
-                    ),
+                    .pointerInput(Unit) { detectTapGestures { } },
             ) {
                 Box(
                     modifier = Modifier

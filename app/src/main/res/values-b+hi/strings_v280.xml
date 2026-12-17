@@ -233,4 +233,5 @@
     <string name="overlay_left_mode_arcade_floating">अदृश्य फ़्लोटिंग स्टिक</string>
     <string name="overlay_arcade_stick_toggle">आर्केड लीवर / फ़्लोटिंग स्टिक</string>
     <string name="gamepad_deadzone_title">स्टिक डेडज़ोन</string>
+    <string name="input_assigned_controller">नियत नियंत्रक</string>
 </resources>
