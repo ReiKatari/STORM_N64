@@ -203,6 +203,15 @@ fun StormRequestInitialFocus(
     }
 }
 
+
+fun isSoftwareKeyboardVisible(view: android.view.View?): Boolean {
+    if (view == null) return false
+    return runCatching {
+        androidx.core.view.ViewCompat.getRootWindowInsets(view)
+            ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true
+    }.getOrDefault(false)
+}
+
 private class StormDialogWindowCallback(
     private val delegate: Window.Callback,
     private val dispatcher: StormTvInputDispatcher,
@@ -262,6 +271,7 @@ fun Modifier.stormGamepadTextField(
     val fm = LocalFocusManager.current
     this.focusRequester(focusRequester).stormTvFocusRing(interactionSource = src, shape = shape, focusScale = 1.01f)
         .onPreviewKeyEvent { ev ->
+            if (isSoftwareKeyboardVisible(view)) return@onPreviewKeyEvent false
             if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             when (ev.key) {
                 Key.ButtonA, Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {

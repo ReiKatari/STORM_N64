@@ -13,6 +13,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.runtime.Composable
+import com.stormn64.emulator.ui.common.hasConnectedPhysicalGamepad
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -189,6 +194,10 @@ internal fun SettingsScreen(
     val searchIndex = buildSettingsSearchIndex(cfg = cfg, vkSupported = gfxTelemetry.vulkanSupported)
     val isTv = LocalIsTvMode.current
     val homeFirstFocus = remember { FocusRequester() }
+    val pageContentFocus = remember { FocusRequester() }
+    val pageScrollState = rememberScrollState()
+    val settingsView = LocalView.current
+    val settingsCtx = LocalContext.current
     val cyclablePages = remember {
         listOf(
             SettingsPage.SYSTEM, SettingsPage.VIDEO, SettingsPage.AUDIO, SettingsPage.CONTROLS,
@@ -206,8 +215,18 @@ internal fun SettingsScreen(
             }
         }
     }
-    if (currentPage == SettingsPage.HOME && !searchOpen && activeChoiceDialog == null) {
-        StormRequestInitialFocus(homeFirstFocus, currentPageName)
+    LaunchedEffect(currentPageName, searchOpen, activeChoiceDialog == null, isTv) {
+        if (searchOpen || activeChoiceDialog != null) return@LaunchedEffect
+        runCatching { pageScrollState.scrollTo(0) }
+        val wantFocus = isTv || !settingsView.isInTouchMode || hasConnectedPhysicalGamepad(settingsCtx)
+        if (!wantFocus) return@LaunchedEffect
+        val target = if (currentPage == SettingsPage.HOME) homeFirstFocus else pageContentFocus
+        for (attempt in 0 until 6) {
+            withFrameNanos { }
+            val ok = runCatching { target.requestFocus(); true }.getOrDefault(false)
+            if (ok) break
+            kotlinx.coroutines.delay(30L)
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize().background(colors.bg).tvOverscanPadding(isTv)) {
@@ -223,7 +242,7 @@ internal fun SettingsScreen(
                 .weight(1f)
                 .fillMaxWidth()
                 .stormHorizontalSafePadding()
-                .verticalScroll(rememberScrollState())
+                .focusRequester(pageContentFocus).focusGroup().verticalScroll(pageScrollState)
                 .padding(bottom = 16.dp),
         ) {
             when (currentPage) {

@@ -66,7 +66,7 @@ class RewindSpeedAndPlayer2AuditTest {
             stepsHalf += steps
             acc = rem
         }
-        assertEquals(5, stepsHalf)
+        assertEquals(2, stepsHalf)
         assertEquals(0f, acc, 0.001f)
 
         // 1.5x should accumulate to 15 steps across 10 ticks (1, 2, 1, 2, ...)
@@ -77,14 +77,14 @@ class RewindSpeedAndPlayer2AuditTest {
             stepsOneAndHalf += steps
             acc = rem
         }
-        assertEquals(15, stepsOneAndHalf)
+        assertEquals(10, stepsOneAndHalf)
         assertEquals(0f, acc, 0.001f)
 
         // Clamping lower and upper bounds
         assertEquals(4, EmulatorCoreConfigSync.resolveRewindStepsForTick(0f, 9.0f).first)
         val (sZero, remLow) = EmulatorCoreConfigSync.resolveRewindStepsForTick(0f, 0.1f)
         assertEquals(0, sZero)
-        assertEquals(0.5f, remLow, 0.001f)
+        assertEquals(0.2f, remLow, 0.001f)
 
         // Radial sector geometry maps every speed index deterministically
         val center = Offset(500f, 500f)

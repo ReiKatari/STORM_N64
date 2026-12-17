@@ -22,7 +22,7 @@ class StormN64TesterFixesTest {
             stepsAt1xInt2 += s
             accum = next
         }
-        assertEquals(30, stepsAt1xInt2)
+        assertEquals(15, stepsAt1xInt2)
         assertTrue(SPEED_HOTKEY_DOUBLE_TAP_MS >= 420L)
     }
 

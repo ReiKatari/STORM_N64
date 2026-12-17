@@ -75,7 +75,8 @@ internal object EmulatorCoreConfigSync {
         speedMultiplier: Float,
         rewindInterval: Int = 1,
     ): Pair<Int, Float> {
-        val clamped = (if (speedMultiplier.isNaN() || speedMultiplier <= 0f) 1.0f else speedMultiplier.coerceIn(0.5f, 4.0f)) / rewindInterval.coerceIn(1, 8).toFloat()
+        val m = if (speedMultiplier.isNaN() || speedMultiplier <= 0f) 1.0f else speedMultiplier.coerceIn(0.5f, 4.0f)
+        val clamped = (when { m <= 0.55f -> 0.20f; m <= 1.05f -> 0.50f; m <= 1.55f -> 1.00f; m <= 2.05f -> 1.50f; m <= 3.05f -> 2.50f; else -> 4.00f }) / rewindInterval.coerceIn(1, 8).toFloat()
         val total = accumulator.coerceAtLeast(0f) + clamped
         val steps = total.toInt().coerceIn(0, 4)
         val remainder = (total - steps).coerceAtLeast(0f)
@@ -318,5 +319,22 @@ internal object EmulatorCoreConfigSync {
     fun applyCheatsLocked(h: Long, cheats: List<CheatItem>) {
         NativeCore.nativeCheatsClear(h)
         cheats.forEach { if (it.enabled) NativeCore.nativeCheatAdd(h, it.name, it.code, true) }
+    }
+}
+
+internal class FastForwardStepAccumulator {
+    private var accum = 0f
+
+    fun nextSteps(multiplier: Float, isUnlimited: Boolean): Int {
+        if (isUnlimited) return 8
+        val m = if (multiplier.isFinite()) multiplier.coerceIn(1.5f, 8.0f) else 2.0f
+        accum += m
+        val steps = accum.toInt().coerceIn(1, 8)
+        accum -= steps.toFloat()
+        return steps
+    }
+
+    fun reset() {
+        accum = 0f
     }
 }

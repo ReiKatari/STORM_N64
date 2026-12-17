@@ -55,6 +55,7 @@ internal class EmulatorController(
     val isDestroying = AtomicBoolean(false)
     val isRunning = AtomicBoolean(false)
     val isPaused = AtomicBoolean(false)
+    private val ffAccumulator = FastForwardStepAccumulator()
     val fastForward = AtomicBoolean(false)
     val fastForwardState = mutableStateOf(false)
     val slowMotion = AtomicBoolean(false)
@@ -296,7 +297,7 @@ internal class EmulatorController(
                 val ffPace = EmulatorCoreConfigSync.resolveFastForwardPace(ff, slow, cfg.fastForwardMultiplier)
                 val isUnlimitedFf = ffPace.isUnlimited
                 val effSpeedMult = ffPace.effectiveMult
-                val stepsPerTick = ffPace.stepsPerTick
+                val stepsPerTick = if (ff) ffAccumulator.nextSteps(effSpeedMult, isUnlimitedFf) else { ffAccumulator.reset(); 1 }
 
                 if (rewindHeld.get() && !raBridge.raHardcoreActive.get()) {
                     if (!wasRewinding) {
@@ -444,14 +445,14 @@ internal class EmulatorController(
         val baseStepNs = surfaceHost.targetFrameDurationNs
         if (ff) {
             NativeCore.nativeSetFrameGenAlpha(0.0f)
-            val ffStepNs = ((baseStepNs * stepsPerTick.toDouble()) / effSpeedMult.toDouble()).toLong().coerceAtLeast(1_000_000L)
+            val ffStepNs = baseStepNs
             val nowNs = System.nanoTime()
             val nextTickNs = (prevTickNs + ffStepNs).coerceIn(nowNs - ffStepNs * 2L, nowNs + ffStepNs * 2L)
             if (nextTickNs > nowNs) EmulatorCoreConfigSync.sleepUntilNs(nextTickNs, isRunning, isPaused)
             return nextTickNs
         }
         val stepNs = if (slow) baseStepNs * 2L else baseStepNs
-        if (!slow && !thermalThrottle && !frameGenActive && surfaceHost.displayRefreshHz in 58f..62f &&
+        if (!surfaceHost.useVulkanState.value && !slow && !thermalThrottle && !frameGenActive && surfaceHost.displayRefreshHz in 58f..62f &&
             stepNs in 16_000_000L..17_500_000L && isActivityResumed
         ) {
             awaitNextChoreographerVsync(frameVsyncSeq)
