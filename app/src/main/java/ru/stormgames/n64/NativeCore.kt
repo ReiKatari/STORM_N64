@@ -206,10 +206,21 @@ object NativeCore {
     @JvmStatic external fun nativeSetPlayerKeys(handle: Long, player: Int, mask: Int)
     @JvmStatic external fun nativeSetPlayerAnalog(handle: Long, player: Int, stickX: Int, stickY: Int)
     @JvmStatic external fun nativeSetPlayerPak(handle: Long, player: Int, pakMode: Int)
+    @JvmStatic external fun nativeSetTransferPakRom(handle: Long, player: Int, gbRomPath: String?, gbSavePath: String?)
+    @JvmStatic external fun nativeSetMouseState(
+        handle: Long,
+        player: Int,
+        deltaX: Int,
+        deltaY: Int,
+        leftBtn: Boolean,
+        rightBtn: Boolean,
+        enabled: Boolean,
+    )
     @JvmStatic external fun nativeGetRumbleStrength(handle: Long, player: Int): Float
     @JvmStatic external fun nativeDdFlipSide(handle: Long)
     @JvmStatic external fun nativeDdEjectInsert(handle: Long)
     @JvmStatic external fun nativeDdMountDisk(handle: Long, nddPath: String): Int
+    @JvmStatic external fun nativeDdGetStatus(handle: Long): IntArray?
     @JvmStatic external fun nativeInsertCoin(handle: Long, slot: Int)
 
     @JvmStatic external fun nativeRunFrame(handle: Long): Int
@@ -234,6 +245,8 @@ object NativeCore {
     @JvmStatic external fun nativeAudioStart(handle: Long): Boolean
     @JvmStatic external fun nativeAudioStop()
     @JvmStatic external fun nativeAudioPause(paused: Boolean)
+    @JvmStatic external fun nativeSetAudioLatencyMs(handle: Long, latencyMs: Int)
+    @JvmStatic external fun nativeSetAudioBufferLevel(handle: Long, fillRatio: Float)
     @JvmStatic external fun nativeSetRewindActive(handle: Long, active: Boolean)
     @JvmStatic external fun nativeFlushRewindAudio(handle: Long)
 
@@ -380,6 +393,27 @@ object NativeCore {
     @JvmStatic external fun nativeSetFrameGenAlpha(alpha: Float)
     @JvmStatic external fun nativeSetDepth3d(mode: Int, strength: Float)
     @JvmStatic external fun nativeSetDepth3dTilt(tiltX: Float, tiltY: Float)
+    @JvmStatic external fun nativeRenderPostProcessPreview(
+        srcPixels: IntArray,
+        srcW: Int,
+        srcH: Int,
+        displayMode: Int,
+        colorCorrectionMode: Int,
+        dstPixels: IntArray,
+        dstW: Int,
+        dstH: Int,
+    ): Int
+    @JvmStatic external fun nativeRenderSlangPresetPreview(
+        srcPixels: IntArray,
+        srcW: Int,
+        srcH: Int,
+        presetPath: String,
+        dstPixels: IntArray,
+        dstW: Int,
+        dstH: Int,
+        colorCorrectionMode: Int,
+    ): Boolean
+    @JvmStatic external fun nativeReleaseSlangPreviewer()
 
     const val NETPLAY_MODE_NONE = 0
     const val NETPLAY_MODE_LOCAL = 1
@@ -396,6 +430,8 @@ object NativeCore {
     @JvmStatic external fun nativeNetplayStartInternet(handle: Long, mode: Int, roomCode: String, playerSlot: Int, gameTitle: String): Int
     @JvmStatic external fun nativeNetplayDiscoverLan(timeoutMs: Int): Array<String>?
     @JvmStatic external fun nativeNetplayPushRelayPacket(handle: Long, frame: Int, channel: Int, playerSlot: Int, flags: Int, payload: ByteArray?): Int
+    @JvmStatic external fun nativeNetplaySetRelayInfo(handle: Long, playerCount: Int, pingMs: Int): Int
+    @JvmStatic external fun nativeNetplayPollOutboundPacket(handle: Long): ByteArray?
     @JvmStatic external fun nativeNetplayGetStatus(handle: Long): String?
     @JvmStatic external fun nativeNetplayStop(handle: Long)
 

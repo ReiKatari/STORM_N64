@@ -10,23 +10,32 @@
 namespace storm {
 
 enum FastMemSlot {
-    FASTMEM_SLOT_0 = 0, // GBA IWRAM / GB WRAM
-    FASTMEM_SLOT_1 = 1, // GBA EWRAM / GB CART_RAM
-    FASTMEM_SLOT_2 = 2, // GBA SRAM / GB VRAM
-    FASTMEM_SLOT_3 = 3, // GBA VRAM
-    FASTMEM_SLOT_4 = 4, // GBA OAM
-    FASTMEM_SLOT_5 = 5, // GBA ROM Bank 0
-    FASTMEM_SLOT_6 = 6, // GBA ROM Bank 1
-    FASTMEM_SLOT_7 = 7, // GBA Palette / Mirror
-    FASTMEM_SLOT_8 = 8, // GB/GBC ROM0
-    FASTMEM_SLOT_9 = 9, // GB/GBC ROMX
-    FASTMEM_SLOT_10 = 10, // GB/GBC WRAMX
-    FASTMEM_SLOT_11 = 11, // BIOS / BootROM
-    FASTMEM_SLOT_12 = 12, // Flash / EEPROM backing
-    FASTMEM_SLOT_13 = 13, // SGB Border / Tile cache
+    FASTMEM_SLOT_0 = 0,  // N64 RDRAM (4 MiB / 8 MiB Expansion Pak)
+    FASTMEM_SLOT_1 = 1,  // N64 Save RAM (EEPROM / SRAM / FlashRAM / MemPak)
+    FASTMEM_SLOT_2 = 2,  // 64DD Disk RAM / RTC buffer
+    FASTMEM_SLOT_3 = 3,  // RDP Color / Depth staging
+    FASTMEM_SLOT_4 = 4,  // RSP DMEM / IMEM
+    FASTMEM_SLOT_5 = 5,  // Cartridge ROM Bank 0
+    FASTMEM_SLOT_6 = 6,  // Cartridge ROM Bank 1
+    FASTMEM_SLOT_7 = 7,  // 64DD IPL ROM
+    FASTMEM_SLOT_8 = 8,
+    FASTMEM_SLOT_9 = 9,
+    FASTMEM_SLOT_10 = 10,
+    FASTMEM_SLOT_11 = 11, // PIF / CIC BootROM
+    FASTMEM_SLOT_12 = 12,
+    FASTMEM_SLOT_13 = 13,
     FASTMEM_SLOT_14 = 14, // Rewind ring scratch
     FASTMEM_SLOT_15 = 15, // Shader / LUT scratch
     FASTMEM_SLOT_COUNT = 16
+};
+
+struct R4300Profile {
+    const char* count_per_op = "0";
+    const char* count_per_op_denom_pot = "0";
+    const char* framerate = "Original";
+    const char* vi_refresh = "1500";
+    const char* copy_color_to_rdram = "Async";
+    bool dynarec_active = false;
 };
 
 class FastMemCache {
@@ -73,35 +82,21 @@ private:
 class StormCompiler {
 public:
     StormCompiler();
+    ~StormCompiler() = default;
 
     void configure(bool enabled, int mode);
     bool enabled() const { return enabled_; }
     int mode() const { return mode_; }
-    bool jit_arena_ready() const { return jit_arena_ready_.load(std::memory_order_relaxed); }
-    bool jit_arena_memfd_wx() const { return jit_arena_memfd_wx_.load(std::memory_order_relaxed); }
-    uint64_t jit_blocks_compiled() const { return jit_blocks_compiled_.load(std::memory_order_relaxed); }
-    uint64_t jit_blocks_executed() const { return jit_blocks_executed_.load(std::memory_order_relaxed); }
-
-    struct ThumbRegs {
-        uint32_t r[16]{};
-        uint32_t cpsr = 0x1Fu;
-        uint32_t cycles = 0;
-    };
-    using ThumbBlockFn = uint32_t (*)(ThumbRegs* regs);
-
-    bool init_jit_arena(size_t capacity_bytes = 256u * 1024u);
-    void shutdown_jit_arena();
-    void reset_jit_arena();
-    ThumbBlockFn compile_thumb_alu_block(const uint16_t* insns, size_t count);
-    uint32_t run_thumb_alu_block(const uint16_t* insns, size_t count, ThumbRegs* regs);
     bool simd_active() const { return enabled_ && has_hw_simd_; }
     const char* idle_opt_policy() const;
+    R4300Profile r4300_profile(int cpu_core, int cpu_overclock_pct, int opt_profile) const;
 
     FastMemCache& fastmem() { return fastmem_; }
     const FastMemCache& fastmem() const { return fastmem_; }
 
     void reset_session_stats();
     void record_frame_time_us(double us);
+    double avg_frame_time_us() const { return avg_frame_time_us_; }
     void record_simd_frame() const { simd_frames_.fetch_add(1, std::memory_order_relaxed); }
     void record_zero_copy_frame() const { zero_copy_frames_.fetch_add(1, std::memory_order_relaxed); }
     void record_rewind_blocks(uint64_t n) const { rewind_blocks_.fetch_add(n, std::memory_order_relaxed); }
@@ -110,7 +105,6 @@ public:
     static void fill_static_capabilities(StormN64CompilerStats* out);
     static const char* detect_simd_backend(bool* out_hw_simd = nullptr);
 
-    // Dual SIMD / Scalar reference kernels (bit-exact parity verified by Test 16)
     static void swizzle_rgba_to_bgra_scalar(const uint32_t* src, uint32_t* dst, int count);
     static void swizzle_rgba_to_bgra(const uint32_t* src, uint32_t* dst, int count, bool use_simd);
 
@@ -134,22 +128,11 @@ public:
     static void xor_restore_segment_64_scalar(uint8_t* cur_io, const uint64_t* delta_in);
     static void xor_restore_segment_64(uint8_t* cur_io, const uint64_t* delta_in, bool use_simd);
 
-    ~StormCompiler();
-
 private:
     bool enabled_ = true;
     int mode_ = STORM_COMPILER_MAXIMUM;
     bool has_hw_simd_ = false;
     FastMemCache fastmem_;
-    uint8_t* jit_rw_ = nullptr;
-    uint8_t* jit_rx_ = nullptr;
-    size_t jit_capacity_ = 0;
-    size_t jit_cursor_ = 0;
-    int jit_memfd_ = -1;
-    std::atomic<bool> jit_arena_ready_{false};
-    std::atomic<bool> jit_arena_memfd_wx_{false};
-    mutable std::atomic<uint64_t> jit_blocks_compiled_{0};
-    mutable std::atomic<uint64_t> jit_blocks_executed_{0};
     mutable std::atomic<uint64_t> simd_frames_{0};
     mutable std::atomic<uint64_t> zero_copy_frames_{0};
     mutable std::atomic<uint64_t> rewind_blocks_{0};

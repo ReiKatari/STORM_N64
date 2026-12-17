@@ -40,6 +40,7 @@ extern retro_input_state_t input_cb;
 extern struct retro_rumble_interface rumble;
 extern int pad_pak_types[4];
 extern int pad_present[4];
+extern unsigned pad_device_types[4];
 extern int astick_deadzone;
 extern int astick_sensitivity;
 extern int r_cbutton;
@@ -317,6 +318,21 @@ void inputGetKeys_default( int Control, BUTTONS *Keys )
    int16_t analogY    = 0;
    Keys->Value        = 0;
 
+   if (Control >= 0 && Control < 4 && pad_device_types[Control] == RETRO_DEVICE_MOUSE)
+   {
+      int16_t mx = input_cb(Control, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_X);
+      int16_t my = input_cb(Control, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_Y);
+      int16_t ml = input_cb(Control, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_LEFT);
+      int16_t mr = input_cb(Control, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_RIGHT);
+      if (mx > 127) mx = 127; else if (mx < -127) mx = -127;
+      if (my > 127) my = 127; else if (my < -127) my = -127;
+      Keys->A_BUTTON = !!ml;
+      Keys->B_BUTTON = !!mr;
+      Keys->X_AXIS = (int8_t)mx;
+      Keys->Y_AXIS = (int8_t)(-my);
+      return;
+   }
+
    if (libretro_supports_bitmasks)
       ret = input_cb(Control, RETRO_DEVICE_JOYPAD,
             0, RETRO_DEVICE_ID_JOYPAD_MASK);
@@ -368,15 +384,19 @@ void inputGetKeys_default( int Control, BUTTONS *Keys )
       }
    }
 
-   // C buttons
+   // C buttons (Right Analog Stick -> C-Right / C-Left / C-Up / C-Down)
    analogX = input_cb(Control, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X);
    analogY = input_cb(Control, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y);
 
-   if (abs(analogX) > CSTICK_DEADZONE)
-      Keys->Value |= (analogX < 0) ? CSTICK_RIGHT : CSTICK_LEFT;
+   if (analogX > CSTICK_DEADZONE)
+      Keys->R_CBUTTON = 1;
+   else if (analogX < -CSTICK_DEADZONE)
+      Keys->L_CBUTTON = 1;
 
-   if (abs(analogY) > CSTICK_DEADZONE)
-      Keys->Value |= (analogY < 0) ? CSTICK_UP : CSTICK_DOWN;
+   if (analogY < -CSTICK_DEADZONE)
+      Keys->U_CBUTTON = 1;
+   else if (analogY > CSTICK_DEADZONE)
+      Keys->D_CBUTTON = 1;
 
    inputGetKeys_reuse(analogX, analogY, Control, Keys);
 }

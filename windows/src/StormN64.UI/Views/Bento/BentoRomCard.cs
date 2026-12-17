@@ -24,7 +24,7 @@ namespace StormN64.UI.Views.Bento;
 /// </summary>
 public class BentoRomCard : AuroraGlassCard
 {
-    private readonly GbcaRomRecord _rom;
+    private readonly N64RomRecord _rom;
     private readonly Border _box3D;
     private readonly Image _coverImage;
     private readonly Border _fallbackArt;
@@ -34,15 +34,14 @@ public class BentoRomCard : AuroraGlassCard
     private readonly Border _starButton;
     private readonly AuroraVectorIcon _starIcon;
     private readonly Border _selectionBorder;
-    private readonly Border _platPill;
     private readonly WrapPanel _hwRow;
     private readonly Border _raPill;
     private readonly Border _updatePill;
     private readonly TextBlock _updatePillText;
 
-    public GbcaRomRecord Rom => _rom;
+    public N64RomRecord Rom => _rom;
 
-    public BentoRomCard(GbcaRomRecord rom)
+    public BentoRomCard(N64RomRecord rom)
     {
         _rom = rom;
         Width = 200;
@@ -129,13 +128,6 @@ public class BentoRomCard : AuroraGlassCard
         };
         artLayer.Children.Add(topGloss);
 
-        // Top-left Platform Badge inside boxart (independent toggle)
-        _platPill = CreateTagBadge(rom.PlatformShortName, platColor, isSolid: true);
-        _platPill.HorizontalAlignment = HorizontalAlignment.Left;
-        _platPill.VerticalAlignment = VerticalAlignment.Top;
-        _platPill.Margin = new Thickness(8, 8, 0, 0);
-        artLayer.Children.Add(_platPill);
-
         // Bottom-right RetroAchievements Trophy Badge (independent toggle)
         _raPill = CreateTagBadge("RA", Color.Parse("#F59E0B"), isSolid: true);
         _raPill.HorizontalAlignment = HorizontalAlignment.Right;
@@ -155,7 +147,7 @@ public class BentoRomCard : AuroraGlassCard
 
         _updatePillText = new TextBlock
         {
-            Text = GbcaLoc.T("BadgeUpdatePrefix"),
+            Text = N64Loc.T("BadgeUpdatePrefix"),
             FontSize = 9,
             FontWeight = FontWeight.Bold,
             Foreground = Brushes.White
@@ -298,14 +290,19 @@ public class BentoRomCard : AuroraGlassCard
 
         Content = rootGrid;
 
-        PointerPressed += (_, _) =>
+        PointerPressed += (_, e) =>
         {
             AuroraTactileFeedbackService.Instance.PlayClick();
             StormN64UiState.Instance.SelectRom(_rom);
+            if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
+            {
+                e.Handled = true;
+                ShowRomContextMenu(this, _rom, UpdateFavoriteVisual);
+            }
         };
         DoubleTapped += (_, _) => StormN64UiState.Instance.StartEmulation(_rom);
 
-        void OnCoverArtUpdated(GbcaRomRecord updated)
+        void OnCoverArtUpdated(N64RomRecord updated)
         {
             if (string.Equals(updated.FilePath, _rom.FilePath, StringComparison.OrdinalIgnoreCase))
             {
@@ -328,8 +325,8 @@ public class BentoRomCard : AuroraGlassCard
             StormN64UiState.Instance.SettingsSaved += OnSettingsSaved;
             StormN64UiState.Instance.RomUpdatesChanged -= OnUpdatesChanged;
             StormN64UiState.Instance.RomUpdatesChanged += OnUpdatesChanged;
-            GbcaLoc.LanguageChanged -= OnLanguageChanged;
-            GbcaLoc.LanguageChanged += OnLanguageChanged;
+            N64Loc.LanguageChanged -= OnLanguageChanged;
+            N64Loc.LanguageChanged += OnLanguageChanged;
             _sizeText.Text = FormatRomSize(_rom.RomSize);
             RefreshUpdateBadge();
         };
@@ -338,7 +335,7 @@ public class BentoRomCard : AuroraGlassCard
             StormN64UiState.Instance.Library.CoverArtUpdated -= OnCoverArtUpdated;
             StormN64UiState.Instance.SettingsSaved -= OnSettingsSaved;
             StormN64UiState.Instance.RomUpdatesChanged -= OnUpdatesChanged;
-            GbcaLoc.LanguageChanged -= OnLanguageChanged;
+            N64Loc.LanguageChanged -= OnLanguageChanged;
         };
 
         StormThemeBrushes.BindTheme(this, () =>
@@ -376,29 +373,38 @@ public class BentoRomCard : AuroraGlassCard
 
     private void RefreshUpdateBadge()
     {
+        if (_rom.IsCloudSgw)
+        {
+            _updatePill.IsVisible = false;
+            return;
+        }
         var upd = StormN64UiState.Instance.GetUpdateForRom(_rom);
         if (upd == null || upd.Kind == Core.Subsystems.SgwUpdateKind.TranslationAvailable)
         {
             _updatePill.IsVisible = false;
             return;
         }
-        _updatePillText.Text = $"{Core.Localization.GbcaLoc.T("BadgeUpdatePrefix")} {upd.RemoteVersion}";
-        ToolTip.SetTip(_updatePill, Core.Localization.GbcaLoc.T("CatalogUpdateTooltip"));
+        _updatePillText.Text = $"{Core.Localization.N64Loc.T("BadgeUpdatePrefix")} {upd.RemoteVersion}";
+        ToolTip.SetTip(_updatePill, Core.Localization.N64Loc.T("CatalogUpdateTooltip"));
         _updatePill.IsVisible = true;
     }
 
     private void RefreshBadgesAndCover()
     {
         var s = StormN64UiState.Instance.Settings;
-        _platPill.IsVisible = s.ShowPlatformBadge;
         _raPill.IsVisible = s.ShowRaBadge;
         _hwRow.Children.Clear();
+        if (_rom.IsCloudSgw)
+        {
+            _hwRow.Children.Add(CreateTagBadge(N64Loc.T("BadgeCloud"), Color.Parse("#06B6D4"), isSolid: true));
+        }
         if (s.ShowRegionBadge)
         {
             _hwRow.Children.Add(CreateTagBadge(_rom.RegionBadgeCode, Color.Parse("#38BDF8"), isSolid: false));
         }
-        bool isRus = SgwCatalogService.HasRussianTranslationMarker(_rom) ||
-                     StormN64UiState.Instance.CatalogService.IsInstalledAsTranslated(_rom.FilePath, _rom.Md5);
+        bool isRus = (_rom.IsCloudSgw && (_rom.SgwIsStormTeam || !string.IsNullOrWhiteSpace(_rom.SgwTranslator) || string.Equals(_rom.Region, "RUS", StringComparison.OrdinalIgnoreCase))) ||
+                     SgwCatalogService.HasRussianTranslationMarker(_rom) ||
+                     (!_rom.IsCloudSgw && StormN64UiState.Instance.CatalogService.IsInstalledAsTranslated(_rom.FilePath, _rom.Md5));
         if (isRus)
         {
             _hwRow.Children.Add(CreateTagBadge("RUS", Color.Parse("#10B981"), isSolid: true));
@@ -423,9 +429,76 @@ public class BentoRomCard : AuroraGlassCard
         var bmp = BitmapHelper.LoadBitmapCached(_rom.CoverLocalPath);
         _coverImage.Source = bmp;
         _fallbackArt.IsVisible = bmp == null;
+        if (bmp == null && _rom.IsCloudSgw && string.IsNullOrWhiteSpace(_rom.CoverLocalPath) && !string.IsNullOrWhiteSpace(_rom.SgwCoverUrl))
+        {
+            _ = StormN64UiState.Instance.Library.EnsureCoverArtAsync(_rom, s);
+        }
     }
 
-    private static StackPanel BuildProceduralBoxPlaceholder(GbcaRomRecord rom, Color platColor, out TextBlock titleBlock)
+    public static ContextMenu BuildRomContextMenu(N64RomRecord rom, Action? onFavoriteChanged = null)
+    {
+        var menu = new ContextMenu();
+        var launchItem = new MenuItem { Header = N64Loc.T("LaunchGame") };
+        launchItem.Click += (_, _) =>
+        {
+            AuroraTactileFeedbackService.Instance.PlayClick();
+            StormN64UiState.Instance.StartEmulation(rom);
+        };
+        menu.Items.Add(launchItem);
+
+        var favItem = new MenuItem { Header = N64Loc.T("NavFavorites") + (rom.IsFavorite ? " *" : string.Empty) };
+        favItem.Click += (_, _) =>
+        {
+            AuroraTactileFeedbackService.Instance.PlayClick();
+            StormN64UiState.Instance.ToggleFavorite(rom);
+            onFavoriteChanged?.Invoke();
+        };
+        menu.Items.Add(favItem);
+
+        if (!rom.IsCloudSgw && !rom.FilePath.StartsWith("sgw://", StringComparison.OrdinalIgnoreCase))
+        {
+            menu.Items.Add(new Separator());
+            var openFolderItem = new MenuItem { Header = N64Loc.T("CtxOpenFolder") };
+            openFolderItem.Click += (_, _) =>
+            {
+                try
+                {
+                    if (File.Exists(rom.FilePath))
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{rom.FilePath}\"") { UseShellExecute = true });
+                    }
+                    else
+                    {
+                        string? dir = Path.GetDirectoryName(rom.FilePath);
+                        if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir))
+                        {
+                            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dir) { UseShellExecute = true });
+                        }
+                    }
+                }
+                catch { }
+            };
+            menu.Items.Add(openFolderItem);
+
+            var delItem = new MenuItem { Header = N64Loc.T("CtxDeleteGame") };
+            delItem.Click += (_, _) =>
+            {
+                AuroraTactileFeedbackService.Instance.PlayClick();
+                StormN64UiState.Instance.RequestDeleteRom(rom);
+            };
+            menu.Items.Add(delItem);
+        }
+
+        return menu;
+    }
+
+    public static void ShowRomContextMenu(Control anchor, N64RomRecord rom, Action? onFavoriteChanged = null)
+    {
+        var menu = BuildRomContextMenu(rom, onFavoriteChanged);
+        menu.Open(anchor);
+    }
+
+    private static StackPanel BuildProceduralBoxPlaceholder(N64RomRecord rom, Color platColor, out TextBlock titleBlock)
     {
         var s = new StackPanel
         {
@@ -496,8 +569,8 @@ public class BentoRomCard : AuroraGlassCard
 
     public static string FormatRomSize(uint bytes)
     {
-        if (bytes >= 1024 * 1024) return GbcaLoc.Format("SizeMbFmt", bytes / (1024.0 * 1024.0));
-        return GbcaLoc.Format("SizeKbFmt", Math.Max(1, bytes / 1024.0));
+        if (bytes >= 1024 * 1024) return N64Loc.Format("SizeMbFmt", bytes / (1024.0 * 1024.0));
+        return N64Loc.Format("SizeKbFmt", Math.Max(1, bytes / 1024.0));
     }
 
     private void UpdateFavoriteVisual()

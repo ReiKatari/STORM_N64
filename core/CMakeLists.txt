@@ -1,6 +1,22 @@
 cmake_minimum_required(VERSION 3.22)
 project(storm_n64_core LANGUAGES C CXX)
 
+
+# STORM Fast-Build: auto-enable sccache / ccache compiler launcher when available
+if((ANDROID OR NOT MSVC) AND NOT CMAKE_C_COMPILER_LAUNCHER AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
+    find_program(STORM_SCCACHE_BIN NAMES sccache sccache.exe ccache ccache.exe
+        PATHS
+            "$ENV{LOCALAPPDATA}/Microsoft/WinGet/Packages/Mozilla.sccache_Microsoft.Winget.Source_8wekyb3d8bbwe/sccache-v0.21.0-x86_64-pc-windows-msvc"
+            "$ENV{LOCALAPPDATA}/Microsoft/WinGet/Links"
+        NO_CMAKE_FIND_ROOT_PATH
+    )
+    if(STORM_SCCACHE_BIN)
+        message(STATUS "STORM Fast-Build: using compiler cache ${STORM_SCCACHE_BIN}")
+        set(CMAKE_C_COMPILER_LAUNCHER "${STORM_SCCACHE_BIN}")
+        set(CMAKE_CXX_COMPILER_LAUNCHER "${STORM_SCCACHE_BIN}")
+    endif()
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -34,7 +50,10 @@ target_compile_definitions(rcheevos PRIVATE RC_HASH_NO_DISC RC_HASH_NO_ENCRYPTED
 if(MSVC)
     target_compile_options(rcheevos PRIVATE /wd4244 /wd4267 /wd4996 $<$<NOT:$<CONFIG:Debug>>:/O2;/Oi;/Ot>)
 else()
-    target_compile_options(rcheevos PRIVATE $<$<NOT:$<CONFIG:Debug>>:-O3;-fno-math-errno;-fno-trapping-math;-fomit-frame-pointer>)
+    target_compile_options(rcheevos PRIVATE $<$<NOT:$<CONFIG:Debug>>:-O3;-fno-math-errno;-fno-trapping-math;-fomit-frame-pointer;-fno-semantic-interposition>)
+    if(ANDROID AND CMAKE_ANDROID_ARCH_ABI STREQUAL "armeabi-v7a")
+        target_compile_definitions(rcheevos PRIVATE _FILE_OFFSET_BITS=64)
+    endif()
 endif()
 
 # ------------------------------------------------------------------------------
@@ -53,6 +72,9 @@ endif()
 # ------------------------------------------------------------------------------
 set(STORM_CORE_SRC
     src/storm_n64_core.cpp
+    src/storm_n64_state.cpp
+    src/storm_rom_loader.cpp
+    src/storm_n64_env.cpp
     src/storm_hw_gl.cpp
     src/storm_compiler.cpp
     src/storm_color_lut.cpp
@@ -69,9 +91,15 @@ set(STORM_CORE_SRC
 if(ANDROID)
     list(APPEND STORM_CORE_SRC
         jni/storm_n64_jni.cpp
+        jni/storm_n64_jni_video.cpp
+        jni/storm_n64_jni_extras.cpp
         jni/storm_oboe_audio.cpp
         jni/storm_librashader.cpp
+        jni/storm_slang_previewer.cpp
         jni/storm_gles3_renderer.cpp
+        jni/storm_vulkan_loader.cpp
+        jni/storm_vulkan_context.cpp
+        jni/storm_vulkan_pipeline.cpp
         jni/storm_vulkan_renderer.cpp
         jni/storm_adpf.cpp
         jni/storm_cpu_policy.cpp
@@ -92,7 +120,7 @@ target_compile_definitions(storm_n64_core PRIVATE STORM_N64_EXPORTS)
 if(MSVC)
     target_compile_options(storm_n64_core PRIVATE $<$<NOT:$<CONFIG:Debug>>:/O2;/Oi;/Ot;/Oy>)
 else()
-    target_compile_options(storm_n64_core PRIVATE $<$<NOT:$<CONFIG:Debug>>:-O3;-fno-math-errno;-fno-trapping-math;-fomit-frame-pointer;-funroll-loops>)
+    target_compile_options(storm_n64_core PRIVATE $<$<NOT:$<CONFIG:Debug>>:-O3;-fno-math-errno;-fno-trapping-math;-fomit-frame-pointer;-funroll-loops;-fno-semantic-interposition>)
     if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         target_compile_options(storm_n64_core PRIVATE $<$<NOT:$<CONFIG:Debug>>:-fvectorize;-fslp-vectorize>)
     endif()
@@ -102,10 +130,15 @@ target_link_libraries(storm_n64_core PRIVATE rcheevos)
 
 if(ANDROID)
     target_link_libraries(storm_n64_core PRIVATE oboe GLESv3 EGL android log z dl)
-    target_link_options(storm_n64_core PRIVATE "-Wl,-z,max-page-size=16384")
-    if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a" AND STORM_ENABLE_ADRENOTOOLS)
-        target_link_libraries(storm_n64_core PRIVATE adrenotools)
-        target_compile_definitions(storm_n64_core PRIVATE STORM_HAS_ADRENOTOOLS=1 STORM_ENABLE_ADRENOTOOLS=1)
+    target_link_options(storm_n64_core PRIVATE "-Wl,-z,max-page-size=16384" "-Wl,-Bsymbolic-functions")
+    if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
+        target_compile_options(storm_n64_core PRIVATE $<$<NOT:$<CONFIG:Debug>>:-march=armv8-a;-mtune=cortex-a55>)
+        if(STORM_ENABLE_ADRENOTOOLS)
+            target_link_libraries(storm_n64_core PRIVATE adrenotools)
+            target_compile_definitions(storm_n64_core PRIVATE STORM_HAS_ADRENOTOOLS=1 STORM_ENABLE_ADRENOTOOLS=1)
+        endif()
+    elseif(CMAKE_ANDROID_ARCH_ABI STREQUAL "armeabi-v7a")
+        target_compile_definitions(storm_n64_core PRIVATE _FILE_OFFSET_BITS=64)
     endif()
 elseif(WIN32)
     target_link_libraries(storm_n64_core PRIVATE ws2_32 shlwapi opengl32 user32 gdi32)

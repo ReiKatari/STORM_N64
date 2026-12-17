@@ -125,6 +125,10 @@ void StormNetplayTransport::stop() {
         std::lock_guard<std::mutex> lk(rx_mu_);
         rx_queue_.clear();
     }
+    {
+        std::lock_guard<std::mutex> lk(tx_mu_);
+        tx_queue_.clear();
+    }
 }
 
 bool StormNetplayTransport::start_local_loopback(const std::string& emulator_name, const std::string& game_title) {
@@ -364,6 +368,11 @@ bool StormNetplayTransport::send_packet(const StormMpPacket& pkt) {
             code = room_code_;
         }
         if (cb) return cb(code, pkt);
+        {
+            std::lock_guard<std::mutex> lk(tx_mu_);
+            if (tx_queue_.size() > 128) tx_queue_.pop_front();
+            tx_queue_.push_back(pkt);
+        }
         return true;
     }
 
@@ -388,21 +397,37 @@ bool StormNetplayTransport::poll_packet(StormMpPacket& out_pkt) {
     return true;
 }
 
-bool StormNetplayTransport::send_input_state(uint32_t frame, uint8_t player_slot, uint32_t pad_mask) {
+bool StormNetplayTransport::poll_outbound_packet(StormMpPacket& out_pkt) {
+    std::lock_guard<std::mutex> lk(tx_mu_);
+    if (tx_queue_.empty()) return false;
+    out_pkt = std::move(tx_queue_.front());
+    tx_queue_.pop_front();
+    return true;
+}
+
+bool StormNetplayTransport::send_input_state(uint32_t frame, uint8_t player_slot, uint32_t pad_mask,
+                                             int16_t stick_x, int16_t stick_y) {
     StormMpPacket pkt{};
     pkt.frame = frame;
     pkt.channel = 0;
     pkt.player_slot = player_slot;
+    const uint16_t ux = static_cast<uint16_t>(stick_x);
+    const uint16_t uy = static_cast<uint16_t>(stick_y);
     pkt.payload = {
         static_cast<uint8_t>(pad_mask & 0xFFu),
         static_cast<uint8_t>((pad_mask >> 8) & 0xFFu),
         static_cast<uint8_t>((pad_mask >> 16) & 0xFFu),
         static_cast<uint8_t>((pad_mask >> 24) & 0xFFu),
+        static_cast<uint8_t>(ux & 0xFFu),
+        static_cast<uint8_t>((ux >> 8) & 0xFFu),
+        static_cast<uint8_t>(uy & 0xFFu),
+        static_cast<uint8_t>((uy >> 8) & 0xFFu),
     };
     return send_packet(pkt);
 }
 
-bool StormNetplayTransport::poll_remote_input(uint32_t& out_frame, uint8_t& out_player_slot, uint32_t& out_pad_mask) {
+bool StormNetplayTransport::poll_remote_input(uint32_t& out_frame, uint8_t& out_player_slot, uint32_t& out_pad_mask,
+                                              int16_t* out_stick_x, int16_t* out_stick_y) {
     StormMpPacket pkt{};
     if (!poll_packet(pkt) || pkt.channel != 0 || pkt.payload.size() < 4) return false;
     out_frame = pkt.frame;
@@ -411,6 +436,17 @@ bool StormNetplayTransport::poll_remote_input(uint32_t& out_frame, uint8_t& out_
                    (static_cast<uint32_t>(pkt.payload[1]) << 8) |
                    (static_cast<uint32_t>(pkt.payload[2]) << 16) |
                    (static_cast<uint32_t>(pkt.payload[3]) << 24);
+    if (pkt.payload.size() >= 8) {
+        const uint16_t ux = static_cast<uint16_t>(pkt.payload[4]) |
+                            (static_cast<uint16_t>(pkt.payload[5]) << 8);
+        const uint16_t uy = static_cast<uint16_t>(pkt.payload[6]) |
+                            (static_cast<uint16_t>(pkt.payload[7]) << 8);
+        if (out_stick_x) *out_stick_x = static_cast<int16_t>(ux);
+        if (out_stick_y) *out_stick_y = static_cast<int16_t>(uy);
+    } else {
+        if (out_stick_x) *out_stick_x = 0;
+        if (out_stick_y) *out_stick_y = 0;
+    }
     return true;
 }
 

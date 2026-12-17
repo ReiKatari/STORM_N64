@@ -8,6 +8,8 @@ using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using StormN64.Core.Native;
 
 namespace StormN64.Core.Netplay;
@@ -46,7 +48,7 @@ public readonly record struct RelayPacketData(
     byte Flags,
     byte[] Payload);
 
-public sealed class StormInternetRelayClient : IDisposable
+public sealed partial class StormInternetRelayClient : IDisposable
 {
     public const string SgwNetplayApiUrl = "https://stormgamesworld.ru/api/emulator/netplay";
     public const int PacketHeaderBytes = 8;
@@ -122,11 +124,67 @@ public sealed class StormInternetRelayClient : IDisposable
         _outboundQueue.Enqueue((ch, b64));
     }
 
-    private async Task<(bool Ok, string Body, string? Error)> PostJsonAsync(object payloadObj, CancellationToken ct)
+    private sealed record CreateRoomRequest(
+        [property: JsonPropertyName("action")] string Action,
+        [property: JsonPropertyName("emulator")] string Emulator,
+        [property: JsonPropertyName("platform")] string Platform,
+        [property: JsonPropertyName("mode")] string Mode,
+        [property: JsonPropertyName("gameTitle")] string GameTitle,
+        [property: JsonPropertyName("hostName")] string HostName,
+        [property: JsonPropertyName("peerId")] string PeerId,
+        [property: JsonPropertyName("roomCode")] [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? RoomCode);
+
+    private sealed record ListRoomsRequest(
+        [property: JsonPropertyName("action")] string Action,
+        [property: JsonPropertyName("emulator")] string Emulator);
+
+    private sealed record JoinRoomRequest(
+        [property: JsonPropertyName("action")] string Action,
+        [property: JsonPropertyName("roomCode")] string RoomCode,
+        [property: JsonPropertyName("peerId")] string PeerId,
+        [property: JsonPropertyName("peerName")] string PeerName);
+
+    private sealed record HeartbeatRequest(
+        [property: JsonPropertyName("action")] string Action,
+        [property: JsonPropertyName("roomCode")] string RoomCode,
+        [property: JsonPropertyName("peerId")] string PeerId);
+
+    private sealed record RelayPushPacketItem(
+        [property: JsonPropertyName("channel")] string Channel,
+        [property: JsonPropertyName("payload")] string Payload);
+
+    private sealed record RelayPushRequest(
+        [property: JsonPropertyName("action")] string Action,
+        [property: JsonPropertyName("roomCode")] string RoomCode,
+        [property: JsonPropertyName("peerId")] string PeerId,
+        [property: JsonPropertyName("packets")] List<RelayPushPacketItem> Packets);
+
+    private sealed record RelayPullRequest(
+        [property: JsonPropertyName("action")] string Action,
+        [property: JsonPropertyName("roomCode")] string RoomCode,
+        [property: JsonPropertyName("peerId")] string PeerId,
+        [property: JsonPropertyName("afterSeq")] long AfterSeq);
+
+    private sealed record CloseRoomRequest(
+        [property: JsonPropertyName("action")] string Action,
+        [property: JsonPropertyName("roomCode")] string RoomCode);
+
+    [JsonSerializable(typeof(CreateRoomRequest))]
+    [JsonSerializable(typeof(ListRoomsRequest))]
+    [JsonSerializable(typeof(JoinRoomRequest))]
+    [JsonSerializable(typeof(HeartbeatRequest))]
+    [JsonSerializable(typeof(RelayPushRequest))]
+    [JsonSerializable(typeof(RelayPullRequest))]
+    [JsonSerializable(typeof(CloseRoomRequest))]
+    private partial class RelayJsonContext : JsonSerializerContext
+    {
+    }
+
+    private async Task<(bool Ok, string Body, string? Error)> PostJsonAsync<T>(T payloadObj, JsonTypeInfo<T> typeInfo, CancellationToken ct)
     {
         try
         {
-            string json = JsonSerializer.Serialize(payloadObj);
+            string json = JsonSerializer.Serialize(payloadObj, typeInfo);
             using var content = new StringContent(json, Encoding.UTF8, "application/json");
             using var resp = await _http.PostAsync(SgwNetplayApiUrl, content, ct).ConfigureAwait(false);
             string body = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
@@ -166,22 +224,17 @@ public sealed class StormInternetRelayClient : IDisposable
     {
         string mode = localOverInternet ? "local_over_internet" : "internet";
         string peerId = $"host-{Guid.NewGuid():N}"[..13];
-        var req = new Dictionary<string, object?>
-        {
-            ["action"] = "CREATE_ROOM",
-            ["emulator"] = _defaultEmulator,
-            ["platform"] = string.IsNullOrWhiteSpace(platform) ? _defaultEmulator : platform,
-            ["mode"] = mode,
-            ["gameTitle"] = string.IsNullOrWhiteSpace(gameTitle) ? $"{_defaultEmulator} Session" : gameTitle,
-            ["hostName"] = string.IsNullOrWhiteSpace(hostName) ? "Player 1" : hostName,
-            ["peerId"] = peerId,
-        };
-        if (!string.IsNullOrWhiteSpace(customRoomCode))
-        {
-            req["roomCode"] = customRoomCode.Trim().ToUpperInvariant();
-        }
+        var req = new CreateRoomRequest(
+            "CREATE_ROOM",
+            _defaultEmulator,
+            string.IsNullOrWhiteSpace(platform) ? _defaultEmulator : platform,
+            mode,
+            string.IsNullOrWhiteSpace(gameTitle) ? $"{_defaultEmulator} Session" : gameTitle,
+            string.IsNullOrWhiteSpace(hostName) ? "Player 1" : hostName,
+            peerId,
+            string.IsNullOrWhiteSpace(customRoomCode) ? null : customRoomCode.Trim().ToUpperInvariant());
 
-        var (ok, body, err) = await PostJsonAsync(req, ct).ConfigureAwait(false);
+        var (ok, body, err) = await PostJsonAsync(req, RelayJsonContext.Default.CreateRoomRequest, ct).ConfigureAwait(false);
         if (!ok) return (false, default, err);
 
         using var doc = JsonDocument.Parse(body);
@@ -205,12 +258,10 @@ public sealed class StormInternetRelayClient : IDisposable
 
     public async Task<(bool Ok, List<SgwRoomInfo> Rooms, string? Error)> ListRoomsAsync(string? emulator = null, CancellationToken ct = default)
     {
-        var req = new
-        {
-            action = "LIST_ROOMS",
-            emulator = string.IsNullOrWhiteSpace(emulator) ? _defaultEmulator : emulator,
-        };
-        var (ok, body, err) = await PostJsonAsync(req, ct).ConfigureAwait(false);
+        var req = new ListRoomsRequest(
+            "LIST_ROOMS",
+            string.IsNullOrWhiteSpace(emulator) ? _defaultEmulator : emulator);
+        var (ok, body, err) = await PostJsonAsync(req, RelayJsonContext.Default.ListRoomsRequest, ct).ConfigureAwait(false);
         if (!ok) return (false, [], err);
 
         var list = new List<SgwRoomInfo>();
@@ -238,14 +289,12 @@ public sealed class StormInternetRelayClient : IDisposable
     public async Task<(bool Ok, SgwRoomSessionResult Session, string? Error)> JoinRoomAsync(string roomCode, string peerName = "Player 2", CancellationToken ct = default)
     {
         string peerId = $"guest-{Guid.NewGuid():N}"[..14];
-        var req = new
-        {
-            action = "JOIN_ROOM",
-            roomCode = roomCode.Trim().ToUpperInvariant(),
+        var req = new JoinRoomRequest(
+            "JOIN_ROOM",
+            roomCode.Trim().ToUpperInvariant(),
             peerId,
-            peerName = string.IsNullOrWhiteSpace(peerName) ? "Player 2" : peerName,
-        };
-        var (ok, body, err) = await PostJsonAsync(req, ct).ConfigureAwait(false);
+            string.IsNullOrWhiteSpace(peerName) ? "Player 2" : peerName);
+        var (ok, body, err) = await PostJsonAsync(req, RelayJsonContext.Default.JoinRoomRequest, ct).ConfigureAwait(false);
         if (!ok) return (false, default, err);
 
         using var doc = JsonDocument.Parse(body);
@@ -275,8 +324,8 @@ public sealed class StormInternetRelayClient : IDisposable
     {
         if (string.IsNullOrWhiteSpace(ActiveRoomCode)) return false;
         var sw = Stopwatch.StartNew();
-        var req = new { action = "HEARTBEAT", roomCode = ActiveRoomCode, peerId = ActivePeerId };
-        var (ok, body, _) = await PostJsonAsync(req, ct).ConfigureAwait(false);
+        var req = new HeartbeatRequest("HEARTBEAT", ActiveRoomCode, ActivePeerId);
+        var (ok, body, _) = await PostJsonAsync(req, RelayJsonContext.Default.HeartbeatRequest, ct).ConfigureAwait(false);
         if (!ok) return false;
         LastPingMs = Math.Max(1, (int)sw.ElapsedMilliseconds);
         using var doc = JsonDocument.Parse(body);
@@ -291,22 +340,22 @@ public sealed class StormInternetRelayClient : IDisposable
     public async Task FlushOutboundAsync(CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(ActiveRoomCode) || _outboundQueue.IsEmpty) return;
-        var batch = new List<object>(16);
+        var batch = new List<RelayPushPacketItem>(16);
         while (batch.Count < 16 && _outboundQueue.TryDequeue(out var item))
         {
-            batch.Add(new { channel = item.Channel, payload = item.PayloadBase64 });
+            batch.Add(new RelayPushPacketItem(item.Channel, item.PayloadBase64));
         }
         if (batch.Count == 0) return;
-        var req = new { action = "RELAY_PUSH", roomCode = ActiveRoomCode, peerId = ActivePeerId, packets = batch };
-        await PostJsonAsync(req, ct).ConfigureAwait(false);
+        var req = new RelayPushRequest("RELAY_PUSH", ActiveRoomCode, ActivePeerId, batch);
+        await PostJsonAsync(req, RelayJsonContext.Default.RelayPushRequest, ct).ConfigureAwait(false);
     }
 
     public async Task PullPacketsAsync(nint nativeCtx, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(ActiveRoomCode)) return;
         var sw = Stopwatch.StartNew();
-        var req = new { action = "RELAY_PULL", roomCode = ActiveRoomCode, peerId = ActivePeerId, afterSeq = LastSeq };
-        var (ok, body, _) = await PostJsonAsync(req, ct).ConfigureAwait(false);
+        var req = new RelayPullRequest("RELAY_PULL", ActiveRoomCode, ActivePeerId, LastSeq);
+        var (ok, body, _) = await PostJsonAsync(req, RelayJsonContext.Default.RelayPullRequest, ct).ConfigureAwait(false);
         if (!ok) return;
         LastPingMs = Math.Max(1, (int)sw.ElapsedMilliseconds);
 
@@ -341,7 +390,7 @@ public sealed class StormInternetRelayClient : IDisposable
         string code = ActiveRoomCode;
         ActiveRoomCode = string.Empty;
         while (_outboundQueue.TryDequeue(out _)) { }
-        await PostJsonAsync(new { action = "CLOSE_ROOM", roomCode = code }, ct).ConfigureAwait(false);
+        await PostJsonAsync(new CloseRoomRequest("CLOSE_ROOM", code), RelayJsonContext.Default.CloseRoomRequest, ct).ConfigureAwait(false);
     }
 
     public void StartRelayLoop(nint nativeCtx, Action<int, int>? onTelemetry = null)

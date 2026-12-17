@@ -29,7 +29,7 @@ public class StormN64MainWindow : Window
     public StormN64MainWindow()
     {
         var cfg = StormN64UiState.Instance.Settings;
-        Title = $"STORM N64 {GbcaLoc.AppVersion}";
+        Title = $"STORM N64 {N64Loc.AppVersion}";
         MinWidth = 760;
         MinHeight = 520;
         Width = Math.Clamp(cfg.WindowWidth > 0 ? cfg.WindowWidth : 1360, MinWidth, 3840);

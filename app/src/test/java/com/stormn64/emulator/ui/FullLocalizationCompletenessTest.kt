@@ -9,7 +9,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * Enforces 100% full 12-language localization completeness across Android XML,
- * Android Kotlin sources, Windows GbcaLoc.cs, Windows C# UI/Core, and Windows Installer.
+ * Android Kotlin sources, Windows N64Loc.cs, Windows C# UI/Core, and Windows Installer.
  */
 class FullLocalizationCompletenessTest {
 
@@ -104,12 +104,62 @@ class FullLocalizationCompletenessTest {
                 }
             }
 
+        val fmtSpecRegex = Regex("""%\d*\$?[sdfoxegc]""")
+        val nonTranslatableRegex = Regex(
+            """(?:%\d*\$?[sdfoxegcbahnt]|https?://\S+|\b(?:N64|64DD|iQue|Aleck\s*64|SNES|NES|GBA|GBC|GB|DS|FPS|Hz|kHz|MHz|ms|MB|KB|PB|USB|OTG|HDMI|Bluetooth|Wi-?Fi|Vulkan|OpenGL|GLES|Adreno|Turnip|Mesa|Qualcomm|ARM|NEON|SSE2|FSR|RCAS|EASU|xBRZ|LCD|CRT|OLED|NTSC|PAL|RGB|BGR|PNG|JPG|ZIP|7Z|RAR|CHD|IPS|UPS|BPS|ROM|BIOS|SRAM|EEPROM|RAM|CPU|GPU|PPU|APU|DSP|RDP|RSP|RDRAM|VIP|Mupen64Plus|GLideN64|ParaLLEl-RDP|Angrylion|CXD4|librashader|Oboe|rcheevos|RetroArch|RetroAchievements|GitHub|Discord|JSON|XML|API|UI|HUD|SDK|OK|Auto|Off|On|Pro|Max|Ultra|Lite|STORM\s*(?:N64|SNES|NES|DS|DRIVER|GAMES\s*WORLD|AURORA|STYLE|SOLAR|CYBER|OBSIDIAN)|A/B|L/R|C-Up|C-Down|C-Left|C-Right|D-Pad)\b)""",
+            RegexOption.IGNORE_CASE,
+        )
+        val comparableBase = baseMap.filter { (k, v) ->
+            if (k == "app_name" || k == "app_version" || v.isBlank()) return@filter false
+            val stripped = nonTranslatableRegex.replace(v.trim(), "")
+            Regex("""[A-Za-z]+""").findAll(stripped).sumOf { it.value.length } >= 4
+        }
+        val forbiddenLeakTokens = listOf(
+            "FAMICOM",
+            "DENDY",
+            "PLAYCHOICE",
+            "Four Score",
+            "8-Sprite Limit",
+            "Front Loader",
+            "Steepler",
+            "STORM CORE",
+            "STORM COMPILER",
+            "STORM NES",
+            "STORM GBCA",
+            "STORM SNES",
+            "12.0.0",
+        )
+
         dirs.forEach { dirName ->
             val map = parseStringsDir(File(resDir, dirName))
             assertEquals("Key parity mismatch in $dirName", baseMap.keys, map.keys)
+            assertFalse("Beta update channel must not exist in $dirName", map.containsKey("update_channel_beta"))
+            assertEquals("library_filter_ra must be RetroAchievements in $dirName", "RetroAchievements", map["library_filter_ra"])
+
             map.forEach { (k, v) ->
                 assertTrue("Empty string '$k' in $dirName", v.isNotBlank())
+                forbiddenDashes.forEach { ch ->
+                    assertFalse("Forbidden dash in $dirName/$k", v.contains(ch))
+                }
+                forbiddenLeakTokens.forEach { leak ->
+                    assertFalse("Foreign leak '$leak' in $dirName/$k: $v", v.contains(leak, ignoreCase = true))
+                }
+                if (dirName != "values" && k != "ra_hardcore_blocked_overclock") {
+                    val enSpecs = fmtSpecRegex.findAll(baseMap.getValue(k)).map { it.value }.sorted().toList()
+                    val locSpecs = fmtSpecRegex.findAll(v).map { it.value }.sorted().toList()
+                    assertEquals("Format specifier mismatch for '$k' in $dirName", enSpecs, locSpecs)
+                }
             }
+
+            if (dirName != "values") {
+                val sameCount = comparableBase.count { (k, enVal) -> map[k]?.trim() == enVal.trim() }
+                val ratio = sameCount.toDouble() / comparableBase.size.toDouble()
+                assertTrue(
+                    "Untranslated ratio in $dirName is ${(ratio * 100.0)}%, expected <= 12.0% ($sameCount/${comparableBase.size})",
+                    ratio <= 0.12,
+                )
+            }
+
             val missingUsed = usedKeys - map.keys
             assertTrue("Missing R.string keys in $dirName: $missingUsed", missingUsed.isEmpty())
         }
@@ -131,8 +181,9 @@ class FullLocalizationCompletenessTest {
         val cyrillicQuoteRegex = Regex("\"([^\"\\n]*[А-Яа-яЁё][^\"\\n]*)\"")
         val allowedFiles = setOf(
             "SgwApiClient.kt",
+            "SgwJsonParser.kt",
             "SgwVersionMatcher.kt",
-            "SettingsActivity.kt",
+            "SettingsComponents.kt",
             "RomBrowserScreen.kt",
             "RomGridCard.kt",
             "FastAlphabetIndexBar.kt",
@@ -156,7 +207,7 @@ class FullLocalizationCompletenessTest {
         assertTrue("Unexpected hardcoded Cyrillic literals in Android UI/services: $offenders", offenders.isEmpty())
 
         val winAllowedFiles = setOf(
-            "GbcaLoc.cs",
+            "N64Loc.cs",
             "AuroraLocalizationService.cs",
             "SgwCatalogService.cs",
             "BentoWorkspaceView.cs",
@@ -186,12 +237,12 @@ class FullLocalizationCompletenessTest {
     }
 
     @Test
-    fun windowsGbcaLocHas11LanguagesWithFullParityAndNoMissingReferences() {
+    fun windowsN64LocHas11LanguagesWithFullParityAndNoMissingReferences() {
         val root = resolveRepoRoot()
-        val locFile = File(root, "windows/src/StormN64.Core/Localization/GbcaLoc.cs")
+        val locFile = File(root, "windows/src/StormN64.Core/Localization/N64Loc.cs")
         val locTxt = locFile.readText(Charsets.UTF_8)
         forbiddenDashes.forEach { ch ->
-            assertFalse("Forbidden dash in GbcaLoc.cs", locTxt.contains(ch))
+            assertFalse("Forbidden dash in N64Loc.cs", locTxt.contains(ch))
         }
 
         val langStart = Regex("^\\s*\\[\"([a-z]{2})\"\\]\\s*=\\s*new")
@@ -216,8 +267,8 @@ class FullLocalizationCompletenessTest {
                 if (me != null) {
                     val k = me.groupValues[1]
                     val v = me.groupValues[2]
-                    assertFalse("Duplicate key '$k' in GbcaLoc[$curLang]", blocks[curLang]!!.containsKey(k))
-                    assertTrue("Empty value for '$k' in GbcaLoc[$curLang]", v.isNotBlank())
+                    assertFalse("Duplicate key '$k' in N64Loc[$curLang]", blocks[curLang]!!.containsKey(k))
+                    assertTrue("Empty value for '$k' in N64Loc[$curLang]", v.isNotBlank())
                     blocks[curLang]!![k] = v
                 }
             }
@@ -227,17 +278,17 @@ class FullLocalizationCompletenessTest {
         val enKeys = blocks["en"]!!.keys
         assertTrue("Expected >= 600 Windows localization keys", enKeys.size >= 600)
         blocks.forEach { (lang, dict) ->
-            assertEquals("Key parity mismatch in GbcaLoc[$lang]", enKeys, dict.keys)
+            assertEquals("Key parity mismatch in N64Loc[$lang]", enKeys, dict.keys)
         }
 
-        val usedRegex = Regex("""GbcaLoc\.(?:T|Get|Format)\(\s*"([A-Za-z0-9_]+)"""")
+        val usedRegex = Regex("""N64Loc\.(?:T|Get|Format)\(\s*"([A-Za-z0-9_]+)"""")
         val missingRefs = mutableListOf<String>()
         File(root, "windows/src").walkTopDown()
             .filter {
                 it.isFile && it.extension == "cs" &&
                     !it.invariantSeparatorsPath.contains("/bin/") &&
                     !it.invariantSeparatorsPath.contains("/obj/") &&
-                    it.name != "GbcaLoc.cs"
+                    it.name != "N64Loc.cs"
             }
             .forEach { file ->
                 usedRegex.findAll(file.readText(Charsets.UTF_8)).forEach { m ->
@@ -247,7 +298,7 @@ class FullLocalizationCompletenessTest {
                     }
                 }
             }
-        assertTrue("Missing GbcaLoc keys referenced in C#: $missingRefs", missingRefs.isEmpty())
+        assertTrue("Missing N64Loc keys referenced in C#: $missingRefs", missingRefs.isEmpty())
     }
 
     @Test

@@ -40,7 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +51,7 @@ import com.stormn64.emulator.R
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
 import com.stormn64.emulator.ui.theme.WatermelonMono
 import com.stormn64.emulator.ui.theme.watermelon
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -62,17 +63,25 @@ import ru.stormgames.n64.NativeCore
 fun UnifiedNetplay4ModeSection(
     nativeHandle: Long,
     romTitle: String? = null,
+    externalRelayClient: StormInternetRelayClient? = null,
+    externalRelayScope: CoroutineScope? = null,
     onModeActivated: ((UnifiedMultiplayerMode) -> Unit)? = null,
 ) {
     val colors = watermelon
     val accent = colors.green
     val onAccent = if (accent.luminance() > 0.45f) Color(0xFF0B0F14) else Color.White
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
 
-    val relayClient = remember { StormInternetRelayClient(defaultEmulator = "N64") }
-    DisposableEffect(Unit) {
-        onDispose { relayClient.stopRelayLoop() }
+    val ownsRelayClient = externalRelayClient == null
+    val relayClient = remember(externalRelayClient) {
+        externalRelayClient ?: StormInternetRelayClient(defaultEmulator = "N64")
+    }
+    val relayLoopScope = externalRelayScope ?: scope
+    DisposableEffect(ownsRelayClient, relayClient) {
+        onDispose {
+            if (ownsRelayClient) relayClient.stopRelayLoop()
+        }
     }
 
     var selectedMode by remember { mutableStateOf(UnifiedMultiplayerMode.LOCAL) }
@@ -175,7 +184,7 @@ fun UnifiedNetplay4ModeSection(
                                 }
                                 localRelayConnected = false
                                 netStatus = NativeCore.NetplayStatusInfo()
-                                feedback = context.getString(R.string.np4_status_idle)
+                                feedback = resources.getString(R.string.np4_status_idle)
                             }
                         }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -279,7 +288,7 @@ fun UnifiedNetplay4ModeSection(
                             }
                             localRelayConnected = true
                             onModeActivated?.invoke(UnifiedMultiplayerMode.LOCAL)
-                            feedback = context.getString(R.string.np4_local_started)
+                            feedback = resources.getString(R.string.np4_local_started)
                         }
                     }
                 }
@@ -312,7 +321,7 @@ fun UnifiedNetplay4ModeSection(
                                     }
                                     localRelayConnected = true
                                     onModeActivated?.invoke(UnifiedMultiplayerMode.LAN)
-                                    feedback = context.getString(R.string.np4_room_created_fmt, "$roomName:$p")
+                                    feedback = resources.getString(R.string.np4_room_created_fmt, "$roomName:$p")
                                 }
                             }
                         }
@@ -331,7 +340,7 @@ fun UnifiedNetplay4ModeSection(
                                     }
                                     localRelayConnected = true
                                     onModeActivated?.invoke(UnifiedMultiplayerMode.LAN)
-                                    feedback = context.getString(R.string.np4_room_joined_fmt, "$hostIp:$p", 2)
+                                    feedback = resources.getString(R.string.np4_room_joined_fmt, "$hostIp:$p", 2)
                                 }
                             }
                         }
@@ -342,7 +351,7 @@ fun UnifiedNetplay4ModeSection(
                                 runCatching { NativeCore.nativeNetplayDiscoverLan(900) }.getOrNull()
                             }
                             lanRooms = NativeCore.parseNetplayLanRooms(raw)
-                            if (lanRooms.isEmpty()) feedback = context.getString(R.string.np4_rooms_empty)
+                            if (lanRooms.isEmpty()) feedback = resources.getString(R.string.np4_rooms_empty)
                         }
                     }
                     Text(
@@ -373,7 +382,7 @@ fun UnifiedNetplay4ModeSection(
                                                 }
                                             }
                                             localRelayConnected = true
-                                            feedback = context.getString(R.string.np4_room_joined_fmt, r.roomName, 2)
+                                            feedback = resources.getString(R.string.np4_room_joined_fmt, r.roomName, 2)
                                         }
                                     }
                                     .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -413,17 +422,18 @@ fun UnifiedNetplay4ModeSection(
                                         if (nativeHandle != 0L) {
                                             withContext(Dispatchers.IO) {
                                                 NativeCore.nativeNetplayStartInternet(nativeHandle, nativeMode, session.roomCode, session.playerSlot, titleForNetplay)
+                                                NativeCore.nativeNetplaySetRelayInfo(nativeHandle, 1, 0)
                                             }
                                         }
-                                        relayClient.startRelayLoop(scope, nativeHandle) { players, ping ->
+                                        relayClient.startRelayLoop(relayLoopScope, nativeHandle) { players, ping ->
                                             relayPlayers = players
                                             relayPing = ping
                                         }
                                         localRelayConnected = true
                                         onModeActivated?.invoke(selectedMode)
-                                        feedback = context.getString(R.string.np4_room_created_fmt, session.roomCode)
+                                        feedback = resources.getString(R.string.np4_room_created_fmt, session.roomCode)
                                     }.onFailure { err ->
-                                        feedback = context.getString(R.string.np4_error_fmt, err.message ?: "error")
+                                        feedback = resources.getString(R.string.np4_error_fmt, err.message ?: "error")
                                     }
                                 }
                             }
@@ -440,17 +450,18 @@ fun UnifiedNetplay4ModeSection(
                                         if (nativeHandle != 0L) {
                                             withContext(Dispatchers.IO) {
                                                 NativeCore.nativeNetplayStartInternet(nativeHandle, nativeMode, session.roomCode, session.playerSlot, session.gameTitle.ifBlank { titleForNetplay })
+                                                NativeCore.nativeNetplaySetRelayInfo(nativeHandle, 2, 0)
                                             }
                                         }
-                                        relayClient.startRelayLoop(scope, nativeHandle) { players, ping ->
+                                        relayClient.startRelayLoop(relayLoopScope, nativeHandle) { players, ping ->
                                             relayPlayers = players
                                             relayPing = ping
                                         }
                                         localRelayConnected = true
                                         onModeActivated?.invoke(selectedMode)
-                                        feedback = context.getString(R.string.np4_room_joined_fmt, session.roomCode, session.playerSlot + 1)
+                                        feedback = resources.getString(R.string.np4_room_joined_fmt, session.roomCode, session.playerSlot + 1)
                                     }.onFailure { err ->
-                                        feedback = context.getString(R.string.np4_error_fmt, err.message ?: "error")
+                                        feedback = resources.getString(R.string.np4_error_fmt, err.message ?: "error")
                                     }
                                 }
                             }
@@ -460,9 +471,9 @@ fun UnifiedNetplay4ModeSection(
                         scope.launch {
                             relayClient.listRooms().onSuccess { list ->
                                 sgwRooms = list
-                                if (list.isEmpty()) feedback = context.getString(R.string.np4_rooms_empty)
+                                if (list.isEmpty()) feedback = resources.getString(R.string.np4_rooms_empty)
                             }.onFailure { err ->
-                                feedback = context.getString(R.string.np4_error_fmt, err.message ?: "error")
+                                feedback = resources.getString(R.string.np4_error_fmt, err.message ?: "error")
                             }
                         }
                     }

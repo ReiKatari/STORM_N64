@@ -4,6 +4,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using SkiaSharp;
 using StormN64.Core.Paths;
@@ -44,6 +45,117 @@ public static partial class RetroArchSkslShaderEngine
         }
     }
 
+    public sealed record DiscoveredShaderEntry(
+        string Id,
+        string Name,
+        string Category,
+        string FullPath,
+        bool IsCustom);
+
+    private static readonly HashSet<string> s_builtinFilterDuplicateStems = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "nearest",
+        "bilinear",
+        "sharp-bilinear",
+        "crt-scanlines",
+        "fsr1-easu-rcas",
+        "fsr3-temporal-rcas",
+        "xbrz-smooth",
+    };
+
+    public static string NormalizeShaderPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return string.Empty;
+        string trimmed = path.Trim();
+        try
+        {
+            return Path.GetFullPath(trimmed).Replace('\\', '/');
+        }
+        catch
+        {
+            return trimmed.Replace('\\', '/');
+        }
+    }
+
+    public static List<DiscoveredShaderEntry> DiscoverCatalogShaders()
+    {
+        var dirs = new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "shaders"),
+            Path.Combine(AppContext.BaseDirectory, "assets", "shaders"),
+            @"F:\STORM N64\windows\assets\shaders",
+        };
+        var results = new List<DiscoveredShaderEntry>();
+        var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenStems = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        string? shaderBase = dirs.FirstOrDefault(Directory.Exists);
+        if (shaderBase != null)
+        {
+            string catPath = Path.Combine(shaderBase, "shaders_catalog.json");
+            if (File.Exists(catPath))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(File.ReadAllText(catPath));
+                    if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var el in doc.RootElement.EnumerateArray())
+                        {
+                            string id = el.TryGetProperty("id", out var idEl) ? (idEl.GetString() ?? string.Empty) : string.Empty;
+                            string name = el.TryGetProperty("name", out var nmEl) ? (nmEl.GetString() ?? string.Empty) : string.Empty;
+                            string group = el.TryGetProperty("group", out var grEl) ? (grEl.GetString() ?? "pixel")
+                                : (el.TryGetProperty("category", out var ctEl) ? (ctEl.GetString() ?? "pixel") : "pixel");
+                            string fallback = el.TryGetProperty("slangpFallback", out var fbEl) ? (fbEl.GetString() ?? string.Empty) : string.Empty;
+                            string preset = el.TryGetProperty("presetPath", out var prEl) ? (prEl.GetString() ?? string.Empty) : string.Empty;
+                            string rel = !string.IsNullOrWhiteSpace(fallback) ? fallback : preset;
+                            if (string.IsNullOrWhiteSpace(rel)) continue;
+
+                            string full = Path.GetFullPath(Path.Combine(shaderBase, rel.Replace('/', Path.DirectorySeparatorChar)));
+                            if (!File.Exists(full)) continue;
+                            string normPath = NormalizeShaderPath(full);
+                            string stem = Path.GetFileNameWithoutExtension(full);
+                            if (s_builtinFilterDuplicateStems.Contains(stem)) continue;
+                            if (string.IsNullOrWhiteSpace(id)) id = rel;
+                            if (!seenIds.Add(id) || !seenPaths.Add(normPath) || !seenStems.Add(stem)) continue;
+
+                            string mappedCat = group.ToLowerInvariant() switch
+                            {
+                                var g when g.Contains("handheld") || g.Contains("lcd") => "handheld",
+                                var g when g.Contains("crt") => "crt",
+                                var g when g.Contains("upscale") || g.Contains("fsr") || g.Contains("aa") => "upscale",
+                                var g when g.Contains("analog") || g.Contains("color") || g.Contains("fx") => "analog",
+                                _ => "pixel",
+                            };
+                            results.Add(new DiscoveredShaderEntry(id, string.IsNullOrWhiteSpace(name) ? stem : name, mappedCat, full, false));
+                        }
+                    }
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        if (Directory.Exists(CustomShadersDirectory))
+        {
+            foreach (var ext in new[] { "*.slangp", "*.glslp", "*.glsl" })
+            {
+                foreach (var f in Directory.EnumerateFiles(CustomShadersDirectory, ext, SearchOption.AllDirectories).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+                {
+                    string normPath = NormalizeShaderPath(f);
+                    if (!seenPaths.Add(normPath)) continue;
+                    string relId = "custom:" + Path.GetRelativePath(CustomShadersDirectory, f).Replace('\\', '/');
+                    if (!seenIds.Add(relId)) continue;
+                    results.Add(new DiscoveredShaderEntry(relId, Path.GetFileNameWithoutExtension(f), "custom", f, true));
+                }
+            }
+        }
+
+        return results;
+    }
+
     public static List<string> DiscoverAllShaders()
     {
         var dirs = new[]
@@ -55,34 +167,32 @@ public static partial class RetroArchSkslShaderEngine
         };
 
         var found = new List<string>();
-        var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenStems = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var d in dirs)
         {
             if (!Directory.Exists(d)) continue;
             bool isCustom = string.Equals(d, CustomShadersDirectory, StringComparison.OrdinalIgnoreCase);
-            var opt = isCustom ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+            var opt = SearchOption.AllDirectories;
             foreach (var ext in new[] { "*.slangp", "*.glslp" })
             {
                 foreach (var f in Directory.EnumerateFiles(d, ext, opt).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
                 {
-                    string name = Path.GetFileName(f);
-                    if (isCustom || seenNames.Add(name))
-                    {
-                        found.Add(f);
-                    }
-                }
-            }
-            // Standalone dot.glsl / standalone custom .glsl if no matching .slangp/.glslp
-            foreach (var f in Directory.EnumerateFiles(d, "*.glsl", opt).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
-            {
-                string name = Path.GetFileName(f);
-                if (!seenNames.Contains(Path.GetFileNameWithoutExtension(f) + ".slangp") &&
-                    !seenNames.Contains(Path.GetFileNameWithoutExtension(f) + ".glslp") &&
-                    (isCustom || seenNames.Add(name)))
-                {
+                    string normPath = NormalizeShaderPath(f);
+                    string stem = Path.GetFileNameWithoutExtension(f);
+                    if (!seenPaths.Add(normPath)) continue;
+                    if (!isCustom && (s_builtinFilterDuplicateStems.Contains(stem) || !seenStems.Add(stem))) continue;
                     found.Add(f);
                 }
+            }
+            foreach (var f in Directory.EnumerateFiles(d, "*.glsl", opt).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+            {
+                string normPath = NormalizeShaderPath(f);
+                string stem = Path.GetFileNameWithoutExtension(f);
+                if (!seenPaths.Add(normPath)) continue;
+                if (!isCustom && (s_builtinFilterDuplicateStems.Contains(stem) || !seenStems.Add(stem))) continue;
+                found.Add(f);
             }
         }
         return found;

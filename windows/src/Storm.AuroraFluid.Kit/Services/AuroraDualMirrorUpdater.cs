@@ -213,7 +213,7 @@ public sealed class AuroraDualMirrorUpdater
             DefaultRequestVersion = HttpVersion.Version11,
             DefaultVersionPolicy = HttpVersionPolicy.RequestVersionExact,
         };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("STORM_N64-AuroraFluid-Updater/1.2.0 (Windows; Android; Linux)");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("STORM_N64-AuroraFluid-Updater/1.3.5 (Windows; Android; Linux)");
         return client;
     }
 
@@ -509,7 +509,7 @@ public sealed class AuroraDualMirrorUpdater
                     ok = true;
                     await using var stream = await resp.Content.ReadAsStreamAsync(metaCts.Token).ConfigureAwait(false);
                     var rel = await JsonSerializer.DeserializeAsync(stream, AuroraUpdateJsonContext.Default.GitHubReleaseResponse, metaCts.Token).ConfigureAwait(false);
-                    if (rel != null && !rel.Draft)
+                    if (rel != null && !rel.Draft && !rel.Prerelease)
                     {
                         var mapped = MapGitHubRelease(rel, githubOwner, githubRepo, currentVersion);
                         if (mapped != null) candidates.Add(mapped);

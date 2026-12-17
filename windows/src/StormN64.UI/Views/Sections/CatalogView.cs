@@ -46,7 +46,10 @@ public sealed class CatalogView : Grid
     private readonly TextBlock _refreshLabel;
     private readonly Border _folderBtn;
     private readonly TextBlock _folderLabel;
-    private readonly WrapPanel _chipsPanel;
+    private readonly WrapPanel _filterBar;
+    private readonly ComboBox _filterDropdown;
+    private readonly ComboBox _sourceDropdown;
+    private readonly ComboBox _regionDropdown;
     private readonly Border _downloadBanner;
     private readonly TextBlock _dlTitleText;
     private readonly ProgressBar _dlProgressBar;
@@ -59,10 +62,12 @@ public sealed class CatalogView : Grid
     private readonly TextBlock _emptyLabel;
     private readonly ScrollViewer _scrollViewer;
 
-    private readonly List<(CatalogFilterKind Kind, Color Accent, Border Chip, TextBlock Label)> _chips = [];
     private readonly SemaphoreSlim _coverSemaphore = new(4, 4);
     private CancellationTokenSource? _coverCts;
     private CatalogFilterKind _activeFilter = CatalogFilterKind.All;
+    private string _activeSourceKey = "ALL";
+    private string _activeRegionKey = "ALL";
+    private bool _suppressFilterEvents;
     private string _searchQuery = string.Empty;
     private bool _isLoading;
     private bool _isDownloading;
@@ -109,7 +114,7 @@ public sealed class CatalogView : Grid
         var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
         _titleText = new TextBlock
         {
-            Text = GbcaLoc.T("CatalogTitle"),
+            Text = N64Loc.T("CatalogTitle"),
             FontSize = 18,
             FontWeight = FontWeight.Black,
             Foreground = StormThemeBrushes.PrimaryText,
@@ -145,7 +150,7 @@ public sealed class CatalogView : Grid
 
         _subtitleText = new TextBlock
         {
-            Text = GbcaLoc.T("CatalogSubtitle"),
+            Text = N64Loc.T("CatalogSubtitle"),
             FontSize = 11.5,
             Foreground = StormThemeBrushes.SecondaryText,
             TextTrimming = TextTrimming.CharacterEllipsis
@@ -156,7 +161,7 @@ public sealed class CatalogView : Grid
 
         _searchBox = new AuroraSearchBox
         {
-            PlaceholderText = GbcaLoc.T("CatalogSearchPlaceholder"),
+            PlaceholderText = N64Loc.T("CatalogSearchPlaceholder"),
             Width = 250,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -172,23 +177,79 @@ public sealed class CatalogView : Grid
         topBar.Children.Add(_folderBtn);
         Grid.SetColumn(_folderBtn, 2);
 
-        (_refreshBtn, _refreshLabel) = CreateHeaderButton(AuroraIconKind.ResetCycle, GbcaLoc.T("CatalogRefreshBtn"), () => _ = LoadCatalogAsync(forceRefresh: true));
+        (_refreshBtn, _refreshLabel) = CreateHeaderButton(AuroraIconKind.ResetCycle, N64Loc.T("CatalogRefreshBtn"), () => _ = LoadCatalogAsync(forceRefresh: true));
         topBar.Children.Add(_refreshBtn);
         Grid.SetColumn(_refreshBtn, 3);
 
         Children.Add(topBar);
 
-        // 2. Platform & Section Tabs Row
-        _chipsPanel = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-        AddFilterChip(CatalogFilterKind.All, AuroraIconKind.WifiGlobe, $"{GbcaLoc.T("CatalogFilterAll")} (0)", Color.Parse("#38BDF8"));
-        AddFilterChip(CatalogFilterKind.N64, AuroraIconKind.RomCartridge, "Nintendo 64 (0)", Color.Parse("#DC2626"));
-        AddFilterChip(CatalogFilterKind.N64DD, AuroraIconKind.RomCartridge, "Nintendo 64DD (0)", Color.Parse("#D97706"));
-        AddFilterChip(CatalogFilterKind.Ique, AuroraIconKind.RomCartridge, "Nintendo iQue Player (0)", Color.Parse("#059669"));
-        AddFilterChip(CatalogFilterKind.Aleck64, AuroraIconKind.RomCartridge, "Seta Aleck 64 (0)", Color.Parse("#7C3AED"));
-        AddFilterChip(CatalogFilterKind.Translations, AuroraIconKind.AiTranslatorSpark, GbcaLoc.T("CatalogFilterTranslations"), Color.Parse("#EC4899"));
-        AddFilterChip(CatalogFilterKind.Updates, AuroraIconKind.UpdateRocket, string.Format(CultureInfo.InvariantCulture, GbcaLoc.T("CatalogFilterUpdatesFmt"), 0), Color.Parse("#10B981"));
-        Children.Add(_chipsPanel);
-        Grid.SetRow(_chipsPanel, 1);
+        // 2. Platform, Source/Team & Region Dropdowns (bespoke Rule 25 icons on LEFT & closed trigger)
+        _filterBar = new WrapPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Margin = new Thickness(0, 0, 0, 8),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        _filterBar.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.PlatformChip, Size = 15, Margin = new Thickness(0, 0, 8, 4), VerticalAlignment = VerticalAlignment.Center });
+        _filterDropdown = new ComboBox
+        {
+            ItemTemplate = StormDropdownIcons.ItemTemplate,
+            MinWidth = 220,
+            MaxWidth = 310,
+            Height = 34,
+            Margin = new Thickness(0, 0, 8, 4),
+            CornerRadius = new CornerRadius(9),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        _filterDropdown.SelectionChanged += (_, _) =>
+        {
+            if (_suppressFilterEvents || _filterDropdown.SelectedIndex < 0) return;
+            _activeFilter = (CatalogFilterKind)Math.Clamp(_filterDropdown.SelectedIndex, 0, (int)CatalogFilterKind.Updates);
+            AuroraTactileFeedbackService.Instance.PlayClick();
+            RebuildCards();
+        };
+        _filterBar.Children.Add(_filterDropdown);
+
+        _sourceDropdown = new ComboBox
+        {
+            ItemTemplate = StormDropdownIcons.ItemTemplate,
+            MinWidth = 185,
+            MaxWidth = 260,
+            Height = 34,
+            Margin = new Thickness(0, 0, 8, 4),
+            CornerRadius = new CornerRadius(9),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        _sourceDropdown.SelectionChanged += (_, _) =>
+        {
+            if (_suppressFilterEvents || _sourceDropdown.SelectedItem is not DropdownOptionItem sel) return;
+            _activeSourceKey = string.IsNullOrEmpty(sel.Key) ? "ALL" : sel.Key;
+            AuroraTactileFeedbackService.Instance.PlayClick();
+            RebuildCards();
+        };
+        _filterBar.Children.Add(_sourceDropdown);
+
+        _regionDropdown = new ComboBox
+        {
+            ItemTemplate = StormDropdownIcons.ItemTemplate,
+            MinWidth = 150,
+            MaxWidth = 220,
+            Height = 34,
+            Margin = new Thickness(0, 0, 0, 4),
+            CornerRadius = new CornerRadius(9),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        _regionDropdown.SelectionChanged += (_, _) =>
+        {
+            if (_suppressFilterEvents || _regionDropdown.SelectedItem is not DropdownOptionItem sel) return;
+            _activeRegionKey = string.IsNullOrEmpty(sel.Key) ? "ALL" : sel.Key;
+            AuroraTactileFeedbackService.Instance.PlayClick();
+            RebuildCards();
+        };
+        _filterBar.Children.Add(_regionDropdown);
+
+        Children.Add(_filterBar);
+        Grid.SetRow(_filterBar, 1);
 
         // 3. Active Download Banner
         _downloadBanner = new Border
@@ -203,7 +264,7 @@ public sealed class CatalogView : Grid
         _dlTitleText = new TextBlock { FontSize = 12.5, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.PrimaryText, TextTrimming = TextTrimming.CharacterEllipsis };
         dlGrid.Children.Add(_dlTitleText);
 
-        (_dlCancelBtn, _dlCancelLabel) = CreateHeaderButton(AuroraIconKind.WindowClose, GbcaLoc.T("CatalogCancelBtn"), () => _downloadCts?.Cancel());
+        (_dlCancelBtn, _dlCancelLabel) = CreateHeaderButton(AuroraIconKind.WindowClose, N64Loc.T("CatalogCancelBtn"), () => _downloadCts?.Cancel());
         _dlCancelBtn.Height = 28;
         dlGrid.Children.Add(_dlCancelBtn);
         Grid.SetColumn(_dlCancelBtn, 1);
@@ -233,7 +294,7 @@ public sealed class CatalogView : Grid
         _cardsWrap = new WrapPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
         _emptyLabel = new TextBlock
         {
-            Text = GbcaLoc.T("CatalogEmptyMsg"),
+            Text = N64Loc.T("CatalogEmptyMsg"),
             FontSize = 13,
             Foreground = StormThemeBrushes.SecondaryText,
             Margin = new Thickness(4, 20, 4, 20),
@@ -263,7 +324,7 @@ public sealed class CatalogView : Grid
         {
             _folderLabel.Text = BuildFolderButtonText();
         });
-        GbcaLoc.LanguageChanged += _ => Dispatcher.UIThread.Post(ApplyLocalization);
+        N64Loc.LanguageChanged += _ => Dispatcher.UIThread.Post(ApplyLocalization);
         StormThemeBrushes.BindTheme(this, ApplyThemeStyles);
 
         ApplyLocalization();
@@ -295,7 +356,7 @@ public sealed class CatalogView : Grid
         _isLoading = true;
         Dispatcher.UIThread.Post(() =>
         {
-            _emptyLabel.Text = GbcaLoc.T("CatalogLoadingMsg");
+            _emptyLabel.Text = N64Loc.T("CatalogLoadingMsg");
             _emptyLabel.IsVisible = StormN64UiState.Instance.CatalogGames.Count == 0;
         });
 
@@ -320,12 +381,12 @@ public sealed class CatalogView : Grid
 
     private void ApplyLocalization()
     {
-        _titleText.Text = GbcaLoc.T("CatalogTitle");
-        _subtitleText.Text = GbcaLoc.T("CatalogSubtitle");
-        _searchBox.PlaceholderText = GbcaLoc.T("CatalogSearchPlaceholder");
-        _refreshLabel.Text = GbcaLoc.T("CatalogRefreshBtn");
+        _titleText.Text = N64Loc.T("CatalogTitle");
+        _subtitleText.Text = N64Loc.T("CatalogSubtitle");
+        _searchBox.PlaceholderText = N64Loc.T("CatalogSearchPlaceholder");
+        _refreshLabel.Text = N64Loc.T("CatalogRefreshBtn");
         _folderLabel.Text = BuildFolderButtonText();
-        _dlCancelLabel.Text = GbcaLoc.T("CatalogCancelBtn");
+        _dlCancelLabel.Text = N64Loc.T("CatalogCancelBtn");
         UpdateChipLabelsAndStyles();
         RebuildCards();
     }
@@ -362,7 +423,7 @@ public sealed class CatalogView : Grid
         string dir = SgwCatalogService.ResolveTargetDirectory(StormN64UiState.Instance.Settings);
         string leaf = Path.GetFileName(dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         if (string.IsNullOrWhiteSpace(leaf)) leaf = dir;
-        return $"{GbcaLoc.T("CatalogFolderLabel")} {leaf}";
+        return $"{N64Loc.T("CatalogFolderLabel")} {leaf}";
     }
 
     private async Task PickDownloadFolderAsync()
@@ -372,7 +433,7 @@ public sealed class CatalogView : Grid
 
         var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = GbcaLoc.T("MenuScanFolder"),
+            Title = N64Loc.T("MenuScanFolder"),
             AllowMultiple = false
         });
         string? folder = folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
@@ -384,33 +445,6 @@ public sealed class CatalogView : Grid
             StormN64UiState.Instance.SaveSettings(notify: true);
             _folderLabel.Text = BuildFolderButtonText();
         }
-    }
-
-    private void AddFilterChip(CatalogFilterKind kind, AuroraIconKind icon, string text, Color accent)
-    {
-        var chip = new Border
-        {
-            Height = 32,
-            Padding = new Thickness(12, 4),
-            Margin = new Thickness(0, 0, 8, 6),
-            CornerRadius = new CornerRadius(16),
-            BorderThickness = new Thickness(1),
-            Cursor = new Cursor(StandardCursorType.Hand)
-        };
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
-        row.Children.Add(new AuroraVectorIcon { Kind = icon, Size = 14, VerticalAlignment = VerticalAlignment.Center });
-        var tb = new TextBlock { Text = text, FontSize = 11.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-        row.Children.Add(tb);
-        chip.Child = row;
-        chip.PointerPressed += (_, _) =>
-        {
-            AuroraTactileFeedbackService.Instance.PlayClick();
-            _activeFilter = kind;
-            UpdateChipLabelsAndStyles();
-            RebuildCards();
-        };
-        _chipsPanel.Children.Add(chip);
-        _chips.Add((kind, accent, chip, tb));
     }
 
     private void UpdateChipLabelsAndStyles()
@@ -425,28 +459,66 @@ public sealed class CatalogView : Grid
         _headerUpdatesBadge.IsVisible = updateCount > 0;
         _headerUpdatesBadgeText.Text = updateCount > 99 ? "99+" : updateCount.ToString(CultureInfo.InvariantCulture);
 
-        foreach (var (kind, accent, chip, label) in _chips)
-        {
-            chip.IsVisible = true;
-            label.Text = kind switch
-            {
-                CatalogFilterKind.All => $"{GbcaLoc.T("CatalogFilterAll")} ({allGames.Count})",
-                CatalogFilterKind.N64 => $"Nintendo 64 ({c0})",
-                CatalogFilterKind.N64DD => $"Nintendo 64DD ({c1})",
-                CatalogFilterKind.Ique => $"Nintendo iQue Player ({c2})",
-                CatalogFilterKind.Aleck64 => $"Seta Aleck 64 ({c3})",
-                CatalogFilterKind.Translations => $"{GbcaLoc.T("CatalogFilterTranslations")} ({transCount})",
-                CatalogFilterKind.Updates => string.Format(CultureInfo.InvariantCulture, GbcaLoc.T("CatalogFilterUpdatesFmt"), updateCount),
-                _ => label.Text
-            };
+        DropdownOptionItem[] items =
+        [
+            new($"{N64Loc.T("CatalogFilterAll")} ({allGames.Count})", "ic_plat_all.png"),
+            new($"Nintendo 64 ({c0})", "ic_plat_n64.png"),
+            new($"Nintendo 64DD ({c1})", "ic_plat_n64dd.png"),
+            new($"Nintendo iQue Player ({c2})", "ic_plat_ique.png"),
+            new($"Seta Aleck 64 ({c3})", "ic_plat_aleck64.png"),
+            new($"{N64Loc.T("CatalogFilterTranslations")} ({transCount})", "ic_cat_translations.png"),
+            new(string.Format(CultureInfo.InvariantCulture, N64Loc.T("CatalogFilterUpdatesFmt"), updateCount), "ic_cat_all_games.png")
+        ];
 
-            bool sel = kind == _activeFilter;
-            chip.Background = sel
-                ? new SolidColorBrush(Color.FromArgb(80, accent.R, accent.G, accent.B))
-                : StormThemeBrushes.RowSurface;
-            chip.BorderBrush = sel ? new SolidColorBrush(accent) : StormThemeBrushes.SubtleBorder;
-            label.Foreground = sel ? StormThemeBrushes.PrimaryText : StormThemeBrushes.BodyText;
+        var sourceList = new List<DropdownOptionItem>
+        {
+            new(N64Loc.T("CatalogFilterAll"), StormDropdownIcons.ResolveSgwSourceIcon("ALL"), "ALL"),
+            new("STORM TEAM", StormDropdownIcons.ResolveSgwSourceIcon("STORM_TEAM"), "STORM_TEAM"),
+            new(N64Loc.T("CatalogFilterTranslations"), StormDropdownIcons.ResolveSgwSourceIcon("TRANSLATIONS"), "TRANSLATIONS"),
+            new(N64Loc.T("CatalogSourceInstalled"), StormDropdownIcons.ResolveSgwSourceIcon("INSTALLED"), "INSTALLED"),
+            new(N64Loc.T("CatalogSourceOtherTeams"), StormDropdownIcons.ResolveSgwSourceIcon("OTHER_TEAMS"), "OTHER_TEAMS"),
+        };
+        foreach (string team in allGames
+            .Where(g => !g.IsStormTeam && !string.IsNullOrWhiteSpace(g.EffectiveTranslator))
+            .Select(g => g.EffectiveTranslator.Trim())
+            .Where(t => !t.Contains("STORM", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(t => t, StringComparer.OrdinalIgnoreCase))
+        {
+            sourceList.Add(new(team, StormDropdownIcons.ResolveSgwSourceIcon(team), $"TEAM:{team}"));
         }
+
+        DropdownOptionItem[] regionItems =
+        [
+            new(N64Loc.T("CatalogRegionAll"), StormDropdownIcons.ResolveSgwRegionIcon("ALL"), "ALL"),
+            new(N64Loc.T("RegionUsa"), StormDropdownIcons.ResolveSgwRegionIcon("USA"), "USA"),
+            new(N64Loc.T("RegionEurope"), StormDropdownIcons.ResolveSgwRegionIcon("EUR"), "EUR"),
+            new(N64Loc.T("RegionJapan"), StormDropdownIcons.ResolveSgwRegionIcon("JPN"), "JPN"),
+            new(N64Loc.T("RegionWorld"), StormDropdownIcons.ResolveSgwRegionIcon("WW"), "WW"),
+            new("BRA", StormDropdownIcons.ResolveSgwRegionIcon("BRA"), "BRA"),
+            new("KOR", StormDropdownIcons.ResolveSgwRegionIcon("KOR"), "KOR"),
+        ];
+
+        _suppressFilterEvents = true;
+        _filterDropdown.ItemsSource = items;
+        _filterDropdown.SelectedIndex = Math.Clamp((int)_activeFilter, 0, items.Length - 1);
+        _sourceDropdown.ItemsSource = sourceList;
+        int srcIdx = sourceList.FindIndex(x => string.Equals(x.Key, _activeSourceKey, StringComparison.OrdinalIgnoreCase));
+        if (srcIdx < 0)
+        {
+            _activeSourceKey = "ALL";
+            srcIdx = 0;
+        }
+        _sourceDropdown.SelectedIndex = srcIdx;
+        _regionDropdown.ItemsSource = regionItems;
+        int regIdx = Array.FindIndex(regionItems, x => string.Equals(x.Key, _activeRegionKey, StringComparison.OrdinalIgnoreCase));
+        if (regIdx < 0)
+        {
+            _activeRegionKey = "ALL";
+            regIdx = 0;
+        }
+        _regionDropdown.SelectedIndex = regIdx;
+        _suppressFilterEvents = false;
     }
 
     private void RebuildCards()
@@ -481,6 +553,37 @@ public sealed class CatalogView : Grid
             _ => allGames
         };
 
+        if (!string.Equals(_activeSourceKey, "ALL", StringComparison.OrdinalIgnoreCase))
+        {
+            filtered = filtered.Where(g =>
+            {
+                if (string.Equals(_activeSourceKey, "STORM_TEAM", StringComparison.OrdinalIgnoreCase))
+                    return g.IsStormTeam;
+                if (string.Equals(_activeSourceKey, "TRANSLATIONS", StringComparison.OrdinalIgnoreCase))
+                    return g.IsTranslationRelease || g.HasTranslation || g.IsRussianTranslation;
+                if (string.Equals(_activeSourceKey, "INSTALLED", StringComparison.OrdinalIgnoreCase))
+                {
+                    var st = state.CatalogService.EvaluateGameStatus(g, library, updatesList);
+                    return st == SgwEntryStatus.Installed || st == SgwEntryStatus.UpdateAvailable;
+                }
+                if (string.Equals(_activeSourceKey, "OTHER_TEAMS", StringComparison.OrdinalIgnoreCase))
+                    return (g.IsTranslationRelease || g.HasTranslation || g.IsRussianTranslation) && !g.IsStormTeam;
+                if (_activeSourceKey.StartsWith("TEAM:", StringComparison.OrdinalIgnoreCase))
+                {
+                    string targetTeam = _activeSourceKey[5..];
+                    return !g.IsStormTeam && string.Equals(g.EffectiveTranslator.Trim(), targetTeam, StringComparison.OrdinalIgnoreCase);
+                }
+                return true;
+            });
+        }
+
+        if (!string.Equals(_activeRegionKey, "ALL", StringComparison.OrdinalIgnoreCase))
+        {
+            filtered = filtered.Where(g =>
+                SgwCatalogService.SplitRegionStrings(g.Regions)
+                    .Any(r => string.Equals(N64Loc.LocalizeRegion(r), _activeRegionKey, StringComparison.OrdinalIgnoreCase)));
+        }
+
         if (!string.IsNullOrWhiteSpace(_searchQuery))
         {
             string q = _searchQuery.Trim();
@@ -492,8 +595,8 @@ public sealed class CatalogView : Grid
         {
             string? err = state.CatalogService.LastCatalogError;
             _emptyLabel.Text = _isLoading
-                ? GbcaLoc.T("CatalogLoadingMsg")
-                : (!string.IsNullOrWhiteSpace(err) && allGames.Count == 0 ? err : GbcaLoc.T("CatalogEmptyMsg"));
+                ? N64Loc.T("CatalogLoadingMsg")
+                : (!string.IsNullOrWhiteSpace(err) && allGames.Count == 0 ? err : N64Loc.T("CatalogEmptyMsg"));
             _emptyLabel.IsVisible = true;
             return;
         }
@@ -589,7 +692,6 @@ public sealed class CatalogView : Grid
         });
 
         var badges = new WrapPanel { Orientation = Orientation.Horizontal };
-        badges.Children.Add(BentoRomCard.CreateTagBadge(game.PlatformName, platColor, true));
         if (game.IsStormTeam)
         {
             badges.Children.Add(BentoRomCard.CreateTagBadge("STORM TEAM", stormGreen, true));
@@ -614,7 +716,7 @@ public sealed class CatalogView : Grid
             };
             infoCol.Children.Add(new TextBlock
             {
-                Text = $"{GbcaLoc.T(reasonKey)} ({updateInfo.LocalVersion} -> {updateInfo.RemoteVersion})",
+                Text = $"{N64Loc.T(reasonKey)} ({updateInfo.LocalVersion} -> {updateInfo.RemoteVersion})",
                 FontSize = 11,
                 FontWeight = FontWeight.SemiBold,
                 Foreground = new SolidColorBrush(stormGreen),
@@ -674,11 +776,11 @@ public sealed class CatalogView : Grid
         var splitRegions = SgwCatalogService.SplitRegionStrings(game.Regions);
         if (splitRegions.Count > 0)
         {
-            AddMetaRow(GbcaLoc.T("CatalogMetaRegion"), string.Join(", ", splitRegions.Select(GbcaLoc.LocalizeRegion)));
+            AddMetaRow(N64Loc.T("CatalogMetaRegion"), string.Join(", ", splitRegions.Select(N64Loc.LocalizeRegion)));
         }
-        AddMetaRow(GbcaLoc.T("CatalogMetaVersion"), game.CleanVersion);
-        AddMetaRow(GbcaLoc.T("CatalogMetaCodeName"), game.CodeName);
-        AddMetaRow(GbcaLoc.T("CatalogMetaTitleId"), game.SerialId);
+        AddMetaRow(N64Loc.T("CatalogMetaVersion"), game.CleanVersion);
+        AddMetaRow(N64Loc.T("CatalogMetaCodeName"), game.CodeName);
+        AddMetaRow(N64Loc.T("CatalogMetaTitleId"), game.SerialId);
 
         string translatorBase = game.EffectiveTranslator;
         if (!string.IsNullOrWhiteSpace(translatorBase))
@@ -695,15 +797,15 @@ public sealed class CatalogView : Grid
                 }
             }
             AddMetaRow(
-                GbcaLoc.T("CatalogMetaTranslator"),
+                N64Loc.T("CatalogMetaTranslator"),
                 translatorDisplay,
                 (game.IsStormTeam || game.HasTranslation) ? new SolidColorBrush(stormGreen) : null);
         }
 
-        AddMetaRow(GbcaLoc.T("CatalogMetaTranslationVersion"), game.CleanTranslationVersion);
+        AddMetaRow(N64Loc.T("CatalogMetaTranslationVersion"), game.CleanTranslationVersion);
         if (game.FileSizeBytes > 0 || (!string.IsNullOrWhiteSpace(game.SizeText) && game.DisplaySize != "-"))
         {
-            AddMetaRow(GbcaLoc.T("CatalogMetaSize"), game.DisplaySize);
+            AddMetaRow(N64Loc.T("CatalogMetaSize"), game.DisplaySize);
         }
 
         root.Children.Add(metaGrid);
@@ -728,7 +830,7 @@ public sealed class CatalogView : Grid
             var notesHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             var notesToggleLabel = new TextBlock
             {
-                Text = GbcaLoc.T("CatalogNotesShow"),
+                Text = N64Loc.T("CatalogNotesShow"),
                 FontSize = 11,
                 FontWeight = FontWeight.SemiBold,
                 Foreground = new SolidColorBrush(stormGreen),
@@ -764,7 +866,7 @@ public sealed class CatalogView : Grid
                 AuroraTactileFeedbackService.Instance.PlayClick();
                 bool expanded = !notesBody.IsVisible;
                 notesBody.IsVisible = expanded;
-                notesToggleLabel.Text = GbcaLoc.T(expanded ? "CatalogNotesHide" : "CatalogNotesShow");
+                notesToggleLabel.Text = N64Loc.T(expanded ? "CatalogNotesHide" : "CatalogNotesShow");
                 chevron.Text = expanded ? "-" : "+";
             };
             root.Children.Add(notesCard);
@@ -785,19 +887,19 @@ public sealed class CatalogView : Grid
                 btnBg = new SolidColorBrush(stormGreen);
                 btnBorder = new SolidColorBrush(stormGreen);
                 btnFg = Brushes.White;
-                btnLabel = GbcaLoc.T("CatalogUpdateBtn");
+                btnLabel = N64Loc.T("CatalogUpdateBtn");
                 break;
             case SgwEntryStatus.Installed:
                 btnBg = new SolidColorBrush(Color.FromArgb(36, stormGreen.R, stormGreen.G, stormGreen.B));
                 btnBorder = new SolidColorBrush(stormGreen);
                 btnFg = new SolidColorBrush(stormGreen);
-                btnLabel = GbcaLoc.T("CatalogInstalledBadge");
+                btnLabel = N64Loc.T("CatalogInstalledBadge");
                 break;
             default:
                 btnBg = new SolidColorBrush(stormRed);
                 btnBorder = new SolidColorBrush(stormRed);
                 btnFg = Brushes.White;
-                btnLabel = GbcaLoc.T("CatalogDownloadBtn");
+                btnLabel = N64Loc.T("CatalogDownloadBtn");
                 break;
         }
 
@@ -824,7 +926,7 @@ public sealed class CatalogView : Grid
 
         if (status == SgwEntryStatus.UpdateAvailable && updateInfo != null)
         {
-            ToolTip.SetTip(actionBtn, GbcaLoc.T("CatalogUpdateTooltip"));
+            ToolTip.SetTip(actionBtn, N64Loc.T("CatalogUpdateTooltip"));
         }
 
         if (canDownload)
@@ -885,13 +987,13 @@ public sealed class CatalogView : Grid
         }, ct);
     }
 
-    private async Task StartCatalogDownloadAsync(SgwCatalogGame game, GbcaRomRecord? replacingRom)
+    private async Task StartCatalogDownloadAsync(SgwCatalogGame game, N64RomRecord? replacingRom)
     {
         if (_isDownloading) return;
         _isDownloading = true;
         _downloadCts = new CancellationTokenSource();
 
-        _dlTitleText.Text = string.Format(CultureInfo.InvariantCulture, GbcaLoc.T("CatalogDownloadingFmt"), game.Title);
+        _dlTitleText.Text = string.Format(CultureInfo.InvariantCulture, N64Loc.T("CatalogDownloadingFmt"), game.Title);
         _dlProgressBar.Value = 0;
         _dlProgressBar.IsIndeterminate = game.FileSizeBytes <= 0;
         _dlStatsText.Text = game.DisplaySize;
@@ -910,7 +1012,7 @@ public sealed class CatalogView : Grid
                     _dlProgressBar.IsIndeterminate = false;
                     double pct = Math.Clamp((double)p.DownloadedBytes * 100.0 / total, 0.0, 100.0);
                     _dlProgressBar.Value = pct;
-                    _dlStatsText.Text = GbcaLoc.Format(
+                    _dlStatsText.Text = N64Loc.Format(
                         "ProgressMbOfMbFmt",
                         p.DownloadedBytes / (1024.0 * 1024.0),
                         total / (1024.0 * 1024.0));
@@ -921,7 +1023,7 @@ public sealed class CatalogView : Grid
                     _dlStatsText.Text = p.StatusText;
                 }
                 _dlSpeedText.Text = p.SpeedMbPerSec > 0.05
-                    ? string.Format(CultureInfo.InvariantCulture, GbcaLoc.T("UpdateSpeedMbFmt"), p.SpeedMbPerSec)
+                    ? string.Format(CultureInfo.InvariantCulture, N64Loc.T("UpdateSpeedMbFmt"), p.SpeedMbPerSec)
                     : string.Empty;
             });
         });
@@ -932,14 +1034,14 @@ public sealed class CatalogView : Grid
             if (!res.Success)
             {
                 string errText = res.HttpStatusCode == 404
-                    ? GbcaLoc.T("CatalogHttp404Error")
-                    : (res.ErrorMessage ?? GbcaLoc.T("CommonError"));
+                    ? N64Loc.T("CatalogHttp404Error")
+                    : (res.ErrorMessage ?? N64Loc.T("CommonError"));
                 StormN64UiState.Instance.NotifyStatus(errText);
             }
         }
         catch (OperationCanceledException)
         {
-            StormN64UiState.Instance.NotifyStatus(GbcaLoc.T("CatalogCancelBtn"));
+            StormN64UiState.Instance.NotifyStatus(N64Loc.T("CatalogCancelBtn"));
         }
         catch (Exception ex)
         {

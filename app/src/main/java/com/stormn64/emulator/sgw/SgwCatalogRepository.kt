@@ -1,7 +1,7 @@
 package com.stormn64.emulator.sgw
 
 import android.content.Context
-import com.stormn64.emulator.data.GbcaPrefs
+import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.model.RomEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -22,6 +22,23 @@ object SgwCatalogRepository {
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     private val refreshMutex = Mutex()
+    @Volatile
+    private var lastCoverCatalogAttemptMs: Long = 0L
+
+    suspend fun ensureCatalogForCoverFallback(): SgwCatalogSnapshot {
+        val current = _snapshot.value
+        if (current.allMainGames.isNotEmpty() || current.translations.isNotEmpty()) {
+            return current
+        }
+        val now = System.currentTimeMillis()
+        if (now - lastCoverCatalogAttemptMs < 5 * 60_000L) {
+            return current
+        }
+        lastCoverCatalogAttemptMs = now
+        return runCatching {
+            refreshCatalog(localRoms = emptyList(), forceRefresh = false)
+        }.getOrDefault(_snapshot.value)
+    }
 
     suspend fun refreshCatalog(localRoms: List<RomEntry>, forceRefresh: Boolean = false): SgwCatalogSnapshot {
         return refreshMutex.withLock {
@@ -29,7 +46,7 @@ object SgwCatalogRepository {
             val now = System.currentTimeMillis()
             val hasCachedCatalog = current.allMainGames.isNotEmpty() || current.translations.isNotEmpty()
             if (!forceRefresh && current.fetchedAtEpochMs > 0L && hasCachedCatalog && now - current.fetchedAtEpochMs < 15 * 60_000L) {
-                val installedMeta = GbcaPrefs.getSgwInstalledMeta()
+                val installedMeta = N64Prefs.getSgwInstalledMeta()
                 val updates = withContext(Dispatchers.Default) {
                     SgwVersionMatcher.findUpdates(
                         localRoms = localRoms,
@@ -99,7 +116,7 @@ object SgwCatalogRepository {
                         val allEmpty = allMainEntries.isEmpty() && translations.isEmpty()
                         val err = errors.takeIf { allEmpty }?.firstOrNull()
 
-                        val installedMeta = GbcaPrefs.getSgwInstalledMeta()
+                        val installedMeta = N64Prefs.getSgwInstalledMeta()
                         val updates = withContext(Dispatchers.Default) {
                             SgwVersionMatcher.findUpdates(
                                 localRoms = localRoms,
@@ -133,7 +150,7 @@ object SgwCatalogRepository {
         if (current.allMainGames.isEmpty() && current.translations.isEmpty()) {
             return
         }
-        val installedMeta = GbcaPrefs.getSgwInstalledMeta()
+        val installedMeta = N64Prefs.getSgwInstalledMeta()
         val updates = withContext(Dispatchers.Default) {
             SgwVersionMatcher.findUpdates(
                 localRoms = localRoms,

@@ -403,6 +403,15 @@ class StormInternetRelayClient(
         }
     }
 
+    fun enqueueRawPacket(
+        rawPacket: ByteArray,
+        channelName: String = if (activeMode == "local_over_internet") "link" else "input",
+    ) {
+        if (rawPacket.size < NetplayRelayCodec.HEADER_BYTES) return
+        val b64 = Base64.getEncoder().encodeToString(rawPacket)
+        outboundQueue.offer(OutboundRelayPacket(channelName, b64))
+    }
+
     fun enqueueOutboundPacket(
         frame: Int,
         channel: Int,
@@ -476,13 +485,25 @@ class StormInternetRelayClient(
         relayJob = scope.launch(Dispatchers.IO) {
             var tick = 0
             while (isActive && activeRoomCode.isNotBlank()) {
+                if (nativeHandle != 0L) {
+                    for (i in 0 until 16) {
+                        val raw = NativeCore.nativeNetplayPollOutboundPacket(nativeHandle) ?: break
+                        enqueueRawPacket(raw)
+                    }
+                }
                 flushOutboundPackets()
                 val pull = pullPackets(nativeHandle)
                 pull.onSuccess { resp ->
+                    if (nativeHandle != 0L) {
+                        NativeCore.nativeNetplaySetRelayInfo(nativeHandle, resp.playerCount, lastPingMs)
+                    }
                     onTelemetry?.invoke(resp.playerCount, lastPingMs)
                 }
                 if (tick % 40 == 0) {
                     heartbeat().onSuccess { (players, _) ->
+                        if (nativeHandle != 0L) {
+                            NativeCore.nativeNetplaySetRelayInfo(nativeHandle, players, lastPingMs)
+                        }
                         onTelemetry?.invoke(players, lastPingMs)
                     }
                 }

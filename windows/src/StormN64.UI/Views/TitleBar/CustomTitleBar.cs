@@ -78,7 +78,7 @@ public class CustomTitleBar : Grid
 
         _versionLabel = new TextBlock
         {
-            Text = GbcaLoc.AppVersion,
+            Text = N64Loc.AppVersion,
             FontSize = 11,
             FontWeight = FontWeight.SemiBold,
             Foreground = StormThemeBrushes.SecondaryText,
@@ -109,7 +109,7 @@ public class CustomTitleBar : Grid
 
         _fpsText = new TextBlock
         {
-            Text = GbcaLoc.T("StatusReady"),
+            Text = N64Loc.T("StatusReady"),
             FontSize = 10.5,
             FontWeight = FontWeight.Medium,
             VerticalAlignment = VerticalAlignment.Center
@@ -207,8 +207,8 @@ public class CustomTitleBar : Grid
         {
             AuroraThemeManager.Instance.ThemeChanged -= OnThemeChanged;
             AuroraThemeManager.Instance.ThemeChanged += OnThemeChanged;
-            GbcaLoc.LanguageChanged -= OnLanguageChanged;
-            GbcaLoc.LanguageChanged += OnLanguageChanged;
+            N64Loc.LanguageChanged -= OnLanguageChanged;
+            N64Loc.LanguageChanged += OnLanguageChanged;
             StormN64UiState.Instance.Emulator.FrameCompleted -= OnFrameCompleted;
             StormN64UiState.Instance.Emulator.FrameCompleted += OnFrameCompleted;
             StormN64UiState.Instance.EmulationStarted -= OnEmulationStarted;
@@ -226,7 +226,7 @@ public class CustomTitleBar : Grid
         DetachedFromVisualTree += (_, _) =>
         {
             AuroraThemeManager.Instance.ThemeChanged -= OnThemeChanged;
-            GbcaLoc.LanguageChanged -= OnLanguageChanged;
+            N64Loc.LanguageChanged -= OnLanguageChanged;
             StormN64UiState.Instance.Emulator.FrameCompleted -= OnFrameCompleted;
             StormN64UiState.Instance.EmulationStarted -= OnEmulationStarted;
             StormN64UiState.Instance.EmulationStopped -= OnEmulationStopped;
@@ -348,7 +348,7 @@ public class CustomTitleBar : Grid
         btn.Resources["ButtonBackgroundPressed"] = pressed;
     }
 
-    private void OnEmulationStarted(GbcaRomRecord _)
+    private void OnEmulationStarted(N64RomRecord _)
     {
         Dispatcher.UIThread.Post(RefreshEmulationStatus);
     }
@@ -358,7 +358,7 @@ public class CustomTitleBar : Grid
         Dispatcher.UIThread.Post(RefreshEmulationStatus);
     }
 
-    private void OnFrameCompleted(GbcaFrameMetrics metrics)
+    private void OnFrameCompleted(N64FrameMetrics metrics)
     {
         long now = Environment.TickCount64;
         long prev = Interlocked.Read(ref _lastFpsPostTickMs);
@@ -386,7 +386,7 @@ public class CustomTitleBar : Grid
         {
             return "8MB ExpPak";
         }
-        return GbcaLoc.T("TitleLinkIdle");
+        return N64Loc.T("TitleLinkIdle");
     }
 
     private void RefreshEmulationStatus()
@@ -402,7 +402,7 @@ public class CustomTitleBar : Grid
         else
         {
             _isIdleReady = true;
-            _fpsText.Text = GbcaLoc.T("StatusReady");
+            _fpsText.Text = N64Loc.T("StatusReady");
             _coreText.Text = "STORM CORE";
         }
     }

@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.stormn64.emulator.R
-import com.stormn64.emulator.data.GbcaPrefs
+import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.ui.common.StormBottomBackBar
 import com.stormn64.emulator.ui.common.StormDialogImmersiveEffect
 import com.stormn64.emulator.ui.common.StormDsDialogScaffold
@@ -52,7 +52,12 @@ import com.stormn64.emulator.ui.theme.watermelon
 
 data class LinkStatusInfo(
     val active: Boolean = false,
+    val mode: Int = 0,
+    val connected: Boolean = false,
+    val playerId: Int = 0,
     val playerCount: Int = 2,
+    val pingMs: Int = 0,
+    val roomName: String = "",
     val statusText: String = "",
 )
 
@@ -147,15 +152,21 @@ fun MultiplayerHubOverlay(
 fun MultiplayerPanelContent(
     @Suppress("UNUSED_PARAMETER") nativeHandle: Long = 0L,
     romTitle: String? = null,
+    netplayBridge: EmulatorNetplayBridge? = null,
     onConfigChanged: (() -> Unit)? = null,
 ) {
     val colors = watermelon
     val accent = colors.green
     val onAccent = if (accent.luminance() > 0.45f) Color(0xFF0B0F14) else Color.White
-    val cfg = GbcaPrefs.coreConfigState.value
+    val cfg = N64Prefs.coreConfigState.value
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        UnifiedNetplay4ModeSection(nativeHandle = nativeHandle, romTitle = romTitle)
+        UnifiedNetplay4ModeSection(
+            nativeHandle = nativeHandle,
+            romTitle = romTitle,
+            externalRelayClient = netplayBridge?.relayClient,
+            externalRelayScope = netplayBridge?.relaySessionScope,
+        )
 
         Box(
             modifier = Modifier
@@ -189,7 +200,7 @@ fun MultiplayerPanelContent(
                                 .background(if (sel) accent else colors.surface2)
                                 .border(1.dp, if (sel) accent else colors.green.copy(alpha = 0.28f), RoundedCornerShape(8.dp))
                                 .clickable {
-                                    GbcaPrefs.updateCoreConfig { it.copy(pak1 = mode) }
+                                    N64Prefs.updateCoreConfig { it.copy(pak1 = mode) }
                                     onConfigChanged?.invoke()
                                 }
                                 .padding(vertical = 8.dp, horizontal = 4.dp),
@@ -215,7 +226,7 @@ fun MultiplayerPanelContent(
                     StormDsSwitch(
                         checked = cfg.enableExpansionPak,
                         onCheckedChange = { c ->
-                            GbcaPrefs.updateCoreConfig { it.copy(enableExpansionPak = c) }
+                            N64Prefs.updateCoreConfig { it.copy(enableExpansionPak = c) }
                             onConfigChanged?.invoke()
                         },
                     )
@@ -229,6 +240,7 @@ fun MultiplayerPanelContent(
 fun MultiplayerDialog(
     nativeHandle: Long,
     romTitle: String? = null,
+    netplayBridge: EmulatorNetplayBridge? = null,
     onConfigChanged: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
@@ -251,6 +263,7 @@ fun MultiplayerDialog(
             MultiplayerPanelContent(
                 nativeHandle = nativeHandle,
                 romTitle = romTitle,
+                netplayBridge = netplayBridge,
                 onConfigChanged = onConfigChanged,
             )
         }

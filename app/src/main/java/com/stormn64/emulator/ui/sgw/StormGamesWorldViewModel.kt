@@ -10,7 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.stormn64.emulator.R
 import com.stormn64.emulator.data.BoxArtRepository
-import com.stormn64.emulator.data.GbcaPrefs
+import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.model.RomEntry
 import com.stormn64.emulator.sgw.RomFileReplacementManager
 import com.stormn64.emulator.sgw.SgwCatalogRepository
@@ -65,10 +65,10 @@ class StormGamesWorldViewModel(application: Application) : AndroidViewModel(appl
     private val _lastReplaceResult = MutableStateFlow<SgwReplaceResult?>(null)
     val lastReplaceResult: StateFlow<SgwReplaceResult?> = _lastReplaceResult.asStateFlow()
 
-    private val _installedRoms = MutableStateFlow<List<RomEntry>>(GbcaPrefs.getCachedRoms())
+    private val _installedRoms = MutableStateFlow<List<RomEntry>>(N64Prefs.getCachedRoms())
     val installedRoms: StateFlow<List<RomEntry>> = _installedRoms.asStateFlow()
 
-    private val _installedMetaByUri = MutableStateFlow(GbcaPrefs.getSgwInstalledMeta())
+    private val _installedMetaByUri = MutableStateFlow(N64Prefs.getSgwInstalledMeta())
     val installedMetaByUri = _installedMetaByUri.asStateFlow()
 
     private val _coverFilesByKey = MutableStateFlow<Map<String, File?>>(emptyMap())
@@ -84,8 +84,8 @@ class StormGamesWorldViewModel(application: Application) : AndroidViewModel(appl
     init {
         viewModelScope.launch {
             combine(
-                GbcaPrefs.cachedRomsFlow,
-                GbcaPrefs.sgwInstalledMetaFlow,
+                N64Prefs.cachedRomsFlow,
+                N64Prefs.sgwInstalledMetaFlow,
             ) { roms, meta -> roms to meta }
                 .distinctUntilChanged()
                 .collect { (roms, meta) ->
@@ -159,10 +159,10 @@ class StormGamesWorldViewModel(application: Application) : AndroidViewModel(appl
 
     suspend fun syncLocalLibraryFromDisk(context: Context = getApplication()): List<RomEntry> {
         val existing = withContext(Dispatchers.IO) {
-            GbcaPrefs.pruneMissingCachedRoms(context)
+            N64Prefs.pruneMissingCachedRoms(context)
         }
         _installedRoms.value = existing
-        _installedMetaByUri.value = GbcaPrefs.getSgwInstalledMeta()
+        _installedMetaByUri.value = N64Prefs.getSgwInstalledMeta()
         SgwCatalogRepository.recomputeUpdates(existing)
         return existing
     }
@@ -170,10 +170,10 @@ class StormGamesWorldViewModel(application: Application) : AndroidViewModel(appl
     fun refreshCatalog(force: Boolean = true) {
         viewModelScope.launch {
             val localRoms = withContext(Dispatchers.IO) {
-                GbcaPrefs.pruneMissingCachedRoms(getApplication())
+                N64Prefs.pruneMissingCachedRoms(getApplication())
             }
             _installedRoms.value = localRoms
-            _installedMetaByUri.value = GbcaPrefs.getSgwInstalledMeta()
+            _installedMetaByUri.value = N64Prefs.getSgwInstalledMeta()
             SgwCatalogRepository.refreshCatalog(localRoms, forceRefresh = force)
         }
     }

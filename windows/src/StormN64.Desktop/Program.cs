@@ -56,7 +56,7 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp()
     {
         int backendPref = 1;
-        try { backendPref = GbcaSettingsStore.Load().GraphicsBackend; } catch { }
+        try { backendPref = N64SettingsStore.Load().GraphicsBackend; } catch { }
         Win32RenderingMode[] modes = backendPref == 0
             ? [
                 Win32RenderingMode.AngleEgl,
@@ -88,7 +88,7 @@ internal static class Program
 
     private static int RunSmokeTest()
     {
-        Console.WriteLine($"=== STORM N64 {GbcaLoc.AppVersion} SMOKE TEST ===");
+        Console.WriteLine($"=== STORM N64 {N64Loc.AppVersion} SMOKE TEST ===");
 
         // 1. Initialize Avalonia framework & verify StormN64MainWindow instantiation
         var lifetime = new ClassicDesktopStyleApplicationLifetime();
@@ -112,7 +112,7 @@ internal static class Program
             return 2;
         }
 
-        using var emu = new GbcaEmulatorSession();
+        using var emu = new N64EmulatorSession();
         byte[] frameBuf = [];
 
         bool n64Ok = TestSyntheticRom(emu, MakeSyntheticZ64Rom(), "smoke_n64.z64", StormCompilerMode.Auto, ref frameBuf, out int n64W, out int n64H);
@@ -126,7 +126,7 @@ internal static class Program
         string jsonReport = $$"""
         {
           "app": "STORM N64",
-          "version": "{{GbcaLoc.AppVersion}}",
+          "version": "{{N64Loc.AppVersion}}",
           "avaloniaInitialized": true,
           "mainWindowTitle": "{{mainWin.Title}}",
           "nativeCoreAvailable": {{coreAvail.ToString().ToLowerInvariant()}},
@@ -146,7 +146,7 @@ internal static class Program
     }
 
     private static bool TestSyntheticRom(
-        GbcaEmulatorSession emu,
+        N64EmulatorSession emu,
         byte[] rom,
         string virtualName,
         StormCompilerMode mode,

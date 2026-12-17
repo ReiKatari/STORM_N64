@@ -50,13 +50,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import com.stormn64.emulator.R
 import com.stormn64.emulator.ui.common.StormDsDialogScaffold
+import com.stormn64.emulator.ui.common.StormPlatformDropdown
 import com.stormn64.emulator.ui.common.WatermelonSwitch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.stormn64.emulator.data.GbcaPrefs
+import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.model.ConsoleSystem
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
 import com.stormn64.emulator.ui.theme.WatermelonMono
@@ -71,10 +72,10 @@ fun ConsoleSkinPickerDialog(
     val context = LocalContext.current
     var activeTab by remember { mutableStateOf(initialSystem) }
 
-    val selectedKey = GbcaPrefs.skinStateFor(activeTab).value
-    val dimming = GbcaPrefs.skinDimmingStateFor(activeTab).intValue
-    val skinEnabled = GbcaPrefs.coreConfigState.value.consoleSkinEnabled
-    val skins = remember(activeTab) { GbcaSkinId.forSystem(activeTab) }
+    val selectedKey = N64Prefs.skinStateFor(activeTab).value
+    val dimming = N64Prefs.skinDimmingStateFor(activeTab).intValue
+    val skinEnabled = N64Prefs.coreConfigState.value.consoleSkinEnabled
+    val skins = remember(activeTab) { N64SkinId.forSystem(activeTab) }
 
     StormDsDialogScaffold(
         onDismiss = onDismiss,
@@ -83,7 +84,7 @@ fun ConsoleSkinPickerDialog(
         icon = Icons.Filled.Devices,
         iconTint = colors.green,
         maxWidth = 760.dp,
-        maxHeightFraction = 0.85f,
+        maxHeightFraction = 0.88f,
         showBottomBackButton = true,
     ) {
         Spacer(Modifier.height(10.dp))
@@ -97,7 +98,7 @@ fun ConsoleSkinPickerDialog(
                 .clip(RoundedCornerShape(12.dp))
                 .background(colors.surface2)
                 .border(1.dp, if (skinEnabled) colors.green.copy(alpha = 0.6f) else colors.line, RoundedCornerShape(12.dp))
-                .clickable { GbcaPrefs.setConsoleSkinEnabled(!skinEnabled) }
+                .clickable { N64Prefs.setConsoleSkinEnabled(!skinEnabled) }
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
@@ -116,42 +117,17 @@ fun ConsoleSkinPickerDialog(
             }
             WatermelonSwitch(
                 checked = skinEnabled,
-                onCheckedChange = { c -> GbcaPrefs.setConsoleSkinEnabled(c) },
+                onCheckedChange = { c -> N64Prefs.setConsoleSkinEnabled(c) },
             )
         }
 
         Spacer(Modifier.height(8.dp))
 
-        // Scrollable [GB] [GBC] [GBA] [MINI] Tabs
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp),
-        ) {
-            ConsoleSystem.entries.forEach { sys ->
-                val selected = sys == activeTab
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (selected) colors.green else colors.surface2)
-                        .border(1.dp, if (selected) colors.green else colors.line, RoundedCornerShape(10.dp))
-                        .clickable { activeTab = sys }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = sys.label,
-                        color = if (selected) Color(0xFF05060A) else colors.text,
-                        fontFamily = WatermelonMono,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
+        StormPlatformDropdown(
+            selectedSystem = activeTab,
+            onSelectSystem = { activeTab = it },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+        )
 
         // Night dimming slider
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -164,7 +140,7 @@ fun ConsoleSkinPickerDialog(
             }
             Slider(
                 value = dimming.toFloat(),
-                onValueChange = { GbcaPrefs.setSkinDimming(activeTab, it.toInt()) },
+                onValueChange = { N64Prefs.setSkinDimming(activeTab, it.toInt()) },
                 valueRange = 30f..100f,
                 colors = SliderDefaults.colors(
                     thumbColor = colors.green,
@@ -186,7 +162,7 @@ fun ConsoleSkinPickerDialog(
         ) {
             items(skins, key = { "${activeTab.name}_${it.key}" }) { skin ->
                 val isSelected = if (!skinEnabled) {
-                    skin == GbcaSkinId.NONE
+                    skin == N64SkinId.NONE
                 } else {
                     skin.key.equals(selectedKey, ignoreCase = true)
                 }
@@ -201,13 +177,13 @@ fun ConsoleSkinPickerDialog(
                             shape = RoundedCornerShape(14.dp),
                         )
                         .clickable {
-                            if (skin == GbcaSkinId.NONE) {
-                                GbcaPrefs.setSkinKey(activeTab, GbcaSkinId.NONE.key)
-                                GbcaPrefs.setConsoleSkinEnabled(false)
+                            if (skin == N64SkinId.NONE) {
+                                N64Prefs.setSkinKey(activeTab, N64SkinId.NONE.key)
+                                N64Prefs.setConsoleSkinEnabled(false)
                             } else {
-                                GbcaPrefs.setSkinKey(activeTab, skin.key)
-                                GbcaPrefs.setConsoleSkinEnabled(true)
-                                GbcaPrefs.updateOverlayProfile(activeTab) { it.copy(bezelStyle = "none") }
+                                N64Prefs.setSkinKey(activeTab, skin.key)
+                                N64Prefs.setConsoleSkinEnabled(true)
+                                N64Prefs.updateOverlayProfile(activeTab) { it.copy(bezelStyle = "none") }
                             }
                         }
                         .padding(8.dp),
@@ -264,7 +240,7 @@ fun ConsoleSkinPickerDialog(
 @Composable
 private fun SkinMiniPreview(
     system: ConsoleSystem,
-    skinId: GbcaSkinId,
+    skinId: N64SkinId,
     dimming: Int,
     modifier: Modifier = Modifier,
 ) {

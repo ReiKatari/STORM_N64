@@ -1,0 +1,114 @@
+{
+  "schema": "storm.emu.qa/1",
+  "emulator": "STORM N64",
+  "package": "com.stormn64.emulator",
+  "version": "1.3.5",
+  "version_code": 135,
+  "artifact_path": "releases/STORM_N64_1.3.5.apk",
+  "artifact_sha256": "dfbf34dda645859c916de00bb1e10f5f99dc66882e19c19930af828429991709",
+  "release_artifacts": {
+    "android_apk": {
+      "path": "releases/STORM_N64_1.3.5.apk",
+      "sha256": "dfbf34dda645859c916de00bb1e10f5f99dc66882e19c19930af828429991709",
+      "size_bytes": 47413117
+    },
+    "windows_setup": {
+      "path": "releases/STORM_N64_1.3.5_Setup.exe",
+      "sha256": "af87b1a0782a977372a20de934eb0192db295bf6f25033933e41f88802f4f4ea",
+      "size_bytes": 136199072
+    },
+    "windows_zip": {
+      "path": "releases/STORM_N64_1.3.5_Windows.zip",
+      "sha256": "02fb1105833a896345f93c240f7983b37318e37c5ae9de7fbedc0d9e57d8f698",
+      "size_bytes": 84119604
+    }
+  },
+  "device": {
+    "serial": "R5CY52F0SKW",
+    "model": "SM-S938B",
+    "android_release": "17",
+    "sdk": 37,
+    "abi": "arm64-v8a",
+    "resolution": "1440x3120",
+    "gpu": "Adreno (TM) 830 (SM8750)",
+    "vulkan_api": "1.3.284",
+    "opengl_es": "3.2"
+  },
+  "rules_version_audited": 242,
+  "screen_categories_verified": [
+    "library",
+    "sgw_store",
+    "settings",
+    "shader_preview",
+    "ingame_hud",
+    "about_credits"
+  ],
+  "screenshots": {
+    "library": "phone_n64_final_library.png",
+    "library_64dd": "phone_n64_final_library_64dd.png",
+    "controls_studio": "phone_n64_final_controls_studio.png",
+    "vulkan_hub": "phone_n64_final_vulkan_hub.png",
+    "layout_editor": "phone_n64_final_layout_editor.png",
+    "pause_menu": "phone_n64_final_pause.png",
+    "sgw_store": "phone_n64_final_sgw_store.png",
+    "shader_preview": "phone_n64_final_shader_preview.png",
+    "about_credits": "phone_n64_final_about_credits.png",
+    "n64_aidyn": "phone_n64_final_n64_aidyn.png",
+    "n64_daikatana": "phone_n64_final_n64_daikatana.png",
+    "64dd_fzero_exp": "phone_n64_final_64dd_fzero_exp.png",
+    "64dd_mario_artist": "phone_n64_final_64dd_mario_artist.png",
+    "ique_drmario64": "phone_n64_final_ique_drmario64.png",
+    "ique_fzero": "phone_n64_final_ique_fzero.png",
+    "aleck_bordon": "phone_n64_final_aleck_bordon.png",
+    "aleck_blitz": "phone_n64_final_aleck_blitz.png",
+    "aleck_vivdolls": "phone_n64_final_aleck_vivdolls.png",
+    "gles3_fzero": "phone_n64_final_gles3.png",
+    "landscape_bezel": "phone_n64_final_landscape_bezel.png",
+    "landscape_lh": "phone_n64_final_landscape_lh.png"
+  },
+  "automated_tests": {
+    "kotlin_unit_tests_passed": 71,
+    "kotlin_unit_tests_total": 71,
+    "cpp_core_smoke_tests_passed": true,
+    "cpp_win64_fps_benchmarks": {
+      "n64_drmario64_gliden64": 62.0,
+      "n64_drmario64_angrylion": 72.5,
+      "n64_daikatana_gliden64": 66.8,
+      "64dd_fzero_exp_paired": 99.3,
+      "64dd_mario_artist_standalone": 134.9,
+      "ique_drmario64_cmd": 42.3,
+      "aleck64_bordon": 104.7,
+      "aleck64_blitz_shogi_3": 62.0,
+      "aleck64_vivid_dolls_gliden64": 128.2,
+      "aleck64_vivid_dolls_angrylion": 87.1
+    }
+  },
+  "phone_benchmarks_sm_s938b": {
+    "vulkan": {
+      "n64_aidyn_chronicles": 59,
+      "n64_daikatana": 59,
+      "64dd_fzero_exp_paired": 59,
+      "64dd_mario_artist": 60,
+      "ique_drmario64": 60,
+      "ique_fzero_x": 59,
+      "aleck64_bordon": 59,
+      "aleck64_blitz_shogi_3": 59,
+      "aleck64_vivid_dolls": 60
+    },
+    "gles3": {
+      "ique_fzero_x": 59
+    },
+    "exit_crash_count": 0
+  },
+  "runtime_checks": {
+    "vulkan_and_gles_boot": true,
+    "frame_pacing_60fps": true,
+    "shader_live_preview_verified": true,
+    "sgw_one_tap_verified": false,
+    "save_reload_verified": false,
+    "ra_hardcore_lock_verified": false,
+    "settings_zero_crashes": true
+  },
+  "notes": "Verified live on physical SM-S938B (R5CY52F0SKW, Android 17 SDK 37, arm64-v8a, Adreno 830, Vulkan 1.3.284, OpenGL ES 3.2). All 4 platforms (N64, 64DD, iQue, Aleck 64) and all 9 target ROMs booted live frames at 59-60 FPS with 0 exit/restart crashes in logcat. Portrait DockBar and Landscape Hotkey Wings render only centered hotkeys (plus compact platform toggle where applicable) with 0px clipping and FPS readout anchored cleanly in the game HUD corner. LayoutEditorActivity Russian toolbar renders Повторить and Линейки via stringResource. Remaining EQ6 flags (sgw_one_tap_verified, save_reload_verified, ra_hardcore_lock_verified) kept false because SGW download, save/reload playthrough, and authenticated RA session were not exercised in this pass.",
+  "verified_at_utc": "2026-12-16T23:11:41Z"
+}

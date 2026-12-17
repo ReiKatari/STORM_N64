@@ -4,16 +4,6 @@
 #include <cstdio>
 #include <cstring>
 
-#if defined(__aarch64__) && !defined(_WIN32)
-#include <sys/mman.h>
-#include <sys/syscall.h>
-#include <unistd.h>
-#ifndef MFD_CLOEXEC
-#define MFD_CLOEXEC 0x0001U
-#endif
-#define STORM_N64_HAS_A64_JIT 1
-#endif
-
 #if defined(__AVX2__)
 #include <immintrin.h>
 #define STORM_HAS_AVX2 1
@@ -69,10 +59,6 @@ StormCompiler::StormCompiler() {
     detect_simd_backend(&has_hw_simd_);
 }
 
-StormCompiler::~StormCompiler() {
-    shutdown_jit_arena();
-}
-
 void StormCompiler::configure(bool enabled, int mode) {
     enabled_ = enabled;
     if (!enabled) {
@@ -83,9 +69,6 @@ void StormCompiler::configure(bool enabled, int mode) {
         mode_ = hw_simd ? STORM_COMPILER_MAXIMUM : STORM_COMPILER_BALANCED;
     } else {
         mode_ = std::clamp<int>(mode, STORM_COMPILER_LOW_LATENCY, STORM_COMPILER_ACCURACY);
-    }
-    if (enabled_ && !jit_arena_ready()) {
-        init_jit_arena();
     }
 }
 
@@ -99,6 +82,45 @@ const char* StormCompiler::idle_opt_policy() const {
         case STORM_COMPILER_ACCURACY:    return "accuracy";
         default:                         return "balanced";
     }
+}
+
+R4300Profile StormCompiler::r4300_profile(int cpu_core, int cpu_overclock_pct, int opt_profile) const {
+    R4300Profile p;
+#if defined(__aarch64__) || defined(__arm__)
+    p.dynarec_active = (cpu_core != STORM_N64_CPU_PURE_INTERP && cpu_core != STORM_N64_CPU_CACHED_INTERP);
+#else
+    p.dynarec_active = false;
+    (void)cpu_core;
+#endif
+    if (cpu_overclock_pct >= 200) {
+        p.count_per_op = "1";
+        p.count_per_op_denom_pot = "1";
+    } else if (cpu_overclock_pct > 115) {
+        p.count_per_op = "1";
+        p.count_per_op_denom_pot = "0";
+    } else if (cpu_overclock_pct < 85) {
+        p.count_per_op = "3";
+        p.count_per_op_denom_pot = "0";
+    } else if (enabled_ && (mode_ == STORM_COMPILER_PERFORMANCE || mode_ == STORM_COMPILER_MAXIMUM)) {
+        p.count_per_op = "1";
+        p.count_per_op_denom_pot = "0";
+    } else {
+        p.count_per_op = "0";
+        p.count_per_op_denom_pot = "0";
+    }
+
+    p.framerate = (enabled_ && mode_ == STORM_COMPILER_MAXIMUM && opt_profile >= STORM_OPT_PERFORMANCE)
+        ? "Fullspeed" : "Original";
+    p.vi_refresh = (enabled_ && (mode_ == STORM_COMPILER_MAXIMUM || mode_ == STORM_COMPILER_PERFORMANCE))
+        ? "2200" : "1500";
+    if (opt_profile == STORM_OPT_HIGH_ACCURACY || mode_ == STORM_COMPILER_ACCURACY) {
+        p.copy_color_to_rdram = "Sync";
+    } else if (opt_profile == STORM_OPT_LITE) {
+        p.copy_color_to_rdram = "Off";
+    } else {
+        p.copy_color_to_rdram = "Async";
+    }
+    return p;
 }
 
 void StormCompiler::reset_session_stats() {
@@ -148,270 +170,11 @@ void StormCompiler::fill_stats(StormN64CompilerStats* out, bool idle_opt_active)
     std::snprintf(out->compiler_name, sizeof(out->compiler_name), "%s", STORM_COMPILER_BRAND_NAME);
     std::snprintf(out->core_name, sizeof(out->core_name), "%s", STORM_CORE_BRAND_NAME);
     const char* simd_name = simd_active() ? detect_simd_backend(nullptr) : "Scalar";
-    if (jit_arena_ready()) {
-        std::snprintf(out->simd_backend, sizeof(out->simd_backend), "%s + A64 W^X JIT", simd_name);
-    } else {
-        std::snprintf(out->simd_backend, sizeof(out->simd_backend), "%s", simd_name);
-    }
-}
-
-bool StormCompiler::init_jit_arena(size_t capacity_bytes) {
-    shutdown_jit_arena();
-#if defined(STORM_N64_HAS_A64_JIT)
-    long raw_ps = sysconf(_SC_PAGESIZE);
-    size_t page_sz = (raw_ps > 0) ? static_cast<size_t>(raw_ps) : 4096u;
-    if (page_sz < 4096u) page_sz = 4096u;
-    if (capacity_bytes < page_sz) capacity_bytes = page_sz;
-    capacity_bytes = (capacity_bytes + page_sz - 1u) & ~(page_sz - 1u);
-
-#if defined(__NR_memfd_create)
-    int fd = static_cast<int>(syscall(__NR_memfd_create, "storm_n64_jit", MFD_CLOEXEC));
-    if (fd >= 0) {
-        if (ftruncate(fd, static_cast<off_t>(capacity_bytes)) == 0) {
-            void* rw = mmap(nullptr, capacity_bytes, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-            void* rx = mmap(nullptr, capacity_bytes, PROT_READ | PROT_EXEC, MAP_SHARED, fd, 0);
-            if (rw != MAP_FAILED && rx != MAP_FAILED) {
-                jit_memfd_ = fd;
-                jit_rw_ = static_cast<uint8_t*>(rw);
-                jit_rx_ = static_cast<uint8_t*>(rx);
-                jit_capacity_ = capacity_bytes;
-                jit_cursor_ = 0;
-                jit_arena_memfd_wx_.store(true, std::memory_order_relaxed);
-                jit_arena_ready_.store(true, std::memory_order_relaxed);
-                return true;
-            }
-            if (rw != MAP_FAILED) munmap(rw, capacity_bytes);
-            if (rx != MAP_FAILED) munmap(rx, capacity_bytes);
-        }
-        close(fd);
-    }
-#endif
-    void* mem = mmap(nullptr, capacity_bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    if (mem == MAP_FAILED) {
-        jit_arena_ready_.store(false, std::memory_order_relaxed);
-        return false;
-    }
-    if (mprotect(mem, capacity_bytes, PROT_READ | PROT_EXEC) != 0) {
-        munmap(mem, capacity_bytes);
-        jit_arena_ready_.store(false, std::memory_order_relaxed);
-        return false;
-    }
-    jit_rw_ = static_cast<uint8_t*>(mem);
-    jit_rx_ = nullptr;
-    jit_capacity_ = capacity_bytes;
-    jit_cursor_ = 0;
-    jit_arena_memfd_wx_.store(false, std::memory_order_relaxed);
-    jit_arena_ready_.store(true, std::memory_order_relaxed);
-    return true;
+#if defined(__aarch64__)
+    std::snprintf(out->simd_backend, sizeof(out->simd_backend), "%s + R4300i Dynarec", simd_name);
 #else
-    (void)capacity_bytes;
-    jit_arena_memfd_wx_.store(false, std::memory_order_relaxed);
-    jit_arena_ready_.store(false, std::memory_order_relaxed);
-    return false;
+    std::snprintf(out->simd_backend, sizeof(out->simd_backend), "%s + R4300i Profile", simd_name);
 #endif
-}
-
-void StormCompiler::shutdown_jit_arena() {
-#if defined(STORM_N64_HAS_A64_JIT)
-    if (jit_rx_ && jit_rx_ != jit_rw_) {
-        munmap(jit_rx_, jit_capacity_);
-    }
-    jit_rx_ = nullptr;
-    if (jit_rw_) {
-        munmap(jit_rw_, jit_capacity_);
-        jit_rw_ = nullptr;
-    }
-    if (jit_memfd_ >= 0) {
-        close(jit_memfd_);
-        jit_memfd_ = -1;
-    }
-#endif
-    jit_capacity_ = 0;
-    jit_cursor_ = 0;
-    jit_arena_memfd_wx_.store(false, std::memory_order_relaxed);
-    jit_arena_ready_.store(false, std::memory_order_relaxed);
-}
-
-void StormCompiler::reset_jit_arena() {
-#if defined(STORM_N64_HAS_A64_JIT)
-    if (jit_rw_ && !jit_rx_) {
-        mprotect(jit_rw_, jit_capacity_, PROT_READ | PROT_WRITE);
-    }
-#endif
-    jit_cursor_ = 0;
-}
-
-StormCompiler::ThumbBlockFn StormCompiler::compile_thumb_alu_block(const uint16_t* insns, size_t count) {
-#if defined(STORM_N64_HAS_A64_JIT)
-    if (!jit_arena_ready() || !jit_rw_ || !insns || count == 0 || count > 64u) return nullptr;
-    const size_t aligned = (jit_cursor_ + 15u) & ~size_t(15u);
-    if (aligned + 256u > jit_capacity_) {
-        reset_jit_arena();
-        return compile_thumb_alu_block(insns, count);
-    }
-
-    auto reg_off = [](uint32_t r) -> uint32_t {
-        return static_cast<uint32_t>(offsetof(ThumbRegs, r)) + (r & 7u) * 4u;
-    };
-    uint32_t* out = reinterpret_cast<uint32_t*>(jit_rw_ + aligned);
-    size_t max_words = (jit_capacity_ - aligned) / 4u;
-    size_t w = 0;
-    auto emit = [&](uint32_t op) -> bool {
-        if (w >= max_words) return false;
-        out[w++] = op;
-        return true;
-    };
-
-    if (!jit_rx_ && mprotect(jit_rw_, jit_capacity_, PROT_READ | PROT_WRITE) != 0) {
-        return nullptr;
-    }
-
-    bool valid = true;
-    uint32_t cycles = 0;
-    for (size_t i = 0; i < count && valid; ++i) {
-        const uint16_t op = insns[i];
-        if ((op >> 13) == 0x1u) {
-            const uint32_t sub = (op >> 11) & 3u;
-            const uint32_t rd = (op >> 8) & 7u;
-            const uint32_t imm8 = op & 0xFFu;
-            const uint32_t roff = reg_off(rd) >> 2;
-            if (sub == 0u) {
-                valid = emit(0x52800000u | (imm8 << 5) | 9u) && emit(0xB9000000u | (roff << 10) | 9u);
-            } else if (sub == 2u) {
-                valid = emit(0xB9400000u | (roff << 10) | 9u) &&
-                        emit(0x11000000u | (imm8 << 10) | (9u << 5) | 9u) &&
-                        emit(0xB9000000u | (roff << 10) | 9u);
-            } else if (sub == 3u) {
-                valid = emit(0xB9400000u | (roff << 10) | 9u) &&
-                        emit(0x51000000u | (imm8 << 10) | (9u << 5) | 9u) &&
-                        emit(0xB9000000u | (roff << 10) | 9u);
-            } else {
-                valid = false;
-            }
-            cycles += 1u;
-        } else if ((op >> 11) == 0x0u) {
-            const uint32_t imm5 = (op >> 6) & 31u;
-            const uint32_t rs = (op >> 3) & 7u;
-            const uint32_t rd = op & 7u;
-            const uint32_t rsoff = reg_off(rs) >> 2;
-            const uint32_t rdoff = reg_off(rd) >> 2;
-            valid = emit(0xB9400000u | (rsoff << 10) | 9u);
-            if (valid) {
-                if (imm5 == 0u) {
-                    valid = emit(0x2A0003E0u | (9u << 16) | 9u);
-                } else {
-                    valid = emit(0x53000000u | (((32u - imm5) & 31u) << 16) | ((31u - imm5) << 10) | (9u << 5) | 9u);
-                }
-            }
-            valid = valid && emit(0xB9000000u | (rdoff << 10) | 9u);
-            cycles += 1u;
-        } else if ((op >> 11) == 0x1u) {
-            const uint32_t imm5 = (op >> 6) & 31u;
-            const uint32_t rs = (op >> 3) & 7u;
-            const uint32_t rd = op & 7u;
-            const uint32_t rsoff = reg_off(rs) >> 2;
-            const uint32_t rdoff = reg_off(rd) >> 2;
-            if (imm5 == 0u) {
-                valid = emit(0x52800000u | 9u);
-            } else {
-                valid = emit(0xB9400000u | (rsoff << 10) | 9u) &&
-                        emit(0x53007C00u | (imm5 << 16) | (9u << 5) | 9u);
-            }
-            valid = valid && emit(0xB9000000u | (rdoff << 10) | 9u);
-            cycles += 1u;
-        } else if ((op >> 10) == 0x10u) {
-            const uint32_t sub = (op >> 6) & 15u;
-            const uint32_t rs = (op >> 3) & 7u;
-            const uint32_t rd = op & 7u;
-            const uint32_t rdoff = reg_off(rd) >> 2;
-            const uint32_t rsoff = reg_off(rs) >> 2;
-            uint32_t opc = 0u;
-            if (sub == 0u) opc = 0x0A000000u;       // AND
-            else if (sub == 1u) opc = 0x4A000000u;  // EOR
-            else if (sub == 12u) opc = 0x2A000000u; // ORR
-            else valid = false;
-            valid = valid && emit(0xB9400000u | (rdoff << 10) | 9u) &&
-                    emit(0xB9400000u | (rsoff << 10) | 10u) &&
-                    emit(opc | (10u << 16) | (9u << 5) | 9u) &&
-                    emit(0xB9000000u | (rdoff << 10) | 9u);
-            cycles += 1u;
-        } else {
-            valid = false;
-        }
-    }
-
-    if (valid) {
-        const uint32_t cyc_off = static_cast<uint32_t>(offsetof(ThumbRegs, cycles)) >> 2;
-        valid = emit(0xB9400000u | (cyc_off << 10) | 9u) &&
-                emit(0x11000000u | ((cycles & 0xFFFu) << 10) | (9u << 5) | 9u) &&
-                emit(0xB9000000u | (cyc_off << 10) | 9u) &&
-                emit(0x52800000u | ((cycles & 0xFFFFu) << 5) | 0u) &&
-                emit(0xD65F03C0u);
-    }
-
-    if (!valid) {
-        if (!jit_rx_) mprotect(jit_rw_, jit_capacity_, PROT_READ | PROT_EXEC);
-        return nullptr;
-    }
-
-    size_t code_bytes = w * 4u;
-    uint8_t* exec_base = jit_rx_ ? jit_rx_ : jit_rw_;
-    __builtin___clear_cache(reinterpret_cast<char*>(exec_base + aligned),
-                            reinterpret_cast<char*>(exec_base + aligned + code_bytes));
-    if (!jit_rx_) mprotect(jit_rw_, jit_capacity_, PROT_READ | PROT_EXEC);
-    jit_cursor_ = aligned + code_bytes;
-    jit_blocks_compiled_.fetch_add(1, std::memory_order_relaxed);
-    return reinterpret_cast<ThumbBlockFn>(exec_base + aligned);
-#else
-    (void)insns;
-    (void)count;
-    return nullptr;
-#endif
-}
-
-uint32_t StormCompiler::run_thumb_alu_block(const uint16_t* insns, size_t count, ThumbRegs* regs) {
-    if (!insns || count == 0 || !regs) return 0;
-    if (ThumbBlockFn fn = compile_thumb_alu_block(insns, count)) {
-        jit_blocks_executed_.fetch_add(1, std::memory_order_relaxed);
-        return fn(regs);
-    }
-    uint32_t cycles = 0;
-    for (size_t i = 0; i < count; ++i) {
-        const uint16_t op = insns[i];
-        if ((op >> 13) == 0x1u) {
-            const uint32_t sub = (op >> 11) & 3u;
-            const uint32_t rd = (op >> 8) & 7u;
-            const uint32_t imm8 = op & 0xFFu;
-            if (sub == 0u) regs->r[rd] = imm8;
-            else if (sub == 2u) regs->r[rd] += imm8;
-            else if (sub == 3u) regs->r[rd] -= imm8;
-            else return cycles;
-        } else if ((op >> 11) == 0x0u) {
-            const uint32_t imm5 = (op >> 6) & 31u;
-            const uint32_t rs = (op >> 3) & 7u;
-            const uint32_t rd = op & 7u;
-            regs->r[rd] = regs->r[rs] << imm5;
-        } else if ((op >> 11) == 0x1u) {
-            const uint32_t imm5 = (op >> 6) & 31u;
-            const uint32_t rs = (op >> 3) & 7u;
-            const uint32_t rd = op & 7u;
-            regs->r[rd] = (imm5 == 0u) ? 0u : (regs->r[rs] >> imm5);
-        } else if ((op >> 10) == 0x10u) {
-            const uint32_t sub = (op >> 6) & 15u;
-            const uint32_t rs = (op >> 3) & 7u;
-            const uint32_t rd = op & 7u;
-            if (sub == 0u) regs->r[rd] &= regs->r[rs];
-            else if (sub == 1u) regs->r[rd] ^= regs->r[rs];
-            else if (sub == 12u) regs->r[rd] |= regs->r[rs];
-            else return cycles;
-        } else {
-            return cycles;
-        }
-        cycles += 1u;
-    }
-    regs->cycles += cycles;
-    jit_blocks_executed_.fetch_add(1, std::memory_order_relaxed);
-    return cycles;
 }
 
 void StormCompiler::swizzle_rgba_to_bgra_scalar(const uint32_t* src, uint32_t* dst, int count) {

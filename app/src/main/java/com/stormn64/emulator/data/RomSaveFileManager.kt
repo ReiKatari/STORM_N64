@@ -9,6 +9,7 @@ import com.stormn64.emulator.model.RomEntry
 import com.stormn64.emulator.update.UpdateContentProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 object RomSaveFileManager {
@@ -71,8 +72,17 @@ object RomSaveFileManager {
     ): ImportResult = withContext(Dispatchers.IO) {
         runCatching {
             val bytes = context.contentResolver.openInputStream(sourceUri)?.use { input ->
-                val buffer = input.readNBytes(MAX_SAVE_BYTES + 1)
-                buffer
+                val out = ByteArrayOutputStream()
+                val buf = ByteArray(8192)
+                var total = 0
+                while (total <= MAX_SAVE_BYTES) {
+                    val toRead = minOf(buf.size, MAX_SAVE_BYTES + 1 - total)
+                    val rd = input.read(buf, 0, toRead)
+                    if (rd <= 0) break
+                    out.write(buf, 0, rd)
+                    total += rd
+                }
+                out.toByteArray()
             } ?: return@withContext ImportResult.FAILED
 
             if (bytes.isEmpty() || bytes.size > MAX_SAVE_BYTES) {

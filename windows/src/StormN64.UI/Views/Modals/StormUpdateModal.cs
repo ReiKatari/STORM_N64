@@ -135,7 +135,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
     public void MoveToBackground()
     {
         _hiddenToBackground = true;
-        StormN64UiState.Instance.NotifyStatus(GbcaLoc.T("UpdateHideBackground"));
+        StormN64UiState.Instance.NotifyStatus(N64Loc.T("UpdateHideBackground"));
         CloseRequested?.Invoke();
     }
 
@@ -168,7 +168,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
         {
             return $"{Math.Max(0, ver.Major)}.{Math.Max(0, ver.Minor)}.{Math.Max(0, ver.Build)}";
         }
-        return GbcaLoc.AppVersion.Trim().TrimStart('v', 'V');
+        return N64Loc.AppVersion.Trim().TrimStart('v', 'V');
     }
 
     private static string NormalizeLocaleCode(string raw)
@@ -283,7 +283,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
 
         string effectiveLang = !string.IsNullOrWhiteSpace(activeLangOverride)
             ? NormalizeLocaleCode(activeLangOverride)
-            : NormalizeLocaleCode(GbcaLoc.CurrentLanguage);
+            : NormalizeLocaleCode(N64Loc.CurrentLanguage);
         string cultureName = NormalizeLocaleCode(CultureInfo.CurrentUICulture.Name);
 
         var candidates = new List<string>();
@@ -324,17 +324,17 @@ public sealed class StormUpdateModal : AuroraGlassCard
 
         if (mode == UpdateModalMode.Checking)
         {
-            _titleText.Text = GbcaLoc.T("UpdateCheckingTitle");
+            _titleText.Text = N64Loc.T("UpdateCheckingTitle");
             _headerIcon.Kind = AuroraIconKind.UpdateRocket;
             SetHeaderTint(accent);
-            _bodyHost.Children.Add(new TextBlock { Text = GbcaLoc.T("UpdateCheckingSubtitle"), FontSize = 13, Foreground = theme.TextSecondaryBrush, TextWrapping = TextWrapping.Wrap });
+            _bodyHost.Children.Add(new TextBlock { Text = N64Loc.T("UpdateCheckingSubtitle"), FontSize = 13, Foreground = theme.TextSecondaryBrush, TextWrapping = TextWrapping.Wrap });
             _bodyHost.Children.Add(new ProgressBar { IsIndeterminate = true, Height = 6, Foreground = new SolidColorBrush(accent), Background = new SolidColorBrush(theme.HeaderColor) });
             return;
         }
 
         if (mode == UpdateModalMode.UpdateAvailable && result != null)
         {
-            _titleText.Text = GbcaLoc.T("UpdateAvailableTitle");
+            _titleText.Text = N64Loc.T("UpdateAvailableTitle");
             _headerIcon.Kind = AuroraIconKind.UpdateRocket;
             SetHeaderTint(accent);
 
@@ -397,7 +397,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
                 Padding = new Thickness(12, 10)
             };
             var transitionGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") };
-            transitionGrid.Children.Add(BuildVersionPill(GbcaLoc.T("UpdateCurrentLabel"), cleanCur, false, theme));
+            transitionGrid.Children.Add(BuildVersionPill(N64Loc.T("UpdateCurrentLabel"), cleanCur, false, theme));
             var arrowBox = new Border
             {
                 Width = 30,
@@ -409,7 +409,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
             };
             transitionGrid.Children.Add(arrowBox);
             Grid.SetColumn(arrowBox, 1);
-            var newPill = BuildVersionPill(GbcaLoc.T("UpdateNewLabel"), cleanNew, true, theme);
+            var newPill = BuildVersionPill(N64Loc.T("UpdateNewLabel"), cleanNew, true, theme);
             transitionGrid.Children.Add(newPill);
             Grid.SetColumn(newPill, 2);
             transitionBorder.Child = transitionGrid;
@@ -439,7 +439,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
                 if (active.AssetSizeBytes > 0)
                 {
                     double mb = active.AssetSizeBytes / (1024.0 * 1024.0);
-                    chipsPanel.Children.Add(BuildMetadataChip(AuroraIconKind.MemoryRam, string.Format(CultureInfo.InvariantCulture, GbcaLoc.T("UpdateSizeMbFmt"), mb), theme, false));
+                    chipsPanel.Children.Add(BuildMetadataChip(AuroraIconKind.MemoryRam, string.Format(CultureInfo.InvariantCulture, N64Loc.T("UpdateSizeMbFmt"), mb), theme, false));
                 }
                 if (active.PublishedAtUtc.HasValue)
                 {
@@ -455,7 +455,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
                 string rawCleaned = string.IsNullOrWhiteSpace(active.Changelog)
                     ? $"STORM N64 {activeNewVer}"
                     : s_htmlTagRegex.Replace(active.Changelog, string.Empty);
-                string localizedNotes = SelectLocalizedReleaseNotes(rawCleaned, GbcaLoc.CurrentLanguage);
+                string localizedNotes = SelectLocalizedReleaseNotes(rawCleaned, N64Loc.CurrentLanguage);
                 if (string.IsNullOrWhiteSpace(localizedNotes)) localizedNotes = $"STORM N64 {activeNewVer}";
                 RenderStructuredMarkdown(notesStack, localizedNotes, theme, accent);
             }
@@ -466,7 +466,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
             // Changelog Section Header
             _bodyHost.Children.Add(new TextBlock
             {
-                Text = GbcaLoc.T("UpdateWhatsNewLabel").ToUpperInvariant(),
+                Text = N64Loc.T("UpdateWhatsNewLabel").ToUpperInvariant(),
                 FontSize = 11,
                 FontWeight = FontWeight.Bold,
                 FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"),
@@ -510,7 +510,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
             };
             progStack.Children.Add(_progressBar);
             var progStats = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
-            _progressLeftText = new TextBlock { Text = GbcaLoc.T("UpdatePreparing"), FontSize = 11.5, FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"), Foreground = theme.TextSecondaryBrush };
+            _progressLeftText = new TextBlock { Text = N64Loc.T("UpdatePreparing"), FontSize = 11.5, FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"), Foreground = theme.TextSecondaryBrush };
             _progressSpeedText = new TextBlock { Text = string.Empty, FontSize = 11.5, Margin = new Thickness(0, 0, 10, 0), FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"), Foreground = theme.TextSecondaryBrush };
             _progressPercentText = new TextBlock { Text = string.Empty, FontSize = 11.5, FontWeight = FontWeight.Bold, FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"), Foreground = new SolidColorBrush(accent) };
             progStats.Children.Add(_progressLeftText);
@@ -520,8 +520,8 @@ public sealed class StormUpdateModal : AuroraGlassCard
             Grid.SetColumn(_progressPercentText, 2);
             progStack.Children.Add(progStats);
             var dlBtnRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 8 };
-            var hideBgBtn = CreateSecondaryButton(GbcaLoc.T("UpdateHideBackground"), theme, MoveToBackground);
-            var cancelDlBtn = CreateSecondaryButton(GbcaLoc.T("ActionCancel"), theme, () =>
+            var hideBgBtn = CreateSecondaryButton(N64Loc.T("UpdateHideBackground"), theme, MoveToBackground);
+            var cancelDlBtn = CreateSecondaryButton(N64Loc.T("ActionCancel"), theme, () =>
             {
                 _hiddenToBackground = false;
                 CancelInFlightDownload();
@@ -540,7 +540,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
             {
                 _actionsPanel.Children.Add(new TextBlock
                 {
-                    Text = GbcaLoc.T("UpdateSourceLabel").ToUpperInvariant(),
+                    Text = N64Loc.T("UpdateSourceLabel").ToUpperInvariant(),
                     FontSize = 11,
                     FontWeight = FontWeight.Bold,
                     FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"),
@@ -633,14 +633,14 @@ public sealed class StormUpdateModal : AuroraGlassCard
                 VerticalAlignment = VerticalAlignment.Center
             };
             updContent.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.UpdateRocket, Size = 16, CustomColorOverride = Brushes.White });
-            updContent.Children.Add(new TextBlock { Text = GbcaLoc.T("UpdateNowBtn"), FontSize = 13.5, FontWeight = FontWeight.Bold, Foreground = Brushes.White });
+            updContent.Children.Add(new TextBlock { Text = N64Loc.T("UpdateNowBtn"), FontSize = 13.5, FontWeight = FontWeight.Bold, Foreground = Brushes.White });
             updBtn.Content = updContent;
             updBtn.Click += async (_, _) => await StartDownloadAsync(ActiveResult());
             _actionsPanel.Children.Add(updBtn);
 
             var secRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 8 };
-            var laterBtn = CreateSecondaryButton(GbcaLoc.T("UpdateRemindLaterBtn"), theme, () => CloseRequested?.Invoke());
-            var skipBtn = CreateSecondaryButton(GbcaLoc.T("UpdateSkipVersionBtn"), theme, () =>
+            var laterBtn = CreateSecondaryButton(N64Loc.T("UpdateRemindLaterBtn"), theme, () => CloseRequested?.Invoke());
+            var skipBtn = CreateSecondaryButton(N64Loc.T("UpdateSkipVersionBtn"), theme, () =>
             {
                 StormN64UiState.Instance.Settings.SkippedUpdateVersion = cleanNew;
                 StormN64UiState.Instance.SaveSettings();
@@ -660,7 +660,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
                 Cursor = new Cursor(StandardCursorType.Hand),
                 Child = new TextBlock
                 {
-                    Text = GbcaLoc.T("UpdateOpenPageBtn"),
+                    Text = N64Loc.T("UpdateOpenPageBtn"),
                     FontSize = 12,
                     FontWeight = FontWeight.SemiBold,
                     Foreground = new SolidColorBrush(accent)
@@ -676,7 +676,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
         }
 
         bool isError = mode == UpdateModalMode.Error;
-        _titleText.Text = isError ? GbcaLoc.T("UpdateErrorTitle") : GbcaLoc.T("UpdateUpToDateTitle");
+        _titleText.Text = isError ? N64Loc.T("UpdateErrorTitle") : N64Loc.T("UpdateUpToDateTitle");
         _headerIcon.Kind = isError ? AuroraIconKind.WarningAmber : AuroraIconKind.CheckSuccess;
         SetHeaderTint(isError ? Color.Parse("#EF4444") : accent);
 
@@ -702,19 +702,19 @@ public sealed class StormUpdateModal : AuroraGlassCard
             });
         }
         string msg = isError
-            ? (result?.ErrorMessage ?? GbcaLoc.T("UpdateErrorDefault"))
-            : string.Format(CultureInfo.InvariantCulture, GbcaLoc.T("UpdateUpToDateMsg"), curClean, result?.SourceMirror ?? "GitHub");
+            ? (result?.ErrorMessage ?? N64Loc.T("UpdateErrorDefault"))
+            : string.Format(CultureInfo.InvariantCulture, N64Loc.T("UpdateUpToDateMsg"), curClean, result?.SourceMirror ?? "GitHub");
         _bodyHost.Children.Add(new TextBlock { Text = msg, FontSize = 13, Foreground = theme.TextSecondaryBrush, TextWrapping = TextWrapping.Wrap });
 
         var row = new Grid { ColumnDefinitions = isError && _onRetryCallback != null ? new ColumnDefinitions("*,*") : new ColumnDefinitions("*"), ColumnSpacing = 8 };
         int okCol = 0;
         if (isError && _onRetryCallback != null)
         {
-            row.Children.Add(CreateSecondaryButton(GbcaLoc.T("UpdateRetryBtn"), theme, () => _onRetryCallback()));
+            row.Children.Add(CreateSecondaryButton(N64Loc.T("UpdateRetryBtn"), theme, () => _onRetryCallback()));
             okCol = 1;
         }
         var okBtn = new AuroraVolumetricButton { IsHero = true, Height = 38, HorizontalAlignment = HorizontalAlignment.Stretch };
-        okBtn.Content = new TextBlock { Text = GbcaLoc.T("UpdateOkBtn"), FontSize = 13, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        okBtn.Content = new TextBlock { Text = N64Loc.T("UpdateOkBtn"), FontSize = 13, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         okBtn.Click += (_, _) => CloseRequested?.Invoke();
         row.Children.Add(okBtn);
         Grid.SetColumn(okBtn, okCol);
@@ -899,17 +899,17 @@ public sealed class StormUpdateModal : AuroraGlassCard
                     double pct = Math.Clamp((double)p.DownloadedBytes * 100.0 / total, 0.0, 100.0);
                     _progressBar.IsIndeterminate = false;
                     _progressBar.Value = pct;
-                    _progressLeftText.Text = GbcaLoc.Format("ProgressMbOfMbFmt", dlMb, totMb);
+                    _progressLeftText.Text = N64Loc.Format("ProgressMbOfMbFmt", dlMb, totMb);
                     _progressPercentText.Text = $"{(int)pct}%";
                 }
                 else
                 {
                     _progressBar.IsIndeterminate = true;
-                    _progressLeftText.Text = GbcaLoc.T("UpdatePreparing");
+                    _progressLeftText.Text = N64Loc.T("UpdatePreparing");
                     _progressPercentText.Text = string.Empty;
                 }
                 _progressSpeedText.Text = p.SpeedMbPerSec > 0.05
-                    ? string.Format(CultureInfo.InvariantCulture, GbcaLoc.T("UpdateSpeedMbFmt"), p.SpeedMbPerSec)
+                    ? string.Format(CultureInfo.InvariantCulture, N64Loc.T("UpdateSpeedMbFmt"), p.SpeedMbPerSec)
                     : string.Empty;
             });
         });
@@ -921,7 +921,7 @@ public sealed class StormUpdateModal : AuroraGlassCard
             _isDownloading = false;
             if (!ok)
             {
-                UpdateState(UpdateModalMode.Error, result with { ErrorMessage = GbcaLoc.T("UpdateErrorDownload") });
+                UpdateState(UpdateModalMode.Error, result with { ErrorMessage = N64Loc.T("UpdateErrorDownload") });
                 return;
             }
 

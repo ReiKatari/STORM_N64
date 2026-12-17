@@ -1,5 +1,6 @@
 #include "storm_internal.hpp"
 #include <cctype>
+#include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -29,38 +30,19 @@ bool is_hex_str(const std::string& s) {
     return true;
 }
 
-int gg_letter_val(char c) {
-    static const char* kGgAlphabet = "APZLGITYEOXUKSVN";
-    for (int i = 0; i < 16; ++i) {
-        if (kGgAlphabet[i] == c) return i;
+std::vector<std::string> split_hex_tokens(const std::string& line) {
+    std::vector<std::string> tokens;
+    std::string tok;
+    for (char c : line) {
+        if (std::isxdigit(static_cast<unsigned char>(c))) {
+            tok.push_back(c);
+        } else if (!tok.empty()) {
+            tokens.push_back(std::move(tok));
+            tok.clear();
+        }
     }
-    return -1;
-}
-
-bool decode_nes_game_genie(const std::string& gg, NormalizedCheatLine& out) {
-    if (gg.size() != 6 && gg.size() != 8) return false;
-    int n[8] = {};
-    for (size_t i = 0; i < gg.size(); ++i) {
-        n[i] = gg_letter_val(gg[i]);
-        if (n[i] < 0) return false;
-    }
-    uint32_t addr = 0x8000u +
-        static_cast<uint32_t>(((n[3] & 7) << 12) | ((n[5] & 7) << 8) | ((n[4] & 8) << 8) |
-                              ((n[2] & 7) << 4) | ((n[1] & 8) << 4) | (n[4] & 7) | (n[3] & 8));
-    uint32_t val = 0;
-    if (gg.size() == 6) {
-        val = static_cast<uint32_t>(((n[1] & 7) << 4) | ((n[0] & 8) << 4) | (n[0] & 7) | (n[5] & 8));
-        out.has_cmp = false;
-    } else {
-        val = static_cast<uint32_t>(((n[1] & 7) << 4) | ((n[0] & 8) << 4) | (n[0] & 7) | (n[7] & 8));
-        out.cmp = static_cast<uint8_t>(((n[7] & 7) << 4) | ((n[6] & 8) << 4) | (n[6] & 7) | (n[5] & 8));
-        out.has_cmp = true;
-    }
-    out.format = 3;
-    out.addr = addr;
-    out.val = val;
-    out.code = gg;
-    return true;
+    if (!tok.empty()) tokens.push_back(std::move(tok));
+    return tokens;
 }
 
 } // namespace
@@ -75,63 +57,83 @@ std::vector<NormalizedCheatLine> parse_and_normalize_cheat_lines(const char* raw
         cur.clear();
         if (line.empty()) return;
 
+        // N64 GameShark format for Mupen64Plus: preserve space in "XXXXXXXX YYYY"
+        std::vector<std::string> tokens = split_hex_tokens(line);
+        if (tokens.size() >= 2 && (tokens.size() % 2) == 0 && tokens[0].size() == 8) {
+            bool all_ok = true;
+            for (size_t i = 0; i < tokens.size(); i += 2) {
+                if (tokens[i].size() != 8 || tokens[i + 1].empty() || tokens[i + 1].size() > 4) {
+                    all_ok = false;
+                    break;
+                }
+            }
+            if (all_ok) {
+                for (size_t i = 0; i < tokens.size(); i += 2) {
+                    NormalizedCheatLine item;
+                    item.format = 1; // GameShark N64
+                    item.addr = static_cast<uint32_t>(std::strtoul(tokens[i].c_str(), nullptr, 16));
+                    item.val = static_cast<uint32_t>(std::strtoul(tokens[i + 1].c_str(), nullptr, 16));
+                    char gs_buf[24];
+                    std::snprintf(gs_buf, sizeof(gs_buf), "%08X %04X", item.addr, item.val & 0xFFFFu);
+                    item.code = gs_buf;
+                    out.push_back(std::move(item));
+                }
+                return;
+            }
+        }
+
+        // Compact 12-hex GameShark (8033B21E00FF -> "8033B21E 00FF")
         std::string compact;
         compact.reserve(line.size());
         for (char c : line) {
-            if (!std::isspace(static_cast<unsigned char>(c)) && c != '-') {
+            if (!std::isspace(static_cast<unsigned char>(c)) && c != '-' && c != ':' && c != '=') {
                 compact.push_back(c);
             }
         }
-        if (compact.empty()) return;
+        if (compact.size() == 12 && is_hex_str(compact)) {
+            NormalizedCheatLine item;
+            item.format = 1;
+            std::string a = compact.substr(0, 8);
+            std::string v = compact.substr(8, 4);
+            item.addr = static_cast<uint32_t>(std::strtoul(a.c_str(), nullptr, 16));
+            item.val = static_cast<uint32_t>(std::strtoul(v.c_str(), nullptr, 16));
+            item.code = a + " " + v;
+            out.push_back(std::move(item));
+            return;
+        }
 
-        NormalizedCheatLine item;
-        item.code = compact;
-
-        // Raw ADDR?CMP:VAL or ADDR:VAL or ADDR=VAL
-        auto qmark = compact.find('?');
-        auto colon = compact.find(':');
-        if (colon == std::string::npos) colon = compact.find('=');
+        // Raw ADDR:VAL or ADDR?CMP:VAL
+        auto qmark = line.find('?');
+        auto colon = line.find(':');
+        if (colon == std::string::npos) colon = line.find('=');
         if (colon != std::string::npos) {
-            if (qmark != std::string::npos && qmark < colon) {
-                std::string a = compact.substr(0, qmark);
-                std::string c = compact.substr(qmark + 1, colon - qmark - 1);
-                std::string v = compact.substr(colon + 1);
-                if (is_hex_str(a) && is_hex_str(c) && is_hex_str(v)) {
-                    item.format = 4;
-                    item.addr = static_cast<uint32_t>(std::strtoul(a.c_str(), nullptr, 16));
+            NormalizedCheatLine item;
+            std::string a = (qmark != std::string::npos && qmark < colon)
+                ? trim_upper(line.substr(0, qmark))
+                : trim_upper(line.substr(0, colon));
+            std::string c = (qmark != std::string::npos && qmark < colon)
+                ? trim_upper(line.substr(qmark + 1, colon - qmark - 1))
+                : std::string();
+            std::string v = trim_upper(line.substr(colon + 1));
+            if (is_hex_str(a) && is_hex_str(v) && (c.empty() || is_hex_str(c))) {
+                item.format = 4;
+                item.addr = static_cast<uint32_t>(std::strtoul(a.c_str(), nullptr, 16));
+                item.val = static_cast<uint32_t>(std::strtoul(v.c_str(), nullptr, 16));
+                if (!c.empty()) {
                     item.cmp = static_cast<uint8_t>(std::strtoul(c.c_str(), nullptr, 16));
-                    item.val = static_cast<uint32_t>(std::strtoul(v.c_str(), nullptr, 16));
                     item.has_cmp = true;
-                    out.push_back(std::move(item));
-                    return;
                 }
-            } else {
-                std::string lhs = compact.substr(0, colon);
-                std::string rhs = compact.substr(colon + 1);
-                if (is_hex_str(lhs) && is_hex_str(rhs)) {
-                    item.format = 4;
-                    item.addr = static_cast<uint32_t>(std::strtoul(lhs.c_str(), nullptr, 16));
-                    item.val = static_cast<uint32_t>(std::strtoul(rhs.c_str(), nullptr, 16));
-                    out.push_back(std::move(item));
-                    return;
-                }
+                char gs_buf[24];
+                std::snprintf(gs_buf, sizeof(gs_buf), "%08X %04X", item.addr, item.val & 0xFFFFu);
+                item.code = gs_buf;
+                out.push_back(std::move(item));
+                return;
             }
         }
 
-        // NES Game Genie (6 or 8 letters from APZLGITYEOXUKSVN)
-        if (decode_nes_game_genie(compact, item)) {
-            out.push_back(std::move(item));
-            return;
-        }
-
-        // Pro Action Rocky (8 hex digits) -> pass directly to libretro core
-        if (compact.size() == 8 && is_hex_str(compact)) {
-            item.format = 1;
-            out.push_back(std::move(item));
-            return;
-        }
-
-        out.push_back(std::move(item));
+        NormalizedCheatLine fallback;
+        fallback.code = line;
+        out.push_back(std::move(fallback));
     };
 
     for (const char* p = raw_code; *p; ++p) {

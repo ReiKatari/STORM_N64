@@ -1,18 +1,23 @@
 package com.stormn64.emulator.ui
 
 import androidx.compose.ui.geometry.Rect
-import com.stormn64.emulator.data.GbcaPrefs
+import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.data.RomRepository
 import com.stormn64.emulator.model.ConsoleSystem
-import com.stormn64.emulator.model.GbcaCoreConfig
+import com.stormn64.emulator.model.N64CoreConfig
 import com.stormn64.emulator.model.OverlayLayoutPreset
 import com.stormn64.emulator.model.RomEntry
 import com.stormn64.emulator.model.ScreenRectConfig
 import com.stormn64.emulator.model.SystemOverlayProfile
+import com.stormn64.emulator.ui.emulator.overlay.FAST_FORWARD_RADIAL_SPEEDS
+import com.stormn64.emulator.ui.emulator.overlay.PlayfieldLayoutSolver
 import com.stormn64.emulator.ui.emulator.overlay.ResolvedControlRects
 import com.stormn64.emulator.ui.emulator.overlay.computeOverlayControlRects
-import com.stormn64.emulator.ui.emulator.skin.GbcaSkinId
-import com.stormn64.emulator.ui.emulator.skin.computeGameViewportRect
+import com.stormn64.emulator.ui.emulator.overlay.formatFastForwardLabel
+import com.stormn64.emulator.ui.emulator.overlay.resolveClampedRadialCenter
+import com.stormn64.emulator.ui.emulator.overlay.resolveRadialSectorIndex
+import com.stormn64.emulator.ui.emulator.overlay.resolveRadialSectorOffset
+import com.stormn64.emulator.ui.emulator.skin.N64SkinId
 import com.stormn64.emulator.ui.library.resolveRomRegionBadge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -75,7 +80,7 @@ class SkinsAndOverlayLayoutAuditTest {
         if (profile.showLeftAnalog && profile.useAnalogStick) {
             out += "ANALOG" to circleBox(r.analogCenter.x, r.analogCenter.y, r.analogRadius)
         }
-        if (profile.showDpad) {
+        if (profile.showDpad && system != ConsoleSystem.ALECK64) {
             out += "DPAD" to circleBox(r.dpadCenter.x, r.dpadCenter.y, r.dpadRadius)
         }
         if (profile.showCButtons && !profile.showRightStick) {
@@ -105,7 +110,12 @@ class SkinsAndOverlayLayoutAuditTest {
             out += "R" to pillBox(r.shoulderRCenter.x, r.shoulderRCenter.y, r.shoulderRW, r.shoulderRH)
             when (system) {
                 ConsoleSystem.N64DD -> out += "DISK" to pillBox(r.platActionCenter.x, r.platActionCenter.y, r.platActionW, r.platActionH)
-                ConsoleSystem.ALECK64 -> out += "COIN" to pillBox(r.platActionCenter.x, r.platActionCenter.y, r.platActionW, r.platActionH)
+                ConsoleSystem.ALECK64 -> {
+                    out += "COIN" to pillBox(r.platActionCenter.x, r.platActionCenter.y, r.platActionW, r.platActionH)
+                    if (r.aleckTestW > 1f && r.aleckTestH > 1f) {
+                        out += "TEST" to pillBox(r.aleckTestCenter.x, r.aleckTestCenter.y, r.aleckTestW, r.aleckTestH)
+                    }
+                }
                 else -> Unit
             }
         }
@@ -125,7 +135,7 @@ class SkinsAndOverlayLayoutAuditTest {
     @Test
     fun everyPlatformHasAtLeastTenUniqueConsoleSkinsOnAndroidAndWindows() {
         val androidCounts = ConsoleSystem.entries.associateWith { sys ->
-            GbcaSkinId.forSystem(sys).filter { it != GbcaSkinId.NONE }
+            N64SkinId.forSystem(sys).filter { it != N64SkinId.NONE }
         }
         androidCounts.forEach { (sys, skins) ->
             assertTrue("Android $sys skins must be >= 10 (found ${skins.size})", skins.size >= 10)
@@ -135,7 +145,7 @@ class SkinsAndOverlayLayoutAuditTest {
         assertEquals(allAndroidNonNone.size, allAndroidNonNone.map { it.key }.distinct().size)
 
         val repoRoot = resolveRepoRoot()
-        val storeCs = File(repoRoot, "windows/src/StormN64.Core/Configuration/GbcaSettingsStore.cs")
+        val storeCs = File(repoRoot, "windows/src/StormN64.Core/Configuration/N64SettingsStore.cs")
             .readText(Charsets.UTF_8)
 
         fun countEnumMembers(enumName: String): Int {
@@ -181,7 +191,7 @@ class SkinsAndOverlayLayoutAuditTest {
         )
 
         for (plat in allPlatforms) {
-            val baseProfile = GbcaPrefs.defaultOverlayFor(plat.system)
+            val baseProfile = N64Prefs.defaultOverlayFor(plat.system)
             for (preset in presets) {
                 for (turboEnabled in listOf(false, true)) {
                     for (rightStickEnabled in listOf(false, true)) {
@@ -238,19 +248,19 @@ class SkinsAndOverlayLayoutAuditTest {
 
                         if (preset == OverlayLayoutPreset.CLASSIC_HANDHELD) {
                             for (screenPreset in listOf(0, 1)) {
-                                val vp = computeGameViewportRect(
+                                val vp = PlayfieldLayoutSolver.solve(
                                     containerW = w.toInt(),
                                     containerH = h.toInt(),
-                                    skinId = GbcaSkinId.NONE,
-                                    aspectMode = 0,
                                     nativeW = plat.nativeW,
                                     nativeH = plat.nativeH,
+                                    skinId = N64SkinId.NONE,
+                                    aspectMode = 0,
                                     customScreen = ScreenRectConfig(screenPreset = screenPreset),
                                     safeLeftPx = sL,
                                     safeTopPx = sT,
                                     safeRightPx = sR,
                                     safeBottomPx = sB,
-                                )
+                                ).gameRect
                                 for ((name, box) in boxes) {
                                     assertFalse(
                                         "Viewport overlap [${plat.name} $cfgName screenPreset=$screenPreset]: $name $box vs vp $vp",
@@ -271,21 +281,24 @@ class SkinsAndOverlayLayoutAuditTest {
         val repoRoot = resolveRepoRoot()
 
         // 1. Translate button hidden by default (false) on Android & Windows
-        val cfg = GbcaCoreConfig()
+        val cfg = N64CoreConfig()
         assertFalse("Android showTranslateButton must default to false", cfg.showTranslateButton)
-        val winStore = File(repoRoot, "windows/src/StormN64.Core/Configuration/GbcaSettingsStore.cs").readText(Charsets.UTF_8)
+        val winStore = File(repoRoot, "windows/src/StormN64.Core/Configuration/N64SettingsStore.cs").readText(Charsets.UTF_8)
         assertTrue(
             "Windows ShowTranslateButton must default to false",
             winStore.contains("public bool ShowTranslateButton { get; set; } = false;"),
         )
 
-        // 2. No upstream core names in SettingsActivity credits
-        val settingsKt = File(repoRoot, "app/src/main/java/com/stormn64/emulator/ui/settings/SettingsActivity.kt")
+        // 2. Third-party open-source credits only (no STORM CORE / STORM COMPILER or unrelated cores)
+        val settingsKt = File(repoRoot, "app/src/main/java/com/stormn64/emulator/ui/settings/SettingsSystemSection.kt")
             .readText(Charsets.UTF_8)
         listOf("\"FCEUmm\"", "\"Nestopia\"", "\"mGBA\"", "\"SameBoy\"", "\"PokeMini\"").forEach { forbidden ->
-            assertFalse("SettingsActivity must not mention $forbidden", settingsKt.contains(forbidden))
+            assertFalse("SettingsSystemSection must not mention $forbidden", settingsKt.contains(forbidden))
         }
-        assertTrue("SettingsActivity credits must list STORM CORE", settingsKt.contains("\"STORM CORE\""))
+        assertTrue("SettingsSystemSection credits must list Mupen64Plus", settingsKt.contains("\"Mupen64Plus\""))
+        assertTrue("SettingsSystemSection credits must list GLideN64", settingsKt.contains("\"GLideN64\""))
+        assertFalse("SettingsSystemSection credits must not list STORM CORE", settingsKt.contains("\"STORM CORE\""))
+        assertFalse("SettingsSystemSection credits must not list STORM COMPILER", settingsKt.contains("\"STORM COMPILER\""))
 
         // 3. Windows SettingsView wires STORM COMPILER profiles
         val winSettings = File(repoRoot, "windows/src/StormN64.UI/Views/Settings/SettingsView.cs")
@@ -304,7 +317,7 @@ class SkinsAndOverlayLayoutAuditTest {
         val portalBadRegex = Regex("""stormgamesworld\.ru[^"'\s]*STORM_NEW""")
         listOf(
             "app/src/main/java/com/stormn64/emulator/update/StormUpdateMirrorClient.kt",
-            "app/src/main/java/com/stormn64/emulator/ui/settings/SettingsActivity.kt",
+            "app/src/main/java/com/stormn64/emulator/ui/settings/SettingsSystemSection.kt",
             "app/src/main/java/com/stormn64/emulator/ui/library/RomBrowserScreen.kt",
             "windows/src/Storm.AuroraFluid.Kit/Services/AuroraDualMirrorUpdater.cs",
             "README.md",
@@ -325,6 +338,68 @@ class SkinsAndOverlayLayoutAuditTest {
         for ((rom, expectedCode) in testRoms) {
             val (_, code) = resolveRomRegionBadge(rom)
             assertEquals("Region badge mismatch for ${rom.fileName}", expectedCode, code)
+        }
+    }
+
+    @Test
+    fun n64AuthenticTridentGeometryAndRadialSpeedMenuHold() {
+        val viewports = listOf(
+            Triple("Port_360x800", 360f * 3f to 800f * 3f, 3f),
+            Triple("Port_412x915", 412f * 2.625f to 915f * 2.625f, 2.625f),
+            Triple("Land_800x412", 800f * 2.625f to 412f * 2.625f, 2.625f),
+            Triple("Land_915x412", 915f * 2.625f to 412f * 2.625f, 2.625f),
+        )
+        for (sys in listOf(ConsoleSystem.N64, ConsoleSystem.N64DD)) {
+            val profile = N64Prefs.defaultOverlayFor(sys)
+            assertEquals("Schema version must bump to 14", 14, profile.layoutVersion)
+            for ((label, dims, d) in viewports) {
+                val (w, h) = dims
+                val playfield = PlayfieldLayoutSolver.solve(
+                    containerW = w.toInt(), containerH = h.toInt(),
+                    nativeW = 320, nativeH = 240,
+                    skinId = N64SkinId.NONE, aspectMode = 0, densityPx = d,
+                )
+                val r = computeOverlayControlRects(
+                    width = w, height = h, system = sys, profile = profile,
+                    densityPx = d, playfieldLayout = playfield,
+                )
+                val boxes = collectActiveControlBoxes(sys, profile, r)
+                for (i in boxes.indices) {
+                    for (j in i + 1 until boxes.size) {
+                        val (n1, r1) = boxes[i]
+                        val (n2, r2) = boxes[j]
+                        assertFalse("Overlap in $sys $label: $n1 $r1 vs $n2 $r2", rectsOverlap(r1, r2))
+                    }
+                    val (name, box) = boxes[i]
+                    assertFalse("Viewport overlap in $sys $label: $name $box vs ${playfield.gameRect}", rectsOverlap(box, playfield.gameRect))
+                }
+                assertTrue("$sys $label: B.x must be left of C center", r.btnBCenter.x < r.cButtonsCenter.x)
+                assertTrue("$sys $label: A.y must be below B.y", r.btnACenter.y > r.btnBCenter.y)
+                assertTrue("$sys $label: A.x must be right of B.x", r.btnACenter.x > r.btnBCenter.x)
+                if (h > w) {
+                    assertTrue("$sys $label: AnalogStick.y must be below Start.y", r.analogCenter.y > r.startCenter.y)
+                    val stickStartDxNorm = kotlin.math.abs(r.analogCenter.x - r.startCenter.x) / w
+                    assertTrue("$sys $label: Stick & Start must align vertically (dxNorm=$stickStartDxNorm)", stickStartDxNorm < 0.02f)
+                } else {
+                    assertTrue("$sys $label: Landscape START must sit cleanly outside D-Pad/Stick left wing", r.startCenter.x > playfield.gameRect.right)
+                }
+            }
+        }
+
+        // Radial Speed Menu mapping & clamping
+        assertEquals(6, FAST_FORWARD_RADIAL_SPEEDS.size)
+        assertEquals(listOf("1.5x", "2x", "3x", "4x", "6x", "MAX"), FAST_FORWARD_RADIAL_SPEEDS.map { it.label })
+        assertEquals("1.5x", formatFastForwardLabel(1.5f))
+        assertEquals("MAX", formatFastForwardLabel(16.0f))
+        val clamped = resolveClampedRadialCenter(
+            anchorRoot = androidx.compose.ui.geometry.Offset(10f, 10f),
+            containerW = 1080f, containerH = 2400f, outerRadiusPx = 280f, safeMarginPx = 20f,
+        )
+        assertTrue(clamped.x >= 300f && clamped.y >= 300f)
+        assertEquals(null, resolveRadialSectorIndex(androidx.compose.ui.geometry.Offset(5f, 5f), deadRadiusPx = 40f))
+        for (idx in FAST_FORWARD_RADIAL_SPEEDS.indices) {
+            val pt = resolveRadialSectorOffset(androidx.compose.ui.geometry.Offset(500f, 500f), 200f, idx)
+            assertEquals(idx, resolveRadialSectorIndex(pt - androidx.compose.ui.geometry.Offset(500f, 500f), deadRadiusPx = 40f))
         }
     }
 }

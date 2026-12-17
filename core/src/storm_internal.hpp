@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <deque>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -42,7 +43,7 @@ struct AudioDsp {
     static constexpr size_t kWsolaOverlap = 512;
     static constexpr size_t kWsolaHopOut = 512;
     static constexpr size_t kWsolaSeek = 256;
-    static constexpr int kFadeFrames = 128;
+    static constexpr int kFadeFrames = 64;
 
     float hp_prev_in_l = 0.0f;
     float hp_prev_in_r = 0.0f;
@@ -68,6 +69,9 @@ struct AudioDsp {
     int16_t last_out_l_ = 0;
     int16_t last_out_r_ = 0;
     float gain_ = 1.0f;
+    double pacer_jitter_ema_ = 0.0;
+    double pacer_nudge_ = 0.0;
+    double pacer_prev_fill_ = 0.5;
 
     std::vector<float> resamp_scratch_;
     std::vector<float> wsola_in_;
@@ -97,15 +101,14 @@ private:
     void write_ring_frames_f32(const float* src_interleaved, int frames);
 };
 
-// Rewind ring buffer (64-byte segment XOR delta compression)
+// Rewind ring buffer (64-byte SIMD XOR delta + fast zero-run/literal compression)
 class RewindRingBuffer {
 public:
     static constexpr size_t kSegmentSize = 64;
-    static constexpr uint32_t kLastDeltaFlag = 1u << 31;
 
-    struct DeltaSegment {
-        uint32_t offset_and_flag = 0;
-        uint64_t data[kSegmentSize / 8] = {};
+    struct CompressedFrame {
+        uint32_t segment_count = 0;
+        std::vector<uint8_t> compressed;
     };
 
     void configure(bool enabled, int buffer_mb, int interval);
@@ -114,24 +117,22 @@ public:
     bool will_capture_next() const { return enabled_ && (frame_divider_ + 1 >= interval_); }
     void push_state(const uint8_t* state, size_t size, bool use_simd = true, uint64_t* out_blocks_scanned = nullptr);
     bool pop_state(std::vector<uint8_t>& out_state, bool use_simd = true);
-    int available_frames() const { return frame_count_; }
+    int available_frames() const { return static_cast<int>(frames_.size()); }
     bool enabled() const { return enabled_; }
     int interval() const { return interval_; }
 
 private:
-    void evict_oldest_transaction();
+    void evict_oldest_frame();
 
     bool enabled_ = false;
     int interval_ = 1;
     int frame_divider_ = 0;
-    size_t capacity_deltas_ = 0;
-    std::vector<DeltaSegment> deltas_;
+    size_t capacity_bytes_ = 0;
+    size_t used_bytes_ = 0;
+    std::deque<CompressedFrame> frames_;
     std::vector<uint8_t> last_state_;
+    std::vector<uint8_t> raw_delta_scratch_;
     bool has_first_ = false;
-    size_t write_idx_ = 0;
-    size_t tail_idx_ = 0;
-    size_t delta_count_ = 0;
-    int frame_count_ = 0;
 };
 
 // IPS / UPS / BPS soft-patcher + CRC32

@@ -1229,13 +1229,21 @@ struct gb_cart_data
 
 static struct gb_cart_data l_gb_carts_data[GAME_CONTROLLERS_COUNT];
 
+extern char* retro_transferpak_rom_path;
+extern char* retro_transferpak_ram_path;
+extern char* retro_transferpak_rom_paths[4];
+extern char* retro_transferpak_ram_paths[4];
+extern unsigned pad_device_types[4];
+
 static void init_gb_rom(void* opaque, void** storage, const struct storage_backend_interface** istorage)
 {
     struct gb_cart_data* data = (struct gb_cart_data*)opaque;
+    const char* port_rom = (data->control_id >= 0 && data->control_id < 4) ? retro_transferpak_rom_paths[data->control_id] : NULL;
+    const char* fallback_rom = port_rom ? port_rom : retro_transferpak_rom_path;
 
     /* Ask the core loader for rom filename */
     char* rom_filename = (g_media_loader.get_gb_cart_rom == NULL)
-        ? (retro_transferpak_rom_path ? strdup(retro_transferpak_rom_path) : NULL)
+        ? (fallback_rom ? strdup(fallback_rom) : NULL)
         : g_media_loader.get_gb_cart_rom(g_media_loader.cb_data, data->control_id);
 
     /* Handle the no cart case */
@@ -1276,10 +1284,12 @@ static void release_gb_rom(void* opaque)
 static void init_gb_ram(void* opaque, size_t ram_size, void** storage, const struct storage_backend_interface** istorage)
 {
     struct gb_cart_data* data = (struct gb_cart_data*)opaque;
+    const char* port_ram = (data->control_id >= 0 && data->control_id < 4) ? retro_transferpak_ram_paths[data->control_id] : NULL;
+    const char* fallback_ram = port_ram ? port_ram : retro_transferpak_ram_path;
 
     /* Ask the core loader for ram filename */
     char* ram_filename = (g_media_loader.get_gb_cart_ram == NULL)
-        ? (retro_transferpak_ram_path ? strdup(retro_transferpak_ram_path) : NULL)
+        ? (fallback_ram ? strdup(fallback_ram) : NULL)
         : g_media_loader.get_gb_cart_ram(g_media_loader.cb_data, data->control_id);
 
     /* Handle the no RAM case
@@ -1565,7 +1575,9 @@ m64p_error main_run(void)
              * Use the rom db to know if other peripherals are compatibles (VRU, mouse, train, ...)
              */
             const struct game_controller_flavor* cont_flavor =
-                &g_standard_controller_flavor;
+                (pad_device_types[i] == RETRO_DEVICE_MOUSE)
+                    ? &g_mouse_controller_flavor
+                    : &g_standard_controller_flavor;
 
             joybus_devices[i] = &g_dev.controllers[i];
             ijoybus_devices[i] = &g_ijoybus_device_controller;
@@ -1751,6 +1763,10 @@ m64p_error main_run(void)
     /* reset pif */
     close_pif();
     close_dd_disk(&dd_disk);
+    if (g_dev.aleck_sdram) {
+        free(g_dev.aleck_sdram);
+        g_dev.aleck_sdram = NULL;
+    }
 
     /* Emulation stopped */
     rsp.romClosed();

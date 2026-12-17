@@ -3,9 +3,11 @@ package com.stormn64.emulator.ui.settings
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.view.Display
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +26,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,9 +37,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stormn64.emulator.R
-import com.stormn64.emulator.data.GbcaPrefs
+import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.model.ConsoleSystem
-import com.stormn64.emulator.model.GbcaCoreConfig
+import com.stormn64.emulator.model.N64CoreConfig
+import com.stormn64.emulator.ui.common.stormTvFocusRing
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
 import com.stormn64.emulator.ui.theme.WatermelonMono
 import com.stormn64.emulator.ui.theme.watermelon
@@ -76,7 +80,7 @@ data class VideoInterlockState(
 }
 
 fun computeVideoInterlockState(
-    cfg: GbcaCoreConfig,
+    cfg: N64CoreConfig,
     activeSlangpPath: String,
     effectiveFilter: Int,
     isVulkan: Boolean,
@@ -93,7 +97,7 @@ fun computeVideoInterlockState(
 ): VideoInterlockState {
     val hasSlangp = activeSlangpPath.isNotBlank()
     val slangpName = activeSlangpPath.substringAfterLast('/').substringAfterLast('\\').trim()
-    val isMaxPerf = GbcaPrefs.getEffectiveOptimizationProfile() == NativeCore.OPT_PERFORMANCE ||
+    val isMaxPerf = N64Prefs.getEffectiveOptimizationProfile() == NativeCore.OPT_PERFORMANCE ||
         cfg.optimizationProfile == NativeCore.OPT_PERFORMANCE
     val isFsr = effectiveFilter == NativeCore.FILTER_FSR1 || effectiveFilter == NativeCore.FILTER_FSR3
     return VideoInterlockState(
@@ -144,7 +148,7 @@ fun readDisplayRefreshHz(context: Context): Float = runCatching {
  * falls back AMD FSR 3 to Bilinear across core config and per-system overlay profiles.
  */
 fun applyMaxPerformanceProfile() {
-    GbcaPrefs.updateCoreConfig { c ->
+    N64Prefs.updateCoreConfig { c ->
         c.copy(
             optimizationProfile = NativeCore.OPT_PERFORMANCE,
             rewindBufferMb = 16,
@@ -156,15 +160,15 @@ fun applyMaxPerformanceProfile() {
         )
     }
     ConsoleSystem.entries.forEach { sys ->
-        val prof = GbcaPrefs.getOverlayProfile(sys)
+        val prof = N64Prefs.getOverlayProfile(sys)
         if (prof.shaderOverlay == NativeCore.FILTER_FSR3) {
-            GbcaPrefs.updateOverlayProfile(sys) { it.copy(shaderOverlay = NativeCore.FILTER_NEAREST) }
+            N64Prefs.updateOverlayProfile(sys) { it.copy(shaderOverlay = NativeCore.FILTER_NEAREST) }
         }
     }
 }
 
 fun applyBalancedProfile() {
-    GbcaPrefs.updateCoreConfig { c ->
+    N64Prefs.updateCoreConfig { c ->
         c.copy(
             optimizationProfile = NativeCore.OPT_BALANCED,
             rewindBufferMb = 16,
@@ -260,12 +264,14 @@ fun VideoInterlockBanner(
             )
         }
         if (actionLabel != null && onAction != null) {
+            val actionSrc = remember { MutableInteractionSource() }
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(accent.copy(alpha = 0.2f))
                     .border(1.dp, accent.copy(alpha = 0.8f), RoundedCornerShape(8.dp))
-                    .clickable(onClick = onAction)
+                    .stormTvFocusRing(actionSrc, shape = RoundedCornerShape(8.dp))
+                    .clickable(interactionSource = actionSrc, indication = LocalIndication.current, onClick = onAction)
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             ) {
                 Text(
@@ -325,6 +331,7 @@ fun VideoInterlockCompactLine(
     }
     val isNeutral = !state.hasActiveSlangp && !state.isMaxPerformance && !state.isFsrFilter
 
+    val lineSrc = remember { MutableInteractionSource() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -332,7 +339,8 @@ fun VideoInterlockCompactLine(
             .clip(RoundedCornerShape(10.dp))
             .background(if (isNeutral) colors.surface2 else accent.copy(alpha = 0.13f))
             .border(1.dp, if (isNeutral) colors.line else accent.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick)
+            .stormTvFocusRing(lineSrc, shape = RoundedCornerShape(10.dp))
+            .clickable(interactionSource = lineSrc, indication = LocalIndication.current, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
         Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(13.dp))
@@ -381,12 +389,14 @@ fun InterlockInlineHint(
             modifier = Modifier.weight(1f),
         )
         if (actionLabel != null && onAction != null) {
+            val inlineSrc = remember { MutableInteractionSource() }
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(7.dp))
                     .background(InterlockAmber.copy(alpha = 0.2f))
                     .border(1.dp, InterlockAmber.copy(alpha = 0.8f), RoundedCornerShape(7.dp))
-                    .clickable(onClick = onAction)
+                    .stormTvFocusRing(inlineSrc, shape = RoundedCornerShape(7.dp))
+                    .clickable(interactionSource = inlineSrc, indication = LocalIndication.current, onClick = onAction)
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Text(

@@ -6,7 +6,7 @@ import android.os.Build
 import android.provider.OpenableColumns
 import com.stormn64.emulator.R
 import com.stormn64.emulator.StormN64Application
-import com.stormn64.emulator.data.GbcaPrefs
+import com.stormn64.emulator.data.N64Prefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -32,8 +32,9 @@ object VulkanDriverManager {
 
     private val KNOWN_NON_ZIP_EXTENSIONS = setOf(
         "txt", "json", "xml", "so", "apk", "7z", "rar", "tar", "gz", "bz2", "xz",
-        "tgz", "tbz2", "bin", "nes", "fds", "unif", "unf", "dendy", "sav", "pdf", "png", "jpg", "jpeg",
-        "webp", "html", "htm", "md", "sha256", "sig", "asc",
+        "tgz", "tbz2", "bin", "z64", "n64", "v64", "ndd", "d64", "wad", "cmd", "app", "u1", "u3",
+        "eep", "sra", "fla", "mpk", "sav", "srm",
+        "pdf", "png", "jpg", "jpeg", "webp", "html", "htm", "md", "sha256", "sig", "asc",
     )
 
     private val activeCallRef = AtomicReference<Call?>(null)
@@ -84,6 +85,7 @@ object VulkanDriverManager {
             base.listFiles()?.forEach { child ->
                 val nameLower = child.name.lowercase(Locale.ROOT)
                 val isShaderOrVkCache = nameLower.contains("pipeline_cache") ||
+                    nameLower.contains("vk_pipeline") ||
                     nameLower.contains("shader_cache") ||
                     nameLower.contains("vulkan_cache") ||
                     nameLower == "vulkan_shader_cache" ||
@@ -135,15 +137,23 @@ object VulkanDriverManager {
 
     fun selectDriver(driver: InstalledVulkanDriver) {
         if (!File(driver.soPath).isFile) return
-        GbcaPrefs.updateCoreConfig { it.copy(customVulkanDriverPath = driver.soPath) }
+        N64Prefs.updateCoreConfig { it.copy(customVulkanDriverPath = driver.soPath) }
     }
 
     fun setSystemDriver() {
-        GbcaPrefs.updateCoreConfig { it.copy(customVulkanDriverPath = "") }
+        N64Prefs.updateCoreConfig { it.copy(customVulkanDriverPath = "") }
+    }
+
+    suspend fun selectDriverAsync(driver: InstalledVulkanDriver) = withContext(Dispatchers.IO) {
+        selectDriver(driver)
+    }
+
+    suspend fun setSystemDriverAsync() = withContext(Dispatchers.IO) {
+        setSystemDriver()
     }
 
     fun deleteDriver(context: Context, driverId: String) {
-        val currentList = GbcaPrefs.getInstalledVulkanDrivers()
+        val currentList = N64Prefs.getInstalledVulkanDrivers()
         val target = currentList.firstOrNull { it.id == driverId } ?: return
         val rootCanonical = driversRoot(context).canonicalFile
 
@@ -160,10 +170,10 @@ object VulkanDriverManager {
         }
 
         val updatedList = currentList.filterNot { it.id == driverId }
-        GbcaPrefs.saveInstalledVulkanDrivers(updatedList)
+        N64Prefs.saveInstalledVulkanDrivers(updatedList)
 
-        if (GbcaPrefs.coreConfigState.value.customVulkanDriverPath == target.soPath) {
-            GbcaPrefs.updateCoreConfig { it.copy(customVulkanDriverPath = "") }
+        if (N64Prefs.coreConfigState.value.customVulkanDriverPath == target.soPath) {
+            N64Prefs.updateCoreConfig { it.copy(customVulkanDriverPath = "") }
         }
     }
 
@@ -356,7 +366,7 @@ object VulkanDriverManager {
                 else -> StormN64Application.appString(R.string.vk_custom_driver_fallback)
             }
 
-            val existingDrivers = GbcaPrefs.getInstalledVulkanDrivers()
+            val existingDrivers = N64Prefs.getInstalledVulkanDrivers()
             val duplicate = existingDrivers.firstOrNull { existing ->
                 (sourceRepo != null && assetFileName != null &&
                     existing.sourceRepo == sourceRepo && existing.assetFileName == assetFileName) ||
@@ -409,8 +419,8 @@ object VulkanDriverManager {
             )
 
             val nextList = existingDrivers.filterNot { it.id == finalId } + installedDriver
-            GbcaPrefs.saveInstalledVulkanDrivers(nextList)
-            GbcaPrefs.updateCoreConfig { it.copy(customVulkanDriverPath = installedDriver.soPath) }
+            N64Prefs.saveInstalledVulkanDrivers(nextList)
+            N64Prefs.updateCoreConfig { it.copy(customVulkanDriverPath = installedDriver.soPath) }
             return installedDriver
         } catch (de: DriverException) {
             pendingRoot.deleteRecursively()

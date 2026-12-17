@@ -1,8 +1,6 @@
 package com.stormn64.emulator.ui.emulator.skin
 
 import android.content.Context
-import android.graphics.Paint
-import android.graphics.Typeface
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,9 +31,6 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -44,7 +39,7 @@ import com.stormn64.emulator.StormN64Application
 import com.stormn64.emulator.model.ConsoleSystem
 import com.stormn64.emulator.model.ScreenRectConfig
 
-enum class GbcaSkinId(
+enum class N64SkinId(
     val key: String,
     val system: ConsoleSystem?,
     @StringRes val labelRes: Int,
@@ -106,10 +101,10 @@ enum class GbcaSkinId(
     fun localizedLabel(): String = stringResource(labelRes)
 
     companion object {
-        fun forSystem(system: ConsoleSystem): List<GbcaSkinId> =
+        fun forSystem(system: ConsoleSystem): List<N64SkinId> =
             entries.filter { it.system == system } + listOf(NONE)
 
-        fun fromKey(key: String?, system: ConsoleSystem): GbcaSkinId {
+        fun fromKey(key: String?, system: ConsoleSystem): N64SkinId {
             val found = entries.firstOrNull { it.key.equals(key, ignoreCase = true) }
             if (found == NONE) return NONE
             if (found != null && found.system == system) return found
@@ -133,60 +128,58 @@ private data class SkinColors(
     val bezelInner: Color,
     val accent: Color,
     val secondaryTrim: Color,
-    val brandText: Color,
     val powerLed: Color,
     val form: HardwareShellForm,
     val translucent: Boolean = false,
     val metallic: Boolean = false,
-    val title: String,
 )
 
-private fun resolvePalette(id: GbcaSkinId): SkinColors = when (id) {
-    GbcaSkinId.N64_CHARCOAL -> SkinColors(Color(0xFF2B2D36), Color(0xFF14161D), Color(0xFF3E4352), Color(0xFF0E1015), Color(0xFF4F46E5), Color(0xFFE11D48), Color(0xFFF1F5F9), Color(0xFFFF2442), HardwareShellForm.N64_CONSOLE, false, false, "NINTENDO 64")
-    GbcaSkinId.N64_FUNTASTIC_GRAPE -> SkinColors(Color(0xFF7E22CE), Color(0xFF4C1D95), Color(0xFFA855F7), Color(0xFF1A0B2E), Color(0xFFD8B4FE), Color(0xFF6B21A8), Color(0xFFFAF5FF), Color(0xFFA855F7), HardwareShellForm.N64_CONSOLE, true, false, "FUNTASTIC GRAPE")
-    GbcaSkinId.N64_FUNTASTIC_ICE -> SkinColors(Color(0xFF38BDF8), Color(0xFF0284C7), Color(0xFF7DD3FC), Color(0xFF0A1E2E), Color(0xFFBAE6FD), Color(0xFF0369A1), Color(0xFFF0F9FF), Color(0xFF38BDF8), HardwareShellForm.N64_CONSOLE, true, false, "FUNTASTIC ICE BLUE")
-    GbcaSkinId.N64_FUNTASTIC_JUNGLE -> SkinColors(Color(0xFF22C55E), Color(0xFF15803D), Color(0xFF4ADE80), Color(0xFF0A2412), Color(0xFFBBF7D0), Color(0xFF166534), Color(0xFFF0FDF4), Color(0xFF4ADE80), HardwareShellForm.N64_CONSOLE, true, false, "FUNTASTIC JUNGLE")
-    GbcaSkinId.N64_FUNTASTIC_FIRE -> SkinColors(Color(0xFFF97316), Color(0xFFC2410C), Color(0xFFFDBA74), Color(0xFF241005), Color(0xFFFED7AA), Color(0xFF9A3412), Color(0xFFFFF7ED), Color(0xFFFB923C), HardwareShellForm.N64_CONSOLE, true, false, "FUNTASTIC FIRE")
-    GbcaSkinId.N64_FUNTASTIC_WATERMELON -> SkinColors(Color(0xFFF43F5E), Color(0xFFBE123C), Color(0xFFFB7185), Color(0xFF240912), Color(0xFFFECDD3), Color(0xFF9F1239), Color(0xFFFFF1F2), Color(0xFFFB7185), HardwareShellForm.N64_CONSOLE, true, false, "FUNTASTIC WATERMELON")
-    GbcaSkinId.N64_FUNTASTIC_SMOKE -> SkinColors(Color(0xFF475569), Color(0xFF1E293B), Color(0xFF64748B), Color(0xFF0F172A), Color(0xFF94A3B8), Color(0xFF334155), Color(0xFFF8FAFC), Color(0xFF22C55E), HardwareShellForm.N64_CONSOLE, true, false, "FUNTASTIC SMOKE")
-    GbcaSkinId.N64_PIKACHU_BLUE -> SkinColors(Color(0xFF2563EB), Color(0xFF1D4ED8), Color(0xFFFACC15), Color(0xFF0E1D44), Color(0xFFFDE047), Color(0xFFEF4444), Color(0xFFFEF9C3), Color(0xFFFACC15), HardwareShellForm.N64_CONSOLE, false, false, "PIKACHU N64 BLUE")
-    GbcaSkinId.N64_STORM_AURORA -> SkinColors(Color(0xFF0E1526), Color(0xFF050810), Color(0xFF00E5FF), Color(0xFF070A12), Color(0xFF00E5FF), Color(0xFF22C55E), Color(0xFFE0F2FE), Color(0xFF00E5FF), HardwareShellForm.AURORA, false, false, "STORM N64 AURORA")
-    GbcaSkinId.N64_STORM_STYLE -> SkinColors(Color(0xFF18102C), Color(0xFF090612), Color(0xFFA855F7), Color(0xFF0B0714), Color(0xFFEC4899), Color(0xFF38BDF8), Color(0xFFFDF4FF), Color(0xFFEC4899), HardwareShellForm.AURORA, false, false, "STORM STYLE N64")
+private fun resolvePalette(id: N64SkinId): SkinColors = when (id) {
+    N64SkinId.N64_CHARCOAL -> SkinColors(Color(0xFF2B2D36), Color(0xFF14161D), Color(0xFF3E4352), Color(0xFF0E1015), Color(0xFF4F46E5), Color(0xFFE11D48), Color(0xFFFF2442), HardwareShellForm.N64_CONSOLE, false, false)
+    N64SkinId.N64_FUNTASTIC_GRAPE -> SkinColors(Color(0xFF7E22CE), Color(0xFF4C1D95), Color(0xFFA855F7), Color(0xFF1A0B2E), Color(0xFFD8B4FE), Color(0xFF6B21A8), Color(0xFFA855F7), HardwareShellForm.N64_CONSOLE, true, false)
+    N64SkinId.N64_FUNTASTIC_ICE -> SkinColors(Color(0xFF38BDF8), Color(0xFF0284C7), Color(0xFF7DD3FC), Color(0xFF0A1E2E), Color(0xFFBAE6FD), Color(0xFF0369A1), Color(0xFF38BDF8), HardwareShellForm.N64_CONSOLE, true, false)
+    N64SkinId.N64_FUNTASTIC_JUNGLE -> SkinColors(Color(0xFF22C55E), Color(0xFF15803D), Color(0xFF4ADE80), Color(0xFF0A2412), Color(0xFFBBF7D0), Color(0xFF166534), Color(0xFF4ADE80), HardwareShellForm.N64_CONSOLE, true, false)
+    N64SkinId.N64_FUNTASTIC_FIRE -> SkinColors(Color(0xFFF97316), Color(0xFFC2410C), Color(0xFFFDBA74), Color(0xFF241005), Color(0xFFFED7AA), Color(0xFF9A3412), Color(0xFFFB923C), HardwareShellForm.N64_CONSOLE, true, false)
+    N64SkinId.N64_FUNTASTIC_WATERMELON -> SkinColors(Color(0xFFF43F5E), Color(0xFFBE123C), Color(0xFFFB7185), Color(0xFF240912), Color(0xFFFECDD3), Color(0xFF9F1239), Color(0xFFFB7185), HardwareShellForm.N64_CONSOLE, true, false)
+    N64SkinId.N64_FUNTASTIC_SMOKE -> SkinColors(Color(0xFF475569), Color(0xFF1E293B), Color(0xFF64748B), Color(0xFF0F172A), Color(0xFF94A3B8), Color(0xFF334155), Color(0xFF22C55E), HardwareShellForm.N64_CONSOLE, true, false)
+    N64SkinId.N64_PIKACHU_BLUE -> SkinColors(Color(0xFF2563EB), Color(0xFF1D4ED8), Color(0xFFFACC15), Color(0xFF0E1D44), Color(0xFFFDE047), Color(0xFFEF4444), Color(0xFFFACC15), HardwareShellForm.N64_CONSOLE, false, false)
+    N64SkinId.N64_STORM_AURORA -> SkinColors(Color(0xFF0E1526), Color(0xFF050810), Color(0xFF00E5FF), Color(0xFF070A12), Color(0xFF00E5FF), Color(0xFF22C55E), Color(0xFF00E5FF), HardwareShellForm.AURORA, false, false)
+    N64SkinId.N64_STORM_STYLE -> SkinColors(Color(0xFF18102C), Color(0xFF090612), Color(0xFFA855F7), Color(0xFF0B0714), Color(0xFFEC4899), Color(0xFF38BDF8), Color(0xFFEC4899), HardwareShellForm.AURORA, false, false)
 
-    GbcaSkinId.N64DD_CHARCOAL -> SkinColors(Color(0xFF242730), Color(0xFF111319), Color(0xFF475569), Color(0xFF0B0D12), Color(0xFFEF4444), Color(0xFF334155), Color(0xFFF8FAFC), Color(0xFFEF4444), HardwareShellForm.N64DD_DRIVE, false, false, "NINTENDO 64DD")
-    GbcaSkinId.N64DD_RANDNET_BLUE -> SkinColors(Color(0xFF1E3A8A), Color(0xFF0F172A), Color(0xFF38BDF8), Color(0xFF091124), Color(0xFF38BDF8), Color(0xFF1D4ED8), Color(0xFFE0F2FE), Color(0xFF38BDF8), HardwareShellForm.N64DD_DRIVE, false, false, "64DD RANDNET")
-    GbcaSkinId.N64DD_DEV_AMBER -> SkinColors(Color(0xFFD97706), Color(0xFF78350F), Color(0xFFFBBF24), Color(0xFF1C1005), Color(0xFFFDE68A), Color(0xFF92400E), Color(0xFFFEF3C7), Color(0xFFF59E0B), HardwareShellForm.N64DD_DRIVE, false, false, "64DD DEV KIT")
-    GbcaSkinId.N64DD_FZERO_RED -> SkinColors(Color(0xFFDC2626), Color(0xFF7F1D1D), Color(0xFFF87171), Color(0xFF1A0808), Color(0xFFFACC15), Color(0xFF991B1B), Color(0xFFFEF2F2), Color(0xFFFACC15), HardwareShellForm.N64DD_DRIVE, false, false, "64DD F-ZERO X")
-    GbcaSkinId.N64DD_MARIO_ARTIST -> SkinColors(Color(0xFF6D28D9), Color(0xFF3B0764), Color(0xFFC084FC), Color(0xFF150826), Color(0xFFFACC15), Color(0xFF38BDF8), Color(0xFFFAF5FF), Color(0xFF22C55E), HardwareShellForm.N64DD_DRIVE, false, false, "64DD MARIO ARTIST")
-    GbcaSkinId.N64DD_BRUSHED_TITANIUM -> SkinColors(Color(0xFF94A3B8), Color(0xFF475569), Color(0xFFCBD5E1), Color(0xFF0F172A), Color(0xFFE2E8F0), Color(0xFF334155), Color(0xFFF8FAFC), Color(0xFF22C55E), HardwareShellForm.N64DD_DRIVE, false, true, "64DD TITANIUM")
-    GbcaSkinId.N64DD_GOLD_EDITION -> SkinColors(Color(0xFFFACC15), Color(0xFFB45309), Color(0xFF78350F), Color(0xFF1F1607), Color(0xFFFEF08A), Color(0xFFD97706), Color(0xFFFEF9C3), Color(0xFF22C55E), HardwareShellForm.N64DD_DRIVE, false, true, "64DD GOLD EDITION")
-    GbcaSkinId.N64DD_TRANSPARENT_CRYSTAL -> SkinColors(Color(0xFF93C5FD), Color(0xFF2563EB), Color(0xFF60A5FA), Color(0xFF0B1426), Color(0xFFBAE6FD), Color(0xFF1D4ED8), Color(0xFFEFF6FF), Color(0xFF38BDF8), HardwareShellForm.N64DD_DRIVE, true, false, "64DD CRYSTAL")
-    GbcaSkinId.N64DD_STORM_AURORA -> SkinColors(Color(0xFF1A0E1E), Color(0xFF08040A), Color(0xFFEC4899), Color(0xFF0B050E), Color(0xFFEC4899), Color(0xFF00E5FF), Color(0xFFFDF2F8), Color(0xFFEC4899), HardwareShellForm.AURORA, false, false, "STORM 64DD AURORA")
-    GbcaSkinId.N64DD_STORM_STYLE -> SkinColors(Color(0xFF13182B), Color(0xFF060810), Color(0xFFEF4444), Color(0xFF0A0D18), Color(0xFFEF4444), Color(0xFFFACC15), Color(0xFFFEF2F2), Color(0xFFEF4444), HardwareShellForm.AURORA, false, false, "STORM STYLE 64DD")
+    N64SkinId.N64DD_CHARCOAL -> SkinColors(Color(0xFF242730), Color(0xFF111319), Color(0xFF475569), Color(0xFF0B0D12), Color(0xFFEF4444), Color(0xFF334155), Color(0xFFEF4444), HardwareShellForm.N64DD_DRIVE, false, false)
+    N64SkinId.N64DD_RANDNET_BLUE -> SkinColors(Color(0xFF1E3A8A), Color(0xFF0F172A), Color(0xFF38BDF8), Color(0xFF091124), Color(0xFF38BDF8), Color(0xFF1D4ED8), Color(0xFF38BDF8), HardwareShellForm.N64DD_DRIVE, false, false)
+    N64SkinId.N64DD_DEV_AMBER -> SkinColors(Color(0xFFD97706), Color(0xFF78350F), Color(0xFFFBBF24), Color(0xFF1C1005), Color(0xFFFDE68A), Color(0xFF92400E), Color(0xFFF59E0B), HardwareShellForm.N64DD_DRIVE, false, false)
+    N64SkinId.N64DD_FZERO_RED -> SkinColors(Color(0xFFDC2626), Color(0xFF7F1D1D), Color(0xFFF87171), Color(0xFF1A0808), Color(0xFFFACC15), Color(0xFF991B1B), Color(0xFFFACC15), HardwareShellForm.N64DD_DRIVE, false, false)
+    N64SkinId.N64DD_MARIO_ARTIST -> SkinColors(Color(0xFF6D28D9), Color(0xFF3B0764), Color(0xFFC084FC), Color(0xFF150826), Color(0xFFFACC15), Color(0xFF38BDF8), Color(0xFF22C55E), HardwareShellForm.N64DD_DRIVE, false, false)
+    N64SkinId.N64DD_BRUSHED_TITANIUM -> SkinColors(Color(0xFF94A3B8), Color(0xFF475569), Color(0xFFCBD5E1), Color(0xFF0F172A), Color(0xFFE2E8F0), Color(0xFF334155), Color(0xFF22C55E), HardwareShellForm.N64DD_DRIVE, false, true)
+    N64SkinId.N64DD_GOLD_EDITION -> SkinColors(Color(0xFFFACC15), Color(0xFFB45309), Color(0xFF78350F), Color(0xFF1F1607), Color(0xFFFEF08A), Color(0xFFD97706), Color(0xFF22C55E), HardwareShellForm.N64DD_DRIVE, false, true)
+    N64SkinId.N64DD_TRANSPARENT_CRYSTAL -> SkinColors(Color(0xFF93C5FD), Color(0xFF2563EB), Color(0xFF60A5FA), Color(0xFF0B1426), Color(0xFFBAE6FD), Color(0xFF1D4ED8), Color(0xFF38BDF8), HardwareShellForm.N64DD_DRIVE, true, false)
+    N64SkinId.N64DD_STORM_AURORA -> SkinColors(Color(0xFF1A0E1E), Color(0xFF08040A), Color(0xFFEC4899), Color(0xFF0B050E), Color(0xFFEC4899), Color(0xFF00E5FF), Color(0xFFEC4899), HardwareShellForm.AURORA, false, false)
+    N64SkinId.N64DD_STORM_STYLE -> SkinColors(Color(0xFF13182B), Color(0xFF060810), Color(0xFFEF4444), Color(0xFF0A0D18), Color(0xFFEF4444), Color(0xFFFACC15), Color(0xFFEF4444), HardwareShellForm.AURORA, false, false)
 
-    GbcaSkinId.IQUE_CLASSIC_SLATE -> SkinColors(Color(0xFF334155), Color(0xFF1E293B), Color(0xFF64748B), Color(0xFF0F172A), Color(0xFF10B981), Color(0xFF38BDF8), Color(0xFFF1F5F9), Color(0xFF10B981), HardwareShellForm.IQUE_HANDHELD, false, false, "IQUE PLAYER")
-    GbcaSkinId.IQUE_GLACIER_WHITE -> SkinColors(Color(0xFFF1F5F9), Color(0xFFCBD5E1), Color(0xFF94A3B8), Color(0xFF1E293B), Color(0xFF0EA5E9), Color(0xFF64748B), Color(0xFF0F172A), Color(0xFF10B981), HardwareShellForm.IQUE_HANDHELD, false, false, "IQUE GLACIER WHITE")
-    GbcaSkinId.IQUE_JADE_EMERALD -> SkinColors(Color(0xFF059669), Color(0xFF064E3B), Color(0xFF34D399), Color(0xFF042419), Color(0xFFA7F3D0), Color(0xFF047857), Color(0xFFECFDF5), Color(0xFF34D399), HardwareShellForm.IQUE_HANDHELD, false, false, "IQUE JADE EMERALD")
-    GbcaSkinId.IQUE_CRIMSON_DRAGON -> SkinColors(Color(0xFFB91C1C), Color(0xFF450A0A), Color(0xFFF87171), Color(0xFF1C0606), Color(0xFFFACC15), Color(0xFF7F1D1D), Color(0xFFFEF2F2), Color(0xFFFACC15), HardwareShellForm.IQUE_HANDHELD, false, false, "IQUE CRIMSON DRAGON")
-    GbcaSkinId.IQUE_COBALT_BLUE -> SkinColors(Color(0xFF2563EB), Color(0xFF1E3A8A), Color(0xFF60A5FA), Color(0xFF0A1432), Color(0xFF93C5FD), Color(0xFF1D4ED8), Color(0xFFEFF6FF), Color(0xFF38BDF8), HardwareShellForm.IQUE_HANDHELD, false, false, "IQUE COBALT BLUE")
-    GbcaSkinId.IQUE_CARBON_PRO -> SkinColors(Color(0xFF27272A), Color(0xFF09090B), Color(0xFF52525B), Color(0xFF050507), Color(0xFF22C55E), Color(0xFF3F3F46), Color(0xFFFAFAFA), Color(0xFF22C55E), HardwareShellForm.IQUE_HANDHELD, false, true, "IQUE CARBON PRO")
-    GbcaSkinId.IQUE_GOLD_EDITION -> SkinColors(Color(0xFFFDE047), Color(0xFFB45309), Color(0xFF78350F), Color(0xFF1D1305), Color(0xFFFEF08A), Color(0xFFD97706), Color(0xFFFEF9C3), Color(0xFF22C55E), HardwareShellForm.IQUE_HANDHELD, false, true, "IQUE GOLD EDITION")
-    GbcaSkinId.IQUE_TRANSPARENT_CRYSTAL -> SkinColors(Color(0xFF6EE7B7), Color(0xFF059669), Color(0xFF34D399), Color(0xFF062018), Color(0xFFA7F3D0), Color(0xFF047857), Color(0xFFECFDF5), Color(0xFF34D399), HardwareShellForm.IQUE_HANDHELD, true, false, "IQUE CRYSTAL")
-    GbcaSkinId.IQUE_STORM_AURORA -> SkinColors(Color(0xFF0A1D18), Color(0xFF040B09), Color(0xFF00E5FF), Color(0xFF06100E), Color(0xFF10B981), Color(0xFF00E5FF), Color(0xFFECFDF5), Color(0xFF00E5FF), HardwareShellForm.AURORA, false, false, "STORM IQUE AURORA")
-    GbcaSkinId.IQUE_STORM_STYLE -> SkinColors(Color(0xFF121526), Color(0xFF060810), Color(0xFF22C55E), Color(0xFF090B14), Color(0xFF22C55E), Color(0xFFA855F7), Color(0xFFF0FDF4), Color(0xFF22C55E), HardwareShellForm.AURORA, false, false, "STORM STYLE IQUE")
+    N64SkinId.IQUE_CLASSIC_SLATE -> SkinColors(Color(0xFF334155), Color(0xFF1E293B), Color(0xFF64748B), Color(0xFF0F172A), Color(0xFF10B981), Color(0xFF38BDF8), Color(0xFF10B981), HardwareShellForm.IQUE_HANDHELD, false, false)
+    N64SkinId.IQUE_GLACIER_WHITE -> SkinColors(Color(0xFFF1F5F9), Color(0xFFCBD5E1), Color(0xFF94A3B8), Color(0xFF1E293B), Color(0xFF0EA5E9), Color(0xFF64748B), Color(0xFF10B981), HardwareShellForm.IQUE_HANDHELD, false, false)
+    N64SkinId.IQUE_JADE_EMERALD -> SkinColors(Color(0xFF059669), Color(0xFF064E3B), Color(0xFF34D399), Color(0xFF042419), Color(0xFFA7F3D0), Color(0xFF047857), Color(0xFF34D399), HardwareShellForm.IQUE_HANDHELD, false, false)
+    N64SkinId.IQUE_CRIMSON_DRAGON -> SkinColors(Color(0xFFB91C1C), Color(0xFF450A0A), Color(0xFFF87171), Color(0xFF1C0606), Color(0xFFFACC15), Color(0xFF7F1D1D), Color(0xFFFACC15), HardwareShellForm.IQUE_HANDHELD, false, false)
+    N64SkinId.IQUE_COBALT_BLUE -> SkinColors(Color(0xFF2563EB), Color(0xFF1E3A8A), Color(0xFF60A5FA), Color(0xFF0A1432), Color(0xFF93C5FD), Color(0xFF1D4ED8), Color(0xFF38BDF8), HardwareShellForm.IQUE_HANDHELD, false, false)
+    N64SkinId.IQUE_CARBON_PRO -> SkinColors(Color(0xFF27272A), Color(0xFF09090B), Color(0xFF52525B), Color(0xFF050507), Color(0xFF22C55E), Color(0xFF3F3F46), Color(0xFF22C55E), HardwareShellForm.IQUE_HANDHELD, false, true)
+    N64SkinId.IQUE_GOLD_EDITION -> SkinColors(Color(0xFFFDE047), Color(0xFFB45309), Color(0xFF78350F), Color(0xFF1D1305), Color(0xFFFEF08A), Color(0xFFD97706), Color(0xFF22C55E), HardwareShellForm.IQUE_HANDHELD, false, true)
+    N64SkinId.IQUE_TRANSPARENT_CRYSTAL -> SkinColors(Color(0xFF6EE7B7), Color(0xFF059669), Color(0xFF34D399), Color(0xFF062018), Color(0xFFA7F3D0), Color(0xFF047857), Color(0xFF34D399), HardwareShellForm.IQUE_HANDHELD, true, false)
+    N64SkinId.IQUE_STORM_AURORA -> SkinColors(Color(0xFF0A1D18), Color(0xFF040B09), Color(0xFF00E5FF), Color(0xFF06100E), Color(0xFF10B981), Color(0xFF00E5FF), Color(0xFF00E5FF), HardwareShellForm.AURORA, false, false)
+    N64SkinId.IQUE_STORM_STYLE -> SkinColors(Color(0xFF121526), Color(0xFF060810), Color(0xFF22C55E), Color(0xFF090B14), Color(0xFF22C55E), Color(0xFFA855F7), Color(0xFF22C55E), HardwareShellForm.AURORA, false, false)
 
-    GbcaSkinId.ALECK64_ARCADE_RED -> SkinColors(Color(0xFFDC2626), Color(0xFF7F1D1D), Color(0xFF1E293B), Color(0xFF0F1318), Color(0xFFFACC15), Color(0xFF991B1B), Color(0xFFFEF2F2), Color(0xFFFACC15), HardwareShellForm.ARCADE_CAB, false, false, "SETA ALECK 64")
-    GbcaSkinId.ALECK64_CYBER_NAVY -> SkinColors(Color(0xFF1E3A8A), Color(0xFF0F172A), Color(0xFF38BDF8), Color(0xFF090D16), Color(0xFF60A5FA), Color(0xFF1D4ED8), Color(0xFFE0F2FE), Color(0xFF38BDF8), HardwareShellForm.ARCADE_CAB, false, false, "ALECK 64 CYBER NAVY")
-    GbcaSkinId.ALECK64_NEO_STEEL -> SkinColors(Color(0xFF94A3B8), Color(0xFF475569), Color(0xFF1E293B), Color(0xFF0F172A), Color(0xFFE2E8F0), Color(0xFF334155), Color(0xFFF8FAFC), Color(0xFF22C55E), HardwareShellForm.ARCADE_CAB, false, true, "ALECK 64 NEO STEEL")
-    GbcaSkinId.ALECK64_AMBER_CRT -> SkinColors(Color(0xFF92400E), Color(0xFF451A03), Color(0xFFD97706), Color(0xFF1A0B04), Color(0xFFFBBF24), Color(0xFF78350F), Color(0xFFFEF3C7), Color(0xFFF59E0B), HardwareShellForm.ARCADE_CAB, false, false, "ALECK 64 AMBER CRT")
-    GbcaSkinId.ALECK64_EMERALD_CAB -> SkinColors(Color(0xFF14532D), Color(0xFF052E16), Color(0xFF22C55E), Color(0xFF071A0E), Color(0xFF86EFAC), Color(0xFF16A34A), Color(0xFFF0FDF4), Color(0xFF22C55E), HardwareShellForm.ARCADE_CAB, false, false, "ALECK 64 EMERALD")
-    GbcaSkinId.ALECK64_MIDNIGHT_BLACK -> SkinColors(Color(0xFF1F242D), Color(0xFF090B10), Color(0xFF475569), Color(0xFF07090D), Color(0xFFF59E0B), Color(0xFF334155), Color(0xFFF8FAFC), Color(0xFFF59E0B), HardwareShellForm.ARCADE_CAB, false, false, "ALECK 64 MIDNIGHT")
-    GbcaSkinId.ALECK64_GOLD_EDITION -> SkinColors(Color(0xFFFACC15), Color(0xFFA16207), Color(0xFF422006), Color(0xFF1C1004), Color(0xFFFEF08A), Color(0xFF854D0E), Color(0xFFFEF9C3), Color(0xFFFACC15), HardwareShellForm.ARCADE_CAB, false, true, "ALECK 64 GOLD")
-    GbcaSkinId.ALECK64_TRANSPARENT_CRYSTAL -> SkinColors(Color(0xFF67E8F9), Color(0xFF0891B2), Color(0xFF22D3EE), Color(0xFF082026), Color(0xFFA5F3FC), Color(0xFF0E7490), Color(0xFFECFEFF), Color(0xFF22D3EE), HardwareShellForm.ARCADE_CAB, true, false, "ALECK 64 CRYSTAL")
-    GbcaSkinId.ALECK64_STORM_AURORA -> SkinColors(Color(0xFF1A0E1E), Color(0xFF08040A), Color(0xFFF59E0B), Color(0xFF0B050E), Color(0xFFF59E0B), Color(0xFF00E5FF), Color(0xFFFEF3C7), Color(0xFFF59E0B), HardwareShellForm.AURORA, false, false, "STORM ALECK 64 AURORA")
-    GbcaSkinId.ALECK64_STORM_STYLE -> SkinColors(Color(0xFF13182B), Color(0xFF060810), Color(0xFF38BDF8), Color(0xFF0A0D18), Color(0xFF38BDF8), Color(0xFFEC4899), Color(0xFFF0F9FF), Color(0xFF38BDF8), HardwareShellForm.AURORA, false, false, "STORM STYLE ALECK 64")
+    N64SkinId.ALECK64_ARCADE_RED -> SkinColors(Color(0xFFDC2626), Color(0xFF7F1D1D), Color(0xFF1E293B), Color(0xFF0F1318), Color(0xFFFACC15), Color(0xFF991B1B), Color(0xFFFACC15), HardwareShellForm.ARCADE_CAB, false, false)
+    N64SkinId.ALECK64_CYBER_NAVY -> SkinColors(Color(0xFF1E3A8A), Color(0xFF0F172A), Color(0xFF38BDF8), Color(0xFF090D16), Color(0xFF60A5FA), Color(0xFF1D4ED8), Color(0xFF38BDF8), HardwareShellForm.ARCADE_CAB, false, false)
+    N64SkinId.ALECK64_NEO_STEEL -> SkinColors(Color(0xFF94A3B8), Color(0xFF475569), Color(0xFF1E293B), Color(0xFF0F172A), Color(0xFFE2E8F0), Color(0xFF334155), Color(0xFF22C55E), HardwareShellForm.ARCADE_CAB, false, true)
+    N64SkinId.ALECK64_AMBER_CRT -> SkinColors(Color(0xFF92400E), Color(0xFF451A03), Color(0xFFD97706), Color(0xFF1A0B04), Color(0xFFFBBF24), Color(0xFF78350F), Color(0xFFF59E0B), HardwareShellForm.ARCADE_CAB, false, false)
+    N64SkinId.ALECK64_EMERALD_CAB -> SkinColors(Color(0xFF14532D), Color(0xFF052E16), Color(0xFF22C55E), Color(0xFF071A0E), Color(0xFF86EFAC), Color(0xFF16A34A), Color(0xFF22C55E), HardwareShellForm.ARCADE_CAB, false, false)
+    N64SkinId.ALECK64_MIDNIGHT_BLACK -> SkinColors(Color(0xFF1F242D), Color(0xFF090B10), Color(0xFF475569), Color(0xFF07090D), Color(0xFFF59E0B), Color(0xFF334155), Color(0xFFF59E0B), HardwareShellForm.ARCADE_CAB, false, false)
+    N64SkinId.ALECK64_GOLD_EDITION -> SkinColors(Color(0xFFFACC15), Color(0xFFA16207), Color(0xFF422006), Color(0xFF1C1004), Color(0xFFFEF08A), Color(0xFF854D0E), Color(0xFFFACC15), HardwareShellForm.ARCADE_CAB, false, true)
+    N64SkinId.ALECK64_TRANSPARENT_CRYSTAL -> SkinColors(Color(0xFF67E8F9), Color(0xFF0891B2), Color(0xFF22D3EE), Color(0xFF082026), Color(0xFFA5F3FC), Color(0xFF0E7490), Color(0xFF22D3EE), HardwareShellForm.ARCADE_CAB, true, false)
+    N64SkinId.ALECK64_STORM_AURORA -> SkinColors(Color(0xFF1A0E1E), Color(0xFF08040A), Color(0xFFF59E0B), Color(0xFF0B050E), Color(0xFFF59E0B), Color(0xFF00E5FF), Color(0xFFF59E0B), HardwareShellForm.AURORA, false, false)
+    N64SkinId.ALECK64_STORM_STYLE -> SkinColors(Color(0xFF13182B), Color(0xFF060810), Color(0xFF38BDF8), Color(0xFF0A0D18), Color(0xFF38BDF8), Color(0xFFEC4899), Color(0xFF38BDF8), HardwareShellForm.AURORA, false, false)
 
-    GbcaSkinId.NONE -> SkinColors(Color.Black, Color.Black, Color.Black, Color.Black, Color.Black, Color.Black, Color.White, Color.Green, HardwareShellForm.N64_CONSOLE, false, false, "")
+    N64SkinId.NONE -> SkinColors(Color.Black, Color.Black, Color.Black, Color.Black, Color.Black, Color.Black, Color.Green, HardwareShellForm.N64_CONSOLE, false, false)
 }
 
 fun computeGameViewportRect(
@@ -194,19 +187,25 @@ fun computeGameViewportRect(
     containerH: Int,
     nativeW: Int,
     nativeH: Int,
-    skinId: GbcaSkinId,
+    skinId: N64SkinId,
     aspectMode: Int,
     customScreen: ScreenRectConfig? = null,
     safeLeftPx: Float = 0f,
     safeTopPx: Float = 0f,
     safeRightPx: Float = 0f,
     safeBottomPx: Float = 0f,
+    widescreen169: Boolean = false,
 ): Rect {
     val rotated = customScreen != null && (customScreen.rotationDeg == 90 || customScreen.rotationDeg == 270)
     val srcW = (if (rotated) nativeH else nativeW).coerceAtLeast(64).toFloat()
     val srcH = (if (rotated) nativeW else nativeH).coerceAtLeast(64).toFloat()
-    // Authentic NES 4:3 DAR when aspectMode == 0
-    val srcAspect = if ((customScreen?.aspectMode ?: aspectMode) == 0) (4f / 3f) else (srcW / srcH)
+    // Authentic N64 4:3 DAR (or 16:9 widescreen when widescreen169 is enabled) when aspectMode == 0
+    val targetDar = if (widescreen169) (16f / 9f) else (4f / 3f)
+    val srcAspect = if ((customScreen?.aspectMode ?: aspectMode) == 0) {
+        if (rotated) (1f / targetDar) else targetDar
+    } else {
+        srcW / srcH
+    }
     val cw = (containerW.toFloat() - safeLeftPx - safeRightPx).coerceAtLeast(64f)
     val ch = (containerH.toFloat() - safeTopPx - safeBottomPx).coerceAtLeast(64f)
     val originX = safeLeftPx
@@ -248,7 +247,7 @@ fun computeGameViewportRect(
     val preset = customScreen?.screenPreset ?: 0
     val effAspect = customScreen?.aspectMode ?: aspectMode
 
-    if (preset == 2 || (skinId == GbcaSkinId.NONE && effAspect == 2)) {
+    if (preset == 2 || (skinId == N64SkinId.NONE && effAspect == 2)) {
         return Rect(0f, 0f, containerW.toFloat().coerceAtLeast(1f), containerH.toFloat().coerceAtLeast(1f))
     }
 
@@ -274,9 +273,9 @@ fun computeGameViewportRect(
         return Rect(left, top, left + targetW, top + targetH)
     }
 
-    if (skinId == GbcaSkinId.NONE) {
-        val availW = if (isLandscape) containerW.toFloat().coerceAtLeast(64f) else cw * 0.94f
-        val availH = if (isLandscape) containerH.toFloat().coerceAtLeast(64f) else ch * 0.43f
+    if (skinId == N64SkinId.NONE) {
+        val availW = if (isLandscape) containerW.toFloat().coerceAtLeast(64f) else cw * 0.92f
+        val availH = if (isLandscape) (containerH.toFloat() * 0.88f).coerceAtLeast(64f) else ch * 0.38f
         var targetW: Float
         var targetH: Float
         if (availW / availH > srcAspect) {
@@ -330,12 +329,12 @@ fun computeGameViewportRect(
 
 @Composable
 fun ConsoleSkinOverlayView(
-    skinId: GbcaSkinId,
+    skinId: N64SkinId,
     screenRect: Rect,
     dimmingPercent: Int = 100,
     modifier: Modifier = Modifier,
 ) {
-    if (skinId == GbcaSkinId.NONE) return
+    if (skinId == N64SkinId.NONE) return
     val palette = remember(skinId) { resolvePalette(skinId) }
     val dimFactor = (dimmingPercent.coerceIn(30, 100) / 100f)
     val density = LocalDensity.current
@@ -540,21 +539,6 @@ private fun DrawScope.drawConsoleHardwareChassis(
     drawCircle(p.powerLed.copy(alpha = 0.34f), 9.5f, ledCenter)
     drawCircle(p.powerLed, 4.2f, ledCenter)
     drawCircle(Color.White.copy(alpha = 0.65f), 1.4f, Offset(ledCenter.x - 1f, ledCenter.y - 1f))
-
-    // Bottom bezel title
-    drawIntoCanvas { canvas ->
-        val fontSize = (padBot * 0.40f).coerceIn(9f, 20f)
-        val baseY = screenRect.bottom + padBot * 0.68f
-        val paint = Paint().apply {
-            isAntiAlias = true
-            color = p.brandText.copy(alpha = 0.90f * dim).toArgb()
-            textAlign = Paint.Align.CENTER
-            textSize = fontSize
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD_ITALIC)
-            letterSpacing = 0.08f
-        }
-        canvas.nativeCanvas.drawText(p.title, bezelRect.center.x, baseY, paint)
-    }
 }
 
 private fun Color.scaleRgb(factor: Float): Color {

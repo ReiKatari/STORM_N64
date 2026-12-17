@@ -21,11 +21,14 @@
 
 #include "device.h"
 #include <stdlib.h>
+#include <string.h>
 
 #include <libretro_private.h>
 
 #ifdef __LIBRETRO__
+#include <libretro.h>
 #include <mupen64plus-next_common.h>
+extern retro_input_state_t input_cb;
 #endif // __LIBRETRO__
 
 #include "main/util.h"
@@ -46,12 +49,98 @@
 
 static void read_open_bus(void* opaque, uint32_t address, uint32_t* value)
 {
+    (void)opaque;
     *value = (address & 0xffff);
     *value |= (*value << 16);
 }
 
 static void write_open_bus(void* opaque, uint32_t address, uint32_t value, uint32_t mask)
 {
+    (void)opaque; (void)address; (void)value; (void)mask;
+}
+
+static void ensure_aleck_sdram(struct device* dev)
+{
+    if (dev && !dev->aleck_sdram) {
+        dev->aleck_sdram = (uint32_t*)calloc(0x100000, sizeof(uint32_t));
+    }
+}
+
+static void read_aleck_sdram(void* opaque, uint32_t address, uint32_t* value)
+{
+    struct device* dev = (struct device*)opaque;
+    ensure_aleck_sdram(dev);
+    uint32_t idx = (address & UINT32_C(0x003ffffc)) >> 2;
+    *value = dev->aleck_sdram ? dev->aleck_sdram[idx] : 0;
+}
+
+static void write_aleck_sdram(void* opaque, uint32_t address, uint32_t value, uint32_t mask)
+{
+    struct device* dev = (struct device*)opaque;
+    ensure_aleck_sdram(dev);
+    if (dev->aleck_sdram) {
+        uint32_t idx = (address & UINT32_C(0x003ffffc)) >> 2;
+        masked_write(&dev->aleck_sdram[idx], value, mask);
+    }
+}
+
+static void read_aleck_io(void* opaque, uint32_t address, uint32_t* value)
+{
+    struct device* dev = (struct device*)opaque;
+    uint32_t off = address & UINT32_C(0x00ffffff);
+    if (off == 0x00800000u) {
+        /* 0xC0800000..0xC0800003: upper half = DIPSW1/2 (idle 0xFFFF), lower half = P1/P2 JAMMA (active-low). */
+        uint16_t jamma_p12 = 0xffffu;
+#ifdef __LIBRETRO__
+        if (input_cb) {
+            uint16_t p1 = 0xffu, p2 = 0xffu;
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_UP))    p1 &= ~0x01u;
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_DOWN))  p1 &= ~0x02u;
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_LEFT))  p1 &= ~0x04u;
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_RIGHT)) p1 &= ~0x08u;
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_B))     p1 &= ~0x10u; /* A/Btn1 */
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_Y))     p1 &= ~0x20u; /* B/Btn2 */
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2))    p1 &= ~0x40u; /* Z/Btn3 */
+            if (input_cb(1, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_UP))    p2 &= ~0x01u;
+            if (input_cb(1, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_DOWN))  p2 &= ~0x02u;
+            if (input_cb(1, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_LEFT))  p2 &= ~0x04u;
+            if (input_cb(1, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_RIGHT)) p2 &= ~0x08u;
+            if (input_cb(1, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_B))     p2 &= ~0x10u;
+            if (input_cb(1, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_Y))     p2 &= ~0x20u;
+            if (input_cb(1, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2))    p2 &= ~0x40u;
+            jamma_p12 = (uint16_t)((p2 << 8) | p1);
+        }
+#endif
+        *value = UINT32_C(0xffff0000) | (uint32_t)jamma_p12;
+    } else if (off == 0x00800004u) {
+        /* 0xC0800004..0xC0800005 (bits 31:16): active-low P1 START(0), P2 START(1), COIN1(2), COIN2(3), SERVICE(4), TEST(5). */
+        uint16_t sys_hi = 0xffffu;
+#ifdef __LIBRETRO__
+        if (input_cb) {
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_START))  sys_hi &= ~0x0001u;
+            if (input_cb(1, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_START))  sys_hi &= ~0x0002u;
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_SELECT)) sys_hi &= ~0x0004u;
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L3))     sys_hi &= ~0x0010u;
+            if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_R3))     sys_hi &= ~0x0020u;
+        }
+#endif
+        *value = ((uint32_t)sys_hi << 16) | UINT32_C(0x0000ffff);
+    } else if (off == 0x00800040u) {
+        *value = (dev->aleck_io_regs[0x40 >> 2] & UINT32_C(0xffff0000)) | UINT32_C(0x00000002); /* bit 1 = ready */
+    } else if (off < 0x00800100u && off >= 0x00800000u) {
+        *value = dev->aleck_io_regs[(off - 0x00800000u) >> 2];
+    } else {
+        *value = 0;
+    }
+}
+
+static void write_aleck_io(void* opaque, uint32_t address, uint32_t value, uint32_t mask)
+{
+    struct device* dev = (struct device*)opaque;
+    uint32_t off = address & UINT32_C(0x00ffffff);
+    if (off >= 0x00800000u && off < 0x00800100u) {
+        masked_write(&dev->aleck_io_regs[(off - 0x00800000u) >> 2], value, mask);
+    }
 }
 
 static void get_pi_dma_handler(struct cart* cart, struct dd_controller* dd, uint32_t address, void** opaque, const struct pi_dma_handler** handler)
@@ -272,8 +361,17 @@ void init_device(struct device* dev,
         { A(MM_DOM2_ADDR2, 0x1ffff), M64P_MEM_FLASHRAMSTAT, { &dev->cart, RW(cart_dom2) }, { NULL, 0x1ffff, 0} },
         { A(MM_IS_VIEWER, 0xfff), M64P_MEM_NOTHING, { &dev->is, RW(is_viewer) }, { NULL, 0xfff, 0 } },
         { A(MM_CART_ROM, min(rom_size-1, 0xfbfffff)), M64P_MEM_ROM, { &dev->cart.cart_rom, RW(cart_rom) }, { NULL, rom_size-1, RETRO_MEMDESC_CONST } },
-        { A(MM_PIF_MEM, 0xffff), M64P_MEM_PIF, { &dev->pif, RW(pif_mem) }, { NULL, 0xffff, 0 } }
+        { A(MM_PIF_MEM, 0xffff), M64P_MEM_PIF, { &dev->pif, RW(pif_mem) }, { NULL, 0xffff, 0 } },
+        /* Seta Aleck 64 high physical regions: 4 MiB SDRAM (0xC0000000..0xC03FFFFF) & IO (0xC0800000..0xC0FFFFFF) */
+        { UINT32_C(0xc0000000), UINT32_C(0xc03fffff), M64P_MEM_NOTHING, { dev, RW(aleck_sdram) }, { NULL, 0x3fffff, 0 } },
+        { UINT32_C(0xc0800000), UINT32_C(0xc0ffffff), M64P_MEM_NOTHING, { dev, RW(aleck_io) }, { NULL, 0x7fffff, 0 } }
     };
+
+    if (dev->aleck_sdram) {
+        free(dev->aleck_sdram);
+        dev->aleck_sdram = NULL;
+    }
+    memset(dev->aleck_io_regs, 0, sizeof(dev->aleck_io_regs));
 
     /* init and map DD if present */
     if (dd_rom_size > 0) {

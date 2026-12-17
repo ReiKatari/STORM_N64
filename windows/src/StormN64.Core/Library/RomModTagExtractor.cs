@@ -119,7 +119,7 @@ public static partial class RomModTagExtractor
         return (hasLower && hasUpper) ? value : value.ToUpper(CultureInfo.InvariantCulture);
     }
 
-    public static IReadOnlyList<string> ExtractModTags(GbcaRomRecord rom)
+    public static IReadOnlyList<string> ExtractModTags(N64RomRecord rom)
     {
         return ExtractModTags(rom.FileName, rom.Title);
     }
@@ -131,7 +131,7 @@ public static partial class RomModTagExtractor
         return tags.FirstOrDefault(IsRussianModTag) ?? tags[0];
     }
 
-    public static string? PrimaryModTag(GbcaRomRecord rom)
+    public static string? PrimaryModTag(N64RomRecord rom)
     {
         return PrimaryModTag(rom.FileName, rom.Title);
     }
@@ -141,7 +141,7 @@ public static partial class RomModTagExtractor
         return RussianModRegex().IsMatch(tag);
     }
 
-    public static (int TotalModCount, List<(string Tag, int Count)> Options) CollectAvailableModOptions(IEnumerable<GbcaRomRecord> roms)
+    public static (int TotalModCount, List<(string Tag, int Count)> Options) CollectAvailableModOptions(IEnumerable<N64RomRecord> roms)
     {
         int totalModCount = 0;
         var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -193,7 +193,7 @@ public static partial class RomModTagExtractor
         return MatchesFilter(ExtractModTags(fileName, title), modFilter);
     }
 
-    public static bool MatchesFilter(GbcaRomRecord rom, string? modFilter)
+    public static bool MatchesFilter(N64RomRecord rom, string? modFilter)
     {
         if (string.IsNullOrWhiteSpace(modFilter)) return true;
         return MatchesFilter(ExtractModTags(rom), modFilter);

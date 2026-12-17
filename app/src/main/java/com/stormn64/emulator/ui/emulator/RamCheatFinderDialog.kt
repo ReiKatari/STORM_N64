@@ -33,7 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -62,7 +62,7 @@ fun RamCheatFinderDialog(
     onDismiss: () -> Unit,
 ) {
     val colors = watermelon
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val regions = remember(system) {
         listOf(
             NativeCore.MEM_SYSTEM_RAM to R.string.ram_region_wram,
@@ -75,7 +75,7 @@ fun RamCheatFinderDialog(
     var writeInput by remember { mutableStateOf("99") }
     var matchCount by remember { mutableIntStateOf(-1) }
     var hits by remember { mutableStateOf<List<RamSearchHit>>(emptyList()) }
-    var statusText by remember { mutableStateOf(context.getString(R.string.ram_hint_initial)) }
+    var statusText by remember { mutableStateOf(resources.getString(R.string.ram_hint_initial)) }
 
     StormDsDialogScaffold(
         onDismiss = onDismiss,
@@ -160,25 +160,25 @@ fun RamCheatFinderDialog(
                         val cnt = onResetSearch(selectedRegion, valueSize)
                         matchCount = cnt
                         hits = if (cnt in 1..60) onFetchResults() else emptyList()
-                        statusText = context.getString(R.string.ram_snapshot_fmt, cnt)
+                        statusText = resources.getString(R.string.ram_snapshot_fmt, cnt)
                     }
                     RamBtn(stringResource(R.string.ram_eq), colors.surface2, colors.text, Modifier.weight(1f)) {
                         val v = valueInput.trim().toIntOrNull() ?: 0
                         matchCount = onFilterSearch(NativeCore.SEARCH_EQ, v)
                         hits = onFetchResults()
-                        statusText = context.getString(R.string.ram_matches_fmt, matchCount)
+                        statusText = resources.getString(R.string.ram_matches_fmt, matchCount)
                     }
                     RamBtn(stringResource(R.string.ram_gt), colors.surface2, colors.text, Modifier.weight(1f)) {
                         val v = valueInput.trim().toIntOrNull() ?: 0
                         matchCount = onFilterSearch(NativeCore.SEARCH_GT, v)
                         hits = onFetchResults()
-                        statusText = context.getString(R.string.ram_matches_fmt, matchCount)
+                        statusText = resources.getString(R.string.ram_matches_fmt, matchCount)
                     }
                     RamBtn(stringResource(R.string.ram_lt), colors.surface2, colors.text, Modifier.weight(1f)) {
                         val v = valueInput.trim().toIntOrNull() ?: 0
                         matchCount = onFilterSearch(NativeCore.SEARCH_LT, v)
                         hits = onFetchResults()
-                        statusText = context.getString(R.string.ram_matches_fmt, matchCount)
+                        statusText = resources.getString(R.string.ram_matches_fmt, matchCount)
                     }
                 }
 
@@ -186,22 +186,22 @@ fun RamCheatFinderDialog(
                     RamBtn(stringResource(R.string.ram_inc), colors.surface2, colors.green, Modifier.weight(1f)) {
                         matchCount = onFilterSearch(NativeCore.SEARCH_INCREASED, 0)
                         hits = onFetchResults()
-                        statusText = context.getString(R.string.ram_inc_fmt, matchCount)
+                        statusText = resources.getString(R.string.ram_inc_fmt, matchCount)
                     }
                     RamBtn(stringResource(R.string.ram_dec), colors.surface2, Color(0xFFF59E0B), Modifier.weight(1f)) {
                         matchCount = onFilterSearch(NativeCore.SEARCH_DECREASED, 0)
                         hits = onFetchResults()
-                        statusText = context.getString(R.string.ram_dec_fmt, matchCount)
+                        statusText = resources.getString(R.string.ram_dec_fmt, matchCount)
                     }
                     RamBtn(stringResource(R.string.ram_changed), colors.surface2, Color(0xFF38BDF8), Modifier.weight(1f)) {
                         matchCount = onFilterSearch(NativeCore.SEARCH_CHANGED, 0)
                         hits = onFetchResults()
-                        statusText = context.getString(R.string.ram_changed_fmt, matchCount)
+                        statusText = resources.getString(R.string.ram_changed_fmt, matchCount)
                     }
                     RamBtn(stringResource(R.string.ram_unchanged), colors.surface2, colors.text2, Modifier.weight(1f)) {
                         matchCount = onFilterSearch(NativeCore.SEARCH_UNCHANGED, 0)
                         hits = onFetchResults()
-                        statusText = context.getString(R.string.ram_unchanged_fmt, matchCount)
+                        statusText = resources.getString(R.string.ram_unchanged_fmt, matchCount)
                     }
                 }
 
@@ -238,7 +238,7 @@ fun RamCheatFinderDialog(
                             RamBtn(stringResource(R.string.ram_write_btn), colors.green, Color(0xFF05060A), Modifier) {
                                 val wv = writeInput.trim().toIntOrNull() ?: 0
                                 if (onWriteValue(selectedRegion, hit.offset, wv, valueSize)) {
-                                    statusText = context.getString(R.string.ram_written_fmt, wv, hexAddr)
+                                    statusText = resources.getString(R.string.ram_written_fmt, wv, hexAddr)
                                     hits = onFetchResults()
                                 }
                             }
@@ -246,8 +246,8 @@ fun RamCheatFinderDialog(
                             RamBtn(stringResource(R.string.ram_add_cheat_btn), Color(0xFF7B42F6), Color.White, Modifier) {
                                 val wv = writeInput.trim().toIntOrNull() ?: hit.value
                                 val code = "${fullAddr.toString(16).uppercase().padStart(4, '0')}:${(wv and 0xFF).toString(16).uppercase().padStart(2, '0')}"
-                                onAddAsCheat(context.getString(R.string.ram_addr_fmt, hexAddr), code)
-                                statusText = context.getString(R.string.ram_cheat_added_fmt, code)
+                                onAddAsCheat(resources.getString(R.string.ram_addr_fmt, hexAddr), code)
+                                statusText = resources.getString(R.string.ram_cheat_added_fmt, code)
                             }
                         }
                     }

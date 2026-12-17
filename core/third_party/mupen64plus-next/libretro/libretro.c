@@ -55,6 +55,9 @@
 #include "plugin/plugin.h"
 #include "device/rcp/pi/pi_controller.h"
 #include "device/pif/pif.h"
+#include "device/device.h"
+#include "device/controllers/game_controller.h"
+#include "device/dd/dd_controller.h"
 #include "libretro_memory.h"
 
 #include "audio_plugin.h"
@@ -98,6 +101,13 @@ extern struct rgba prescale[PRESCALE_WIDTH * PRESCALE_HEIGHT];
 static struct retro_hw_render_callback hw_render;
 static struct retro_hw_render_context_negotiation_interface_vulkan hw_context_negotiation;
 #endif
+
+static void update_variables(bool startup);
+static void format_saved_memory(void);
+void context_reset(void);
+static void context_destroy(void);
+static bool context_framebuffer_lock(void *data);
+static bool retro_init_vulkan(void);
 
 struct retro_perf_callback perf_cb;
 retro_get_cpu_features_t perf_get_cpu_features_cb = NULL;
@@ -157,10 +167,15 @@ int  retro_savestate_result = 0;
 // 64DD globals
 char* retro_dd_path_img = NULL;
 char* retro_dd_path_rom = NULL;
+static bool dd_standalone_disk_open = false;
+static bool dd_disk_ejected = false;
+static unsigned dd_disk_index = 0;
 
 // Other Subsystems
 char* retro_transferpak_rom_path = NULL;
 char* retro_transferpak_ram_path = NULL;
+char* retro_transferpak_rom_paths[4] = { NULL, NULL, NULL, NULL };
+char* retro_transferpak_ram_paths[4] = { NULL, NULL, NULL, NULL };
 
 uint32_t CoreOptionCategoriesSupported = 0;
 uint32_t CoreOptionUpdateDisplayCbSupported = 0;
@@ -238,6 +253,7 @@ extern struct
 // these instead for input_plugin to read.
 int pad_pak_types[4];
 int pad_present[4] = {1, 1, 1, 1};
+unsigned pad_device_types[4] = { RETRO_DEVICE_JOYPAD, RETRO_DEVICE_JOYPAD, RETRO_DEVICE_JOYPAD, RETRO_DEVICE_JOYPAD };
 
 static void n64DebugCallback(void* aContext, int aLevel, const char* aMessage)
 {
@@ -341,13 +357,14 @@ static void setup_variables(void)
     static const struct retro_controller_description port[] = {
         { "Controller", RETRO_DEVICE_JOYPAD },
         { "RetroPad", RETRO_DEVICE_JOYPAD },
+        { "Mouse", RETRO_DEVICE_MOUSE },
     };
 
     static const struct retro_controller_info ports[] = {
-        { port, 2 },
-        { port, 2 },
-        { port, 2 },
-        { port, 2 },
+        { port, 3 },
+        { port, 3 },
+        { port, 3 },
+        { port, 3 },
         { 0, 0 }
     };
 
@@ -390,6 +407,18 @@ static void cleanup_global_paths()
     {
         free(retro_transferpak_ram_path);
         retro_transferpak_ram_path = NULL;
+    }
+
+    for (int i = 0; i < 4; ++i)
+    {
+        if (retro_transferpak_rom_paths[i]) {
+            free(retro_transferpak_rom_paths[i]);
+            retro_transferpak_rom_paths[i] = NULL;
+        }
+        if (retro_transferpak_ram_paths[i]) {
+            free(retro_transferpak_ram_paths[i]);
+            retro_transferpak_ram_paths[i] = NULL;
+        }
     }
 }
 
@@ -537,6 +566,63 @@ void retro_set_audio_sample_batch(retro_audio_sample_batch_t cb) { audio_batch_c
 void retro_set_input_poll(retro_input_poll_t cb) { poll_cb = cb; }
 void retro_set_input_state(retro_input_state_t cb) { input_cb = cb; }
 
+static bool dd_set_eject_state(bool ejected)
+{
+    dd_disk_ejected = ejected;
+    dd_set_disk_ejected(&g_dev.dd, ejected ? 1 : 0);
+    return true;
+}
+
+static bool dd_get_eject_state(void)
+{
+    return dd_disk_ejected;
+}
+
+static unsigned dd_get_image_index(void)
+{
+    return dd_disk_index;
+}
+
+static bool dd_set_image_index(unsigned index)
+{
+    dd_disk_index = index;
+    return true;
+}
+
+static unsigned dd_get_num_images(void)
+{
+    return retro_dd_path_img ? 1u : 0u;
+}
+
+static bool dd_replace_image_index(unsigned index, const struct retro_game_info *info)
+{
+    (void)index;
+    if (!info || !info->path || !info->path[0])
+        return false;
+    free(retro_dd_path_img);
+    retro_dd_path_img = strdup(info->path);
+    return retro_dd_path_img != NULL;
+}
+
+static bool dd_add_image_index(void)
+{
+    return true;
+}
+
+static bool dd_get_image_path(unsigned index, char *path, size_t len)
+{
+    (void)index;
+    if (!retro_dd_path_img || !path || len == 0)
+        return false;
+    strlcpy(path, retro_dd_path_img, len);
+    return true;
+}
+
+static bool dd_get_image_label(unsigned index, char *label, size_t len)
+{
+    return dd_get_image_path(index, label, len);
+}
+
 bool retro_load_game_special(unsigned game_type, const struct retro_game_info *info, size_t num_info)
 {
     size_t outSize = 0;
@@ -544,6 +630,7 @@ bool retro_load_game_special(unsigned game_type, const struct retro_game_info *i
     void* gameBuffer = NULL;
 
     cleanup_global_paths();
+    dd_standalone_disk_open = false;
 
     switch(game_type)
     {
@@ -551,31 +638,79 @@ bool retro_load_game_special(unsigned game_type, const struct retro_game_info *i
             if(num_info == 1)
             {
                 retro_dd_path_img = strdup(info[0].path);
+                if (log_cb) log_cb(RETRO_LOG_INFO, "Loading standalone 64DD disk %s...\n", info[0].path);
+
+                retro_savestate_complete = true;
+                load_game_successful = false;
+                dd_disk_ejected = false;
+                dd_disk_index = 0;
+
+                glsm_ctx_params_t params = {0};
+                format_saved_memory();
+                update_variables(true);
+
+                if(current_rdp_type == RDP_PLUGIN_GLIDEN64 && EnableThreadedRenderer)
+                {
+                   initializing = true;
+                   retro_thread = co_active();
+                   game_thread = co_create(65536 * sizeof(void*) * 16, gln64_thr_gl_invoke_command_loop);
+                }
+
+                init_audio_libretro(audio_buffer_size);
+
+                params.context_reset         = context_reset;
+                params.context_destroy       = context_destroy;
+                params.environ_cb            = environ_cb;
+                params.stencil               = false;
+                params.framebuffer_lock      = context_framebuffer_lock;
+                if (current_rdp_type == RDP_PLUGIN_GLIDEN64 && !glsm_ctl(GLSM_CTL_STATE_CONTEXT_INIT, &params))
+                {
+                    if (log_cb)
+                        log_cb(RETRO_LOG_ERROR, CORE_NAME ": libretro frontend doesn't have OpenGL support\n");
+                    return false;
+                }
+#ifdef HAVE_PARALLEL_RDP
+                if (current_rdp_type == RDP_PLUGIN_PARALLEL && !retro_init_vulkan())
+                    return false;
+#endif
+                if (CoreDoCommand(M64CMD_DISK_OPEN, 0, NULL) != M64ERR_SUCCESS)
+                    return false;
+
+                dd_standalone_disk_open = true;
+                CoreDoCommand(M64CMD_ROM_GET_HEADER, sizeof(ROM_HEADER), &ROM_HEADER);
+
+                if(current_rdp_type == RDP_PLUGIN_GLIDEN64 || current_rdp_type == RDP_PLUGIN_PARALLEL)
+                {
+                   first_context_reset = true;
+                }
+                else
+                {
+                   first_context_reset = false;
+                   emu_step_initialize();
+                   update_variables(false);
+                }
+
+                load_game_successful = true;
+                return true;
             }
             else if(num_info == 2)
             {
                 retro_dd_path_img = strdup(info[0].path);
                 retro_dd_path_rom = strdup(info[1].path);
+                if (log_cb) log_cb(RETRO_LOG_INFO, "Loading %s...\n", info[0].path);
+
+                result = load_file(info[1].path, &gameBuffer, &outSize) == file_ok;
+                if(result)
+                {
+                   struct retro_game_info cart_info = info[1];
+                   cart_info.data = gameBuffer;
+                   cart_info.size = outSize;
+                   result = retro_load_game(&cart_info);
+                   free(gameBuffer);
+                   gameBuffer = NULL;
+                }
             } else {
                 return false;
-            }
-            
-            log_cb(RETRO_LOG_INFO, "Loading %s...\n", info[0].path);
-            
-            result = load_file(info[1].path, &gameBuffer, &outSize) == file_ok;
-            if(result)
-            {
-               memcpy(&info[1].data, &gameBuffer, sizeof(void*));
-               memcpy(&info[1].size, &outSize, sizeof(size_t));
-               result = result && retro_load_game(&info[1]);
-               
-               if(gameBuffer)
-               {
-                  free(gameBuffer);
-                  gameBuffer = NULL;
-                  // To prevent potential double free // TODO: revisit later
-                  memcpy(&info[1].data, &gameBuffer, sizeof(void*));
-               }
             }
             break;
         case RETRO_GAME_TYPE_TRANSFERPAK:
@@ -593,15 +728,15 @@ bool retro_load_game_special(unsigned game_type, const struct retro_game_info *i
             result = load_file(info[2].path, &gameBuffer, &outSize) == file_ok;
             if(result)
             {
-               memcpy(&info[2].data, &gameBuffer, sizeof(void*));
-               memcpy(&info[2].size, &outSize, sizeof(size_t));
+               memcpy((void*)&info[2].data, &gameBuffer, sizeof(void*));
+               memcpy((void*)&info[2].size, &outSize, sizeof(size_t));
                result = result && retro_load_game(&info[2]);
                if(gameBuffer)
                {
                   free(gameBuffer);
                   gameBuffer = NULL;
                   // To prevent potential double free // TODO: revisit later
-                  memcpy(&info[2].data, &gameBuffer, sizeof(void*));
+                  memcpy((void*)&info[2].data, &gameBuffer, sizeof(void*));
                }
             }
             break;
@@ -644,6 +779,31 @@ void retro_set_environment(retro_environment_t cb)
         { "N64 Transferpak", "gb", transferpak_roms, 3, RETRO_GAME_TYPE_TRANSFERPAK },
         {}
     };
+
+    static const struct retro_disk_control_ext_callback dd_disk_ext_cb = {
+        dd_set_eject_state,
+        dd_get_eject_state,
+        dd_get_image_index,
+        dd_set_image_index,
+        dd_get_num_images,
+        dd_replace_image_index,
+        dd_add_image_index,
+        NULL,
+        dd_get_image_path,
+        dd_get_image_label
+    };
+    static const struct retro_disk_control_callback dd_disk_cb = {
+        dd_set_eject_state,
+        dd_get_eject_state,
+        dd_get_image_index,
+        dd_set_image_index,
+        dd_get_num_images,
+        dd_replace_image_index,
+        dd_add_image_index
+    };
+    if (!environ_cb(RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE, (void*)&dd_disk_ext_cb)) {
+        environ_cb(RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE, (void*)&dd_disk_cb);
+    }
 
     environ_cb(RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO, (void*)subsystems);
     environ_cb(RETRO_ENVIRONMENT_GET_CLEAR_ALL_THREAD_WAITS_CB, &environ_clear_thread_waits_cb);
@@ -735,19 +895,19 @@ void retro_init(void)
 
 void retro_deinit(void)
 {
-    // Prevent yield to game_thread on unsuccessful context request
-    if(load_game_successful)
+    if (load_game_successful)
     {
-       if(!(current_rdp_type == RDP_PLUGIN_GLIDEN64 && EnableThreadedRenderer))
-       {
-           CoreDoCommand(M64CMD_STOP, 0, NULL);
-           co_switch(game_thread); /* Let the core thread finish */
-           CoreDoCommand(M64CMD_ROM_CLOSE, 0, NULL);
-       }
+        retro_unload_game();
     }
 
     CoreShutdown();
     deinit_audio_libretro();
+
+    if (game_thread)
+    {
+        co_delete(game_thread);
+        game_thread = NULL;
+    }
 
     if (perf_cb.perf_log)
         perf_cb.perf_log();
@@ -833,6 +993,46 @@ void update_controllers()
             controller[3].control->Plugin = p4_pak;
         else
             pad_pak_types[3] = p4_pak;
+    }
+
+    for (int i = 0; i < 4; ++i)
+    {
+        char rkey[64], mkey[64];
+        snprintf(rkey, sizeof(rkey), CORE_NAME "-tpak-rom-%d", i + 1);
+        snprintf(mkey, sizeof(mkey), CORE_NAME "-tpak-ram-%d", i + 1);
+        bool changed = false;
+
+        var.key = rkey;
+        var.value = NULL;
+        if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+        {
+            const char* cur = retro_transferpak_rom_paths[i] ? retro_transferpak_rom_paths[i] : "";
+            if (strcmp(cur, var.value) != 0)
+            {
+                free(retro_transferpak_rom_paths[i]);
+                retro_transferpak_rom_paths[i] = var.value[0] ? strdup(var.value) : NULL;
+                changed = true;
+            }
+        }
+
+        var.key = mkey;
+        var.value = NULL;
+        if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+        {
+            const char* cur = retro_transferpak_ram_paths[i] ? retro_transferpak_ram_paths[i] : "";
+            if (strcmp(cur, var.value) != 0)
+            {
+                free(retro_transferpak_ram_paths[i]);
+                retro_transferpak_ram_paths[i] = var.value[0] ? strdup(var.value) : NULL;
+                changed = true;
+            }
+        }
+
+        if (changed && emu_initialized && g_EmulatorRunning)
+        {
+            extern void main_change_gb_cart(int control_id);
+            main_change_gb_cart(i);
+        }
     }
 
     var.key = CORE_NAME "-astick-deadzone";
@@ -2009,30 +2209,49 @@ bool retro_load_game(const struct retro_game_info *game)
 
 void retro_unload_game(void)
 {
-    if(current_rdp_type == RDP_PLUGIN_GLIDEN64 && EnableThreadedRenderer)
+    if (current_rdp_type == RDP_PLUGIN_GLIDEN64 && EnableThreadedRenderer)
     {
-       environ_clear_thread_waits_cb(1, NULL);
-    }
+       if (environ_clear_thread_waits_cb)
+          environ_clear_thread_waits_cb(1, NULL);
 
-    if(current_rdp_type == RDP_PLUGIN_GLIDEN64 && EnableThreadedRenderer)
-    {
        CoreDoCommand(M64CMD_STOP, 0, NULL);
 
-       // Run one more frame to unlock it
-       glsm_ctl(GLSM_CTL_STATE_BIND, NULL);
-       while(!threaded_gl_safe_shutdown)
+       if (emuThreadRunning)
        {
+          glsm_ctl(GLSM_CTL_STATE_BIND, NULL);
+          while(!threaded_gl_safe_shutdown)
+          {
+             co_switch(game_thread);
+          }
+          glsm_ctl(GLSM_CTL_STATE_UNBIND, NULL);
+          pthread_join(emuThread, NULL);
+          emuThreadRunning = false;
+       }
+
+       if (environ_clear_thread_waits_cb)
+          environ_clear_thread_waits_cb(0, NULL);
+
+       CoreDoCommand(dd_standalone_disk_open ? M64CMD_DISK_CLOSE : M64CMD_ROM_CLOSE, 0, NULL);
+    }
+    else if (load_game_successful)
+    {
+       if (current_rdp_type == RDP_PLUGIN_GLIDEN64)
+          glsm_ctl(GLSM_CTL_STATE_BIND, NULL);
+
+       if (game_thread)
+       {
+          CoreDoCommand(M64CMD_STOP, 0, NULL);
           co_switch(game_thread);
        }
-       glsm_ctl(GLSM_CTL_STATE_UNBIND, NULL);
-    
-       pthread_join(emuThread, NULL);
 
-       environ_clear_thread_waits_cb(0, NULL);
+       if (current_rdp_type == RDP_PLUGIN_GLIDEN64)
+          glsm_ctl(GLSM_CTL_STATE_UNBIND, NULL);
 
-       CoreDoCommand(M64CMD_ROM_CLOSE, 0, NULL);
+       CoreDoCommand(dd_standalone_disk_open ? M64CMD_DISK_CLOSE : M64CMD_ROM_CLOSE, 0, NULL);
     }
 
+    dd_standalone_disk_open = false;
+    load_game_successful = false;
     cleanup_global_paths();
     
     emu_initialized = false;
@@ -2208,6 +2427,7 @@ void retro_set_controller_port_device(unsigned in_port, unsigned device) {
         switch(device)
         {
             case RETRO_DEVICE_NONE:
+               pad_device_types[in_port] = RETRO_DEVICE_NONE;
                if (controller[in_port].control){
                    controller[in_port].control->Present = 0;
                    break;
@@ -2216,15 +2436,30 @@ void retro_set_controller_port_device(unsigned in_port, unsigned device) {
                    break;
                }
 
-            case RETRO_DEVICE_JOYPAD:
-            default:
+            case RETRO_DEVICE_MOUSE:
+               pad_device_types[in_port] = RETRO_DEVICE_MOUSE;
                if (controller[in_port].control){
                    controller[in_port].control->Present = 1;
-                   break;
                } else {
                    pad_present[in_port] = 1;
-                   break;
                }
+               if (g_EmulatorRunning) {
+                   g_dev.controllers[in_port].flavor = &g_mouse_controller_flavor;
+               }
+               break;
+
+            case RETRO_DEVICE_JOYPAD:
+            default:
+               pad_device_types[in_port] = RETRO_DEVICE_JOYPAD;
+               if (controller[in_port].control){
+                   controller[in_port].control->Present = 1;
+               } else {
+                   pad_present[in_port] = 1;
+               }
+               if (g_EmulatorRunning) {
+                   g_dev.controllers[in_port].flavor = &g_standard_controller_flavor;
+               }
+               break;
         }
     }
 }

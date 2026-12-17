@@ -22,6 +22,13 @@ public:
     uint32_t fbo_w() const { return fbo_w_; }
     uint32_t fbo_h() const { return fbo_h_; }
     void* get_proc_address(const char* sym) const;
+
+    // Zero-copy Android EGLImage publish/acquire path (flushes & fences on GPU without CPU readback)
+    void publish_hw_frame(uint32_t width, uint32_t height, bool bottom_left_origin);
+    bool acquire_egl_image(void** out_egl_image, uint32_t* out_w, uint32_t* out_h, bool* out_bottom_left);
+    void release_egl_image();
+    void wait_sync_on_current_gl();
+
     bool read_framebuffer_rgba(uint32_t width, uint32_t height, std::vector<uint32_t>& out_rgba, bool flip_y);
     bool is_ready() const { return ready_; }
     void destroy();

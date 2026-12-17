@@ -71,6 +71,13 @@ public enum StormN64RdpPlugin : int
     Parallel = 3,
 }
 
+public enum StormN64RspPlugin : int
+{
+    Auto = 0,
+    Hle = 1,
+    Cxd4Lle = 2,
+}
+
 public enum StormN64CpuCore : int
 {
     Auto = 0,
@@ -119,6 +126,17 @@ public enum StormColorCorrectionMode : int
     ReduceContrast = 4,
     LowContrast = 5,
     ModernAccurate = 6,
+    GbaAgbAgs = 7,
+}
+
+public enum StormFsrQuality : int
+{
+    NativeAa = 0,
+    SuperQuality = 1,
+    Quality = 2,
+    Balanced = 3,
+    Performance = 4,
+    UltraPerformance = 5,
 }
 
 public enum StormVideoFilter : int
@@ -207,11 +225,11 @@ public enum StormRaEventType : int
     AchievementPrimed = 2,
     AchievementUnprimed = 3,
     AchievementMeasured = 4,
-    LeaderboardStarted = 5,
-    LeaderboardUpdated = 6,
-    LeaderboardCanceled = 7,
-    LeaderboardTriggered = 8,
-    AchievementReset = 9,
+    AchievementReset = 5,
+    LeaderboardStarted = 6,
+    LeaderboardUpdated = 7,
+    LeaderboardCanceled = 8,
+    LeaderboardTriggered = 9,
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -453,18 +471,26 @@ public static unsafe class NativeCoreBindings
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_player_keys(nint ctx, int player_0_to_3, uint mask);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_player_analog(nint ctx, int player_0_to_3, short stick_x, short stick_y);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_player_pak(nint ctx, int player_0_to_3, int pak_mode);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_transfer_pak_rom(nint ctx, int player_0_to_3, [MarshalAs(UnmanagedType.LPUTF8Str)] string gb_rom_path, [MarshalAs(UnmanagedType.LPUTF8Str)] string gb_save_path);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_mouse_state(nint ctx, int player_0_to_3, short delta_x, short delta_y, int left_btn, int right_btn, int enabled);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern float storm_n64_get_rumble_strength(nint ctx, int player_0_to_3);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_acquire_hw_gl_image(nint ctx, nint* out_egl_image, int* out_w, int* out_h, int* out_bottom_left_origin);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_release_hw_gl_image(nint ctx);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_dd_flip_side(nint ctx);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_dd_eject_insert(nint ctx);
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_dd_mount_disk(nint ctx, [MarshalAs(UnmanagedType.LPUTF8Str)] string ndd_path);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_dd_mount_disk_file(nint ctx, [MarshalAs(UnmanagedType.LPUTF8Str)] string ndd_path);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_dd_get_status(nint ctx, int* out_disk, int* out_side, int* out_num_disks, int* out_inserted);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_insert_coin(nint ctx, int slot);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_run_frame(nint ctx);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_fast_forward(nint ctx, float mult);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_get_video_info(nint ctx, int* out_w, int* out_h, float* out_fps);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_copy_frame(nint ctx, uint* dst, int dst_stride_px, int pixel_format);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_get_raw_frame_rgba(nint ctx, uint** out_ptr, int* out_w, int* out_h);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_render_postprocess_preview(int* src_argb, int src_w, int src_h, int display_mode, int color_correction_mode, float cc_strength, int fsr_mode, float rcas_sharpness, int fsr_quality, int depth_3d_mode, float depth_3d_strength, int* dst_argb, int dst_w, int dst_h);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_read_audio(nint ctx, short* dst_interleaved, int max_frames);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_audio_sample_rate(nint ctx, int sample_rate);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_audio_buffer_level(nint ctx, float fill_ratio);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_audio_latency_ms(nint ctx, int latency_ms);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_rewind_active(nint ctx, int active);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_flush_rewind_audio(nint ctx);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_save_state_file(nint ctx, [MarshalAs(UnmanagedType.LPUTF8Str)] string path);
@@ -485,15 +511,18 @@ public static unsafe class NativeCoreBindings
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_get_loaded_ra_hash(nint ctx, byte[] outHash33);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_upscale(nint ctx, int scale_1_to_4, int upscale_mode);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_get_upscaled_size(nint ctx, int* out_w, int* out_h);
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_copy_upscaled_frame(nint ctx, uint* dst, int dst_stride_px, int pixel_format, int* out_w, int* out_h);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_copy_upscaled_frame(nint ctx, uint* dst, int dst_stride_px, int pixel_format);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_performance(nint ctx, int cpu_overclock_pct, int frame_skip);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_mem_search_reset(nint ctx, int region, int value_size_bytes);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_mem_search_filter(nint ctx, int cmp_op, uint target_value);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_mem_search_get_results(nint ctx, uint* out_addrs, uint* out_vals, int max_results);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_optimization_profile(nint ctx, int profile);
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_set_compiler_config(nint ctx, int enabled, int mode);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_set_compiler_config(nint ctx, int enabled, int mode);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_get_compiler_stats(nint ctx, StormN64CompilerStats* out_stats);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern int storm_n64_resolve_compiler_mode(int mode);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern byte* storm_n64_b2_detect_simd(int* out_hw_simd);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_b2_swizzle_rgba_to_bgra(uint* src, uint* dst, int count, int use_simd);
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] public static extern void storm_n64_b2_upscale_nearest(uint* src, int sw, int sh, int scale, uint* dst, int dst_stride_px, int use_simd);
 
     public static StormN64CompilerStats GetCompilerStats(nint ctx)
     {

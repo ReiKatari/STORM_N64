@@ -37,12 +37,12 @@ public class NetplayView : ScrollViewer
 
         var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
         titleRow.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.GamepadController, Size = 22, VerticalAlignment = VerticalAlignment.Center });
-        _titleBlock = new TextBlock { Text = GbcaLoc.T("MpSectionTitle"), FontSize = 15, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap };
+        _titleBlock = new TextBlock { Text = N64Loc.T("MpSectionTitle"), FontSize = 15, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap };
         titleRow.Children.Add(_titleBlock);
         stack.Children.Add(titleRow);
 
         _linkStatusText = new TextBlock { FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
-        _modeSummaryText = new TextBlock { Text = GbcaLoc.T("MpUiBannerDesc"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap };
+        _modeSummaryText = new TextBlock { Text = N64Loc.T("MpUiBannerDesc"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap };
         _actionNoteText = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap };
         stack.Children.Add(_linkStatusText);
         stack.Children.Add(_modeSummaryText);
@@ -54,7 +54,7 @@ public class NetplayView : ScrollViewer
             MinWidth = 220,
             MaxWidth = 340,
             Width = 300,
-            ItemsSource = new[] { "Controller Pak", "Rumble Pak", "Transfer Pak", "None" },
+            ItemsSource = new[] { "None", "Memory Pak", "Rumble Pak", "Transfer Pak" },
             SelectedIndex = Math.Clamp((int)s.Pak1, 0, 3)
         };
         _pak1Combo.SelectionChanged += (_, _) =>
@@ -67,7 +67,7 @@ public class NetplayView : ScrollViewer
         };
         stack.Children.Add(CreateInputRow("Port 1 Pak:", _pak1Combo));
 
-        _expPakCheck = new AuroraNeonCheckBox { Label = GbcaLoc.T("SetN64ExpPak"), IsChecked = s.EnableExpansionPak };
+        _expPakCheck = new AuroraNeonCheckBox { Label = N64Loc.T("SetN64ExpPak"), IsChecked = s.EnableExpansionPak };
         _expPakCheck.IsCheckedChanged += (_, v) =>
         {
             StormN64UiState.Instance.Settings.EnableExpansionPak = v;
@@ -78,22 +78,22 @@ public class NetplayView : ScrollViewer
         stack.Children.Add(_expPakCheck);
 
         var btnRow = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
-        btnRow.Children.Add(CreateBtn(AuroraIconKind.SaveSlotRibbon, GbcaLoc.T("HudDdFlipBtn"), () =>
+        btnRow.Children.Add(CreateBtn(AuroraIconKind.SaveSlotRibbon, N64Loc.T("HudDdFlipBtn"), () =>
         {
             StormN64UiState.Instance.Emulator.Flip64ddDiskSide();
-            _actionNoteText.Text = GbcaLoc.T("HudDdFlipDone");
+            _actionNoteText.Text = N64Loc.T("HudDdFlipDone");
         }, isHero: true));
-        btnRow.Children.Add(CreateBtn(AuroraIconKind.LoadSlotArrow, GbcaLoc.T("HudDdEjectBtn"), () =>
+        btnRow.Children.Add(CreateBtn(AuroraIconKind.LoadSlotArrow, N64Loc.T("HudDdEjectBtn"), () =>
         {
             StormN64UiState.Instance.Emulator.EjectInsert64ddDisk();
-            _actionNoteText.Text = GbcaLoc.T("HudDdEjectDone");
+            _actionNoteText.Text = N64Loc.T("HudDdEjectDone");
         }));
-        btnRow.Children.Add(CreateBtn(AuroraIconKind.SpeedGauge, GbcaLoc.T("HudInsertCoinBtn"), () =>
+        btnRow.Children.Add(CreateBtn(AuroraIconKind.SpeedGauge, N64Loc.T("HudInsertCoinBtn"), () =>
         {
             StormN64UiState.Instance.Emulator.InsertCoin(0);
-            _actionNoteText.Text = GbcaLoc.T("HudInsertCoinDone");
+            _actionNoteText.Text = N64Loc.T("HudInsertCoinDone");
         }));
-        btnRow.Children.Add(CreateBtn(AuroraIconKind.SettingsCore, GbcaLoc.T("NavSettings"), () =>
+        btnRow.Children.Add(CreateBtn(AuroraIconKind.SettingsCore, N64Loc.T("NavSettings"), () =>
             StormN64UiState.Instance.SetNavSection(NavSectionKind.Settings)));
         stack.Children.Add(btnRow);
         stack.Children.Add(_actionNoteText);
@@ -103,7 +103,7 @@ public class NetplayView : ScrollViewer
         Content = rootStack;
 
         StormThemeBrushes.BindTheme(this, RefreshData);
-        GbcaLoc.LanguageChanged += _ => Dispatcher.UIThread.Post(RefreshData);
+        N64Loc.LanguageChanged += _ => Dispatcher.UIThread.Post(RefreshData);
         RefreshData();
     }
 
@@ -111,8 +111,8 @@ public class NetplayView : ScrollViewer
     {
         if (!Dispatcher.UIThread.CheckAccess()) { Dispatcher.UIThread.Post(RefreshData); return; }
         var s = StormN64UiState.Instance.Settings;
-        _titleBlock.Text = GbcaLoc.T("MpSectionTitle");
-        _modeSummaryText.Text = GbcaLoc.T("MpUiBannerDesc");
+        _titleBlock.Text = N64Loc.T("MpSectionTitle");
+        _modeSummaryText.Text = N64Loc.T("MpUiBannerDesc");
         _linkStatusText.Text = s.EnableExpansionPak ? "8MB Expansion Pak Active | 4 Players" : "4MB Standard RAM | 4 Players";
         _linkStatusText.Foreground = StormThemeBrushes.Accent;
     }

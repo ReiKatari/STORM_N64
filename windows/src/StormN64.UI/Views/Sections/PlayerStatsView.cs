@@ -59,7 +59,7 @@ public sealed class PlayerStatsView : Grid
         headerStack.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.TimelineFilm, Size = 22, VerticalAlignment = VerticalAlignment.Center });
         _headerTitle = new TextBlock
         {
-            Text = GbcaLoc.T("NavStats"),
+            Text = N64Loc.T("NavStats"),
             FontSize = 18,
             FontWeight = FontWeight.Bold,
             VerticalAlignment = VerticalAlignment.Center
@@ -76,7 +76,7 @@ public sealed class PlayerStatsView : Grid
         var exportJsonBtn = new AuroraVolumetricButton { Height = 30, Padding = new Thickness(12, 0) };
         _exportJsonLabel = new TextBlock
         {
-            Text = GbcaLoc.T("StatsExportJson"),
+            Text = N64Loc.T("StatsExportJson"),
             FontSize = 11.5,
             FontWeight = FontWeight.SemiBold,
             Foreground = Brushes.White,
@@ -89,7 +89,7 @@ public sealed class PlayerStatsView : Grid
         var exportCsvBtn = new AuroraVolumetricButton { Height = 30, Padding = new Thickness(12, 0) };
         _exportCsvLabel = new TextBlock
         {
-            Text = GbcaLoc.T("StatsExportCsv"),
+            Text = N64Loc.T("StatsExportCsv"),
             FontSize = 11.5,
             FontWeight = FontWeight.SemiBold,
             Foreground = StormThemeBrushes.PrimaryText,
@@ -109,9 +109,9 @@ public sealed class PlayerStatsView : Grid
             Spacing = 6,
             Margin = new Thickness(0, 0, 0, 10)
         };
-        AddTab(0, GbcaLoc.T("StatsTabOverview"));
-        AddTab(1, GbcaLoc.T("StatsTabAnalytics"));
-        AddTab(2, GbcaLoc.T("StatsTabByGame"));
+        AddTab(0, N64Loc.T("StatsTabOverview"));
+        AddTab(1, N64Loc.T("StatsTabAnalytics"));
+        AddTab(2, N64Loc.T("StatsTabByGame"));
         Children.Add(_tabRow);
         Grid.SetRow(_tabRow, 1);
 
@@ -162,13 +162,13 @@ public sealed class PlayerStatsView : Grid
             return;
         }
 
-        _headerTitle.Text = GbcaLoc.T("NavStats");
-        _exportJsonLabel.Text = GbcaLoc.T("StatsExportJson");
-        _exportCsvLabel.Text = GbcaLoc.T("StatsExportCsv");
+        _headerTitle.Text = N64Loc.T("NavStats");
+        _exportJsonLabel.Text = N64Loc.T("StatsExportJson");
+        _exportCsvLabel.Text = N64Loc.T("StatsExportCsv");
         string[] tabKeys = ["StatsTabOverview", "StatsTabAnalytics", "StatsTabByGame"];
         for (int i = 0; i < _tabButtons.Count && i < tabKeys.Length; i++)
         {
-            _tabButtons[i].Label.Text = GbcaLoc.T(tabKeys[i]);
+            _tabButtons[i].Label.Text = N64Loc.T(tabKeys[i]);
         }
 
         var primary = StormThemeBrushes.AccentPrimaryColor;
@@ -201,7 +201,7 @@ public sealed class PlayerStatsView : Grid
         _contentScroll.Content = panel;
     }
 
-    private static void BuildOverview(StackPanel panel, IReadOnlyList<GbcaRomRecord> roms)
+    private static void BuildOverview(StackPanel panel, IReadOnlyList<N64RomRecord> roms)
     {
         int totalLaunches = roms.Sum(r => r.PlayCount);
         int favorites = roms.Count(r => r.IsFavorite);
@@ -216,10 +216,10 @@ public sealed class PlayerStatsView : Grid
             .FirstOrDefault(r => r.PlayCount > 0 || r.LastPlayedUtc.HasValue);
 
         var cardsGrid = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 4) };
-        cardsGrid.Children.Add(BuildStatCard(GbcaLoc.T("StatsTotalGames"), roms.Count.ToString(CultureInfo.InvariantCulture), Color.Parse("#38BDF8")));
-        cardsGrid.Children.Add(BuildStatCard(GbcaLoc.T("StatsTotalTime"), lastPlayed, Color.Parse("#10B981")));
-        cardsGrid.Children.Add(BuildStatCard(GbcaLoc.T("StatsTotalLaunches"), totalLaunches.ToString(CultureInfo.InvariantCulture), Color.Parse("#A855F7")));
-        cardsGrid.Children.Add(BuildStatCard(GbcaLoc.T("StatsFavorites"), favorites.ToString(CultureInfo.InvariantCulture), Color.Parse("#EF4444")));
+        cardsGrid.Children.Add(BuildStatCard(N64Loc.T("StatsTotalGames"), roms.Count.ToString(CultureInfo.InvariantCulture), Color.Parse("#38BDF8")));
+        cardsGrid.Children.Add(BuildStatCard(N64Loc.T("StatsTotalTime"), lastPlayed, Color.Parse("#10B981")));
+        cardsGrid.Children.Add(BuildStatCard(N64Loc.T("StatsTotalLaunches"), totalLaunches.ToString(CultureInfo.InvariantCulture), Color.Parse("#A855F7")));
+        cardsGrid.Children.Add(BuildStatCard(N64Loc.T("StatsFavorites"), favorites.ToString(CultureInfo.InvariantCulture), Color.Parse("#EF4444")));
         panel.Children.Add(cardsGrid);
 
         if (topGame != null)
@@ -228,7 +228,7 @@ public sealed class PlayerStatsView : Grid
             var ts = new StackPanel { Spacing = 4 };
             ts.Children.Add(new TextBlock
             {
-                Text = GbcaLoc.T("StatsMostPlayed").ToUpperInvariant(),
+                Text = N64Loc.T("StatsMostPlayed").ToUpperInvariant(),
                 FontSize = 10.5,
                 FontWeight = FontWeight.Bold,
                 Foreground = StormThemeBrushes.Accent
@@ -251,7 +251,7 @@ public sealed class PlayerStatsView : Grid
         }
     }
 
-    private static void BuildAnalytics(StackPanel panel, IReadOnlyList<GbcaRomRecord> roms)
+    private static void BuildAnalytics(StackPanel panel, IReadOnlyList<N64RomRecord> roms)
     {
         var played = roms.Where(r => r.PlayCount > 0 || r.LastPlayedUtc.HasValue)
             .OrderByDescending(r => r.PlayCount)
@@ -263,7 +263,7 @@ public sealed class PlayerStatsView : Grid
         var stack = new StackPanel { Spacing = 10 };
         stack.Children.Add(new TextBlock
         {
-            Text = GbcaLoc.T("StatsTabAnalytics").ToUpperInvariant(),
+            Text = N64Loc.T("StatsTabAnalytics").ToUpperInvariant(),
             FontSize = 11,
             FontWeight = FontWeight.Bold,
             Foreground = StormThemeBrushes.Accent
@@ -355,7 +355,7 @@ public sealed class PlayerStatsView : Grid
         panel.Children.Add(platformCard);
     }
 
-    private static void BuildByGame(StackPanel panel, IReadOnlyList<GbcaRomRecord> roms)
+    private static void BuildByGame(StackPanel panel, IReadOnlyList<N64RomRecord> roms)
     {
         var sorted = roms
             .OrderByDescending(r => r.PlayCount)
@@ -431,7 +431,7 @@ public sealed class PlayerStatsView : Grid
         string ext = isJson ? "json" : "csv";
         var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = GbcaLoc.T(isJson ? "StatsExportJson" : "StatsExportCsv"),
+            Title = N64Loc.T(isJson ? "StatsExportJson" : "StatsExportCsv"),
             SuggestedFileName = $"storm_n64_stats_{DateTime.Now:yyyyMMdd_HHmm}.{ext}",
             DefaultExtension = ext
         });
@@ -441,10 +441,10 @@ public sealed class PlayerStatsView : Grid
         var roms = StormN64UiState.Instance.Library.AllRoms;
         string content = isJson ? BuildJsonExport(roms) : BuildCsvExport(roms);
         await File.WriteAllTextAsync(path, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: !isJson));
-        StormN64UiState.Instance.NotifyStatus(GbcaLoc.Format("StatsExportDoneFmt", Path.GetFileName(path)));
+        StormN64UiState.Instance.NotifyStatus(N64Loc.Format("StatsExportDoneFmt", Path.GetFileName(path)));
     }
 
-    private static string BuildJsonExport(IReadOnlyList<GbcaRomRecord> roms)
+    private static string BuildJsonExport(IReadOnlyList<N64RomRecord> roms)
     {
         var sb = new StringBuilder();
         sb.AppendLine("{");
@@ -465,7 +465,7 @@ public sealed class PlayerStatsView : Grid
         return sb.ToString();
     }
 
-    private static string BuildCsvExport(IReadOnlyList<GbcaRomRecord> roms)
+    private static string BuildCsvExport(IReadOnlyList<N64RomRecord> roms)
     {
         var sb = new StringBuilder();
         sb.AppendLine("Title,System,CRC32,PlayCount,Favorite,LastPlayedUtc");

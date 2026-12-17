@@ -35,11 +35,11 @@ typedef struct {
                               bswap on a dword (32 bits) boundry */
 } PLUGIN_INFO;
 
-extern GFX_INFO gfx_info;
-
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern GFX_INFO gfx_info;
 
 EXPORT m64p_error CALL PluginGetVersionVideo(m64p_plugin_type *PluginType, int *PluginVersion, int *APIVersion, const char **PluginNamePtr, int *Capabilities);
 

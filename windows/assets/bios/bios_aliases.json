@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "uniqueAssets": [
+    {
+      "assetPath": "64dd/64DD_IPL_JPN.bin",
+      "sha256": "806400ec0df94b0755de6c5b8249d6b6a9866124c5ddbdac198bde22499bfb8b",
+      "sizeBytes": 4194304,
+      "targetPaths": [
+        "64DD_IPL.bin",
+        "64dd/64DD_IPL_JPN.bin",
+        "64dd/64DD_IPL_JPN_v1.2.bin",
+        "Mupen64plus/IPL.n64"
+      ]
+    },
+    {
+      "assetPath": "64dd/64DD_IPL_USA.bin",
+      "sha256": "e9fec87a45fba02399e88064b9e2f8cf0f2106e351c58279a87f05da5bc984ad",
+      "sizeBytes": 4194304,
+      "targetPaths": [
+        "64dd/64DD_IPL_USA.bin"
+      ]
+    },
+    {
+      "assetPath": "aleck64.zip",
+      "sha256": "9785ce8820981de663ad9114c11ed0b70f548c80c4eb699b56745ddc3d106673",
+      "sizeBytes": 1826,
+      "targetPaths": [
+        "aleck64.zip"
+      ],
+      "extractEntriesToRoot": true
+    }
+  ]
+}

@@ -11,11 +11,12 @@ namespace storm {
 
 class OboeAudioEngine : public oboe::AudioStreamDataCallback, public oboe::AudioStreamErrorCallback {
 public:
-    bool start(StormN64Context* ctx, int sample_rate = 48000) {
+    bool start(StormN64Context* ctx, int sample_rate = 0, int latency_ms = 24) {
         std::lock_guard<std::mutex> lock(mu_);
         stop_locked();
         ctx_.store(ctx, std::memory_order_release);
-        sample_rate_ = sample_rate;
+        sample_rate_ = (sample_rate >= 8000 && sample_rate <= 192000) ? sample_rate : 0;
+        latency_ms_ = std::clamp(latency_ms, 8, 250);
         return open_and_start_locked();
     }
 
@@ -28,8 +29,21 @@ public:
         paused_.store(paused, std::memory_order_release);
     }
 
+    void set_latency_ms(int latency_ms) {
+        std::lock_guard<std::mutex> lock(mu_);
+        latency_ms_ = std::clamp(latency_ms, 8, 250);
+        if (stream_) {
+            const int32_t actual_sr = std::max(8000, stream_->getSampleRate());
+            const int32_t burst = std::max<int32_t>(128, stream_->getFramesPerBurst());
+            const int32_t target = std::clamp<int32_t>(
+                (actual_sr * latency_ms_) / 1000,
+                burst * 2,
+                stream_->getBufferCapacityInFrames());
+            stream_->setBufferSizeInFrames(target);
+        }
+    }
+
     oboe::DataCallbackResult onAudioReady(oboe::AudioStream* stream, void* audioData, int32_t numFrames) override {
-        (void)stream;
         auto* dst = static_cast<int16_t*>(audioData);
         StormN64Context* ctx = ctx_.load(std::memory_order_acquire);
         if (!running_.load(std::memory_order_acquire) || paused_.load(std::memory_order_acquire) || !ctx) {
@@ -37,6 +51,10 @@ public:
             return oboe::DataCallbackResult::Continue;
         }
         int got = storm_n64_read_audio(ctx, dst, numFrames);
+        if (stream) {
+            const float bias = (got < numFrames) ? 0.12f : -1.0f;
+            storm_n64_set_audio_buffer_level(ctx, bias);
+        }
         if (got > 0) {
             last_out_l_ = dst[(got - 1) * 2];
             last_out_r_ = dst[(got - 1) * 2 + 1];
@@ -66,9 +84,11 @@ private:
                ->setSharingMode(oboe::SharingMode::Shared)
                ->setFormat(oboe::AudioFormat::I16)
                ->setChannelCount(oboe::ChannelCount::Stereo)
-               ->setSampleRate(sample_rate_)
                ->setDataCallback(this)
                ->setErrorCallback(this);
+        if (sample_rate_ > 0) {
+            builder.setSampleRate(sample_rate_);
+        }
 
         oboe::Result res = builder.openStream(stream_);
         if (res != oboe::Result::OK || !stream_) {
@@ -76,6 +96,21 @@ private:
             res = builder.openStream(stream_);
             if (res != oboe::Result::OK || !stream_) return false;
         }
+
+        const int32_t actual_sr = std::max(8000, stream_->getSampleRate());
+        StormN64Context* ctx = ctx_.load(std::memory_order_acquire);
+        if (ctx) {
+            storm_n64_set_audio_sample_rate(ctx, actual_sr);
+            storm_n64_set_audio_latency_ms(ctx, latency_ms_);
+        }
+
+        const int32_t burst = std::max<int32_t>(128, stream_->getFramesPerBurst());
+        const int32_t desired_buf = std::clamp<int32_t>(
+            (actual_sr * latency_ms_) / 1000,
+            burst * 2,
+            std::max(burst * 2, stream_->getBufferCapacityInFrames()));
+        stream_->setBufferSizeInFrames(desired_buf);
+
         res = stream_->requestStart();
         if (res != oboe::Result::OK) {
             stream_->close();
@@ -100,7 +135,8 @@ private:
     std::mutex mu_;
     std::shared_ptr<oboe::AudioStream> stream_;
     std::atomic<StormN64Context*> ctx_{nullptr};
-    int sample_rate_ = 48000;
+    int sample_rate_ = 0;
+    int latency_ms_ = 24;
     std::atomic<bool> running_{false};
     std::atomic<bool> paused_{false};
     int16_t last_out_l_ = 0;
@@ -111,7 +147,7 @@ private:
         if (remain <= 0) return;
         int16_t* out = dst + offset_frames * 2;
         if (last_out_l_ != 0 || last_out_r_ != 0) {
-            const int32_t ramp = std::min<int32_t>(remain, 128);
+            const int32_t ramp = std::min<int32_t>(remain, 64);
             for (int32_t i = 0; i < ramp; ++i) {
                 const float g = static_cast<float>(ramp - 1 - i) / static_cast<float>(ramp);
                 out[i * 2 + 0] = static_cast<int16_t>(last_out_l_ * g);
@@ -130,9 +166,12 @@ private:
 
 static OboeAudioEngine g_oboe;
 
-bool android_audio_start(StormN64Context* ctx) { return g_oboe.start(ctx, 48000); }
+bool android_audio_start(StormN64Context* ctx, int sample_rate, int latency_ms) {
+    return g_oboe.start(ctx, sample_rate, latency_ms);
+}
 void android_audio_stop() { g_oboe.stop(); }
 void android_audio_pause(bool paused) { g_oboe.set_paused(paused); }
+void android_audio_set_latency_ms(int latency_ms) { g_oboe.set_latency_ms(latency_ms); }
 
 } // namespace storm
 

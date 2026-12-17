@@ -66,7 +66,8 @@ void init_cic_using_ipl3(struct cic* cic, const void* ipl3)
         case UINT64_C(0x0000011A49F60E96): i = 4; break; /* CIC_X105 */
         case UINT64_C(0x000000D6D5BE5580): i = 5; break; /* CIC_X106 */
         case UINT64_C(0x000001053BC19870): i = 6; break; /* CIC 5167 */
-        case UINT64_C(0x000000A5F80BF620): i = 0; break; /* CIC 5101 */
+        case UINT64_C(0x000000A5F80BF620):
+        case UINT64_C(0x000000A7F80BF61E): i = 0; break; /* CIC 5101 (incl. Aleck 64 T-En) */
         case UINT64_C(0x000000D2E53EF008): i = 7; break; /* CIC 8303 */
         case UINT64_C(0x000000D2E53EF39F): i = 8; break; /* CIC 8401 */
         case UINT64_C(0x000000D2E53E5DDA): i = 9; break; /* CIC 8501 */

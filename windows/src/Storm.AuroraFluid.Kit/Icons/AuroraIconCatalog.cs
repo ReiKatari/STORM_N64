@@ -83,11 +83,11 @@ public static class AuroraIconCatalog
         );
         s_entries[AuroraIconKind.AiTranslatorSpark] = new AuroraIconEntry(
             AuroraIconKind.AiTranslatorSpark,
-            "M 12.87 15.07 L 10.33 12.56 L 10.36 12.53 C 12.1 10.59 13.34 8.36 14.07 6 H 17 V 4 H 10 V 2 H 8 V 4 H 1 V 6 H 12.17 C 11.5 7.92 10.44 9.75 9 11.35 C 8.07 10.32 7.3 9.19 6.69 8 H 4.69 C 5.42 9.63 6.42 11.17 7.67 12.56 L 2.58 17.58 L 4 19 L 9 14 L 12.11 17.11 L 12.87 15.07 Z",
-            "M 18.5 10 H 16.5 L 12 22 H 14 L 15.12 19 H 19.87 L 21 22 H 23 L 18.5 10 Z M 15.88 17 L 17.5 12.67 L 19.12 17 H 15.88 Z",
-            Color.Parse("#00E5FF"),
+            "M 12 1 L 14.5 8.5 L 22 11 L 14.5 13.5 L 12 21 L 9.5 13.5 L 2 11 L 9.5 8.5 Z",
+            "M 18 2 L 19 5 L 22 6 L 19 7 L 18 10 L 17 7 L 14 6 L 17 5 Z",
             Color.Parse("#A855F7"),
-            Color.Parse("#E0F2FE")
+            Color.Parse("#00F0FF"),
+            Color.Parse("#F0ABFC")
         );
         s_entries[AuroraIconKind.DualScreenLayout] = new AuroraIconEntry(
             AuroraIconKind.DualScreenLayout,
@@ -600,6 +600,46 @@ public static class AuroraIconCatalog
             Color.Parse("#8B5CF6"),
             Color.Parse("#D946EF"),
             Color.Parse("#F5D0FE")
+        );
+        s_entries[AuroraIconKind.ListViewRows] = new AuroraIconEntry(
+            AuroraIconKind.ListViewRows,
+            "M 3 5 H 7 V 9 H 3 Z M 3 10 H 7 V 14 H 3 Z M 3 15 H 7 V 19 H 3 Z",
+            "M 9 6 H 21 V 8 H 9 Z M 9 11 H 21 V 13 H 9 Z M 9 16 H 21 V 18 H 9 Z",
+            Color.Parse("#06B6D4"),
+            Color.Parse("#3B82F6"),
+            Color.Parse("#BAE6FD")
+        );
+        s_entries[AuroraIconKind.ProfilesLayers] = new AuroraIconEntry(
+            AuroraIconKind.ProfilesLayers,
+            "M 12 2 L 21 7 L 12 12 L 3 7 Z",
+            "M 3 12 L 12 17 L 21 12 M 3 17 L 12 22 L 21 17",
+            Color.Parse("#8B5CF6"),
+            Color.Parse("#6366F1"),
+            Color.Parse("#DDD6FE")
+        );
+        s_entries[AuroraIconKind.AutoConfigWand] = new AuroraIconEntry(
+            AuroraIconKind.AutoConfigWand,
+            "M 4 20 L 15 9 L 17 11 L 6 22 Z M 16 4 L 18 2 L 22 6 L 20 8 Z",
+            "M 7 3 L 8 6 L 11 7 L 8 8 L 7 11 L 6 8 L 3 7 L 6 6 Z M 19 14 L 20 16 L 22 17 L 20 18 L 19 20 L 18 18 L 16 17 L 18 16 Z",
+            Color.Parse("#F59E0B"),
+            Color.Parse("#EC4899"),
+            Color.Parse("#FEF3C7")
+        );
+        s_entries[AuroraIconKind.FrameTimeClock] = new AuroraIconEntry(
+            AuroraIconKind.FrameTimeClock,
+            "M 12 3 A 9 9 0 1 0 21 12 A 9 9 0 0 0 12 3 M 10 1 H 14",
+            "M 12 7 V 12 L 15.5 15.5 M 18 4 L 20 6",
+            Color.Parse("#FBBF24"),
+            Color.Parse("#F59E0B"),
+            Color.Parse("#FEF08A")
+        );
+        s_entries[AuroraIconKind.PlatformChip] = new AuroraIconEntry(
+            AuroraIconKind.PlatformChip,
+            "M 4 6 H 20 V 18 H 4 Z M 8 2 V 6 M 16 2 V 6 M 8 18 V 22 M 16 18 V 22",
+            "M 8 9 H 16 V 15 H 8 Z",
+            Color.Parse("#EC4899"),
+            Color.Parse("#8B5CF6"),
+            Color.Parse("#FBCFE8")
         );
         VerifyZeroDuplicates();
     }

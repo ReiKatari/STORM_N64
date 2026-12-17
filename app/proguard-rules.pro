@@ -5,11 +5,31 @@
 # Keep JNI bridge and native DTOs intact
 -keep class ru.stormgames.n64.NativeCore { *; }
 -keep class ru.stormgames.n64.RomInfo { *; }
+-keep class ru.stormgames.n64.NativeCore$NetplayStatusInfo { *; }
+-keep class ru.stormgames.n64.NativeCore$NetplayLanRoomInfo { *; }
 -keep class ru.stormgames.n64.** { *; }
 
-# Keep app models, preferences, RetroAchievements, and Dual-Mirror Updater DTOs
+# Keep kotlinx.serialization DTOs and generated serializers
+-keepattributes RuntimeVisibleAnnotations,InnerClasses
+-keepclassmembers class * {
+    @kotlinx.serialization.Serializable <fields>;
+}
+-keep,includedescriptorclasses class com.stormn64.emulator.**$$serializer { *; }
+-keepclassmembers class com.stormn64.emulator.** {
+    *** Companion;
+}
+-keepclasseswithmembers class com.stormn64.emulator.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# Keep Manifest-referenced components
+-keep class com.stormn64.emulator.StormN64Application { *; }
+-keep class com.stormn64.emulator.update.UpdateContentProvider { *; }
+
+# Keep app models, preferences, netplay, RetroAchievements, and Dual-Mirror Updater DTOs
 -keep class com.stormn64.emulator.model.** { *; }
 -keep class com.stormn64.emulator.data.** { *; }
+-keep class com.stormn64.emulator.netplay.** { *; }
 -keep class com.stormn64.emulator.update.** { *; }
 -keep class com.stormn64.emulator.vulkandriver.** { *; }
 -keep class com.stormn64.emulator.sgw.** { *; }

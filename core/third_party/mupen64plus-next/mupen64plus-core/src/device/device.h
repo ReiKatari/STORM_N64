@@ -112,6 +112,10 @@ struct device
     struct cart cart;
 
     struct dd_controller dd;
+
+    /* Optional 4 MiB Seta Aleck 64 SDRAM (0xC0000000..0xC03FFFFF) & IO scratch */
+    uint32_t* aleck_sdram;
+    uint32_t aleck_io_regs[64];
 };
 
 /* Setup device "static" properties.  */

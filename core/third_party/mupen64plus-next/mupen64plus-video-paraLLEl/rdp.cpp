@@ -8,8 +8,10 @@
 using namespace Vulkan;
 using namespace std;
 
+extern "C" {
 extern retro_log_printf_t log_cb;
 extern retro_environment_t environ_cb;
+}
 
 namespace RDP
 {

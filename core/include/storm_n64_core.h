@@ -20,7 +20,7 @@ extern "C" {
   #define STORM_N64_API __attribute__((visibility("default")))
 #endif
 
-#define STORM_N64_VERSION_STRING  "1.2.0"
+#define STORM_N64_VERSION_STRING  "1.3.5"
 #define STORM_CORE_BRAND_NAME     "STORM CORE"
 #define STORM_COMPILER_BRAND_NAME "STORM COMPILER"
 
@@ -311,7 +311,11 @@ STORM_N64_API void storm_n64_set_keys(StormN64Context* ctx, uint32_t mask);
 STORM_N64_API void storm_n64_set_player_keys(StormN64Context* ctx, int player_0_to_3, uint32_t mask);
 STORM_N64_API void storm_n64_set_player_analog(StormN64Context* ctx, int player_0_to_3, int16_t stick_x, int16_t stick_y);
 STORM_N64_API void storm_n64_set_player_pak(StormN64Context* ctx, int player_0_to_3, int pak_mode);
+STORM_N64_API void storm_n64_set_transfer_pak_rom(StormN64Context* ctx, int player_0_to_3, const char* gb_rom_path, const char* gb_save_path);
+STORM_N64_API void storm_n64_set_mouse_state(StormN64Context* ctx, int player_0_to_3, int16_t delta_x, int16_t delta_y, int left_btn, int right_btn, int enabled);
 STORM_N64_API float storm_n64_get_rumble_strength(const StormN64Context* ctx, int player_0_to_3);
+STORM_N64_API int storm_n64_acquire_hw_gl_image(StormN64Context* ctx, void** out_egl_image, int* out_w, int* out_h, int* out_bottom_left_origin);
+STORM_N64_API void storm_n64_release_hw_gl_image(StormN64Context* ctx);
 STORM_N64_API void storm_n64_dd_flip_side(StormN64Context* ctx);
 STORM_N64_API void storm_n64_dd_eject_insert(StormN64Context* ctx);
 STORM_N64_API int storm_n64_dd_mount_disk_file(StormN64Context* ctx, const char* ndd_path);
@@ -324,10 +328,17 @@ STORM_N64_API void storm_n64_set_fast_forward(StormN64Context* ctx, float mult);
 STORM_N64_API int storm_n64_get_video_info(const StormN64Context* ctx, int* out_w, int* out_h, float* out_fps);
 STORM_N64_API int storm_n64_copy_frame(StormN64Context* ctx, uint32_t* dst, int dst_stride_px, int pixel_format);
 STORM_N64_API int storm_n64_get_raw_frame_rgba(const StormN64Context* ctx, const uint32_t** out_ptr, int* out_w, int* out_h);
+STORM_N64_API int storm_n64_render_postprocess_preview(const int32_t* src_argb, int src_w, int src_h,
+                                                       int display_mode, int color_correction_mode, float cc_strength,
+                                                       int fsr_mode, float rcas_sharpness, int fsr_quality,
+                                                       int depth_3d_mode, float depth_3d_strength,
+                                                       int32_t* dst_argb, int dst_w, int dst_h);
 
 /* Audio */
 STORM_N64_API int storm_n64_read_audio(StormN64Context* ctx, int16_t* dst_interleaved, int max_frames);
+STORM_N64_API void storm_n64_set_audio_sample_rate(StormN64Context* ctx, int sample_rate);
 STORM_N64_API void storm_n64_set_audio_buffer_level(StormN64Context* ctx, float fill_ratio);
+STORM_N64_API void storm_n64_set_audio_latency_ms(StormN64Context* ctx, int latency_ms);
 STORM_N64_API void storm_n64_set_rewind_active(StormN64Context* ctx, int active);
 STORM_N64_API void storm_n64_flush_rewind_audio(StormN64Context* ctx);
 
@@ -475,6 +486,9 @@ STORM_N64_API void storm_n64_netplay_stop(StormN64Context* ctx);
 STORM_N64_API int storm_n64_netplay_send_input(StormN64Context* ctx, uint32_t frame, uint8_t player_slot, uint32_t pad_mask);
 STORM_N64_API int storm_n64_netplay_poll_input(StormN64Context* ctx, uint32_t* out_frame, uint8_t* out_player_slot, uint32_t* out_pad_mask);
 STORM_N64_API int storm_n64_netplay_set_relay_info(StormN64Context* ctx, int player_count, int ping_ms);
+STORM_N64_API int storm_n64_netplay_poll_outbound(StormN64Context* ctx, uint32_t* out_frame, uint16_t* out_channel,
+                                                  uint8_t* out_player_slot, uint8_t* out_flags,
+                                                  uint8_t* out_payload, uint16_t max_len, uint16_t* out_len);
 
 STORM_N64_API const char* storm_n64_b2_detect_simd(int* out_hw_simd);
 STORM_N64_API void storm_n64_b2_swizzle_rgba_to_bgra(const uint32_t* src, uint32_t* dst, int count, int use_simd);

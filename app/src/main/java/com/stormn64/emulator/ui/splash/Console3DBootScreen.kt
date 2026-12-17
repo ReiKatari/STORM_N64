@@ -121,11 +121,11 @@ fun Console3DBootScreen(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.padding(24.dp),
         ) {
-            // 3D Rotating GBA + GB/GBC Console Silhouette
+            // 3D Rotating Nintendo 64 Console & 3-Prong Controller Silhouette
             Box(
                 modifier = Modifier
-                    .width(304.dp)
-                    .height(178.dp)
+                    .width(308.dp)
+                    .height(188.dp)
                     .graphicsLayer {
                         rotationY = spinY
                         rotationX = tiltX
@@ -133,45 +133,88 @@ fun Console3DBootScreen(
                         scaleY = 0.85f + 0.15f * revealAnim.value
                         cameraDistance = 14f * density
                     }
-                    .shadow(28.dp, RoundedCornerShape(38.dp), spotColor = Color(0xFF00E5FF))
-                    .clip(RoundedCornerShape(38.dp))
+                    .shadow(28.dp, RoundedCornerShape(30.dp), spotColor = Color(0xFF00E5FF))
+                    .clip(RoundedCornerShape(30.dp))
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(Color(0xFF312E81), Color(0xFF1E1B4B), Color(0xFF0F172A)),
+                            colors = listOf(Color(0xFF1F2437), Color(0xFF141826), Color(0xFF0B0E17)),
                             start = Offset(0f, 0f),
-                            end = Offset(304f, 178f),
+                            end = Offset(308f, 188f),
                         )
                     )
                     .border(
                         width = 1.8.dp,
                         brush = Brush.linearGradient(
-                            colors = listOf(Color(0xFF00E5FF), Color(0xFF7B2CBF), Color(0xFF38BDF8)),
+                            colors = listOf(Color(0xFF00E5FF), Color(0xFFE11D48), Color(0xFFFACC15), Color(0xFF22C55E)),
                         ),
-                        shape = RoundedCornerShape(38.dp),
+                        shape = RoundedCornerShape(30.dp),
                     )
-                    .padding(16.dp),
+                    .padding(14.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    // Left D-Pad + Start/Select
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                        modifier = Modifier.width(52.dp),
+                    // Top Cartridge Slot + Red Power LED + 4 Controller Ports
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(38.dp)
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFEF4444).copy(alpha = pulse))
+                                .shadow(6.dp, CircleShape, spotColor = Color(0xFFEF4444)),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(126.dp)
+                                .height(14.dp)
+                                .clip(RoundedCornerShape(5.dp))
+                                .background(Color(0xFF070910))
+                                .border(1.dp, Color(0x5500E5FF), RoundedCornerShape(5.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(86.dp)
+                                    .height(5.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(Color(0xFF1E293B)),
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                            repeat(4) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = 7.dp, height = 5.dp)
+                                        .clip(RoundedCornerShape(2.dp))
+                                        .background(Color(0xFF334155)),
+                                )
+                            }
+                        }
+                    }
+
+                    // Middle Iconic 3D N64 Tricolor "N" Cube + Lightning Bolt + 3-Prong Layout
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        // Left Prong: Classic Cross D-Pad
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(Color(0xFF0B0E17))
                                 .border(1.dp, Color(0x5500E5FF), CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Canvas(modifier = Modifier.size(26.dp)) {
+                            Canvas(modifier = Modifier.size(28.dp)) {
                                 val arm = size.width * 0.34f
                                 val cx = size.width / 2f
                                 val cy = size.height / 2f
@@ -179,102 +222,126 @@ fun Console3DBootScreen(
                                 drawRoundRect(Color(0xFF94A3B8), Offset(0f, cy - arm / 2f), Size(size.width, arm), CornerRadius(3f, 3f))
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
-                        Box(Modifier.size(width = 20.dp, height = 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF475569)))
-                        Spacer(Modifier.height(4.dp))
-                        Box(Modifier.size(width = 20.dp, height = 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF475569)))
-                    }
 
-                    // Center Recessed LCD Screen with STORM Lightning Glow
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(132.dp)
-                            .padding(horizontal = 10.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF06080F))
-                            .border(1.4.dp, Color(0xFF00E5FF).copy(alpha = 0.65f), RoundedCornerShape(14.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val w = size.width
-                            val h = size.height
-                            drawRect(
-                                brush = Brush.linearGradient(
-                                    colors = listOf(Color(0xFF091B34), Color(0xFF141132), Color(0xFF050A14)),
-                                )
-                            )
-                            val cx = w / 2f
-                            val cy = h / 2f
-                            val bolt = Path().apply {
-                                moveTo(cx + 8f, cy - 30f)
-                                lineTo(cx - 18f, cy + 2f)
-                                lineTo(cx - 2f, cy + 2f)
-                                lineTo(cx - 9f, cy + 30f)
-                                lineTo(cx + 18f, cy - 3f)
-                                lineTo(cx + 2f, cy - 3f)
-                                close()
-                            }
-                            drawPath(
-                                path = bolt,
-                                brush = Brush.linearGradient(
-                                    colors = listOf(Color(0xFF00E5FF), Color(0xFFFFFFFF), Color(0xFFA855F7)),
-                                ),
-                            )
-                            drawPath(
-                                path = bolt,
-                                color = Color(0xFF00E5FF).copy(alpha = 0.55f * pulse),
-                                style = Stroke(width = 2.5f),
-                            )
-                        }
-                        Text(
-                            text = "N64  |  64DD  |  IQUE  |  ALECK 64",
-                            color = Color(0xFF94A3B8),
-                            fontFamily = WatermelonMono,
-                            fontSize = 8.sp,
-                            letterSpacing = 0.9.sp,
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 6.dp),
-                        )
-                    }
-
-                    // Right A/B + Power LED
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                        modifier = Modifier.width(52.dp),
-                    ) {
+                        // Center Prong: 3D N64 Tricolor Emblem + Analog Stick
                         Box(
                             modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF00E676).copy(alpha = pulse))
-                                .shadow(6.dp, CircleShape, spotColor = Color(0xFF00E676)),
-                        )
-                        Spacer(Modifier.height(16.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFF00E5FF).copy(alpha = 0.25f))
-                                    .border(1.2.dp, Color(0xFF00E5FF), CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text("B", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                .width(126.dp)
+                                .height(98.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color(0xFF06080F))
+                                .border(1.3.dp, Color(0xFF00E5FF).copy(alpha = 0.65f), RoundedCornerShape(16.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                val w = size.width
+                                val h = size.height
+                                drawRect(
+                                    brush = Brush.linearGradient(
+                                        colors = listOf(Color(0xFF0A1830), Color(0xFF14112E), Color(0xFF060912)),
+                                    ),
+                                )
+                                val cx = w / 2f
+                                val cy = h / 2f - 6f
+                                // N64 4-Color Isometric Pillars
+                                val leftPillar = Path().apply {
+                                    moveTo(cx - 26f, cy - 16f)
+                                    lineTo(cx - 12f, cy - 24f)
+                                    lineTo(cx - 12f, cy + 16f)
+                                    lineTo(cx - 26f, cy + 24f)
+                                    close()
+                                }
+                                val rightPillar = Path().apply {
+                                    moveTo(cx + 12f, cy - 24f)
+                                    lineTo(cx + 26f, cy - 16f)
+                                    lineTo(cx + 26f, cy + 24f)
+                                    lineTo(cx + 12f, cy + 16f)
+                                    close()
+                                }
+                                val diagBar = Path().apply {
+                                    moveTo(cx - 12f, cy - 20f)
+                                    lineTo(cx + 12f, cy + 4f)
+                                    lineTo(cx + 12f, cy + 20f)
+                                    lineTo(cx - 12f, cy - 4f)
+                                    close()
+                                }
+                                val topCap = Path().apply {
+                                    moveTo(cx, cy - 28f)
+                                    lineTo(cx + 14f, cy - 20f)
+                                    lineTo(cx, cy - 12f)
+                                    lineTo(cx - 14f, cy - 20f)
+                                    close()
+                                }
+                                drawPath(leftPillar, Color(0xFF22C55E))
+                                drawPath(rightPillar, Color(0xFF3B82F6))
+                                drawPath(diagBar, Color(0xFFFACC15))
+                                drawPath(topCap, Color(0xFFEF4444))
+                                val glowStroke = Stroke(width = 1.6f)
+                                drawPath(leftPillar, Color(0xFF00E5FF).copy(alpha = 0.45f * pulse), style = glowStroke)
+                                drawPath(rightPillar, Color(0xFF00E5FF).copy(alpha = 0.45f * pulse), style = glowStroke)
                             }
-                            Box(
+                            Text(
+                                text = "N64 | 64DD | IQUE | ALECK",
+                                color = Color(0xFF94A3B8),
+                                fontFamily = WatermelonMono,
+                                fontSize = 7.5.sp,
+                                letterSpacing = 0.6.sp,
                                 modifier = Modifier
-                                    .size(20.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFA855F7).copy(alpha = 0.30f))
-                                    .border(1.2.dp, Color(0xFFA855F7), CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text("A", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 5.dp),
+                            )
+                        }
+
+                        // Right Prong: C-Buttons Diamond + A / B
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.width(54.dp),
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Box(Modifier.size(11.dp).clip(CircleShape).background(Color(0xFFFACC15).copy(alpha = 0.85f)))
+                                Box(Modifier.size(11.dp).clip(CircleShape).background(Color(0xFFFACC15).copy(alpha = 0.85f)))
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(19.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFF22C55E).copy(alpha = 0.28f))
+                                        .border(1.2.dp, Color(0xFF22C55E), CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text("B", color = Color.White, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .size(19.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFF3B82F6).copy(alpha = 0.30f))
+                                        .border(1.2.dp, Color(0xFF3B82F6), CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text("A", color = Color.White, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
+                    }
+
+                    // Bottom 3-Prong Grip Indicator
+                    Row(
+                        modifier = Modifier.width(196.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.width(24.dp).height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF1E293B)))
+                        Box(
+                            modifier = Modifier
+                                .size(16.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF0F172A))
+                                .border(1.2.dp, Color(0xFF94A3B8), CircleShape),
+                        )
+                        Box(Modifier.width(24.dp).height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF1E293B)))
                     }
                 }
             }

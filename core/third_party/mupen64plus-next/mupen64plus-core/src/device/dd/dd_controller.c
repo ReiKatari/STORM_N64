@@ -408,6 +408,21 @@ void poweron_dd(struct dd_controller* dd)
     }
 }
 
+void dd_set_disk_ejected(struct dd_controller* dd, int ejected)
+{
+    if (!dd || dd->rom == NULL)
+        return;
+    if (ejected) {
+        dd->regs[DD_ASIC_CMD_STATUS] &= ~DD_STATUS_DISK_PRES;
+        dd->regs[DD_ASIC_CMD_STATUS] |= DD_STATUS_DISK_CHNG;
+    } else {
+        if (dd->idisk != NULL) {
+            dd->regs[DD_ASIC_CMD_STATUS] |= DD_STATUS_DISK_PRES;
+        }
+        dd->regs[DD_ASIC_CMD_STATUS] |= DD_STATUS_DISK_CHNG;
+    }
+}
+
 void read_dd_regs(void* opaque, uint32_t address, uint32_t* value)
 {
     struct dd_controller* dd = (struct dd_controller*)opaque;

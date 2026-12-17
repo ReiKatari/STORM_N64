@@ -15,7 +15,7 @@ $releasesDir = Join-Path $repoRoot "releases"
 if (-not (Test-Path $filesDir)) { New-Item -ItemType Directory -Path $filesDir | Out-Null }
 if (-not (Test-Path $releasesDir)) { New-Item -ItemType Directory -Path $releasesDir | Out-Null }
 
-$appVersion = "1.2.0"
+$appVersion = "1.3.5"
 try {
     [xml]$appProjXml = Get-Content $desktopProj
     $verFromProj = ($appProjXml.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
@@ -27,9 +27,7 @@ Write-Host "   STORM N64 $appVersion - STORM INSTALLER PIPELINE" -ForegroundColo
 Write-Host "============================================================" -ForegroundColor Cyan
 
 $setupExeName = "STORM_N64_${appVersion}_Setup.exe"
-$setupExeFiles = Join-Path $filesDir $setupExeName
 $setupExeReleases = Join-Path $releasesDir $setupExeName
-$portableZipFiles = Join-Path $filesDir "STORM_N64_${appVersion}_Windows.zip"
 $portableZipReleases = Join-Path $releasesDir "STORM_N64_${appVersion}_Windows.zip"
 
 # Step 0: Close running instances
@@ -62,14 +60,7 @@ if (-not $signtool -or -not (Test-Path $signtool)) {
 
 # Pick the exact trusted STORM TEAM cert (matching STORM SWITCH BOX)
 $cert = $null
-$trustedThumb = $null
-try {
-    $refExe = "F:\STORM SWITCH BOX\Files\STORM_SWITCH_BOX_8.2.6_Setup.exe"
-    if (Test-Path $refExe) {
-        $refSig = Get-AuthenticodeSignature $refExe
-        if ($refSig.SignerCertificate) { $trustedThumb = $refSig.SignerCertificate.Thumbprint }
-    }
-} catch { }
+$trustedThumb = "D996584B7CA0B17D2A348D321D06F1071CA46E58"
 
 foreach ($loc in @('CurrentUser', 'LocalMachine')) {
     if ($cert) { break }
@@ -129,23 +120,22 @@ function Invoke-StormSign([string]$FilePath) {
     }
 }
 
-Get-ChildItem $publishDir -Recurse | Unblock-File -ErrorAction SilentlyContinue
+# Fast-build: freshly published files have no Zone.Identifier
 Invoke-StormSign $desktopExe
 if (Test-Path (Join-Path $publishDir "STORM N64.dll")) { Invoke-StormSign (Join-Path $publishDir "STORM N64.dll") }
 if (Test-Path (Join-Path $publishDir "storm_n64_core.dll")) { Invoke-StormSign (Join-Path $publishDir "storm_n64_core.dll") }
 if (Test-Path (Join-Path $publishDir "mupen64plus_next_libretro.dll")) { Invoke-StormSign (Join-Path $publishDir "mupen64plus_next_libretro.dll") }
 
-# Step 3: Package Portable ZIP into Files/ and releases/
+# Step 3: Package Portable ZIP into releases/ (keep only STORM_Certificate.cer in Files/)
 Write-Host "[3/5] Packaging Portable ZIP..." -ForegroundColor Yellow
-if (Test-Path $portableZipFiles) { Remove-Item $portableZipFiles -Force }
+if (Test-Path $portableZipReleases) { Remove-Item $portableZipReleases -Force }
 $sevenZip = @("F:\STORM SWITCH BOX\tools\7z.exe", "C:\Program Files\7-Zip\7z.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($sevenZip) {
-    & $sevenZip a -tzip -mx=7 -mmt=2 $portableZipFiles "$publishDir\*"
+    & $sevenZip a -tzip -mx=7 -mmt=2 $portableZipReleases "$publishDir\*"
     if ($LASTEXITCODE -ne 0) { throw "7z packaging failed (rc=$LASTEXITCODE)" }
 } else {
-    Compress-Archive -Path "$publishDir\*" -DestinationPath $portableZipFiles -Force
+    Compress-Archive -Path "$publishDir\*" -DestinationPath $portableZipReleases -Force
 }
-Copy-Item $portableZipFiles $portableZipReleases -Force
 
 # Step 4: Publish Single-File WinForms StormInstaller (33273a6b Cyber Dark UI)
 Write-Host "[4/5] Building StormInstaller (Cyber Dark 840x580 UI, 11 languages, 9 themes)..." -ForegroundColor Yellow
@@ -161,22 +151,19 @@ if (-not (Test-Path $publishedInstaller)) {
     throw "Error: StormInstaller.exe was not created at $publishedInstaller!"
 }
 
-Copy-Item $publishedInstaller $setupExeFiles -Force
 Copy-Item $publishedInstaller $setupExeReleases -Force
 
-# Step 5: Sign Installers & Verify Signature + Clean Temp CER from installer source folder
+# Step 5: Sign Installer & Verify Signature + Clean Temp CER from installer source folder
 Write-Host "[5/5] Signing Setup.exe & verifying Authenticode signature..." -ForegroundColor Yellow
-Invoke-StormSign $setupExeFiles
 Invoke-StormSign $setupExeReleases
-Unblock-File $setupExeFiles -ErrorAction SilentlyContinue
 Unblock-File $setupExeReleases -ErrorAction SilentlyContinue
 if (Test-Path $cerInstaller) { Remove-Item $cerInstaller -Force -ErrorAction SilentlyContinue }
 
-$sig = Get-AuthenticodeSignature $setupExeFiles
+$sig = Get-AuthenticodeSignature $setupExeReleases
 Write-Host "  -> Signature Status: $($sig.Status) | Signer: $($sig.SignerCertificate.Subject)" -ForegroundColor Green
-Write-Host "  -> Installer (Files):    $setupExeFiles ($((Get-Item $setupExeFiles).Length) bytes)" -ForegroundColor Green
-Write-Host "  -> Installer (Releases): $setupExeReleases" -ForegroundColor Green
-Write-Host "  -> Portable ZIP:         $portableZipFiles ($((Get-Item $portableZipFiles).Length) bytes)" -ForegroundColor Green
+Write-Host "  -> Certificate (Files):  $cerFiles" -ForegroundColor Green
+Write-Host "  -> Installer (Releases): $setupExeReleases ($((Get-Item $setupExeReleases).Length) bytes)" -ForegroundColor Green
+Write-Host "  -> Portable ZIP:         $portableZipReleases ($((Get-Item $portableZipReleases).Length) bytes)" -ForegroundColor Green
 if ($sig.Status -ne [System.Management.Automation.SignatureStatus]::Valid) {
     throw "Signature verification failed: $($sig.Status)"
 }

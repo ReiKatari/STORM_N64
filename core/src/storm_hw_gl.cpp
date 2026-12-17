@@ -11,7 +11,10 @@
 #include <GL/gl.h>
 #elif defined(__ANDROID__)
 #include <EGL/egl.h>
+#include <EGL/eglext.h>
 #include <GLES3/gl3.h>
+#include <GLES2/gl2ext.h>
+#include <mutex>
 #endif
 
 namespace storm {
@@ -98,6 +101,40 @@ struct StormHwGlHost::Impl {
     EGLDisplay display = EGL_NO_DISPLAY;
     EGLSurface surface = EGL_NO_SURFACE;
     EGLContext context = EGL_NO_CONTEXT;
+    PFNEGLCREATEIMAGEKHRPROC fn_create_image = nullptr;
+    PFNEGLDESTROYIMAGEKHRPROC fn_destroy_image = nullptr;
+    PFNEGLCREATESYNCKHRPROC fn_create_sync = nullptr;
+    PFNEGLDESTROYSYNCKHRPROC fn_destroy_sync = nullptr;
+    PFNEGLWAITSYNCKHRPROC fn_wait_sync = nullptr;
+    PFNEGLCLIENTWAITSYNCKHRPROC fn_client_wait_sync = nullptr;
+    EGLImageKHR egl_image = EGL_NO_IMAGE_KHR;
+    EGLSyncKHR frame_sync = EGL_NO_SYNC_KHR;
+    std::mutex image_mu;
+    uint32_t pub_w = 0;
+    uint32_t pub_h = 0;
+    bool pub_bottom_left = true;
+    bool has_pub_frame = false;
+
+    void load_egl_exts() {
+        fn_create_image = reinterpret_cast<PFNEGLCREATEIMAGEKHRPROC>(eglGetProcAddress("eglCreateImageKHR"));
+        fn_destroy_image = reinterpret_cast<PFNEGLDESTROYIMAGEKHRPROC>(eglGetProcAddress("eglDestroyImageKHR"));
+        fn_create_sync = reinterpret_cast<PFNEGLCREATESYNCKHRPROC>(eglGetProcAddress("eglCreateSyncKHR"));
+        fn_destroy_sync = reinterpret_cast<PFNEGLDESTROYSYNCKHRPROC>(eglGetProcAddress("eglDestroySyncKHR"));
+        fn_wait_sync = reinterpret_cast<PFNEGLWAITSYNCKHRPROC>(eglGetProcAddress("eglWaitSyncKHR"));
+        fn_client_wait_sync = reinterpret_cast<PFNEGLCLIENTWAITSYNCKHRPROC>(eglGetProcAddress("eglClientWaitSyncKHR"));
+    }
+
+    void destroy_egl_image_locked() {
+        if (frame_sync != EGL_NO_SYNC_KHR && display != EGL_NO_DISPLAY && fn_destroy_sync) {
+            fn_destroy_sync(display, frame_sync);
+            frame_sync = EGL_NO_SYNC_KHR;
+        }
+        if (egl_image != EGL_NO_IMAGE_KHR && display != EGL_NO_DISPLAY && fn_destroy_image) {
+            fn_destroy_image(display, egl_image);
+            egl_image = EGL_NO_IMAGE_KHR;
+        }
+        has_pub_frame = false;
+    }
 #endif
 };
 
@@ -276,6 +313,7 @@ bool StormHwGlHost::init(uint32_t hw_context_type, unsigned major, unsigned mino
         return false;
     }
     ready_ = true;
+    impl_->load_egl_exts();
     return ensure_fbo(640, 480);
 #else
     (void)hw_context_type;
@@ -366,6 +404,10 @@ bool StormHwGlHost::ensure_fbo(uint32_t width, uint32_t height) {
     return true;
 
 #elif defined(__ANDROID__)
+    {
+        std::lock_guard<std::mutex> lock(impl_->image_mu);
+        impl_->destroy_egl_image_locked();
+    }
     if (fbo_ != 0) { glDeleteFramebuffers(1, &fbo_); fbo_ = 0; }
     if (color_tex_ != 0) { glDeleteTextures(1, &color_tex_); color_tex_ = 0; }
     if (depth_rbo_ != 0) { glDeleteRenderbuffers(1, &depth_rbo_); depth_rbo_ = 0; }
@@ -396,6 +438,13 @@ bool StormHwGlHost::ensure_fbo(uint32_t width, uint32_t height) {
     }
     fbo_w_ = width;
     fbo_h_ = height;
+    if (impl_->fn_create_image && color_tex_ != 0) {
+        const EGLint img_attribs[] = { EGL_IMAGE_PRESERVED_KHR, EGL_TRUE, EGL_NONE };
+        std::lock_guard<std::mutex> lock(impl_->image_mu);
+        impl_->egl_image = impl_->fn_create_image(
+            impl_->display, impl_->context, EGL_GL_TEXTURE_2D_KHR,
+            reinterpret_cast<EGLClientBuffer>(static_cast<uintptr_t>(color_tex_)), img_attribs);
+    }
     glViewport(0, 0, static_cast<GLsizei>(width), static_cast<GLsizei>(height));
     return true;
 #else
@@ -417,6 +466,69 @@ void* StormHwGlHost::get_proc_address(const char* sym) const {
 #else
     return nullptr;
 #endif
+}
+
+void StormHwGlHost::publish_hw_frame(uint32_t width, uint32_t height, bool bottom_left_origin) {
+#ifdef __ANDROID__
+    if (!ready_ || !impl_) return;
+    std::lock_guard<std::mutex> lock(impl_->image_mu);
+    if (impl_->frame_sync != EGL_NO_SYNC_KHR && impl_->fn_destroy_sync) {
+        impl_->fn_destroy_sync(impl_->display, impl_->frame_sync);
+        impl_->frame_sync = EGL_NO_SYNC_KHR;
+    }
+    if (impl_->fn_create_sync && impl_->display != EGL_NO_DISPLAY) {
+        impl_->frame_sync = impl_->fn_create_sync(impl_->display, EGL_SYNC_FENCE_KHR, nullptr);
+        glFlush();
+    } else {
+        glFinish();
+    }
+    impl_->pub_w = (fbo_w_ > 0) ? std::min(width, fbo_w_) : width;
+    impl_->pub_h = (fbo_h_ > 0) ? std::min(height, fbo_h_) : height;
+    impl_->pub_bottom_left = bottom_left_origin;
+    impl_->has_pub_frame = (impl_->egl_image != EGL_NO_IMAGE_KHR && impl_->pub_w > 0 && impl_->pub_h > 0);
+#else
+    (void)width;
+    (void)height;
+    (void)bottom_left_origin;
+#endif
+}
+
+bool StormHwGlHost::acquire_egl_image(void** out_egl_image, uint32_t* out_w, uint32_t* out_h, bool* out_bottom_left) {
+#ifdef __ANDROID__
+    if (!ready_ || !impl_ || !out_egl_image) return false;
+    impl_->image_mu.lock();
+    if (!impl_->has_pub_frame || impl_->egl_image == EGL_NO_IMAGE_KHR) {
+        impl_->image_mu.unlock();
+        return false;
+    }
+    if (impl_->frame_sync != EGL_NO_SYNC_KHR && impl_->fn_wait_sync) {
+        impl_->fn_wait_sync(impl_->display, impl_->frame_sync, 0);
+    } else if (impl_->frame_sync != EGL_NO_SYNC_KHR && impl_->fn_client_wait_sync) {
+        impl_->fn_client_wait_sync(impl_->display, impl_->frame_sync, EGL_SYNC_FLUSH_COMMANDS_BIT_KHR, 50000000ULL);
+    }
+    *out_egl_image = reinterpret_cast<void*>(impl_->egl_image);
+    if (out_w) *out_w = impl_->pub_w;
+    if (out_h) *out_h = impl_->pub_h;
+    if (out_bottom_left) *out_bottom_left = impl_->pub_bottom_left;
+    return true;
+#else
+    (void)out_egl_image;
+    (void)out_w;
+    (void)out_h;
+    (void)out_bottom_left;
+    return false;
+#endif
+}
+
+void StormHwGlHost::release_egl_image() {
+#ifdef __ANDROID__
+    if (impl_) {
+        impl_->image_mu.unlock();
+    }
+#endif
+}
+
+void StormHwGlHost::wait_sync_on_current_gl() {
 }
 
 bool StormHwGlHost::read_framebuffer_rgba(uint32_t width, uint32_t height, std::vector<uint32_t>& out_rgba, bool flip_y) {
@@ -486,6 +598,10 @@ void StormHwGlHost::destroy() {
     if (impl_->opengl32) FreeLibrary(impl_->opengl32);
 #elif defined(__ANDROID__)
     if (impl_->display != EGL_NO_DISPLAY) {
+        {
+            std::lock_guard<std::mutex> lock(impl_->image_mu);
+            impl_->destroy_egl_image_locked();
+        }
         if (impl_->surface != EGL_NO_SURFACE && impl_->context != EGL_NO_CONTEXT) {
             eglMakeCurrent(impl_->display, impl_->surface, impl_->surface, impl_->context);
             if (fbo_ != 0) glDeleteFramebuffers(1, &fbo_);
@@ -495,7 +611,7 @@ void StormHwGlHost::destroy() {
         eglMakeCurrent(impl_->display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
         if (impl_->context != EGL_NO_CONTEXT) eglDestroyContext(impl_->display, impl_->context);
         if (impl_->surface != EGL_NO_SURFACE) eglDestroySurface(impl_->display, impl_->surface);
-        eglTerminate(impl_->display);
+        // Never call eglTerminate() on EGL_DEFAULT_DISPLAY because GLSurfaceView shares the process EGLDisplay.
     }
 #endif
 

@@ -1,6 +1,7 @@
 package com.stormn64.emulator.update
 
 import android.Manifest
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -34,6 +35,21 @@ class UpdateNotificationHelper(private val context: Context) {
             ) == PackageManager.PERMISSION_GRANTED
     }
 
+    private fun postNotificationSafe(notification: Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_UPDATE, notification)
+        } catch (_: SecurityException) {
+        }
+    }
+
     fun showDownloading(version: String, bytesRead: Long, totalBytes: Long) {
         if (!canPostNotifications()) return
         val now = SystemClock.elapsedRealtime()
@@ -62,9 +78,7 @@ class UpdateNotificationHelper(private val context: Context) {
             .setProgress(100, pct, indeterminate)
             .build()
 
-        runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_UPDATE, notification)
-        }
+        postNotificationSafe(notification)
     }
 
     fun showReadyToInstall(version: String, installIntent: Intent) {
@@ -87,9 +101,7 @@ class UpdateNotificationHelper(private val context: Context) {
             .setContentIntent(pendingIntent)
             .build()
 
-        runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_UPDATE, notification)
-        }
+        postNotificationSafe(notification)
     }
 
     fun showFailed(errorMessage: String?) {
@@ -108,9 +120,7 @@ class UpdateNotificationHelper(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
 
-        runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_UPDATE, notification)
-        }
+        postNotificationSafe(notification)
     }
 
     fun cancel() {

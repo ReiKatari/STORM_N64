@@ -8,6 +8,8 @@ import androidx.compose.ui.res.stringResource
 import com.stormn64.emulator.R
 import com.stormn64.emulator.StormN64Application
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -68,34 +70,119 @@ object ShaderRepository {
         BuiltInDef("fsr3-temporal-rcas.slangp", R.string.filter_fsr3, R.string.shader_desc_fsr3),
     )
 
+    internal const val SHADER_ASSET_REVISION = 3
+
+    private val BUILTIN_FILTER_DUPLICATE_STEMS = setOf(
+        "nearest",
+        "bilinear",
+        "sharp-bilinear",
+        "crt-scanlines",
+        "fsr1-easu-rcas",
+        "fsr3-temporal-rcas",
+        "xbrz-smooth",
+    )
+
+    fun normalizeShaderPath(rawPath: String?): String {
+        val trimmed = rawPath?.trim().orEmpty()
+        if (trimmed.isBlank()) return ""
+        val unified = trimmed.replace('\\', '/')
+        val file = File(trimmed)
+        return if (file.exists()) {
+            runCatching { file.canonicalPath.replace('\\', '/') }.getOrDefault(unified)
+        } else {
+            unified
+        }
+    }
+
+    internal fun deduplicatePresets(presets: List<RetroArchShaderPreset>): List<RetroArchShaderPreset> {
+        val out = ArrayList<RetroArchShaderPreset>(presets.size)
+        val seenIds = HashSet<String>()
+        val seenPaths = HashSet<String>()
+        val seenStems = HashSet<String>()
+        for (preset in presets) {
+            val idKey = preset.id.trim().lowercase()
+            val pathKey = normalizeShaderPath(preset.path).lowercase()
+            if (idKey.isBlank() && pathKey.isBlank()) {
+                if (seenIds.add("")) out.add(preset)
+                continue
+            }
+            val stemKey = if (preset.isBuiltIn && pathKey.isNotBlank()) {
+                File(preset.path).nameWithoutExtension.lowercase()
+            } else {
+                ""
+            }
+            if (idKey.isNotBlank() && !seenIds.add(idKey)) continue
+            if (pathKey.isNotBlank() && !seenPaths.add(pathKey)) continue
+            if (stemKey.isNotBlank() && !seenStems.add(stemKey)) continue
+            out.add(preset)
+        }
+        return out
+    }
+    private val extractLock = Any()
+    private val extractMutex = Mutex()
+
+    @Volatile
+    private var extractedMarker: String = ""
+
     fun shadersDir(context: Context): File = File(context.filesDir, "shaders").apply { mkdirs() }
     fun customShadersDir(context: Context): File = File(shadersDir(context), "custom").apply { mkdirs() }
 
+    suspend fun ensureExtractedAsync(context: Context) = withContext(Dispatchers.IO) {
+        val expectedMarker = "${com.stormn64.emulator.BuildConfig.VERSION_CODE}_r$SHADER_ASSET_REVISION"
+        if (extractedMarker == expectedMarker) return@withContext
+        extractMutex.withLock {
+            ensureExtracted(context)
+        }
+    }
+
     fun ensureExtracted(context: Context) {
-        val dir = shadersDir(context)
-        runCatching {
-            val verFile = File(dir, ".extracted_ver")
-            val curVer = com.stormn64.emulator.BuildConfig.VERSION_CODE.toString()
-            val forceRefresh = !verFile.isFile || verFile.readText().trim() != curVer
-            fun copyShaderAssetTree(assetRelDir: String, dstDir: File) {
-                val entries = context.assets.list(assetRelDir) ?: emptyArray()
-                for (name in entries) {
-                    val childRel = "$assetRelDir/$name"
-                    val childDst = File(dstDir, name)
-                    val subEntries = context.assets.list(childRel)
-                    if (!subEntries.isNullOrEmpty()) {
-                        childDst.mkdirs()
-                        copyShaderAssetTree(childRel, childDst)
-                    } else if (forceRefresh || !childDst.exists() || childDst.length() == 0L) {
-                        childDst.parentFile?.mkdirs()
-                        context.assets.open(childRel).use { input ->
-                            FileOutputStream(childDst).use { output -> input.copyTo(output) }
+        val curVerCode = com.stormn64.emulator.BuildConfig.VERSION_CODE
+        val curMarker = "${curVerCode}_r$SHADER_ASSET_REVISION"
+        if (extractedMarker == curMarker) return
+        synchronized(extractLock) {
+            if (extractedMarker == curMarker) return
+            val dir = shadersDir(context)
+            val res = runCatching {
+                val verFile = File(dir, ".extracted_ver")
+                val forceRefresh = !verFile.isFile || verFile.readText().trim() != curMarker
+                fun writeAtomically(target: File, block: (File) -> Unit) {
+                    target.parentFile?.mkdirs()
+                    val tmp = File(target.parentFile ?: target, "${target.name}.tmp")
+                    try {
+                        block(tmp)
+                        if (target.exists()) runCatching { target.delete() }
+                        if (!tmp.renameTo(target)) {
+                            tmp.copyTo(target, overwrite = true)
+                            tmp.delete()
+                        }
+                    } finally {
+                        if (tmp.exists()) runCatching { tmp.delete() }
+                    }
+                }
+                fun copyShaderAssetTree(assetRelDir: String, dstDir: File) {
+                    val entries = context.assets.list(assetRelDir) ?: emptyArray()
+                    for (name in entries) {
+                        val childRel = "$assetRelDir/$name"
+                        val childDst = File(dstDir, name)
+                        val subEntries = context.assets.list(childRel)
+                        if (!subEntries.isNullOrEmpty()) {
+                            childDst.mkdirs()
+                            copyShaderAssetTree(childRel, childDst)
+                        } else if (forceRefresh || !childDst.exists() || childDst.length() == 0L) {
+                            writeAtomically(childDst) { tmp ->
+                                context.assets.open(childRel).use { input ->
+                                    FileOutputStream(tmp).use { output -> input.copyTo(output) }
+                                }
+                            }
                         }
                     }
                 }
+                copyShaderAssetTree("shaders", dir)
+                writeAtomically(verFile) { tmp -> tmp.writeText(curMarker) }
             }
-            copyShaderAssetTree("shaders", dir)
-            verFile.writeText(curVer)
+            if (res.isSuccess) {
+                extractedMarker = curMarker
+            }
         }
     }
 
@@ -148,6 +235,8 @@ object ShaderRepository {
         )
         val builtInByFile = BUILT_INS.associateBy { it.file }
         val addedPaths = HashSet<String>()
+        val addedStems = HashSet<String>()
+        val addedIds = HashSet<String>()
         runCatching {
             val catJson = context.assets.open("shaders/shaders_catalog.json").bufferedReader().use { it.readText() }
             val arr = org.json.JSONArray(catJson)
@@ -157,13 +246,17 @@ object ShaderRepository {
                 if (rel.isBlank()) continue
                 val f = File(dir, rel)
                 if (!f.isFile) continue
+                val normPath = normalizeShaderPath(f.absolutePath).lowercase()
+                val stem = f.nameWithoutExtension.lowercase()
+                val presetId = obj.optString("id").ifBlank { rel }
+                if (stem in BUILTIN_FILTER_DUPLICATE_STEMS) continue
+                if (!addedIds.add(presetId.lowercase()) || !addedPaths.add(normPath) || !addedStems.add(stem)) continue
                 val match = builtInByFile[rel] ?: builtInByFile[f.name]
                 val grp = obj.optString("group", obj.optString("category", "pixel")).ifBlank { "pixel" }
                 val featured = obj.optBoolean("featured", false)
-                addedPaths.add(f.absolutePath)
                 result.add(
                     RetroArchShaderPreset(
-                        id = obj.optString("id").ifBlank { rel },
+                        id = presetId,
                         name = if (match != null) StormN64Application.appString(match.displayNameRes) else obj.optString("name", f.nameWithoutExtension),
                         description = if (match != null) StormN64Application.appString(match.descRes) else "",
                         path = f.absolutePath,
@@ -178,7 +271,10 @@ object ShaderRepository {
         }
         for (def in BUILT_INS) {
             val f = File(dir, def.file)
-            if (f.exists() && addedPaths.add(f.absolutePath)) {
+            val normPath = normalizeShaderPath(f.absolutePath).lowercase()
+            val stem = f.nameWithoutExtension.lowercase()
+            if (stem in BUILTIN_FILTER_DUPLICATE_STEMS) continue
+            if (f.exists() && addedStems.add(stem) && addedPaths.add(normPath)) {
                 result.add(
                     RetroArchShaderPreset(
                         id = def.file,
@@ -198,6 +294,8 @@ object ShaderRepository {
             .filter { it.isFile && it.name.endsWith(".slangp", ignoreCase = true) }
             .sortedBy { it.name.lowercase() }
             .forEach { f ->
+                val normPath = normalizeShaderPath(f.absolutePath).lowercase()
+                if (!addedPaths.add(normPath)) return@forEach
                 result.add(
                     RetroArchShaderPreset(
                         id = "custom/${f.relativeTo(customRoot).path.replace('\\', '/')}",
@@ -211,7 +309,7 @@ object ShaderRepository {
                     ),
                 )
             }
-        return result
+        return deduplicatePresets(result)
     }
 
     suspend fun importCustomShader(context: Context, uri: Uri, displayName: String?): RetroArchShaderPreset? =
@@ -355,8 +453,13 @@ object ShaderRepository {
         treeUri: Uri,
     ): List<RetroArchShaderPreset> = withContext(Dispatchers.IO) {
         ensureExtracted(context)
-        val rootDoc = androidx.documentfile.provider.DocumentFile.fromTreeUri(context, treeUri)
-            ?: return@withContext emptyList()
+        val rootDoc = if (treeUri.scheme == "file") {
+            treeUri.path?.let { File(it) }?.takeIf { it.isDirectory }?.let {
+                androidx.documentfile.provider.DocumentFile.fromFile(it)
+            }
+        } else {
+            androidx.documentfile.provider.DocumentFile.fromTreeUri(context, treeUri)
+        } ?: return@withContext emptyList()
         val customRoot = customShadersDir(context)
         val folderName = (rootDoc.name ?: "folder").replace(Regex("[^A-Za-z0-9._-]"), "_")
         val targetBase = File(customRoot, folderName).apply { mkdirs() }

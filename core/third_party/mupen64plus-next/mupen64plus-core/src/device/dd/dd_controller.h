@@ -115,6 +115,7 @@ void init_dd(struct dd_controller* dd,
              struct r4300_core* r4300);
 
 void poweron_dd(struct dd_controller* dd);
+void dd_set_disk_ejected(struct dd_controller* dd, int ejected);
 
 void read_dd_regs(void* opaque, uint32_t address, uint32_t* value);
 void write_dd_regs(void* opaque, uint32_t address, uint32_t value, uint32_t mask);

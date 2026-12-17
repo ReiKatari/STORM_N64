@@ -4,7 +4,7 @@ project(mupen64plus_next_libretro LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
@@ -29,8 +29,10 @@ endif()
 
 option(HAVE_OPENGL "Use Desktop OpenGL (disabled automatically when GLES/GLES3 is enabled)" ON)
 option(USE_CORE_GL_PROFILE "Pass -DCORE for desktop GL core profile switching" OFF)
-option(HAVE_THR_AL "Enable Angrylion Threaded Software RDP" OFF)
-option(HAVE_LLE "Enable CXD4 LLE RSP" OFF)
+option(HAVE_THR_AL "Enable Angrylion Threaded Software RDP" ON)
+option(HAVE_LLE "Enable CXD4 LLE RSP" ON)
+option(HAVE_PARALLEL_RDP "Enable ParaLLEl-RDP Vulkan Renderer" ON)
+option(HAVE_NEON "Enable ARM64 NEON optimizations" ON)
 
 set(WITH_DYNAREC "AUTO" CACHE STRING "Dynarec architecture: AUTO, NONE, aarch64, arm, x86_64, x86")
 
@@ -65,6 +67,8 @@ set(LIBRETRO_COMM_DIR "${MUPEN_ROOT}/libretro-common")
 set(AUDIO_LIBRETRO_DIR "${MUPEN_ROOT}/custom/mupen64plus-core/plugin/audio_libretro")
 set(VIDEODIR_GLIDEN64 "${MUPEN_ROOT}/GLideN64")
 set(VIDEODIR_ANGRYLION "${MUPEN_ROOT}/mupen64plus-video-angrylion")
+set(VIDEODIR_PARALLEL "${MUPEN_ROOT}/mupen64plus-video-paraLLEl")
+set(PARALLEL_RDP_IMPL "${VIDEODIR_PARALLEL}/parallel-rdp")
 set(MINIZIP_DIR "${CORE_DIR}/subprojects/minizip")
 set(LIBPNG_DIR "${MUPEN_ROOT}/custom/dependencies/libpng")
 set(XXHASH_DIR "${MUPEN_ROOT}/xxHash")
@@ -124,6 +128,9 @@ if(WIN32)
     endif()
 elseif(ANDROID)
     list(APPEND N64_DEFINES OS_LINUX OS_ANDROID ANDROID EGL_EGLEXT_PROTOTYPES HAVE_POSIX_MEMALIGN=1)
+    if(CMAKE_ANDROID_ARCH_ABI STREQUAL "armeabi-v7a")
+        list(APPEND N64_DEFINES _FILE_OFFSET_BITS=64)
+    endif()
 else()
     list(APPEND N64_DEFINES OS_LINUX)
 endif()
@@ -419,9 +426,31 @@ set(N64_SOURCES_CXX
     "${VIDEODIR_GLIDEN64}/src/GLideNHQ/TxTexCache.cpp"
     "${VIDEODIR_GLIDEN64}/src/GLideNHQ/TxUtil.cpp"
     "${VIDEODIR_GLIDEN64}/src/RSP_LoadMatrix.cpp"
-    "${VIDEODIR_GLIDEN64}/src/CRC_OPT.cpp"
-    "${VIDEODIR_GLIDEN64}/src/3DMath.cpp"
 )
+
+set(N64_SOURCES_ASM "")
+if(_DYNAREC_MODE STREQUAL "aarch64" AND HAVE_NEON)
+    list(APPEND N64_DEFINES HAVE_NEON __NEON_OPT)
+    list(APPEND N64_SOURCES_CXX
+        "${VIDEODIR_GLIDEN64}/src/CRC32_ARMV8.cpp"
+        "${VIDEODIR_GLIDEN64}/src/Neon/3DMathNeon.cpp"
+        "${VIDEODIR_GLIDEN64}/src/Neon/gSPNeon.cpp"
+    )
+    set_source_files_properties("${VIDEODIR_GLIDEN64}/src/CRC32_ARMV8.cpp"
+        PROPERTIES COMPILE_OPTIONS "-march=armv8-a+crc")
+elseif(_DYNAREC_MODE STREQUAL "arm" AND HAVE_NEON)
+    list(APPEND N64_DEFINES HAVE_NEON __NEON_OPT)
+    list(APPEND N64_SOURCES_CXX
+        "${VIDEODIR_GLIDEN64}/src/CRC_OPT.cpp"
+        "${VIDEODIR_GLIDEN64}/src/Neon/3DMathNeon.cpp"
+        "${VIDEODIR_GLIDEN64}/src/Neon/gSPNeon.cpp"
+    )
+else()
+    list(APPEND N64_SOURCES_CXX
+        "${VIDEODIR_GLIDEN64}/src/CRC_OPT.cpp"
+        "${VIDEODIR_GLIDEN64}/src/3DMath.cpp"
+    )
+endif()
 
 if(HAVE_THR_AL)
     list(APPEND N64_DEFINES HAVE_THR_AL)
@@ -429,6 +458,56 @@ if(HAVE_THR_AL)
     list(APPEND N64_SOURCES_C
         "${VIDEODIR_ANGRYLION}/interface.c"
         "${VIDEODIR_ANGRYLION}/n64video.c"
+    )
+endif()
+
+if(HAVE_PARALLEL_RDP)
+    list(APPEND N64_DEFINES HAVE_PARALLEL_RDP GRANITE_VULKAN_MT)
+    if(WIN32)
+        list(APPEND N64_DEFINES VK_USE_PLATFORM_WIN32_KHR)
+    endif()
+    list(APPEND N64_INCDIRS
+        "${VIDEODIR_PARALLEL}"
+        "${PARALLEL_RDP_IMPL}/parallel-rdp"
+        "${PARALLEL_RDP_IMPL}/volk"
+        "${PARALLEL_RDP_IMPL}/vulkan"
+        "${PARALLEL_RDP_IMPL}/vulkan-headers/include"
+        "${PARALLEL_RDP_IMPL}/util"
+    )
+    file(GLOB PARALLEL_RDP_CORE_CXX CONFIGURE_DEPENDS "${PARALLEL_RDP_IMPL}/parallel-rdp/*.cpp")
+    list(APPEND N64_SOURCES_C "${PARALLEL_RDP_IMPL}/volk/volk.c")
+    list(APPEND N64_SOURCES_CXX
+        ${PARALLEL_RDP_CORE_CXX}
+        "${VIDEODIR_PARALLEL}/parallel.cpp"
+        "${VIDEODIR_PARALLEL}/rdp.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/buffer.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/buffer_pool.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/command_buffer.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/command_pool.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/context.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/cookie.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/descriptor_set.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/device.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/event_manager.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/fence.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/fence_manager.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/image.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/memory_allocator.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/pipeline_event.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/query_pool.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/render_pass.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/sampler.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/semaphore.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/semaphore_manager.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/shader.cpp"
+        "${PARALLEL_RDP_IMPL}/vulkan/texture_format.cpp"
+        "${PARALLEL_RDP_IMPL}/util/arena_allocator.cpp"
+        "${PARALLEL_RDP_IMPL}/util/logging.cpp"
+        "${PARALLEL_RDP_IMPL}/util/thread_id.cpp"
+        "${PARALLEL_RDP_IMPL}/util/aligned_alloc.cpp"
+        "${PARALLEL_RDP_IMPL}/util/timer.cpp"
+        "${PARALLEL_RDP_IMPL}/util/timeline_trace_file.cpp"
+        "${PARALLEL_RDP_IMPL}/util/thread_name.cpp"
     )
 endif()
 
@@ -518,6 +597,7 @@ add_library(${PROJECT_NAME} SHARED
     ${N64_SOURCES_C}
     ${N64_SOURCES_CXX}
     ${DYNAREC_ASM_SOURCES}
+    ${N64_SOURCES_ASM}
 )
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
@@ -539,6 +619,7 @@ if(MSVC)
     target_compile_definitions(${PROJECT_NAME} PRIVATE NOMINMAX _USE_MATH_DEFINES)
 else()
     target_compile_options(${PROJECT_NAME} PRIVATE
+        $<$<CONFIG:Release>:-O3>
         -fsigned-char
         -fno-strict-aliasing
         -ffast-math
@@ -551,6 +632,20 @@ else()
         "-Wl,--version-script=${LIBRETRO_DIR}/link.T"
         "-Wl,--no-undefined"
     )
+    if(ANDROID)
+        target_compile_options(${PROJECT_NAME} PRIVATE
+            $<$<CONFIG:Release>:-fno-semantic-interposition>
+        )
+        target_link_options(${PROJECT_NAME} PRIVATE "-Wl,-z,max-page-size=16384" "-Wl,-Bsymbolic-functions")
+    endif()
+endif()
+
+if(HAVE_PARALLEL_RDP)
+    if(WIN32)
+        list(APPEND N64_LINK_LIBS winmm)
+    elseif(NOT ANDROID)
+        list(APPEND N64_LINK_LIBS dl)
+    endif()
 endif()
 
 if(NOT ANDROID AND NOT WIN32)

@@ -265,6 +265,9 @@ void AudioDsp::reset() {
         hist_r[i] = 0.0f;
     }
     frac_pos = 0.0f;
+    pacer_jitter_ema_ = 0.0;
+    pacer_nudge_ = 0.0;
+    pacer_prev_fill_ = 0.5;
     ext_fill_ratio_.store(-1.0f, std::memory_order_relaxed);
     rewind_active_.store(false, std::memory_order_release);
     fast_forward_mult_.store(1.0f, std::memory_order_release);
@@ -307,7 +310,7 @@ void AudioDsp::set_muted(bool muted) {
 }
 
 void AudioDsp::set_external_fill_ratio(float ratio) {
-    ext_fill_ratio_.store(std::clamp(ratio, 0.0f, 1.0f), std::memory_order_relaxed);
+    ext_fill_ratio_.store((ratio < 0.0f) ? -1.0f : std::clamp(ratio, 0.0f, 1.0f), std::memory_order_relaxed);
 }
 
 void AudioDsp::write_ring_frames_f32(const float* src_interleaved, int frames) {
@@ -368,8 +371,8 @@ void AudioDsp::apply_wsola_stretch(const float* src_48k, int frames, float tempo
             }
 
             if (prev_energy > 1e-2) {
-                const size_t min_off = (wsola_cursor_ > kWsolaSeek) ? (wsola_cursor_ - kWsolaSeek) : 0u;
-                const size_t max_off = std::min(wsola_cursor_ + kWsolaSeek, in_frames - kWsolaWin);
+                const size_t max_off = (in_frames >= kWsolaWin) ? std::min(wsola_cursor_ + kWsolaSeek, in_frames - kWsolaWin) : 0u;
+                const size_t min_off = std::min((wsola_cursor_ > kWsolaSeek) ? (wsola_cursor_ - kWsolaSeek) : 0u, max_off);
                 const float* in_ptr = wsola_in_.data();
 
                 auto eval_score = [&](size_t off, size_t stride) -> double {
@@ -412,6 +415,7 @@ void AudioDsp::apply_wsola_stretch(const float* src_48k, int frames, float tempo
             }
         }
 
+        if (best_off + kWsolaWin > in_frames) break;
         const float* win_ptr = wsola_in_.data() + best_off * 2u;
         for (size_t i = 0; i < kWsolaOverlap; ++i) {
             const float fi = wsola_hann_in_[i];
@@ -433,10 +437,13 @@ void AudioDsp::apply_wsola_stretch(const float* src_48k, int frames, float tempo
         wsola_cursor_ += ha;
 
         if (wsola_cursor_ > kWsolaSeek + 2048u) {
-            const size_t drop = wsola_cursor_ - kWsolaSeek;
-            wsola_in_.erase(wsola_in_.begin(), wsola_in_.begin() + static_cast<ptrdiff_t>(drop * 2u));
-            wsola_cursor_ -= drop;
-            in_frames = wsola_in_.size() / 2u;
+            const size_t desired_drop = wsola_cursor_ - kWsolaSeek;
+            const size_t drop = std::min(desired_drop, in_frames);
+            if (drop > 0u) {
+                wsola_in_.erase(wsola_in_.begin(), wsola_in_.begin() + static_cast<ptrdiff_t>(drop * 2u));
+                wsola_cursor_ -= drop;
+                in_frames = wsola_in_.size() / 2u;
+            }
         }
     }
 }
@@ -460,26 +467,35 @@ void AudioDsp::push_source_frames(const int16_t* src_interleaved, int src_frames
     const bool use_wsola = (ff >= 1.03f && ff <= 4.0f);
     const double dst_rate = (cfg.target_sample_rate > 0) ? static_cast<double>(cfg.target_sample_rate) : 48000.0;
     double drc_adj = 1.0;
-    if (cfg.dynamic_rate_control && !use_wsola) {
-        const float ext = ext_fill_ratio_.load(std::memory_order_relaxed);
-        double fill_ratio;
-        if (ext >= 0.0f) {
-            fill_ratio = static_cast<double>(ext);
-        } else {
-            // Closed-loop auto-DRC from SPSC ring occupancy around 2048-frame target (~42 ms)
-            uint32_t eff_r = read_pos_.load(std::memory_order_acquire);
-            if (flush_pending_.load(std::memory_order_relaxed)) {
-                const uint32_t target = flush_target_.load(std::memory_order_relaxed);
-                if (static_cast<int32_t>(target - eff_r) > 0) {
-                    eff_r = target;
-                }
+    if (!use_wsola) {
+        // OutputPacer: measure ring fill + jitter-adaptive ±0.4% micro-nudge
+        uint32_t eff_r = read_pos_.load(std::memory_order_acquire);
+        if (flush_pending_.load(std::memory_order_relaxed)) {
+            const uint32_t target = flush_target_.load(std::memory_order_relaxed);
+            if (static_cast<int32_t>(target - eff_r) > 0) {
+                eff_r = target;
             }
-            const uint32_t buffered = write_pos_.load(std::memory_order_relaxed) - eff_r;
-            fill_ratio = std::clamp(static_cast<double>(buffered) / 4096.0, 0.0, 1.0);
         }
-        const double max_skew = std::clamp(static_cast<double>(cfg.drc_max_skew), 0.0, 0.05);
+        const uint32_t buffered = write_pos_.load(std::memory_order_relaxed) - eff_r;
+        const double ring_fill = std::clamp(static_cast<double>(buffered) / 4096.0, 0.0, 1.0);
+        const float ext = ext_fill_ratio_.load(std::memory_order_relaxed);
+        const double fill_ratio = (ext >= 0.0f) ? std::min(ring_fill, static_cast<double>(ext)) : ring_fill;
+
+        const double delta_fill = std::abs(fill_ratio - pacer_prev_fill_);
+        pacer_prev_fill_ = fill_ratio;
+        pacer_jitter_ema_ = pacer_jitter_ema_ * 0.90 + delta_fill * 0.10;
+        const double jitter_gain = std::clamp(1.0 + pacer_jitter_ema_ * 6.0, 1.0, 2.0);
         const double err = fill_ratio - 0.5;
-        drc_adj = 1.0 + err * 2.0 * max_skew;
+        const double target_nudge = std::clamp(err * 0.008 * jitter_gain, -0.004, 0.004);
+        pacer_nudge_ = pacer_nudge_ * 0.85 + target_nudge * 0.15;
+
+        if (cfg.dynamic_rate_control) {
+            const double max_skew = std::clamp(static_cast<double>(cfg.drc_max_skew), 0.004, 0.05);
+            const double drc_skew = std::clamp(err * 2.0 * max_skew + pacer_nudge_, -max_skew, max_skew);
+            drc_adj = 1.0 + drc_skew;
+        } else {
+            drc_adj = 1.0 + std::clamp(pacer_nudge_, -0.004, 0.004);
+        }
     }
     const float step = static_cast<float>((src_rate * drc_adj) / dst_rate);
     const float master = std::clamp(cfg.master_volume, 0.0f, 2.0f);
@@ -560,21 +576,24 @@ int AudioDsp::read_frames(int16_t* dst_interleaved, int max_frames) {
         gain_ = 0.0f;
     }
 
-    // Smooth click-free decay tail into caller's remaining frames on underrun (caller sees real count)
-    if (to_read < static_cast<uint32_t>(max_frames) && (last_out_l_ != 0 || last_out_r_ != 0)) {
-        const int remain = max_frames - static_cast<int>(to_read);
-        const int ramp = std::min(remain, kFadeFrames);
-        int16_t* tail = dst_interleaved + static_cast<size_t>(to_read) * 2u;
-        for (int i = 0; i < ramp; ++i) {
-            const float decay = static_cast<float>(ramp - 1 - i) / static_cast<float>(ramp);
-            tail[i * 2 + 0] = static_cast<int16_t>(last_out_l_ * decay);
-            tail[i * 2 + 1] = static_cast<int16_t>(last_out_r_ * decay);
+    // Smooth 64-sample click-free fade-out on underrun and reset gain_ for smooth fade-in on recovery
+    if (to_read < static_cast<uint32_t>(max_frames)) {
+        if (last_out_l_ != 0 || last_out_r_ != 0) {
+            const int remain = max_frames - static_cast<int>(to_read);
+            const int ramp = std::min(remain, kFadeFrames);
+            int16_t* tail = dst_interleaved + static_cast<size_t>(to_read) * 2u;
+            for (int i = 0; i < ramp; ++i) {
+                const float decay = static_cast<float>(ramp - 1 - i) / static_cast<float>(ramp);
+                tail[i * 2 + 0] = static_cast<int16_t>(last_out_l_ * decay);
+                tail[i * 2 + 1] = static_cast<int16_t>(last_out_r_ * decay);
+            }
+            if (remain > ramp) {
+                std::memset(tail + ramp * 2, 0, static_cast<size_t>(remain - ramp) * 2u * sizeof(int16_t));
+            }
+            last_out_l_ = 0;
+            last_out_r_ = 0;
         }
-        if (remain > ramp) {
-            std::memset(tail + ramp * 2, 0, static_cast<size_t>(remain - ramp) * 2u * sizeof(int16_t));
-        }
-        last_out_l_ = 0;
-        last_out_r_ = 0;
+        gain_ = 0.0f;
     }
 
     return static_cast<int>(to_read);

@@ -21,6 +21,9 @@ public class AuroraVolumetricButton : Button
     public static readonly StyledProperty<bool> IsHeroProperty =
         AvaloniaProperty.Register<AuroraVolumetricButton, bool>(nameof(IsHero), false);
 
+    public static readonly StyledProperty<bool> IsDestructiveProperty =
+        AvaloniaProperty.Register<AuroraVolumetricButton, bool>(nameof(IsDestructive), false);
+
     public static readonly StyledProperty<Color?> GlowColorProperty =
         AvaloniaProperty.Register<AuroraVolumetricButton, Color?>(nameof(GlowColor), null);
 
@@ -28,6 +31,12 @@ public class AuroraVolumetricButton : Button
     {
         get => GetValue(IsHeroProperty);
         set => SetValue(IsHeroProperty, value);
+    }
+
+    public bool IsDestructive
+    {
+        get => GetValue(IsDestructiveProperty);
+        set => SetValue(IsDestructiveProperty, value);
     }
 
     public Color? GlowColor
@@ -50,7 +59,7 @@ public class AuroraVolumetricButton : Button
 
     static AuroraVolumetricButton()
     {
-        AffectsRender<AuroraVolumetricButton>(IsHeroProperty, CornerRadiusProperty, GlowColorProperty);
+        AffectsRender<AuroraVolumetricButton>(IsHeroProperty, IsDestructiveProperty, CornerRadiusProperty, GlowColorProperty);
     }
 
     public AuroraVolumetricButton()
@@ -88,7 +97,7 @@ public class AuroraVolumetricButton : Button
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsHeroProperty || change.Property == ContentProperty)
+        if (change.Property == IsHeroProperty || change.Property == IsDestructiveProperty || change.Property == ContentProperty)
         {
             UpdateContentForeground();
         }
@@ -97,9 +106,22 @@ public class AuroraVolumetricButton : Button
     private void UpdateContentForeground()
     {
         var theme = AuroraThemeManager.Instance.CurrentTheme;
-        var targetBrush = IsHero ? Brushes.White : theme.TextPrimaryBrush;
+        IBrush targetBrush;
+        if (IsDestructive)
+        {
+            targetBrush = Brushes.White;
+        }
+        else if (IsHero)
+        {
+            var (accentPrimary, _) = AuroraThemeManager.ResolveAccentColors(theme, AuroraThemeManager.Instance.CurrentAccentOverride);
+            targetBrush = AuroraThemeManager.ContrastTextBrushForColor(accentPrimary);
+        }
+        else
+        {
+            targetBrush = theme.TextPrimaryBrush;
+        }
         Foreground = targetBrush;
-        if (!IsHero && Content != null)
+        if (Content != null)
         {
             ApplyMonochromeTextBrush(Content, targetBrush);
         }
@@ -245,9 +267,24 @@ public class AuroraVolumetricButton : Button
         var shadowBrush = new SolidColorBrush(Color.FromArgb(theme.IsDark ? (byte)50 : (byte)22, 0, 0, 0));
         context.DrawRectangle(shadowBrush, null, shadowRect, (float)cr, (float)cr);
 
-        // 2. Base Fill & Hero Glow
+        // 2. Base Fill & Hero / Destructive Gradient
         IBrush baseBrush;
-        if (IsHero)
+        if (IsDestructive)
+        {
+            var topRed = _isPointerOver ? Color.Parse("#F87171") : Color.Parse("#EF4444");
+            var botRed = _isPointerOver ? Color.Parse("#DC2626") : Color.Parse("#B91C1C");
+            baseBrush = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(topRed, 0.0),
+                    new GradientStop(botRed, 1.0)
+                }
+            };
+        }
+        else if (IsHero)
         {
             baseBrush = new LinearGradientBrush
             {
@@ -342,7 +379,9 @@ public class AuroraVolumetricButton : Button
         context.DrawLine(bottomBevelPen, new Point(cr, bounds.Height - 1), new Point(bounds.Width - cr, bounds.Height - 1));
 
         // 7. Crisp Perimeter Border (1px)
-        var borderColor = IsHero
+        var borderColor = IsDestructive
+            ? Color.Parse("#EF4444")
+            : IsHero
             ? Color.FromArgb(160, 255, 255, 255)
             : (theme.IsDark ? theme.BorderColor : Color.Parse("#CBD5E1"));
         var borderPen = new Pen(new SolidColorBrush(borderColor), 1.0);

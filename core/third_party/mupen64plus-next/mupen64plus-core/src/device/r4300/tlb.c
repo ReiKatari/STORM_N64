@@ -138,6 +138,27 @@ uint32_t virtual_to_physical_address(struct r4300_core* r4300, uint32_t address,
         if (tlb->LUT_r[addr])
             return (tlb->LUT_r[addr] & UINT32_C(0xFFFFF000)) | (address & UINT32_C(0xFFF));
     }
+
+    /* High physical MMIO/RAM spaces (e.g. Seta Aleck 64 0xC0000000..0xC0FFFFFF)
+     * bypass LUT_r/LUT_w so new_dynarec keeps memory_map[page] < 0 and routes via slowmem. */
+    for (size_t i = 0; i < 32; ++i)
+    {
+        const struct tlb_entry* e = &tlb->entries[i];
+        if (e->v_even && e->phys_even >= UINT32_C(0x20000000) &&
+            e->start_even < e->end_even &&
+            address >= e->start_even && address <= e->end_even &&
+            (w != 1 || e->d_even))
+        {
+            return e->phys_even + (address - e->start_even);
+        }
+        if (e->v_odd && e->phys_odd >= UINT32_C(0x20000000) &&
+            e->start_odd < e->end_odd &&
+            address >= e->start_odd && address <= e->end_odd &&
+            (w != 1 || e->d_odd))
+        {
+            return e->phys_odd + (address - e->start_odd);
+        }
+    }
     //printf("tlb exception !!! @ %x, %x, add:%x\n", address, w, r4300->pc->addr);
     //getchar();
 

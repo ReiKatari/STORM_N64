@@ -307,3 +307,79 @@ void VideoPostProcessor::process_frame(const uint32_t* src_rgba, int w, int h,
 }
 
 } // namespace storm
+
+extern "C" STORM_N64_API int storm_n64_render_postprocess_preview(
+    const int32_t* src_argb, int src_w, int src_h,
+    int display_mode, int color_correction_mode, float cc_strength,
+    int fsr_mode, float rcas_sharpness, int fsr_quality,
+    int depth_3d_mode, float depth_3d_strength,
+    int32_t* dst_argb, int dst_w, int dst_h) {
+    (void)fsr_mode;
+    (void)rcas_sharpness;
+    (void)fsr_quality;
+    (void)depth_3d_strength;
+    if (!src_argb || !dst_argb || src_w <= 0 || src_h <= 0 || dst_w <= 0 || dst_h <= 0) return -1;
+
+    const float eff_cc = (color_correction_mode == STORM_COLOR_CORRECTION_DISABLED)
+        ? 0.0f : std::clamp(cc_strength, 0.0f, 1.0f);
+    const bool use_linear = (display_mode == STORM_VIDEO_FILTER_BILINEAR ||
+                             display_mode == STORM_VIDEO_FILTER_SHARP_BILINEAR ||
+                             display_mode == STORM_VIDEO_FILTER_FSR1 ||
+                             display_mode == STORM_VIDEO_FILTER_FSR3);
+
+    for (int y = 0; y < dst_h; ++y) {
+        const float fy = (static_cast<float>(y) + 0.5f) * static_cast<float>(src_h) / static_cast<float>(dst_h) - 0.5f;
+        const int y0 = std::clamp(static_cast<int>(std::floor(fy)), 0, src_h - 1);
+        const int y1 = std::min(y0 + 1, src_h - 1);
+        const float wy = std::clamp(fy - static_cast<float>(y0), 0.0f, 1.0f);
+
+        for (int x = 0; x < dst_w; ++x) {
+            const float fx = (static_cast<float>(x) + 0.5f) * static_cast<float>(src_w) / static_cast<float>(dst_w) - 0.5f;
+            uint32_t argb = 0;
+            if (!use_linear) {
+                const int sx = std::clamp(static_cast<int>(fx + 0.5f), 0, src_w - 1);
+                const int sy = std::clamp(static_cast<int>(fy + 0.5f), 0, src_h - 1);
+                argb = static_cast<uint32_t>(src_argb[sy * src_w + sx]);
+            } else {
+                const int x0 = std::clamp(static_cast<int>(std::floor(fx)), 0, src_w - 1);
+                const int x1 = std::min(x0 + 1, src_w - 1);
+                const float wx = std::clamp(fx - static_cast<float>(x0), 0.0f, 1.0f);
+                const uint32_t c00 = static_cast<uint32_t>(src_argb[y0 * src_w + x0]);
+                const uint32_t c10 = static_cast<uint32_t>(src_argb[y0 * src_w + x1]);
+                const uint32_t c01 = static_cast<uint32_t>(src_argb[y1 * src_w + x0]);
+                const uint32_t c11 = static_cast<uint32_t>(src_argb[y1 * src_w + x1]);
+                auto lerp_ch = [&](int shift) -> uint32_t {
+                    const float p00 = static_cast<float>((c00 >> shift) & 0xFFu);
+                    const float p10 = static_cast<float>((c10 >> shift) & 0xFFu);
+                    const float p01 = static_cast<float>((c01 >> shift) & 0xFFu);
+                    const float p11 = static_cast<float>((c11 >> shift) & 0xFFu);
+                    const float top = p00 + (p10 - p00) * wx;
+                    const float bot = p01 + (p11 - p01) * wx;
+                    return static_cast<uint32_t>(std::clamp(static_cast<int>(top + (bot - top) * wy + 0.5f), 0, 255));
+                };
+                argb = 0xFF000000u | (lerp_ch(16) << 16) | (lerp_ch(8) << 8) | lerp_ch(0);
+            }
+
+            uint8_t r = static_cast<uint8_t>((argb >> 16) & 0xFFu);
+            uint8_t g = static_cast<uint8_t>((argb >> 8) & 0xFFu);
+            uint8_t b = static_cast<uint8_t>(argb & 0xFFu);
+            if (eff_cc > 0.001f) {
+                uint8_t cr = r, cg = g, cb = b;
+                storm::apply_color_correction(cr, cg, cb, color_correction_mode, false);
+                r = storm::clamp_u8(r + (cr - r) * eff_cc);
+                g = storm::clamp_u8(g + (cg - g) * eff_cc);
+                b = storm::clamp_u8(b + (cb - b) * eff_cc);
+            }
+            if (display_mode == STORM_VIDEO_FILTER_CRT_SCANLINES && (y & 1) == 1) {
+                r = static_cast<uint8_t>((r * 185u) >> 8);
+                g = static_cast<uint8_t>((g * 185u) >> 8);
+                b = static_cast<uint8_t>((b * 185u) >> 8);
+            } else if (depth_3d_mode == 2) {
+                g = static_cast<uint8_t>((g * 210u) >> 8);
+            }
+            dst_argb[y * dst_w + x] = static_cast<int32_t>(
+                0xFF000000u | (static_cast<uint32_t>(r) << 16) | (static_cast<uint32_t>(g) << 8) | b);
+        }
+    }
+    return 0;
+}
