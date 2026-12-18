@@ -160,10 +160,17 @@ internal class EmulatorSurfaceHost(
         val sys = controller.activeSystem
         val cfg = N64Prefs.coreConfigState.value
         val ov = N64Prefs.getOverlayProfile(sys)
-        val activeScreen = if (cw > ch) ov.landscapeScreen else ov.portraitScreen
-        val skinId = if (cfg.consoleSkinEnabled) N64SkinId.fromKey(N64Prefs.getSkinKey(sys), sys) else N64SkinId.NONE
-        val cutout = if (skinId == N64SkinId.NONE && SystemBezelStyle.fromKey(ov.bezelStyle) != SystemBezelStyle.NONE) {
-            BezelRepository.getCutoutSpec(activity, ov.bezelStyle)?.let {
+        val isLandscape = cw > ch
+        val activeScreen = if (isLandscape) ov.landscapeScreen else ov.portraitScreen
+        val effectiveSkinEnabled = if (cfg.autoSkinBezelOrientation) !isLandscape else cfg.consoleSkinEnabled
+        val effectiveBezelStyle = if (cfg.autoSkinBezelOrientation) {
+            if (isLandscape) ov.bezelStyle.takeIf { it.isNotBlank() && !it.equals("none", ignoreCase = true) } ?: "hardware_art" else "none"
+        } else {
+            ov.bezelStyle
+        }
+        val skinId = if (effectiveSkinEnabled) N64SkinId.fromKey(N64Prefs.getSkinKey(sys), sys) else N64SkinId.NONE
+        val cutout = if (skinId == N64SkinId.NONE && SystemBezelStyle.fromKey(effectiveBezelStyle) != SystemBezelStyle.NONE) {
+            BezelRepository.getCutoutSpec(activity, effectiveBezelStyle)?.let {
                 BezelCutoutSpec(it.left, it.top, it.right, it.bottom, it.portraitLeft, it.portraitTop, it.portraitRight, it.portraitBottom)
             }
         } else null

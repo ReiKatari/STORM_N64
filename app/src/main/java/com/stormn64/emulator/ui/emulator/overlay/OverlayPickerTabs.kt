@@ -28,7 +28,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.ControlCamera
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -192,7 +192,7 @@ internal fun OverlayPickerControlsTab(
     val context = LocalContext.current
     val isArcade = activeTab == ConsoleSystem.ALECK64
     val leftMode = profile.effectiveLeftControlMode(activeTab)
-    val activeDpadStyle = profile.dpadStyle
+    val activeDpadStyle = profile.effectiveDpadStyle()
 
     Box(
         modifier = Modifier
@@ -216,13 +216,13 @@ internal fun OverlayPickerControlsTab(
     val leftCards = if (isArcade) {
         listOf(
             Triple(1, Icons.Filled.SportsEsports, R.string.overlay_left_mode_arcade_lever),
-            Triple(2, Icons.Filled.TouchApp, R.string.overlay_left_mode_arcade_floating),
+            Triple(2, Icons.Filled.ControlCamera, R.string.overlay_left_mode_arcade_floating),
         )
     } else {
         listOf(
             Triple(0, Icons.Filled.Gamepad, R.string.overlay_left_mode_dpad),
             Triple(1, Icons.Filled.SportsEsports, R.string.overlay_left_mode_stick),
-            Triple(2, Icons.Filled.TouchApp, R.string.overlay_left_mode_floating),
+            Triple(2, Icons.Filled.ControlCamera, R.string.overlay_left_mode_floating),
         )
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
@@ -255,7 +255,6 @@ internal fun OverlayPickerControlsTab(
         val dpadChoices = listOf(
             "sculpted" to R.string.dpad_style_sculpted,
             "classic" to R.string.dpad_style_classic,
-            "disc" to R.string.dpad_style_disc,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
             dpadChoices.forEach { (key, labelRes) ->

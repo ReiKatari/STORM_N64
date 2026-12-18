@@ -170,7 +170,7 @@ object PlayfieldLayoutSolver {
                     val vFrac = (bezelCutout.bottom - bezelCutout.top).coerceIn(0.78f, 1.0f)
                     fullH * vFrac
                 }
-                else -> fullH * 0.88f
+                else -> fullH
             }
             var targetW: Float
             var targetH: Float
@@ -287,26 +287,46 @@ object PlayfieldLayoutSolver {
         if (isLandscape) {
             val symSafeX = maxOf(safeLeftPx, safeRightPx)
             val minWing = MIN_WING_DP * densityPx
+            val outerPad = 8f * densityPx
+            val outerEdgeX = maxOf(symSafeX, outerPad)
+            val maxWingW = 156f * densityPx
             val useSymWings = !forceStretch &&
-                symSafeX > 0f &&
-                gameRect.left >= symSafeX + minWing &&
-                (fullW - symSafeX) - gameRect.right >= minWing
-            val wingLeftEdge = if (useSymWings) symSafeX else safeLeftPx
-            val wingRightEdge = if (useSymWings) (fullW - symSafeX).coerceAtLeast(wingLeftEdge + 1f) else safeRightX
-            val leftWingW = (gameRect.left - wingLeftEdge).coerceAtLeast(0f)
-            val rightWingW = (wingRightEdge - gameRect.right).coerceAtLeast(0f)
-            val leftWing = Rect(
-                left = wingLeftEdge,
-                top = safeTopPx,
-                right = (wingLeftEdge + leftWingW).coerceAtLeast(wingLeftEdge),
-                bottom = safeBottomY,
-            )
-            val rightWing = Rect(
-                left = gameRect.right.coerceAtMost(wingRightEdge),
-                top = safeTopPx,
-                right = wingRightEdge,
-                bottom = safeBottomY,
-            )
+                gameRect.left >= outerEdgeX + minWing &&
+                (fullW - outerEdgeX) - gameRect.right >= minWing
+            val leftWing: Rect
+            val rightWing: Rect
+            if (useSymWings) {
+                val rawLeftW = (gameRect.left - outerEdgeX).coerceAtLeast(0f)
+                val rawRightW = ((fullW - outerEdgeX) - gameRect.right).coerceAtLeast(0f)
+                val wingW = minOf(rawLeftW, rawRightW, maxWingW)
+                leftWing = Rect(
+                    left = outerEdgeX,
+                    top = safeTopPx,
+                    right = outerEdgeX + wingW,
+                    bottom = safeBottomY,
+                )
+                rightWing = Rect(
+                    left = fullW - outerEdgeX - wingW,
+                    top = safeTopPx,
+                    right = fullW - outerEdgeX,
+                    bottom = safeBottomY,
+                )
+            } else {
+                leftWing = Rect(
+                    left = safeLeftPx,
+                    top = safeTopPx,
+                    right = gameRect.left.coerceAtLeast(safeLeftPx),
+                    bottom = safeBottomY,
+                )
+                rightWing = Rect(
+                    left = gameRect.right.coerceAtMost(safeRightX),
+                    top = safeTopPx,
+                    right = safeRightX,
+                    bottom = safeBottomY,
+                )
+            }
+            val leftWingW = leftWing.width
+            val rightWingW = rightWing.width
             val stretchThreshold = STRETCH_WING_THRESHOLD_DP * densityPx
             val isStretch = forceStretch || leftWingW < stretchThreshold || rightWingW < stretchThreshold
             val hasSideWings = !isStretch && leftWingW >= minWing && rightWingW >= minWing

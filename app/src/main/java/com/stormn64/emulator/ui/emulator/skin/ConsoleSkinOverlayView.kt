@@ -26,6 +26,9 @@ import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -182,6 +185,7 @@ private fun resolvePalette(id: N64SkinId): SkinColors = when (id) {
     N64SkinId.NONE -> SkinColors(Color.Black, Color.Black, Color.Black, Color.Black, Color.Black, Color.Black, Color.Green, HardwareShellForm.N64_CONSOLE, false, false)
 }
 
+
 fun computeGameViewportRect(
     containerW: Int,
     containerH: Int,
@@ -275,7 +279,7 @@ fun computeGameViewportRect(
 
     if (skinId == N64SkinId.NONE) {
         val availW = if (isLandscape) containerW.toFloat().coerceAtLeast(64f) else cw * 0.92f
-        val availH = if (isLandscape) (containerH.toFloat() * 0.88f).coerceAtLeast(64f) else ch * 0.38f
+        val availH = if (isLandscape) containerH.toFloat().coerceAtLeast(64f) else ch * 0.38f
         var targetW: Float
         var targetH: Float
         if (availW / availH > srcAspect) {
@@ -335,7 +339,10 @@ fun ConsoleSkinOverlayView(
     modifier: Modifier = Modifier,
 ) {
     if (skinId == N64SkinId.NONE) return
+    val context = LocalContext.current
     val palette = remember(skinId) { resolvePalette(skinId) }
+    val styleKey3d = remember(skinId) { Skin3DRepository.resolveStyleForSkin(skinId) }
+    val sys = skinId.system
     val dimFactor = (dimmingPercent.coerceIn(30, 100) / 100f)
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
@@ -345,11 +352,36 @@ fun ConsoleSkinOverlayView(
         val hInt = constraints.maxHeight
         if (wInt <= 1 || hInt <= 1) return@BoxWithConstraints
 
+        val cachedFastBmp = remember(sys, styleKey3d, wInt, hInt) {
+            if (sys != null && styleKey3d != null) Skin3DRepository.getCachedBitmap(sys, styleKey3d, wInt, hInt) else null
+        }
+        val skinLoadResult by produceState<Pair<ImageBitmap?, Skin3DRepository.Skin3DCutout>?>(
+            initialValue = cachedFastBmp?.let { it to Skin3DRepository.Skin3DCutout() },
+            sys,
+            styleKey3d,
+            wInt,
+            hInt,
+        ) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                if (sys != null && styleKey3d != null) {
+                    val bmp = Skin3DRepository.loadSkin3DBitmap(context, sys, styleKey3d, wInt, hInt)
+                    val cut = Skin3DRepository.getCutout(context, sys, styleKey3d)
+                    bmp to cut
+                } else {
+                    null to Skin3DRepository.Skin3DCutout()
+                }
+            }
+        }
+        val loadReady = skinLoadResult != null
+        val skin3dBmp = skinLoadResult?.first
+        val skin3dCutout = skinLoadResult?.second ?: Skin3DRepository.Skin3DCutout()
+
         var cachedBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
         var renderedW by remember { mutableIntStateOf(0) }
         var renderedH by remember { mutableIntStateOf(0) }
 
-        LaunchedEffect(wInt, hInt, skinId, screenRect, dimmingPercent) {
+        LaunchedEffect(wInt, hInt, skinId, loadReady, skin3dBmp, skin3dCutout, screenRect) {
+            if (!loadReady) return@LaunchedEffect
             if (renderedW != 0 && (renderedW != wInt || renderedH != hInt)) {
                 kotlinx.coroutines.delay(45L)
             }
@@ -369,7 +401,11 @@ fun ConsoleSkinOverlayView(
                         addRoundRect(RoundRect(rect = screenRect, cornerRadius = CornerRadius(6f, 6f)))
                     }
                     clipPath(holePath, clipOp = ClipOp.Difference) {
-                        drawConsoleHardwareChassis(w, h, screenRect, palette, dimFactor)
+                        if (skin3dBmp != null) {
+                            drawSkin3DWebpFrame(skin3dBmp, wInt, hInt, screenRect, skin3dCutout)
+                        } else {
+                            drawConsoleHardwareChassis(w, h, screenRect, palette, 1f)
+                        }
                     }
                     drawRoundRect(
                         color = Color.Black.copy(alpha = 0.85f),
@@ -379,7 +415,7 @@ fun ConsoleSkinOverlayView(
                         style = Stroke(width = 3.5f),
                     )
                     drawRoundRect(
-                        color = Color.White.copy(alpha = 0.14f * dimFactor),
+                        color = Color.White.copy(alpha = 0.14f),
                         topLeft = Offset(screenRect.left - 4f, screenRect.top - 4f),
                         size = Size(screenRect.width + 8f, screenRect.height + 8f),
                         cornerRadius = CornerRadius(10f, 10f),
@@ -399,10 +435,16 @@ fun ConsoleSkinOverlayView(
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val dw = size.width.roundToInt().coerceAtLeast(1)
                 val dh = size.height.roundToInt().coerceAtLeast(1)
-                if (activeBmp.width == dw && activeBmp.height == dh) {
-                    drawImage(activeBmp)
-                } else {
-                    drawImage(activeBmp, dstSize = IntSize(dw, dh))
+                val holePath = Path().apply {
+                    addRoundRect(RoundRect(rect = screenRect, cornerRadius = CornerRadius(6f, 6f)))
+                }
+                clipPath(holePath, clipOp = ClipOp.Difference) {
+                    drawRect(color = Color.Black, size = size)
+                    if (activeBmp.width == dw && activeBmp.height == dh) {
+                        drawImage(activeBmp, alpha = dimFactor)
+                    } else {
+                        drawImage(activeBmp, dstSize = IntSize(dw, dh), alpha = dimFactor)
+                    }
                 }
             }
         }

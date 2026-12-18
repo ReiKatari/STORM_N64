@@ -105,16 +105,16 @@ internal fun SettingsOverlaySection(
 
     StormDsPreferenceCategory(stringResource(sectionTitleRes))
     val bezelIsActive = !ov.bezelStyle.equals("none", ignoreCase = true)
-    val skinLocked = bezelIsActive || cfg.aspectMode == 2 || cfg.depth3dMode != 0
-    val bezelLocked = cfg.consoleSkinEnabled || cfg.aspectMode == 2
-    if (bezelIsActive) {
+    val skinLocked = (!cfg.autoSkinBezelOrientation && bezelIsActive) || cfg.aspectMode == 2 || cfg.depth3dMode != 0
+    val bezelLocked = (!cfg.autoSkinBezelOrientation && cfg.consoleSkinEnabled) || cfg.aspectMode == 2
+    if (!cfg.autoSkinBezelOrientation && bezelIsActive) {
         InterlockInlineHint(
             message = stringResource(R.string.video_interlock_locked_by_bezel),
             actionLabel = stringResource(R.string.video_interlock_disable_bezel),
             isWarning = true,
             onAction = { N64Prefs.updateOverlayProfile(controlsTabSystem) { it.copy(bezelStyle = "none") } },
         )
-    } else if (cfg.consoleSkinEnabled) {
+    } else if (!cfg.autoSkinBezelOrientation && cfg.consoleSkinEnabled) {
         InterlockInlineHint(
             message = stringResource(R.string.video_interlock_locked_by_skin),
             actionLabel = stringResource(R.string.video_interlock_disable_skin),
@@ -123,14 +123,22 @@ internal fun SettingsOverlaySection(
         )
     }
     StormDsSwitchPreferenceCard(
+        title = stringResource(R.string.auto_skin_bezel_title),
+        summary = stringResource(R.string.auto_skin_bezel_sub),
+        checked = cfg.autoSkinBezelOrientation,
+        onCheckedChange = { c -> N64Prefs.setAutoSkinBezelOrientation(c, controlsTabSystem) },
+    )
+    StormDsSwitchPreferenceCard(
         title = stringResource(R.string.ctrl_skin_enabled),
         summary = if (skinLocked) stringResource(R.string.video_interlock_locked_by_bezel) else stringResource(R.string.ctrl_skin_enabled_sub),
-        checked = cfg.consoleSkinEnabled && !bezelIsActive,
+        checked = cfg.consoleSkinEnabled && (cfg.autoSkinBezelOrientation || !bezelIsActive),
         enabled = !skinLocked,
         onCheckedChange = { c ->
             N64Prefs.setConsoleSkinEnabled(c)
             if (c) {
-                N64Prefs.updateOverlayProfile(controlsTabSystem) { it.copy(bezelStyle = "none") }
+                if (!cfg.autoSkinBezelOrientation) {
+                    N64Prefs.updateOverlayProfile(controlsTabSystem) { it.copy(bezelStyle = "none") }
+                }
                 if (cfg.aspectMode == 2 || cfg.depth3dMode != 0) {
                     onUpdateConfig {
                         it.copy(
@@ -373,7 +381,6 @@ private fun ControlsStudioQuickCard(
                 val dpadChoices = listOf(
                     "sculpted" to R.string.dpad_style_sculpted,
                     "classic" to R.string.dpad_style_classic,
-                    "disc" to R.string.dpad_style_disc,
                 )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),

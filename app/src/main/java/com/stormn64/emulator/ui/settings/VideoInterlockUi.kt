@@ -65,9 +65,10 @@ data class VideoInterlockState(
     val raHardcoreActive: Boolean = false,
     val netplayActive: Boolean = false,
     val isSoftwareBackend: Boolean = false,
+    val autoSkinBezelOrientation: Boolean = false,
 ) {
-    val skinLockedByBezel: Boolean get() = bezelActive || isStretchAspect || depth3dActive
-    val bezelLockedBySkin: Boolean get() = consoleSkinEnabled || isStretchAspect
+    val skinLockedByBezel: Boolean get() = (!autoSkinBezelOrientation && bezelActive) || isStretchAspect || depth3dActive
+    val bezelLockedBySkin: Boolean get() = (!autoSkinBezelOrientation && consoleSkinEnabled) || isStretchAspect
     val stretchLocked: Boolean get() = consoleSkinEnabled || bezelActive || depth3dActive
     val depth3dLocked: Boolean get() = consoleSkinEnabled || isStretchAspect || isMaxPerformance || isSoftwareBackend
     val customDriverLocked: Boolean get() = !isVulkan || isSoftwareBackend
@@ -94,6 +95,7 @@ fun computeVideoInterlockState(
     raHardcoreActive: Boolean = false,
     netplayActive: Boolean = false,
     isSoftwareBackend: Boolean = false,
+    autoSkinBezelOrientation: Boolean = cfg.autoSkinBezelOrientation,
 ): VideoInterlockState {
     val hasSlangp = activeSlangpPath.isNotBlank()
     val slangpName = activeSlangpPath.substringAfterLast('/').substringAfterLast('\\').trim()
@@ -117,6 +119,7 @@ fun computeVideoInterlockState(
         raHardcoreActive = raHardcoreActive,
         netplayActive = netplayActive,
         isSoftwareBackend = isSoftwareBackend,
+        autoSkinBezelOrientation = autoSkinBezelOrientation,
     )
 }
 

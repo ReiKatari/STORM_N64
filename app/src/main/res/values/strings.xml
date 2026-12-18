@@ -1398,4 +1398,11 @@
     <string name="sgw_filter_other_teams">Other teams</string>
     <string name="library_sort_label">Sort</string>
     <string name="library_sort_platform_chip">By platform</string>
+    <string name="skin_3d_classic">3D Classic Factory</string>
+    <string name="skin_3d_pearl_white">3D Pearl Ceramic White</string>
+    <string name="skin_3d_cobalt_matte">3D Cobalt Matte</string>
+    <string name="skin_3d_obsidian">3D Obsidian Carbon</string>
+    <string name="skin_3d_atomic_smoke">3D Atomic Translucent</string>
+    <string name="auto_skin_bezel_title">Auto: 3D Skin (Portrait) / Bezel (Landscape)</string>
+    <string name="auto_skin_bezel_sub">Automatically switches between 3D console shell in portrait and studio bezel in landscape</string>
 </resources>

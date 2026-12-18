@@ -74,7 +74,9 @@ fun ConsoleSkinPickerDialog(
 
     val selectedKey = N64Prefs.skinStateFor(activeTab).value
     val dimming = N64Prefs.skinDimmingStateFor(activeTab).intValue
-    val skinEnabled = N64Prefs.coreConfigState.value.consoleSkinEnabled
+    val coreCfg = N64Prefs.coreConfigState.value
+    val skinEnabled = coreCfg.consoleSkinEnabled
+    val autoSkinBezel = coreCfg.autoSkinBezelOrientation
     val skins = remember(activeTab) { N64SkinId.forSystem(activeTab) }
 
     StormDsDialogScaffold(
@@ -118,6 +120,40 @@ fun ConsoleSkinPickerDialog(
             WatermelonSwitch(
                 checked = skinEnabled,
                 onCheckedChange = { c -> N64Prefs.setConsoleSkinEnabled(c) },
+            )
+        }
+
+        Spacer(Modifier.height(6.dp))
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.surface2)
+                .border(1.dp, if (autoSkinBezel) colors.green.copy(alpha = 0.6f) else colors.line, RoundedCornerShape(12.dp))
+                .clickable { N64Prefs.setAutoSkinBezelOrientation(!autoSkinBezel, activeTab) }
+                .padding(horizontal = 14.dp, vertical = 9.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                Text(
+                    text = stringResource(R.string.auto_skin_bezel_title),
+                    color = colors.text,
+                    fontFamily = SpaceGrotesk,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(R.string.auto_skin_bezel_sub),
+                    color = colors.text2,
+                    fontSize = 10.5.sp,
+                    lineHeight = 13.5.sp,
+                )
+            }
+            WatermelonSwitch(
+                checked = autoSkinBezel,
+                onCheckedChange = { c -> N64Prefs.setAutoSkinBezelOrientation(c, activeTab) },
             )
         }
 
@@ -183,7 +219,9 @@ fun ConsoleSkinPickerDialog(
                             } else {
                                 N64Prefs.setSkinKey(activeTab, skin.key)
                                 N64Prefs.setConsoleSkinEnabled(true)
-                                N64Prefs.updateOverlayProfile(activeTab) { it.copy(bezelStyle = "none") }
+                                if (!autoSkinBezel) {
+                                    N64Prefs.updateOverlayProfile(activeTab) { it.copy(bezelStyle = "none") }
+                                }
                             }
                         }
                         .padding(8.dp),
@@ -231,6 +269,18 @@ fun ConsoleSkinPickerDialog(
                         lineHeight = 14.sp,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    if (skin != N64SkinId.NONE) {
+                        Text(
+                            text = stringResource(Skin3DRepository.labelResForSkin(skin)),
+                            color = if (isSelected) colors.green.copy(alpha = 0.85f) else colors.text2,
+                            fontFamily = WatermelonMono,
+                            fontSize = 9.5.sp,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                        )
+                    }
                 }
             }
         }

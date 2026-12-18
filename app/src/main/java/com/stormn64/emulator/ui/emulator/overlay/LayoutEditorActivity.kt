@@ -368,8 +368,14 @@ private fun LayoutEditorScreen(initialSystem: ConsoleSystem, onDone: () -> Unit)
             val safeW = (w - safeL - safeR).coerceAtLeast(64f)
             val safeH = (h - safeT - safeB).coerceAtLeast(64f)
 
-            val activeSkin = if (coreCfg.consoleSkinEnabled) N64SkinId.fromKey(N64Prefs.getSkinKey(activeSystem), activeSystem) else N64SkinId.NONE
-            val bezelCutout = BezelRepository.getCutoutSpec(context, profile.bezelStyle)?.let {
+            val effectiveSkinEnabled = if (coreCfg.autoSkinBezelOrientation) !isLandscape else coreCfg.consoleSkinEnabled
+            val effectiveBezelStyle = if (coreCfg.autoSkinBezelOrientation) {
+                if (isLandscape) profile.bezelStyle.takeIf { it.isNotBlank() && !it.equals("none", ignoreCase = true) } ?: "hardware_art" else "none"
+            } else {
+                profile.bezelStyle
+            }
+            val activeSkin = if (effectiveSkinEnabled) N64SkinId.fromKey(N64Prefs.getSkinKey(activeSystem), activeSystem) else N64SkinId.NONE
+            val bezelCutout = BezelRepository.getCutoutSpec(context, effectiveBezelStyle)?.let {
                 BezelCutoutSpec(it.left, it.top, it.right, it.bottom, it.portraitLeft, it.portraitTop, it.portraitRight, it.portraitBottom)
             }
             val solverLayout = PlayfieldLayoutSolver.solve(
@@ -403,7 +409,7 @@ private fun LayoutEditorScreen(initialSystem: ConsoleSystem, onDone: () -> Unit)
                 )
             if (!hideSkinNow && activeSkin != N64SkinId.NONE) {
                 ConsoleSkinOverlayView(skinId = activeSkin, screenRect = viewportRect, dimmingPercent = N64Prefs.getSkinDimming(activeSystem), modifier = Modifier.fillMaxSize())
-            } else if (!hideSkinNow && SystemBezelStyle.fromKey(profile.bezelStyle) != SystemBezelStyle.NONE) {
+            } else if (!hideSkinNow && SystemBezelStyle.fromKey(effectiveBezelStyle) != SystemBezelStyle.NONE) {
                 ConsoleBezelOverlayView(system = activeSystem, profile = profile, screenRect = viewportRect, modifier = Modifier.fillMaxSize())
             }
 

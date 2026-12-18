@@ -293,9 +293,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
             val skinDim = N64Prefs.skinDimmingStateFor(activeSystem).intValue
             val overlayProfile = N64Prefs.overlayStateFor(activeSystem).value
             val coreCfg = N64Prefs.coreConfigState.value
-            val skinId = remember(skinKey, activeSystem, coreCfg.consoleSkinEnabled) {
-                if (coreCfg.consoleSkinEnabled) N64SkinId.fromKey(skinKey, activeSystem) else N64SkinId.NONE
-            }
+            val baseSkinEnabled = coreCfg.consoleSkinEnabled
 
             LaunchedEffect(overlayProfile.retroArchShaderPath) {
                 val playable = ShaderRepository.resolvePlayableSlangpPath(this@EmulatorActivity, overlayProfile.retroArchShaderPath)
@@ -313,7 +311,19 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 val wPx = with(density) { maxWidth.toPx() }.roundToInt().coerceAtLeast(1)
                 val hPx = with(density) { maxHeight.toPx() }.roundToInt().coerceAtLeast(1)
                 val isLandscape = wPx > hPx
-                val activeScreenCfg = if (isLandscape) overlayProfile.landscapeScreen else overlayProfile.portraitScreen
+                val effectiveAutoSkinEnabled = if (coreCfg.autoSkinBezelOrientation) !isLandscape else baseSkinEnabled
+                val effectiveBezelStyle = if (coreCfg.autoSkinBezelOrientation) {
+                    if (isLandscape) overlayProfile.bezelStyle.takeIf { it.isNotBlank() && !it.equals("none", ignoreCase = true) } ?: "hardware_art" else "none"
+                } else {
+                    overlayProfile.bezelStyle
+                }
+                val skinId = remember(skinKey, activeSystem, effectiveAutoSkinEnabled) {
+                    if (effectiveAutoSkinEnabled) N64SkinId.fromKey(skinKey, activeSystem) else N64SkinId.NONE
+                }
+                val effectiveOverlayProfile = remember(overlayProfile, effectiveBezelStyle) {
+                    if (overlayProfile.bezelStyle == effectiveBezelStyle) overlayProfile else overlayProfile.copy(bezelStyle = effectiveBezelStyle)
+                }
+                val activeScreenCfg = if (isLandscape) effectiveOverlayProfile.landscapeScreen else effectiveOverlayProfile.portraitScreen
 
                 LaunchedEffect(activeScreenCfg.rotationDeg) {
                     surfaceHost.activeRotationDeg = activeScreenCfg.rotationDeg
@@ -328,10 +338,10 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 val safeR = vpSafeInsets.getRight(density, vpLayoutDir).toFloat()
                 val safeB = vpSafeInsets.getBottom(density).toFloat()
 
-                val activeBezelCutout by produceState<BezelCutoutSpec?>(null, overlayProfile.bezelStyle, skinId) {
-                    value = if (skinId == N64SkinId.NONE && SystemBezelStyle.fromKey(overlayProfile.bezelStyle) != SystemBezelStyle.NONE) {
+                val activeBezelCutout by produceState<BezelCutoutSpec?>(null, effectiveBezelStyle, skinId) {
+                    value = if (skinId == N64SkinId.NONE && SystemBezelStyle.fromKey(effectiveBezelStyle) != SystemBezelStyle.NONE) {
                         withContext(Dispatchers.IO) {
-                            BezelRepository.getCutoutSpec(this@EmulatorActivity, overlayProfile.bezelStyle)?.let {
+                            BezelRepository.getCutoutSpec(this@EmulatorActivity, effectiveBezelStyle)?.let {
                                 BezelCutoutSpec(it.left, it.top, it.right, it.bottom, it.portraitLeft, it.portraitTop, it.portraitRight, it.portraitBottom)
                             }
                         }
@@ -376,10 +386,10 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 val effectiveSkinId = if (isFullscreenMode && activeScreenCfg.hideSkinInFullscreen) N64SkinId.NONE else skinId
 
                 ConsoleSkinOverlayView(effectiveSkinId, screenRect, dimmingPercent = skinDim, modifier = Modifier.fillMaxSize())
-                if (effectiveSkinId == N64SkinId.NONE && SystemBezelStyle.fromKey(overlayProfile.bezelStyle) != SystemBezelStyle.NONE &&
+                if (effectiveSkinId == N64SkinId.NONE && SystemBezelStyle.fromKey(effectiveBezelStyle) != SystemBezelStyle.NONE &&
                     (!isFullscreenMode || !activeScreenCfg.hideSkinInFullscreen)
                 ) {
-                    ConsoleBezelOverlayView(activeSystem, overlayProfile, screenRect, Modifier.fillMaxSize())
+                    ConsoleBezelOverlayView(activeSystem, effectiveOverlayProfile, screenRect, Modifier.fillMaxSize())
                 }
 
                 val platformCbs = remember(activeSystem) {

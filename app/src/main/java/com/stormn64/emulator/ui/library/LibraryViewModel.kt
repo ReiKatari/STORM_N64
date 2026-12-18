@@ -124,7 +124,7 @@ class LibraryViewModel : ViewModel() {
     fun initialize(context: Context) {
         if (initialized) return
         initialized = true
-        val initialFilter = N64Prefs.getRomFilter()
+        val initialFilter = RomFilter.ALL
         val initialSort = N64Prefs.getRomSortMode()
         val initialAsc = initialSort == RomSortMode.TITLE || initialSort == RomSortMode.PLATFORM
         val initialView = N64Prefs.getRomViewMode()

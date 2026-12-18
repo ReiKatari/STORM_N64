@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "skins": [
+    {
+      "id": "aleck64__classic_3d",
+      "platform": "aleck64",
+      "style": "classic_3d",
+      "assetFile": "aleck64/classic_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "aleck64__pearl_white_3d",
+      "platform": "aleck64",
+      "style": "pearl_white_3d",
+      "assetFile": "aleck64/pearl_white_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "aleck64__cobalt_matte_3d",
+      "platform": "aleck64",
+      "style": "cobalt_matte_3d",
+      "assetFile": "aleck64/cobalt_matte_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "aleck64__obsidian_3d",
+      "platform": "aleck64",
+      "style": "obsidian_3d",
+      "assetFile": "aleck64/obsidian_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "aleck64__atomic_smoke_3d",
+      "platform": "aleck64",
+      "style": "atomic_smoke_3d",
+      "assetFile": "aleck64/atomic_smoke_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "ique__classic_3d",
+      "platform": "ique",
+      "style": "classic_3d",
+      "assetFile": "ique/classic_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "ique__pearl_white_3d",
+      "platform": "ique",
+      "style": "pearl_white_3d",
+      "assetFile": "ique/pearl_white_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "ique__cobalt_matte_3d",
+      "platform": "ique",
+      "style": "cobalt_matte_3d",
+      "assetFile": "ique/cobalt_matte_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "ique__obsidian_3d",
+      "platform": "ique",
+      "style": "obsidian_3d",
+      "assetFile": "ique/obsidian_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "ique__atomic_smoke_3d",
+      "platform": "ique",
+      "style": "atomic_smoke_3d",
+      "assetFile": "ique/atomic_smoke_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "n64__classic_3d",
+      "platform": "n64",
+      "style": "classic_3d",
+      "assetFile": "n64/classic_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "n64__pearl_white_3d",
+      "platform": "n64",
+      "style": "pearl_white_3d",
+      "assetFile": "n64/pearl_white_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "n64__cobalt_matte_3d",
+      "platform": "n64",
+      "style": "cobalt_matte_3d",
+      "assetFile": "n64/cobalt_matte_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "n64__obsidian_3d",
+      "platform": "n64",
+      "style": "obsidian_3d",
+      "assetFile": "n64/obsidian_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "n64__atomic_smoke_3d",
+      "platform": "n64",
+      "style": "atomic_smoke_3d",
+      "assetFile": "n64/atomic_smoke_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "n64dd__classic_3d",
+      "platform": "n64dd",
+      "style": "classic_3d",
+      "assetFile": "n64dd/classic_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "n64dd__pearl_white_3d",
+      "platform": "n64dd",
+      "style": "pearl_white_3d",
+      "assetFile": "n64dd/pearl_white_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "n64dd__cobalt_matte_3d",
+      "platform": "n64dd",
+      "style": "cobalt_matte_3d",
+      "assetFile": "n64dd/cobalt_matte_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "n64dd__obsidian_3d",
+      "platform": "n64dd",
+      "style": "obsidian_3d",
+      "assetFile": "n64dd/obsidian_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "n64dd__atomic_smoke_3d",
+      "platform": "n64dd",
+      "style": "atomic_smoke_3d",
+      "assetFile": "n64dd/atomic_smoke_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    }
+  ]
+}

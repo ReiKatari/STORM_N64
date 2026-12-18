@@ -11,9 +11,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
-import kotlin.math.PI
 import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
@@ -92,47 +90,6 @@ internal fun DrawScope.drawCrossSocketHousing(
     )
 }
 
-internal fun DrawScope.drawDpadSocketHousing(
-    center: Offset,
-    wellR: Float,
-    wellBrush: Brush,
-    style: N64ButtonStyle,
-    press: Float,
-    showMicroGrooves: Boolean,
-) {
-    drawCircle(brush = wellBrush, radius = wellR, center = center)
-    if (showMicroGrooves) {
-        for (i in 0 until 8) {
-            val rad = i * (PI / 4.0)
-            val cosA = cos(rad).toFloat()
-            val sinA = sin(rad).toFloat()
-            drawLine(
-                color = Color.White.copy(alpha = if (i % 2 == 0) 0.11f else 0.06f),
-                start = Offset(center.x + cosA * wellR * 0.85f, center.y + sinA * wellR * 0.85f),
-                end = Offset(center.x + cosA * wellR * 0.96f, center.y + sinA * wellR * 0.96f),
-                strokeWidth = if (i % 2 == 0) 2.2f else 1.4f,
-                cap = StrokeCap.Round,
-            )
-        }
-    }
-    drawCircle(color = Color.Black.copy(alpha = 0.65f), radius = wellR - 2.6f, center = center, style = Stroke(width = 3.2f))
-    drawCircle(
-        brush = Brush.verticalGradient(
-            colors = listOf(Color.White.copy(alpha = 0.22f), Color.Transparent, Color.Black.copy(alpha = 0.35f)),
-            startY = center.y - wellR,
-            endY = center.y + wellR,
-        ),
-        radius = wellR,
-        center = center,
-        style = Stroke(width = 2.6f),
-    )
-    drawCircle(
-        color = lerp(style.dpadBorder.copy(alpha = 0.44f), style.glow.copy(alpha = 0.78f), press * 0.55f),
-        radius = wellR + 1.2f,
-        center = center,
-        style = Stroke(width = 1.8f),
-    )
-}
 
 internal fun DrawScope.drawSculptedCrossCap(
     c: Offset,
@@ -202,82 +159,6 @@ internal fun DrawScope.drawSculptedCrossCap(
     drawCenterThumbCradle(c, armWidth * 0.35f, tiltX, tiltY, press, style)
 }
 
-internal fun DrawScope.drawConcaveDiscCap(
-    c: Offset,
-    discR: Float,
-    style: N64ButtonStyle,
-    upAnim: Float,
-    downAnim: Float,
-    leftAnim: Float,
-    rightAnim: Float,
-    tiltX: Float,
-    tiltY: Float,
-    press: Float,
-    strokeW: Float,
-) {
-    drawCircle(
-        brush = Brush.linearGradient(
-            colors = listOf(lerp(style.dpadBgTop, Color.White, 0.18f), style.dpadBgBottom),
-            start = Offset(c.x - discR * 0.7f - tiltX * 14f, c.y - discR * 0.8f - tiltY * 14f),
-            end = Offset(c.x + discR * 0.7f + tiltX * 14f, c.y + discR * 0.8f + tiltY * 14f),
-        ),
-        radius = discR,
-        center = c,
-    )
-    val dishR = discR * 0.88f
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(lerp(style.dpadBgBottom, Color.Black, 0.38f), lerp(style.dpadBgBottom, style.dpadBgTop, 0.45f), style.dpadBgTop),
-            center = Offset(c.x - tiltX * 4f, c.y - tiltY * 4f),
-            radius = dishR,
-        ),
-        radius = dishR,
-        center = c,
-    )
-    for (i in 0 until 4) {
-        val a = Math.toRadians(45.0 + i * 90.0)
-        val cosA = cos(a).toFloat()
-        val sinA = sin(a).toFloat()
-        drawLine(
-            color = Color.White.copy(alpha = 0.12f),
-            start = Offset(c.x + cosA * dishR * 0.46f, c.y + sinA * dishR * 0.46f),
-            end = Offset(c.x + cosA * dishR * 0.82f, c.y + sinA * dishR * 0.82f),
-            strokeWidth = 2.4f,
-            cap = StrokeCap.Round,
-        )
-    }
-    val ridgeW = discR * 0.34f
-    val ridgeLen = discR * 1.62f
-    val ridgePath = buildUnifiedCrossPath(c.x, c.y, ridgeW, ridgeLen, ridgeW * 0.32f, ridgeW * 0.22f)
-    drawPath(
-        path = ridgePath,
-        brush = Brush.verticalGradient(
-            colors = listOf(lerp(style.dpadBgTop, Color.White, 0.10f), style.dpadBgBottom),
-            startY = c.y - ridgeLen * 0.5f,
-            endY = c.y + ridgeLen * 0.5f,
-        ),
-    )
-    drawPath(ridgePath, color = Color.White.copy(alpha = 0.14f), style = Stroke(width = 1.2f, join = StrokeJoin.Round))
-    if (press > 0.01f && hypot(tiltX, tiltY) > 0.05f) {
-        val deg = Math.toDegrees(atan2(tiltY.toDouble(), tiltX.toDouble())).toFloat()
-        drawArc(
-            color = style.glow.copy(alpha = 0.90f * press),
-            startAngle = deg - 42f,
-            sweepAngle = 84f,
-            useCenter = false,
-            topLeft = Offset(c.x - discR, c.y - discR),
-            size = Size(discR * 2f, discR * 2f),
-            style = Stroke(width = strokeW * 1.45f, cap = StrokeCap.Round),
-        )
-    }
-    drawCircle(color = lerp(style.dpadBorder.copy(alpha = 0.65f), style.glow, press * 0.65f), radius = discR, center = c, style = Stroke(width = strokeW))
-    val wedgeDist = discR * 0.60f
-    drawEmbossedWedge(c, wedgeDist, ridgeW * 0.95f, 0f, -1f, upAnim, style)
-    drawEmbossedWedge(c, wedgeDist, ridgeW * 0.95f, 0f, 1f, downAnim, style)
-    drawEmbossedWedge(c, wedgeDist, ridgeW * 0.95f, -1f, 0f, leftAnim, style)
-    drawEmbossedWedge(c, wedgeDist, ridgeW * 0.95f, 1f, 0f, rightAnim, style)
-    drawCenterThumbCradle(c, ridgeW * 0.42f, tiltX, tiltY, press, style)
-}
 
 internal fun DrawScope.drawClassicCrossCap(
     c: Offset,

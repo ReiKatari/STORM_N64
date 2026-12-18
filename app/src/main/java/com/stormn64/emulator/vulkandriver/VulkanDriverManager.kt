@@ -354,6 +354,7 @@ object VulkanDriverManager {
                 root = pendingRoot,
                 libraryName = metadata.libraryName,
                 preferAdreno = profile.isAdrenoTurnipCapable,
+                preferMaliPanvk = profile.vendorFamily == GpuVendorFamily.ARM_MALI,
                 isAdreno8xx = isAdreno8xx,
             )
             val driverDir = driverFile.parentFile ?: throw DriverException(DriverException.Reason.NoDriver)
@@ -440,6 +441,7 @@ object VulkanDriverManager {
         root: File,
         libraryName: String?,
         preferAdreno: Boolean,
+        preferMaliPanvk: Boolean = false,
         isAdreno8xx: Boolean,
     ): File {
         val allSoFiles = root.walkTopDown()
@@ -484,6 +486,14 @@ object VulkanDriverManager {
                 return metaFile
             }
             soFiles.firstOrNull { it.name.equals(reqName, ignoreCase = true) }?.let { return it.canonicalFile }
+        }
+
+        if (preferMaliPanvk) {
+            val panvkPreferred = listOf("libvulkan_panfrost.so", "vulkan.panfrost.so", "vulkan.panvk.so", "libvulkan_mali.so")
+            panvkPreferred.forEach { name ->
+                val matches = soFiles.filter { it.name.equals(name, ignoreCase = true) }
+                if (matches.size == 1) return matches.first()
+            }
         }
 
         if (preferAdreno) {

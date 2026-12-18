@@ -1398,4 +1398,11 @@
     <string name="sgw_filter_other_teams">기타 번역팀</string>
     <string name="library_sort_label">정렬</string>
     <string name="library_sort_platform_chip">플랫폼별</string>
+    <string name="skin_3d_classic">3D 클래식 오리지널</string>
+    <string name="skin_3d_pearl_white">3D 펄 화이트</string>
+    <string name="skin_3d_cobalt_matte">3D 코발트 매트</string>
+    <string name="skin_3d_obsidian">3D 옵시디언 카본</string>
+    <string name="skin_3d_atomic_smoke">3D 스모크 반투명</string>
+    <string name="auto_skin_bezel_title">자동 전환: 세로 3D 스킨 / 가로 베젤</string>
+    <string name="auto_skin_bezel_sub">세로 모드에서는 3D 콘솔 스킨, 가로 모드에서는 스튜디오 베젤로 자동 전환합니다</string>
 </resources>

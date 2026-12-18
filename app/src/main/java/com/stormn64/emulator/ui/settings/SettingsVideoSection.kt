@@ -97,6 +97,7 @@ internal fun SettingsVideoSection(
             raHardcoreActive = RetroAchievementsClient.isLoggedIn() && RetroAchievementsClient.isHardcore(),
             backendKind = effectiveRendererIdx,
             depth3dEnabled = cfg.depth3dMode != 0,
+            autoSkinBezelOrientation = cfg.autoSkinBezelOrientation,
         ),
     )
     val interlock = computeVideoInterlockState(
@@ -370,5 +371,11 @@ internal fun SettingsVideoSection(
         summary = stringResource(R.string.n64_widescreen_169_sub),
         checked = cfg.widescreen169,
         onCheckedChange = { c -> onUpdateConfig { it.copy(widescreen169 = c) } },
+    )
+    StormDsSwitchPreferenceCard(
+        title = stringResource(R.string.auto_skin_bezel_title),
+        summary = stringResource(R.string.auto_skin_bezel_sub),
+        checked = cfg.autoSkinBezelOrientation,
+        onCheckedChange = { c -> N64Prefs.setAutoSkinBezelOrientation(c, shaderTabSystem) },
     )
 }

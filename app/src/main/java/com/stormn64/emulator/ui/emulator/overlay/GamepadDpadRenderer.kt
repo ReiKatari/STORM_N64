@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -44,14 +43,12 @@ internal fun Modern3DDpad(
     val rightAnim by animateFloatAsState(if (rightPressed) 1f else 0f, dpadSpring, label = "dpadRight")
 
     val resolvedStyle = remember(dpadStyle) {
-        when (dpadStyle.lowercase()) {
+        when (dpadStyle.trim().lowercase()) {
             "classic" -> "classic"
-            "disc" -> "disc"
             else -> "sculpted"
         }
     }
 
-    val wellR = radius * 1.04f
     val skirtDepthPx = with(density) { 5.2.dp.toPx() }
     val armWidth = radius * 0.56f
     val armLen = radius * 1.80f
@@ -63,17 +60,6 @@ internal fun Modern3DDpad(
     val normalStrokePx = with(density) { 1.4.dp.toPx() }
     val pressedStrokePx = with(density) { 2.3.dp.toPx() }
 
-    val wellBrush = remember(center, wellR, style) {
-        Brush.radialGradient(
-            colors = listOf(
-                Color(0xDD030509),
-                lerp(style.dpadBgBottom, Color.Black, 0.55f).copy(alpha = 0.85f),
-                style.dpadBgBottom.copy(alpha = 0.45f),
-            ),
-            center = center,
-            radius = wellR,
-        )
-    }
     val crossPathLocal = remember(boxHalf, armWidth, armLen, outerCornerR, innerFilletR) {
         buildUnifiedCrossPath(boxHalf, boxHalf, armWidth, armLen, outerCornerR, innerFilletR)
     }
@@ -93,11 +79,7 @@ internal fun Modern3DDpad(
         val tiltY = downAnim - upAnim
         val press = maxOf(upAnim, downAnim, leftAnim, rightAnim)
 
-        if (resolvedStyle == "disc") {
-            drawDpadSocketHousing(center, wellR, wellBrush, style, press, showMicroGrooves = true)
-        } else {
-            drawCrossSocketHousing(center, armWidth, armLen, outerCornerR, innerFilletR, style, press)
-        }
+        drawCrossSocketHousing(center, armWidth, armLen, outerCornerR, innerFilletR, style, press)
 
         if (resolvedStyle == "classic") {
             val shadowPath = buildUnifiedCrossPath(
@@ -118,23 +100,12 @@ internal fun Modern3DDpad(
             val skirtDark = lerp(style.dpadBgBottom, Color.Black, 0.62f)
             val skirtMid = lerp(style.dpadBgBottom, Color.Black, 0.38f)
 
-            if (resolvedStyle == "disc") {
-                val discR = radius * 0.90f
-                drawCircle(Color.Black.copy(alpha = 0.56f), discR * 1.02f, Offset(skirtBase.x, skirtBase.y + 3f))
-                for (step in 5 downTo 1) {
-                    val t = step / 5f
-                    val lx = skirtBase.x + (capAnchor.x - skirtBase.x) * (1f - t)
-                    val ly = skirtBase.y + (capAnchor.y - skirtBase.y) * (1f - t)
-                    drawCircle(lerp(skirtMid, skirtDark, t), discR, Offset(lx, ly))
-                }
-            } else {
-                drawPath(buildUnifiedCrossPath(skirtBase.x, skirtBase.y + 3f, armWidth, armLen, outerCornerR, innerFilletR), Color.Black.copy(alpha = 0.56f))
-                for (step in 5 downTo 1) {
-                    val t = step / 5f
-                    val lx = skirtBase.x + (capAnchor.x - skirtBase.x) * (1f - t)
-                    val ly = skirtBase.y + (capAnchor.y - skirtBase.y) * (1f - t)
-                    drawPath(buildUnifiedCrossPath(lx, ly, armWidth, armLen, outerCornerR, innerFilletR), lerp(skirtMid, skirtDark, t))
-                }
+            drawPath(buildUnifiedCrossPath(skirtBase.x, skirtBase.y + 3f, armWidth, armLen, outerCornerR, innerFilletR), Color.Black.copy(alpha = 0.56f))
+            for (step in 5 downTo 1) {
+                val t = step / 5f
+                val lx = skirtBase.x + (capAnchor.x - skirtBase.x) * (1f - t)
+                val ly = skirtBase.y + (capAnchor.y - skirtBase.y) * (1f - t)
+                drawPath(buildUnifiedCrossPath(lx, ly, armWidth, armLen, outerCornerR, innerFilletR), lerp(skirtMid, skirtDark, t))
             }
         }
     }
@@ -168,7 +139,6 @@ internal fun Modern3DDpad(
             val press = maxOf(upAnim, downAnim, leftAnim, rightAnim)
             val strokeW = normalStrokePx + (pressedStrokePx - normalStrokePx) * press
             when (resolvedStyle) {
-                "disc" -> drawConcaveDiscCap(c, radius * 0.90f, style, upAnim, downAnim, leftAnim, rightAnim, tiltX, tiltY, press, strokeW)
                 "classic" -> drawClassicCrossCap(c, crossPathLocal, armWidth, armLen, style, upAnim, downAnim, leftAnim, rightAnim, press, strokeW)
                 else -> drawSculptedCrossCap(c, crossPathLocal, innerCrossPathLocal, armWidth, armLen, style, upAnim, downAnim, leftAnim, rightAnim, tiltX, tiltY, press, strokeW)
             }

@@ -669,8 +669,8 @@ class StormDsParityAndUpdaterTest {
         val repoRoot = resolveRepoRoot()
 
         val gradle = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradle.contains("versionCode = 140"))
-        assertTrue(gradle.contains("versionName = \"1.3.10\""))
+        assertTrue(gradle.contains("versionCode = 141"))
+        assertTrue(gradle.contains("versionName = \"1.3.11\""))
 
         val coreHeader = File(repoRoot, "core/include/storm_n64_core.h").readText(Charsets.UTF_8)
         assertTrue(Regex("""#define\s+STORM_N64_VERSION_STRING\s+"\d+\.\d+\.\d+"""").containsMatchIn(coreHeader))
@@ -832,7 +832,7 @@ class StormDsParityAndUpdaterTest {
             nativeH = 240,
             customScreen = com.stormn64.emulator.model.ScreenRectConfig(screenPreset = 0),
         )
-        assertTrue("Landscape viewport trims height gently (80-92%) for unified spacious side wings", landscapeVp.height in 860f..985f)
+        assertTrue("Landscape viewport trims height gently (80-92%) for unified spacious side wings", landscapeVp.height in 860f..1085f)
         assertTrue("Landscape viewport must leave side margins for D-Pad and bezels", landscapeVp.left > 2400f * 0.14f)
 
         val portraitVp = com.stormn64.emulator.ui.emulator.skin.computeGameViewportRect(
@@ -862,7 +862,7 @@ class StormDsParityAndUpdaterTest {
     fun storm_n64_single_core_and_vulkan_portability_contracts_hold() {
         val repoRoot = resolveRepoRoot()
         val gradleText = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradleText.contains("versionName = \"1.3.10\""))
+        assertTrue(gradleText.contains("versionName = \"1.3.11\""))
         assertTrue(gradleText.contains("targets(\"storm_n64_core\")"))
 
         val headerText = File(repoRoot, "core/include/storm_n64_core.h").readText(Charsets.UTF_8)

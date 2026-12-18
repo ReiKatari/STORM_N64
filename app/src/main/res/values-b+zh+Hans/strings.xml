@@ -1398,4 +1398,11 @@
     <string name="sgw_filter_other_teams">其他汉化组</string>
     <string name="library_sort_label">排序</string>
     <string name="library_sort_platform_chip">按平台</string>
+    <string name="skin_3d_classic">3D 经典原厂外壳</string>
+    <string name="skin_3d_pearl_white">3D 珍珠陶瓷白</string>
+    <string name="skin_3d_cobalt_matte">3D 钴蓝磨砂</string>
+    <string name="skin_3d_obsidian">3D 黑曜石碳纤</string>
+    <string name="skin_3d_atomic_smoke">3D 烟熏半透明</string>
+    <string name="auto_skin_bezel_title">自动切换: 竖屏3D皮肤 / 横屏边框</string>
+    <string name="auto_skin_bezel_sub">竖屏自动启用3D机身皮肤，横屏自动切换工作室边框</string>
 </resources>

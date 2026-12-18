@@ -195,7 +195,7 @@ fun VirtualGamepadOverlay(
                         if (profile.showDpad) {
                             Modern3DDpad(
                                 center = rects.dpadCenter, radius = rects.dpadRadius, style = style,
-                                touchMaskProvider = touchState.touchMaskProvider, dpadStyle = profile.dpadStyle,
+                                touchMaskProvider = touchState.touchMaskProvider, dpadStyle = profile.effectiveDpadStyle(),
                             )
                         }
                     }

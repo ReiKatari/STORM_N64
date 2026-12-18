@@ -355,8 +355,8 @@ private fun HotkeyDockPreviewBar(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xEB0B0F1A))
-            .border(1.dp, style.glow.copy(alpha = 0.40f), RoundedCornerShape(12.dp))
+            .background(STORM_HOTKEY_DOCK_BG)
+            .border(0.8.dp, STORM_HOTKEY_CRIMSON.copy(alpha = 0.28f), RoundedCornerShape(12.dp))
             .padding(horizontal = 10.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -366,10 +366,17 @@ private fun HotkeyDockPreviewBar(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
         ) {
             visibleItems.forEach { (key, icon) ->
+                val itemAccent = when (key) {
+                    "MENU" -> Color.White
+                    "QUICK_SAVE" -> Color(0xFF38BDF8)
+                    "QUICK_LOAD", "REWIND" -> Color(0xFFA855F7)
+                    "SCREENSHOT" -> Color(0xFF00E5FF)
+                    else -> STORM_HOTKEY_CRIMSON
+                }
                 StormDrawerIconButton(
                     icon = icon,
-                    accent = if (key == "MENU") Color.White else style.glow,
-                    borderGlow = style.glow,
+                    accent = itemAccent,
+                    borderGlow = if (key == "REWIND") STORM_HOTKEY_REWIND_RING else STORM_HOTKEY_CRIMSON,
                     active = key == "FAST_FORWARD",
                     onClick = {},
                     sizeDp = btnDp,

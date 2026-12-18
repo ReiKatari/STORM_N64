@@ -288,8 +288,7 @@ internal object VulkanGpuDetector {
 
         val isArm64Android9Plus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && is64BitArmProcess()
         val malisx2Supported = maliArch.isSupportedByMalisx2() &&
-            isArm64Android9Plus &&
-            hasMaliKernel
+            isArm64Android9Plus
 
         val turnipCapable = adrenoSub != AdrenoSubFamily.NON_ADRENO &&
             adrenoSub != AdrenoSubFamily.ADRENO_LEGACY_OR_UNKNOWN

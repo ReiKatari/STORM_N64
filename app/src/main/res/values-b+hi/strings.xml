@@ -1398,4 +1398,11 @@
     <string name="sgw_filter_other_teams">अन्य टीमें</string>
     <string name="library_sort_label">क्रमबद्ध</string>
     <string name="library_sort_platform_chip">प्लेटफॉर्म के अनुसार</string>
+    <string name="skin_3d_classic">3D क्लासिक मूल</string>
+    <string name="skin_3d_pearl_white">3D पर्ल सिरेमिक सफेद</string>
+    <string name="skin_3d_cobalt_matte">3D कोबाल्ट मैट</string>
+    <string name="skin_3d_obsidian">3D ऑब्सीडियन कार्बन</string>
+    <string name="skin_3d_atomic_smoke">3D स्मोक पारदर्शी</string>
+    <string name="auto_skin_bezel_title">ऑटो: 3D स्किन (पोर्ट्रेट) / बेजल (लैंडस्केप)</string>
+    <string name="auto_skin_bezel_sub">पोर्ट्रेट में 3D कंसोल स्किन और लैंडस्केप में स्टूडियो बेजल अपने आप बदलता है</string>
 </resources>

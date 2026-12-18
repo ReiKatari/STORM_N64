@@ -202,17 +202,27 @@ internal fun VideoSettingsDialog(
 
             val curBezelStyle = SystemBezelStyle.fromKey(N64Prefs.getOverlayProfile(system).bezelStyle)
             val pmBezelActive = curBezelStyle != SystemBezelStyle.NONE
-            val pmSkinLocked = pmBezelActive || cfg.aspectMode == 2 || cfg.depth3dMode != 0
-            val pmBezelLocked = cfg.consoleSkinEnabled || cfg.aspectMode == 2
+            val pmSkinLocked = (!cfg.autoSkinBezelOrientation && pmBezelActive) || cfg.aspectMode == 2 || cfg.depth3dMode != 0
+            val pmBezelLocked = (!cfg.autoSkinBezelOrientation && cfg.consoleSkinEnabled) || cfg.aspectMode == 2
+
+            PauseVideoSwitchRow(
+                title = stringResource(R.string.auto_skin_bezel_title),
+                subtitle = stringResource(R.string.auto_skin_bezel_sub),
+                checked = cfg.autoSkinBezelOrientation,
+                useWatermelonSwitch = true,
+            ) { c ->
+                N64Prefs.setAutoSkinBezelOrientation(c, system)
+                onConfigApplied()
+            }
 
             PauseVideoSwitchRow(
                 title = stringResource(R.string.ctrl_skin_enabled),
                 subtitle = if (pmSkinLocked) stringResource(R.string.video_interlock_locked_by_bezel) else stringResource(R.string.ctrl_skin_enabled_sub),
-                checked = cfg.consoleSkinEnabled && !pmBezelActive,
+                checked = cfg.consoleSkinEnabled && (cfg.autoSkinBezelOrientation || !pmBezelActive),
                 enabled = !pmSkinLocked,
             ) { c ->
                 N64Prefs.setConsoleSkinEnabled(c)
-                if (c) N64Prefs.updateOverlayProfile(system) { it.copy(bezelStyle = "none") }
+                if (c && !cfg.autoSkinBezelOrientation) N64Prefs.updateOverlayProfile(system) { it.copy(bezelStyle = "none") }
                 onConfigApplied()
             }
 

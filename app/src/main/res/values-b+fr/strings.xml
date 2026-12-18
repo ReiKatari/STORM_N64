@@ -1398,4 +1398,11 @@
     <string name="sgw_filter_other_teams">Autres equipes</string>
     <string name="library_sort_label">Tri</string>
     <string name="library_sort_platform_chip">Par plateforme</string>
+    <string name="skin_3d_classic">3D Classique Origine</string>
+    <string name="skin_3d_pearl_white">3D Blanc Perle</string>
+    <string name="skin_3d_cobalt_matte">3D Cobalt Mat</string>
+    <string name="skin_3d_obsidian">3D Obsidienne Carbone</string>
+    <string name="skin_3d_atomic_smoke">3D Fume Translucide</string>
+    <string name="auto_skin_bezel_title">Auto: Coque 3D (Portrait) / Bordure (Paysage)</string>
+    <string name="auto_skin_bezel_sub">Bascule automatiquement entre la coque 3D en portrait et la bordure studio en paysage</string>
 </resources>

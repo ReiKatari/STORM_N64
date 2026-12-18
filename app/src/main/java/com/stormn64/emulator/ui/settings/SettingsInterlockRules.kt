@@ -16,9 +16,10 @@ data class FullInterlockSnapshot(
     val netplayActive: Boolean = false,
     val backendKind: Int = 0, // 0=GLES, 1=Vulkan, 2=Software
     val depth3dEnabled: Boolean = false,
+    val autoSkinBezelOrientation: Boolean = false,
 ) {
-    val skinLockedByBezel: Boolean get() = bezelActive || isStretchAspect || depth3dEnabled
-    val bezelLockedBySkin: Boolean get() = consoleSkinEnabled || isStretchAspect
+    val skinLockedByBezel: Boolean get() = (!autoSkinBezelOrientation && bezelActive) || isStretchAspect || depth3dEnabled
+    val bezelLockedBySkin: Boolean get() = (!autoSkinBezelOrientation && consoleSkinEnabled) || isStretchAspect
     val builtinFiltersLocked: Boolean get() = hasActiveSlangp || backendKind == 2
     val fsr3Locked: Boolean get() = hasActiveSlangp || isMaxPerformance || backendKind == 2
     val fsrParamsLocked: Boolean get() = hasActiveSlangp || !isFsrFilter || backendKind == 2
@@ -53,7 +54,10 @@ object SettingsInterlockRules {
     fun enforceCoreConflicts(snap: FullInterlockSnapshot): FullInterlockSnapshot {
         var s = snap
         if (s.consoleSkinEnabled) {
-            s = s.copy(bezelActive = false, depth3dEnabled = false)
+            s = s.copy(
+                bezelActive = if (s.autoSkinBezelOrientation) s.bezelActive else false,
+                depth3dEnabled = false,
+            )
             if (s.isStretchAspect) s = s.copy(isStretchAspect = false)
         } else if (s.bezelActive && s.isStretchAspect) {
             s = s.copy(isStretchAspect = false)

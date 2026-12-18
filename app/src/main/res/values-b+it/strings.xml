@@ -1398,4 +1398,11 @@
     <string name="sgw_filter_other_teams">Altri team</string>
     <string name="library_sort_label">Ordina</string>
     <string name="library_sort_platform_chip">Per piattaforma</string>
+    <string name="skin_3d_classic">3D Classico Originale</string>
+    <string name="skin_3d_pearl_white">3D Bianco Perla</string>
+    <string name="skin_3d_cobalt_matte">3D Cobalto Opaco</string>
+    <string name="skin_3d_obsidian">3D Ossidiana Carbonio</string>
+    <string name="skin_3d_atomic_smoke">3D Fume Traslucido</string>
+    <string name="auto_skin_bezel_title">Auto: Skin 3D (Verticale) / Cornice (Orizzontale)</string>
+    <string name="auto_skin_bezel_sub">Passa automaticamente tra scocca 3D in verticale e cornice studio in orizzontale</string>
 </resources>

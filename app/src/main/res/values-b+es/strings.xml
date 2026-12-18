@@ -1398,4 +1398,11 @@
     <string name="sgw_filter_other_teams">Otros equipos</string>
     <string name="library_sort_label">Ordenar</string>
     <string name="library_sort_platform_chip">Por plataforma</string>
+    <string name="skin_3d_classic">3D Clasico Original</string>
+    <string name="skin_3d_pearl_white">3D Blanco Perla</string>
+    <string name="skin_3d_cobalt_matte">3D Cobalto Mate</string>
+    <string name="skin_3d_obsidian">3D Obsidiana Carbono</string>
+    <string name="skin_3d_atomic_smoke">3D Humo Translucido</string>
+    <string name="auto_skin_bezel_title">Auto: Skin 3D (Vertical) / Bisel (Horizontal)</string>
+    <string name="auto_skin_bezel_sub">Cambia automaticamente entre carcasa 3D en vertical y bisel de estudio en horizontal</string>
 </resources>

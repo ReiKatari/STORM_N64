@@ -73,6 +73,7 @@ import com.stormn64.emulator.model.ConsoleSystem
 import com.stormn64.emulator.model.SystemOverlayProfile
 import com.stormn64.emulator.ui.common.StormDsDialogScaffold
 import com.stormn64.emulator.ui.common.StormPlatformDropdown
+import com.stormn64.emulator.ui.common.WatermelonSwitch
 import com.stormn64.emulator.ui.theme.Manrope
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
 import com.stormn64.emulator.ui.theme.WatermelonMono
@@ -259,6 +260,7 @@ fun BezelPickerDialog(
     val colors = watermelon
     var activeTab by remember { mutableStateOf(initialSystem) }
     val profile = N64Prefs.overlayStateFor(activeTab).value
+    val autoSkinBezel = N64Prefs.coreConfigState.value.autoSkinBezelOrientation
     val activeStyle = SystemBezelStyle.fromKey(profile.bezelStyle)
 
     StormDsDialogScaffold(
@@ -310,6 +312,39 @@ fun BezelPickerDialog(
             }
 
             item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.surface2)
+                        .border(1.dp, if (autoSkinBezel) colors.green.copy(alpha = 0.6f) else colors.line, RoundedCornerShape(12.dp))
+                        .clickable { N64Prefs.setAutoSkinBezelOrientation(!autoSkinBezel, activeTab) }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                        Text(
+                            text = stringResource(R.string.auto_skin_bezel_title),
+                            color = colors.text,
+                            fontFamily = SpaceGrotesk,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.5.sp,
+                        )
+                        Text(
+                            text = stringResource(R.string.auto_skin_bezel_sub),
+                            color = colors.text2,
+                            fontSize = 10.5.sp,
+                            lineHeight = 13.5.sp,
+                        )
+                    }
+                    WatermelonSwitch(
+                        checked = autoSkinBezel,
+                        onCheckedChange = { c -> N64Prefs.setAutoSkinBezelOrientation(c, activeTab) },
+                    )
+                }
+            }
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -340,7 +375,7 @@ fun BezelPickerDialog(
                         .background(if (selected) colors.greenDim else colors.surface2)
                         .border(if (selected) 1.5.dp else 1.dp, if (selected) colors.green else colors.line, RoundedCornerShape(12.dp))
                         .clickable {
-                            if (style != SystemBezelStyle.NONE) N64Prefs.setConsoleSkinEnabled(false)
+                            if (style != SystemBezelStyle.NONE && !autoSkinBezel) N64Prefs.setConsoleSkinEnabled(false)
                             N64Prefs.updateOverlayProfile(activeTab) { it.copy(bezelStyle = style.key) }
                         }
                         .padding(start = 9.dp, end = 9.dp, top = 9.dp, bottom = 12.dp),

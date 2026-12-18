@@ -290,17 +290,12 @@ fun RomBrowserScreen(
                             selected = filter,
                             onFilterSelected = onFilterChange,
                             hasActiveModFilter = modFilter != RomModFilter.NONE,
-                            contentPadding = PaddingValues(start = 6.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+                            selectedModFilter = modFilter,
+                            totalModCount = totalModRomsCount,
+                            modOptions = availableModOptions,
+                            onModFilterSelected = onModFilterChange,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                         )
-                        if (availableModOptions.isNotEmpty()) {
-                            ModFilterChipsRow(
-                                selected = modFilter,
-                                totalModCount = totalModRomsCount,
-                                options = availableModOptions,
-                                onModFilterSelected = onModFilterChange,
-                                contentPadding = PaddingValues(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 4.dp),
-                            )
-                        }
                         if (!searchOpen) {
                             LibrarySectionHeader(
                                 title = sectionTitle,
@@ -350,15 +345,12 @@ fun RomBrowserScreen(
                     selected = filter,
                     onFilterSelected = onFilterChange,
                     hasActiveModFilter = modFilter != RomModFilter.NONE,
+                    selectedModFilter = modFilter,
+                    totalModCount = totalModRomsCount,
+                    modOptions = availableModOptions,
+                    onModFilterSelected = onModFilterChange,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 )
-                if (availableModOptions.isNotEmpty()) {
-                    ModFilterChipsRow(
-                        selected = modFilter,
-                        totalModCount = totalModRomsCount,
-                        options = availableModOptions,
-                        onModFilterSelected = onModFilterChange,
-                    )
-                }
                 if (showContinueShelf) {
                     ContinuePlayingShelf(
                         roms = continuePlayingRoms,
