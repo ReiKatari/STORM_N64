@@ -198,7 +198,7 @@
     <string name="tv_picker_empty_hint">Tidak ada file atau subfolder yang cocok di sini.</string>
     <string name="tv_picker_no_saf">Pemilih file sistem tidak tersedia di perangkat ini.</string>
     <string name="rstick_map_c_buttons">Tombol C</string>
-    <string name="n64_cpu_dynarec">Rekompilator Dinamis (Dynarec)</string>
+    <string name="n64_cpu_dynarec">STORM COMPILER</string>
     <string name="n64_cpu_cached_interp">Penerjemah Bercache</string>
     <string name="n64_cpu_pure_interp">Penerjemah Murni</string>
     <string name="ctx_delete_game">Hapus game</string>

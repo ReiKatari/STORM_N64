@@ -1102,10 +1102,10 @@
     <string name="rom_no_favorites">Nenhum favorito ainda; toque e segure uma ROM para marcá-la</string>
     <string name="rom_filter_retro_achievements_empty">Nenhum jogo com RetroAchievements encontrado</string>
     <string name="v870_favorites_star_label">★ Favoritos</string>
-    <string name="pref_cat_core_compiler">Núcleo de emulação e Dynarec</string>
-    <string name="enable_storm_compiler">Ativar pipeline R4300i Dynarec</string>
+    <string name="pref_cat_core_compiler">STORM CORE e STORM COMPILER</string>
+    <string name="enable_storm_compiler">Ativar STORM COMPILER</string>
     <string name="enable_storm_compiler_summary">Pipeline SIMD NEON/SSE2 de gráficos e retrocesso, cache FastMem e otimizador R4300i</string>
-    <string name="storm_compiler_mode_title">Modo Dynarec e pipeline</string>
+    <string name="storm_compiler_mode_title">Modo STORM COMPILER</string>
     <string name="storm_compiler_mode_balanced">Equilibrado</string>
     <string name="storm_compiler_mode_performance">Desempenho (Turbo)</string>
     <string name="storm_compiler_mode_maximum">Maximo - Recomendado</string>
@@ -1131,7 +1131,7 @@
     <string name="opt_accuracy_desc">Interpolação de áudio Hermite e buffer de retrocesso de 24 MB para máxima precisão</string>
     <string name="storm_compiler_mode_balanced_desc">Pipeline SIMD NEON/SSE2 + detecção segura de loops ociosos</string>
     <string name="storm_compiler_mode_performance_desc">Ativa cache FastMem de 64 bytes e salto agressivo de loops ociosos do R4300i</string>
-    <string name="storm_compiler_mode_maximum_desc">Pipeline completo R4300i Dynarec: FastMem + SIMD NEON/SSE2 + sincronia RDP/RSP</string>
+    <string name="storm_compiler_mode_maximum_desc">Pipeline completo STORM COMPILER: FastMem + SIMD NEON/SSE2 + sincronia RDP/RSP paralela</string>
     <string name="vid_aspect_orig_desc">Preserva a proporção 4:3 original do console sem distorção</string>
     <string name="vid_aspect_int_desc">Escala inteira estrita para pixels perfeitamente nítidos</string>
     <string name="vid_aspect_full_desc">Estica a imagem do jogo para preencher toda a tela</string>
@@ -1239,7 +1239,7 @@
     <string name="cc_low_contrast_desc">Perfil de contraste quente autêntico de TV CRT</string>
     <string name="cc_modern_accurate_desc">Matriz de cor de referencia calibrada para fosforos CRT NTSC</string>
     <string name="storm_compiler_mode_auto">Auto (Adaptativo)</string>
-    <string name="storm_compiler_mode_auto_desc">Seleciona automaticamente o perfil R4300i Dynarec ideal para este dispositivo</string>
+    <string name="storm_compiler_mode_auto_desc">Seleciona automaticamente o perfil STORM COMPILER ideal para este dispositivo</string>
     <string name="storm_compiler_mode_compatibility">Compatibilidade (Seguro)</string>
     <string name="storm_compiler_mode_compatibility_desc">Execução escalar segura sem saltos especulativos em loops ociosos</string>
     <string name="qbtn_screenshot">Captura</string>
@@ -1396,4 +1396,6 @@
     <string name="skin_aleck64_storm_aurora">STORM AURORA Aleck 64</string>
     <string name="skin_aleck64_storm_style">STORM STYLE Aleck 64</string>
     <string name="sgw_filter_other_teams">Outras equipes</string>
+    <string name="library_sort_label">Ordenar</string>
+    <string name="library_sort_platform_chip">Por plataforma</string>
 </resources>

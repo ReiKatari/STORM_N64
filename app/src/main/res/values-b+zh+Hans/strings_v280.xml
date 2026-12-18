@@ -198,7 +198,7 @@
     <string name="tv_picker_empty_hint">此目录中没有匹配的文件或子文件夹。</string>
     <string name="tv_picker_no_saf">此设备不支持系统文件选择器。</string>
     <string name="rstick_map_c_buttons">C 按键</string>
-    <string name="n64_cpu_dynarec">动态重编译器 (Dynarec)</string>
+    <string name="n64_cpu_dynarec">STORM COMPILER</string>
     <string name="n64_cpu_cached_interp">缓存解释器</string>
     <string name="n64_cpu_pure_interp">纯解释器</string>
     <string name="ctx_delete_game">删除游戏</string>

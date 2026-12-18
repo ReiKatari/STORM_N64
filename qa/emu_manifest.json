@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM N64",
   "package": "com.stormn64.emulator",
-  "version": "1.3.9",
-  "version_code": 139,
-  "artifact_path": "releases/STORM_N64_1.3.9.apk",
-  "artifact_sha256": "0ea626fd03d53a8f95d11497636d66eddef624a01310092642ad23139d4be47e",
+  "version": "1.3.10",
+  "version_code": 140,
+  "artifact_path": "releases/STORM_N64_1.3.10.apk",
+  "artifact_sha256": "ba1aa546f9effee8fcb6c79651a2c51f9ffea3d9694e45087872071015db70f8",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_N64_1.3.9.apk",
-      "sha256": "0ea626fd03d53a8f95d11497636d66eddef624a01310092642ad23139d4be47e",
-      "size_bytes": 47430367
+      "path": "releases/STORM_N64_1.3.10.apk",
+      "sha256": "ba1aa546f9effee8fcb6c79651a2c51f9ffea3d9694e45087872071015db70f8",
+      "size_bytes": 47734675
     },
     "windows_setup": {
-      "path": "releases/STORM_N64_1.3.9_Setup.exe",
-      "sha256": "8adee032164e89fc5f3c4b98f256687fa8add35c10352918fa6c916a04a571bc",
-      "size_bytes": 136199072
+      "path": "releases/STORM_N64_1.3.10_Setup.exe",
+      "sha256": "00f330bfeabad16de642cfc89a4003bdeeba19132162748cf0dc41f70af1906f",
+      "size_bytes": 136502176
     },
     "windows_zip": {
-      "path": "releases/STORM_N64_1.3.9_Windows.zip",
-      "sha256": "14b45466bbf2fc4e6c3883428efc61310a2386704a5e4431e4904b21504fa3e2",
-      "size_bytes": 84119661
+      "path": "releases/STORM_N64_1.3.10_Windows.zip",
+      "sha256": "1d4549a08da3be413ee9d4d0401d4051b8cedb9574fd72ee801c22f7ef56eb19",
+      "size_bytes": 84422432
     }
   },
   "device": {
@@ -32,7 +32,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 270,
+  "rules_version_audited": 280,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -113,30 +113,24 @@
     "hotkey_no_overlap_verified": true,
     "windows_parity_verified": true
   },
-  "notes": "EQ8 Ultra: Oboe audio clarity, Android 13/Mali Vulkan semaphore & ICD stability, true slow-motion rewind 0.5x=0.10f, >=46dp landscape wing hotkeys, STORM GCW Sort Bar",
-  "verified_at_utc": "2026-12-18T02:09:22Z",
-  "previous_version": "1.3.8",
+  "notes": "EQ8 Ultra 280-rule unified release",
+  "verified_at_utc": "2026-12-18T08:55:18Z",
+  "previous_version": "1.3.9",
   "platforms_verified": [
     {
-      "platform": "N64",
+      "platform": "Nintendo 64",
       "boot": "PASS",
       "fps": 60.0,
       "device": "SM-S938B"
     },
     {
-      "platform": "N64DD",
+      "platform": "Nintendo 64DD",
       "boot": "PASS",
       "fps": 60.0,
       "device": "SM-S938B"
     },
     {
-      "platform": "IQUE",
-      "boot": "PASS",
-      "fps": 60.0,
-      "device": "SM-S938B"
-    },
-    {
-      "platform": "ALECK64",
+      "platform": "Aleck 64",
       "boot": "PASS",
       "fps": 60.0,
       "device": "SM-S938B"

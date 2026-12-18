@@ -1102,10 +1102,10 @@
     <string name="rom_no_favorites">お気に入りがまだありません。ROMを長押ししてお気に入りに追加できます</string>
     <string name="rom_filter_retro_achievements_empty">RetroAchievements対応ゲームが見つかりません</string>
     <string name="v870_favorites_star_label">★ お気に入り</string>
-    <string name="pref_cat_core_compiler">エミュレーションコア &amp; Dynarec</string>
-    <string name="enable_storm_compiler">R4300i Dynarec パイプラインを有効化</string>
+    <string name="pref_cat_core_compiler">STORM CORE &amp; STORM COMPILER</string>
+    <string name="enable_storm_compiler">STORM COMPILER を有効化</string>
     <string name="enable_storm_compiler_summary">SIMD NEON/SSE2 グラフィックス・巻き戻しパイプライン、FastMem キャッシュ、R4300i 最適化</string>
-    <string name="storm_compiler_mode_title">Dynarec・パイプラインモード</string>
+    <string name="storm_compiler_mode_title">STORM COMPILER モード</string>
     <string name="storm_compiler_mode_balanced">バランス</string>
     <string name="storm_compiler_mode_performance">パフォーマンス (ターボ)</string>
     <string name="storm_compiler_mode_maximum">最大 - 推奨</string>
@@ -1131,7 +1131,7 @@
     <string name="opt_accuracy_desc">Hermite 音声補間と 24 MB 拡張巻き戻しバッファによる高精度動作</string>
     <string name="storm_compiler_mode_balanced_desc">SIMD NEON/SSE2 パイプライン + 安全なアイドルループ検出</string>
     <string name="storm_compiler_mode_performance_desc">FastMem 64バイトセグメントキャッシュと積極的な R4300i アイドルループスキップを有効化</string>
-    <string name="storm_compiler_mode_maximum_desc">フル R4300i Dynarec パイプライン：FastMem + SIMD NEON/SSE2 + RDP/RSP 並列同期</string>
+    <string name="storm_compiler_mode_maximum_desc">フル STORM COMPILER パイプライン: FastMem + SIMD NEON/SSE2 + RDP/RSP 並列同期</string>
     <string name="vid_aspect_orig_desc">歪みなく実機の 4:3 アスペクト比を維持します</string>
     <string name="vid_aspect_int_desc">整数倍スケーリングにより滲みのないシャープなドット表示</string>
     <string name="vid_aspect_full_desc">ゲーム画面をディスプレイ全体に合わせて引き伸ばします</string>
@@ -1239,7 +1239,7 @@
     <string name="cc_low_contrast_desc">温かみのある CRT テレビのコントラストプロファイル</string>
     <string name="cc_modern_accurate_desc">NTSC CRT蛍光体向けに校正されたリファレンスカラーマトリックス</string>
     <string name="storm_compiler_mode_auto">自動 (適応型)</string>
-    <string name="storm_compiler_mode_auto_desc">端末性能に合わせて最適な R4300i Dynarec プロファイルを自動選択します</string>
+    <string name="storm_compiler_mode_auto_desc">端末性能に合わせて最適な STORM COMPILER プロファイルを自動選択します</string>
     <string name="storm_compiler_mode_compatibility">互換性重視 (安全)</string>
     <string name="storm_compiler_mode_compatibility_desc">推測的なアイドルスキップを使わない安全なスカラー実行</string>
     <string name="qbtn_screenshot">スクリーンショット</string>
@@ -1396,4 +1396,6 @@
     <string name="skin_aleck64_storm_aurora">STORM AURORA Aleck 64</string>
     <string name="skin_aleck64_storm_style">STORM STYLE Aleck 64</string>
     <string name="sgw_filter_other_teams">他のチーム</string>
+    <string name="library_sort_label">並び替え</string>
+    <string name="library_sort_platform_chip">プラットフォーム別</string>
 </resources>

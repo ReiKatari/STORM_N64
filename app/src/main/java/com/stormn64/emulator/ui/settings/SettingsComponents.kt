@@ -195,7 +195,7 @@ internal fun rspPluginLabel(plugin: Int): String = when (plugin) {
 
 @Composable
 internal fun cpuCoreLabel(cpuCore: Int): String = when (cpuCore) {
-    NativeCore.CPU_DYNAREC -> "${NativeCore.COMPILER_BRAND_NAME} (${stringResource(R.string.n64_cpu_dynarec)})"
+    NativeCore.CPU_DYNAREC -> NativeCore.COMPILER_BRAND_NAME
     NativeCore.CPU_CACHED_INTERP -> stringResource(R.string.n64_cpu_cached_interp)
     NativeCore.CPU_PURE_INTERP -> stringResource(R.string.n64_cpu_pure_interp)
     else -> stringResource(R.string.auto)

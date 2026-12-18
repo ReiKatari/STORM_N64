@@ -1102,10 +1102,10 @@
     <string name="rom_no_favorites">Belum ada favorit, tekan lama ROM untuk menandainya</string>
     <string name="rom_filter_retro_achievements_empty">Tidak ada game dengan RetroAchievements yang ditemukan</string>
     <string name="v870_favorites_star_label">★ Favorit</string>
-    <string name="pref_cat_core_compiler">Inti Emulasi &amp; Dynarec</string>
-    <string name="enable_storm_compiler">Aktifkan Pipeline R4300i Dynarec</string>
+    <string name="pref_cat_core_compiler">STORM CORE &amp; STORM COMPILER</string>
+    <string name="enable_storm_compiler">Aktifkan STORM COMPILER</string>
     <string name="enable_storm_compiler_summary">Pipeline SIMD NEON/SSE2 grafis &amp; mundur, cache FastMem, dan pengoptimal R4300i</string>
-    <string name="storm_compiler_mode_title">Mode Dynarec &amp; Pipeline</string>
+    <string name="storm_compiler_mode_title">Mode STORM COMPILER</string>
     <string name="storm_compiler_mode_balanced">Seimbang</string>
     <string name="storm_compiler_mode_performance">Performa (Turbo)</string>
     <string name="storm_compiler_mode_maximum">Maksimum - Disarankan</string>
@@ -1131,7 +1131,7 @@
     <string name="opt_accuracy_desc">Interpolasi audio Hermite dan buffer rewind diperluas 24 MB untuk kesetiaan maksimum</string>
     <string name="storm_compiler_mode_balanced_desc">Pipeline SIMD NEON/SSE2 + deteksi loop menganggur yang aman</string>
     <string name="storm_compiler_mode_performance_desc">Mengaktifkan cache FastMem 64-byte dan pelompatan idle-loop R4300i agresif</string>
-    <string name="storm_compiler_mode_maximum_desc">Pipeline R4300i Dynarec penuh: FastMem + SIMD NEON/SSE2 + sinkronisasi RDP/RSP</string>
+    <string name="storm_compiler_mode_maximum_desc">Pipeline STORM COMPILER penuh: FastMem + SIMD NEON/SSE2 + sinkronisasi RDP/RSP paralel</string>
     <string name="vid_aspect_orig_desc">Mempertahankan rasio aspek konsol 4:3 asli tanpa distorsi</string>
     <string name="vid_aspect_int_desc">Penskalaan piksel integer ketat (1x, 2x, 3x...) tanpa kilau dan piksel sangat tajam</string>
     <string name="vid_aspect_full_desc">Meregangkan gambar game agar memenuhi seluruh area tampilan layar</string>
@@ -1239,7 +1239,7 @@
     <string name="cc_low_contrast_desc">Profil kontras televisi CRT hangat yang autentik</string>
     <string name="cc_modern_accurate_desc">Matriks warna referensi yang dikalibrasi untuk fosfor CRT NTSC</string>
     <string name="storm_compiler_mode_auto">Otomatis (Adaptif)</string>
-    <string name="storm_compiler_mode_auto_desc">Memilih profil R4300i Dynarec optimal secara otomatis untuk perangkat ini</string>
+    <string name="storm_compiler_mode_auto_desc">Memilih profil STORM COMPILER optimal secara otomatis untuk perangkat ini</string>
     <string name="storm_compiler_mode_compatibility">Kompatibilitas (Aman)</string>
     <string name="storm_compiler_mode_compatibility_desc">Eksekusi skalar aman tanpa lompatan loop menganggur spekulatif</string>
     <string name="qbtn_screenshot">Tangkapan layar</string>
@@ -1396,4 +1396,6 @@
     <string name="skin_aleck64_storm_aurora">STORM AURORA Aleck 64</string>
     <string name="skin_aleck64_storm_style">STORM STYLE Aleck 64</string>
     <string name="sgw_filter_other_teams">Tim lainnya</string>
+    <string name="library_sort_label">Urutkan</string>
+    <string name="library_sort_platform_chip">Per platform</string>
 </resources>

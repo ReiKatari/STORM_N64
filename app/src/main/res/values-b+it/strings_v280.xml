@@ -198,7 +198,7 @@
     <string name="tv_picker_empty_hint">Nessun file o sottocartella compatibile qui.</string>
     <string name="tv_picker_no_saf">Selettore di sistema non disponibile su questo dispositivo.</string>
     <string name="rstick_map_c_buttons">Pulsanti C</string>
-    <string name="n64_cpu_dynarec">Ricompilatore dinamico (Dynarec)</string>
+    <string name="n64_cpu_dynarec">STORM COMPILER</string>
     <string name="n64_cpu_cached_interp">Interprete con cache</string>
     <string name="n64_cpu_pure_interp">Interprete puro</string>
     <string name="ctx_delete_game">Elimina gioco</string>

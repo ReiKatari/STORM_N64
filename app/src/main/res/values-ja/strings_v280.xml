@@ -198,7 +198,7 @@
     <string name="tv_picker_empty_hint">このフォルダには一致するファイルやサブフォルダがありません。</string>
     <string name="tv_picker_no_saf">この端末ではシステムファイル選択画面を利用できません。</string>
     <string name="rstick_map_c_buttons">Cボタン</string>
-    <string name="n64_cpu_dynarec">動的リコンパイラ (Dynarec)</string>
+    <string name="n64_cpu_dynarec">STORM COMPILER</string>
     <string name="n64_cpu_cached_interp">キャッシュ付きインタプリタ</string>
     <string name="n64_cpu_pure_interp">純粋インタプリタ</string>
     <string name="ctx_delete_game">ゲームを削除</string>

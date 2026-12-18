@@ -1102,10 +1102,10 @@
     <string name="rom_no_favorites">अभी कोई पसंदीदा नहीं है, जोड़ने के लिए ROM को दबाकर रखें</string>
     <string name="rom_filter_retro_achievements_empty">RetroAchievements वाले कोई गेम नहीं मिले</string>
     <string name="v870_favorites_star_label">★ पसंदीदा</string>
-    <string name="pref_cat_core_compiler">एम्यूलेशन कोर और Dynarec</string>
-    <string name="enable_storm_compiler">R4300i Dynarec पाइपलाइन सक्षम करें</string>
+    <string name="pref_cat_core_compiler">STORM CORE और STORM COMPILER</string>
+    <string name="enable_storm_compiler">STORM COMPILER सक्षम करें</string>
     <string name="enable_storm_compiler_summary">SIMD NEON/SSE2 ग्राफिक्स और रिवाइंड पाइपलाइन, FastMem कैश और R4300i डायनारेक ऑप्टिमाइज़र</string>
-    <string name="storm_compiler_mode_title">Dynarec और पाइपलाइन मोड</string>
+    <string name="storm_compiler_mode_title">STORM COMPILER मोड</string>
     <string name="storm_compiler_mode_balanced">संतुलित</string>
     <string name="storm_compiler_mode_performance">प्रदर्शन (टर्बो)</string>
     <string name="storm_compiler_mode_maximum">अधिकतम - अनुशंसित</string>
@@ -1131,7 +1131,7 @@
     <string name="opt_accuracy_desc">अधिकतम सटीकता के लिए Hermite ऑडियो इंटरपोलेशन और 24 MB रिवाइंड बफ़र</string>
     <string name="storm_compiler_mode_balanced_desc">SIMD NEON/SSE2 पाइपलाइन + सुरक्षित आइडल-लूप पहचान</string>
     <string name="storm_compiler_mode_performance_desc">FastMem 64-बाइट सेगमेंट कैश और आक्रामक R4300i आइडल-लूप स्किपिंग सक्षम करता है</string>
-    <string name="storm_compiler_mode_maximum_desc">पूर्ण R4300i Dynarec पाइपलाइन: FastMem + SIMD NEON/SSE2 + समानांतर RDP/RSP सिंक</string>
+    <string name="storm_compiler_mode_maximum_desc">पूर्ण STORM COMPILER पाइपलाइन: FastMem + SIMD NEON/SSE2 + समानांतर RDP/RSP सिंक</string>
     <string name="vid_aspect_orig_desc">बिना किसी विकृति के मूल 4:3 कंसोल पहलू अनुपात को बनाए रखता है</string>
     <string name="vid_aspect_int_desc">सटीक पूर्णांक पिक्सेल स्केलिंग से बिल्कुल साफ़ पिक्सेल</string>
     <string name="vid_aspect_full_desc">पूरे डिस्प्ले को भरने के लिए गेम छवि को फैलाता है</string>
@@ -1239,7 +1239,7 @@
     <string name="cc_low_contrast_desc">वास्तविक गर्म CRT टेलीविज़न कंट्रास्ट प्रोफ़ाइल</string>
     <string name="cc_modern_accurate_desc">NTSC CRT फॉस्फोर के लिए कैलिब्रेट किया गया संदर्भ रंग मैट्रिक्स</string>
     <string name="storm_compiler_mode_auto">ऑटो (अनुकूली)</string>
-    <string name="storm_compiler_mode_auto_desc">इस डिवाइस के लिए स्वतः सर्वोत्तम R4300i Dynarec प्रोफ़ाइल चुनता है</string>
+    <string name="storm_compiler_mode_auto_desc">इस डिवाइस के लिए स्वतः सर्वोत्तम STORM COMPILER प्रोफ़ाइल चुनता है</string>
     <string name="storm_compiler_mode_compatibility">संगतता (सुरक्षित)</string>
     <string name="storm_compiler_mode_compatibility_desc">आक्रामक आइडल स्किप के बिना सुरक्षित स्केलर निष्पादन</string>
     <string name="qbtn_screenshot">स्क्रीनशॉट</string>
@@ -1396,4 +1396,6 @@
     <string name="skin_aleck64_storm_aurora">STORM AURORA Aleck 64</string>
     <string name="skin_aleck64_storm_style">STORM STYLE Aleck 64</string>
     <string name="sgw_filter_other_teams">अन्य टीमें</string>
+    <string name="library_sort_label">क्रमबद्ध</string>
+    <string name="library_sort_platform_chip">प्लेटफॉर्म के अनुसार</string>
 </resources>

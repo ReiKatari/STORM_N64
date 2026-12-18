@@ -198,7 +198,7 @@
     <string name="tv_picker_empty_hint">No matching files or subfolders in this directory.</string>
     <string name="tv_picker_no_saf">System file picker is unavailable on this device.</string>
     <string name="rstick_map_c_buttons">C-Buttons</string>
-    <string name="n64_cpu_dynarec">Dynamic Recompiler (Dynarec)</string>
+    <string name="n64_cpu_dynarec">STORM COMPILER</string>
     <string name="n64_cpu_cached_interp">Cached Interpreter</string>
     <string name="n64_cpu_pure_interp">Pure Interpreter</string>
     <string name="ctx_delete_game">Delete game</string>

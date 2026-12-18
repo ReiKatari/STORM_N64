@@ -198,7 +198,7 @@
     <string name="tv_picker_empty_hint">이 폴더에 일치하는 파일이나 하위 폴더가 없습니다.</string>
     <string name="tv_picker_no_saf">이 기기에서는 시스템 파일 선택기를 사용할 수 없습니다.</string>
     <string name="rstick_map_c_buttons">C 버튼</string>
-    <string name="n64_cpu_dynarec">동적 재컴파일러 (Dynarec)</string>
+    <string name="n64_cpu_dynarec">STORM COMPILER</string>
     <string name="n64_cpu_cached_interp">캐시된 인터프리터</string>
     <string name="n64_cpu_pure_interp">순수 인터프리터</string>
     <string name="ctx_delete_game">게임 삭제</string>

@@ -1102,10 +1102,10 @@
     <string name="rom_no_favorites">还没有收藏，长按 ROM 可标记收藏</string>
     <string name="rom_filter_retro_achievements_empty">未找到支持 RetroAchievements 的游戏</string>
     <string name="v870_favorites_star_label">★ 收藏</string>
-    <string name="pref_cat_core_compiler">模拟核心与动态重编译 (Dynarec)</string>
-    <string name="enable_storm_compiler">启用 R4300i Dynarec 管线</string>
+    <string name="pref_cat_core_compiler">STORM CORE 与 STORM COMPILER</string>
+    <string name="enable_storm_compiler">启用 STORM COMPILER</string>
     <string name="enable_storm_compiler_summary">SIMD NEON/SSE2 图形与回溯管线、FastMem 缓存及 R4300i 动态重编译优化器</string>
-    <string name="storm_compiler_mode_title">Dynarec 与管线模式</string>
+    <string name="storm_compiler_mode_title">STORM COMPILER 模式</string>
     <string name="storm_compiler_mode_balanced">均衡</string>
     <string name="storm_compiler_mode_performance">性能 (极速)</string>
     <string name="storm_compiler_mode_maximum">极限 - 推荐</string>
@@ -1131,7 +1131,7 @@
     <string name="opt_accuracy_desc">Hermite 音频插值与 24 MB 扩展回溯缓冲，追求最高精确度</string>
     <string name="storm_compiler_mode_balanced_desc">SIMD NEON/SSE2 管线 + 安全空闲循环检测</string>
     <string name="storm_compiler_mode_performance_desc">启用 FastMem 64 字节段缓存与激进的 R4300i 空闲循环跳过</string>
-    <string name="storm_compiler_mode_maximum_desc">完整 R4300i Dynarec 管线：FastMem + SIMD NEON/SSE2 + RDP/RSP 并行同步</string>
+    <string name="storm_compiler_mode_maximum_desc">完整 STORM COMPILER 管线: FastMem + SIMD NEON/SSE2 + RDP/RSP 并行同步</string>
     <string name="vid_aspect_orig_desc">无畸变保留原版 4:3 主机画面比例</string>
     <string name="vid_aspect_int_desc">严格整数倍缩放，像素锐利无闪烁</string>
     <string name="vid_aspect_full_desc">拉伸游戏画面以填满整个屏幕</string>
@@ -1239,7 +1239,7 @@
     <string name="cc_low_contrast_desc">真实还原暖色调 CRT 电视对比度配置</string>
     <string name="cc_modern_accurate_desc">针对 NTSC CRT 荧光粉校准的参考色彩矩阵</string>
     <string name="storm_compiler_mode_auto">自动 (自适应)</string>
-    <string name="storm_compiler_mode_auto_desc">根据设备性能自动选择最佳 R4300i Dynarec 配置</string>
+    <string name="storm_compiler_mode_auto_desc">根据设备性能自动选择最佳 STORM COMPILER 配置</string>
     <string name="storm_compiler_mode_compatibility">兼容性 (安全)</string>
     <string name="storm_compiler_mode_compatibility_desc">不使用激进空闲跳过的安全标量执行模式</string>
     <string name="qbtn_screenshot">截图</string>
@@ -1396,4 +1396,6 @@
     <string name="skin_aleck64_storm_aurora">STORM AURORA Aleck 64</string>
     <string name="skin_aleck64_storm_style">STORM STYLE Aleck 64</string>
     <string name="sgw_filter_other_teams">其他汉化组</string>
+    <string name="library_sort_label">排序</string>
+    <string name="library_sort_platform_chip">按平台</string>
 </resources>

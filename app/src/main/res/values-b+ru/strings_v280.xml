@@ -198,7 +198,7 @@
     <string name="tv_picker_empty_hint">В этой папке нет подходящих файлов или подпапок.</string>
     <string name="tv_picker_no_saf">Системный выбор файлов недоступен на этом устройстве.</string>
     <string name="rstick_map_c_buttons">Кнопки C</string>
-    <string name="n64_cpu_dynarec">Динамический рекомпилятор (Dynarec)</string>
+    <string name="n64_cpu_dynarec">STORM COMPILER</string>
     <string name="n64_cpu_cached_interp">Кэширующий интерпретатор</string>
     <string name="n64_cpu_pure_interp">Чистый интерпретатор</string>
     <string name="ctx_delete_game">Удалить игру</string>

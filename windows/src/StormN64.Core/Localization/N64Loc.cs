@@ -18,7 +18,7 @@ public sealed record N64LanguageInfo(string Code, string NativeName, string Engl
 
 /// <summary>
 
-/// Complete 12-language localization dictionary for STORM N64 1.3.9
+/// Complete 12-language localization dictionary for STORM N64 1.3.10
 
 /// Enforces 100% key parity across all 12 languages, full words, and zero em-dashes.
 
@@ -28,7 +28,7 @@ public static class N64Loc
 
 {
 
-    public const string AppVersion = "1.3.9";
+    public const string AppVersion = "1.3.10";
 
 
 
@@ -2111,7 +2111,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (Быстрый)",
             ["SetN64RspLle"] = "LLE (Потактовая точность)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "Кэширующий интерпретатор",
             ["SetCpuPureInterp"] = "Чистый интерпретатор",
             ["PakPortFmt"] = "Controller Pak (Порт {0}):",
@@ -4039,7 +4039,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (Fast)",
             ["SetN64RspLle"] = "LLE (Cycle-Accurate)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "Cached Interpreter",
             ["SetCpuPureInterp"] = "Pure Interpreter",
             ["PakPortFmt"] = "Controller Pak (Port {0}):",
@@ -5967,7 +5967,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (Schnell)",
             ["SetN64RspLle"] = "LLE (Zyklusgenau)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "Zwischengespeicherter Interpreter",
             ["SetCpuPureInterp"] = "Reiner Interpreter",
             ["PakPortFmt"] = "Controller Pak (Port {0}):",
@@ -7895,7 +7895,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (Rapide)",
             ["SetN64RspLle"] = "LLE (Précision par cycle)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "Interpréteur avec cache",
             ["SetCpuPureInterp"] = "Interpréteur pur",
             ["PakPortFmt"] = "Controller Pak (Port {0}) :",
@@ -9823,7 +9823,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (Rápido)",
             ["SetN64RspLle"] = "LLE (Precisión por ciclo)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "Intérprete con caché",
             ["SetCpuPureInterp"] = "Intérprete puro",
             ["PakPortFmt"] = "Controller Pak (Puerto {0}):",
@@ -11751,7 +11751,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (Veloce)",
             ["SetN64RspLle"] = "LLE (Precisione per ciclo)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "Interprete con cache",
             ["SetCpuPureInterp"] = "Interprete puro",
             ["PakPortFmt"] = "Controller Pak (Porta {0}):",
@@ -13679,7 +13679,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (Rápido)",
             ["SetN64RspLle"] = "LLE (Precisão por ciclo)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "Interpretador com cache",
             ["SetCpuPureInterp"] = "Interpretador puro",
             ["PakPortFmt"] = "Controller Pak (Porta {0}):",
@@ -15607,7 +15607,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (高速)",
             ["SetN64RspLle"] = "LLE (サイクル精度)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "キャッシュ付きインタプリタ",
             ["SetCpuPureInterp"] = "純粋インタプリタ",
             ["PakPortFmt"] = "コントローラパック (ポート {0}):",
@@ -17535,7 +17535,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (快速)",
             ["SetN64RspLle"] = "LLE (周期精确)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "缓存解释器",
             ["SetCpuPureInterp"] = "纯解释器",
             ["PakPortFmt"] = "控制器扩展包 (端口 {0}):",
@@ -19463,7 +19463,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (고속)",
             ["SetN64RspLle"] = "LLE (사이클 정확)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "캐시된 인터프리터",
             ["SetCpuPureInterp"] = "순수 인터프리터",
             ["PakPortFmt"] = "컨트롤러 팩 (포트 {0}):",
@@ -21391,7 +21391,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (तेज़)",
             ["SetN64RspLle"] = "LLE (चक्र-सटीक)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "कैश्ड इंटरप्रेटर",
             ["SetCpuPureInterp"] = "प्योर इंटरप्रेटर",
             ["PakPortFmt"] = "कंट्रोलर पैक (पोर्ट {0}):",
@@ -23319,7 +23319,7 @@ public static class N64Loc
             ["SetN64RdpVulkan"] = "STORM CORE (Vulkan Compute)",
             ["SetN64RspHle"] = "HLE (Cepat)",
             ["SetN64RspLle"] = "LLE (Akurat Siklus)",
-            ["SetCpuDynarec"] = "STORM COMPILER (Dynarec)",
+            ["SetCpuDynarec"] = "STORM COMPILER",
             ["SetCpuCachedInterp"] = "Penerjemah Bercache",
             ["SetCpuPureInterp"] = "Penerjemah Murni",
             ["PakPortFmt"] = "Controller Pak (Port {0}):",

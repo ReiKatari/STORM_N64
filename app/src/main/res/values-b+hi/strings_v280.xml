@@ -198,7 +198,7 @@
     <string name="tv_picker_empty_hint">इस फ़ोल्डर में कोई उपयुक्त फ़ाइल या सबफ़ोल्डर नहीं है।</string>
     <string name="tv_picker_no_saf">इस डिवाइस पर सिस्टम फ़ाइल चयनकर्ता उपलब्ध नहीं है।</string>
     <string name="rstick_map_c_buttons">C-बटन</string>
-    <string name="n64_cpu_dynarec">डायनामिक रीकंपाइलर (Dynarec)</string>
+    <string name="n64_cpu_dynarec">STORM COMPILER</string>
     <string name="n64_cpu_cached_interp">कैश्ड इंटरप्रेटर</string>
     <string name="n64_cpu_pure_interp">प्योर इंटरप्रेटर</string>
     <string name="ctx_delete_game">गेम हटाएं</string>

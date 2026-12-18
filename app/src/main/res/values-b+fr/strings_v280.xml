@@ -198,7 +198,7 @@
     <string name="tv_picker_empty_hint">Aucun fichier ou sous-dossier compatible ici.</string>
     <string name="tv_picker_no_saf">Le selecteur systeme est indisponible sur cet appareil.</string>
     <string name="rstick_map_c_buttons">Boutons C</string>
-    <string name="n64_cpu_dynarec">Recompilateur dynamique (Dynarec)</string>
+    <string name="n64_cpu_dynarec">STORM COMPILER</string>
     <string name="n64_cpu_cached_interp">Interpréteur avec cache</string>
     <string name="n64_cpu_pure_interp">Interpréteur pur</string>
     <string name="ctx_delete_game">Supprimer le jeu</string>

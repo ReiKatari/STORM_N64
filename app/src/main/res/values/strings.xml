@@ -1102,10 +1102,10 @@
     <string name="rom_no_favorites">No favorites yet - long-press a ROM to mark one</string>
     <string name="rom_filter_retro_achievements_empty">No games with RetroAchievements found</string>
     <string name="v870_favorites_star_label">★ Favorites</string>
-    <string name="pref_cat_core_compiler">Emulation Core &amp; Dynarec</string>
-    <string name="enable_storm_compiler">Enable R4300i Dynarec Pipeline</string>
-    <string name="enable_storm_compiler_summary">SIMD NEON/SSE2 graphics &amp; rewind pipeline, FastMem cache, and R4300i dynarec optimizer</string>
-    <string name="storm_compiler_mode_title">Dynarec &amp; Pipeline Mode</string>
+    <string name="pref_cat_core_compiler">STORM CORE &amp; STORM COMPILER</string>
+    <string name="enable_storm_compiler">Enable STORM COMPILER</string>
+    <string name="enable_storm_compiler_summary">SIMD NEON/SSE2 graphics &amp; rewind pipeline, FastMem cache, and STORM COMPILER R4300i acceleration</string>
+    <string name="storm_compiler_mode_title">STORM COMPILER Mode</string>
     <string name="storm_compiler_mode_balanced">Balanced</string>
     <string name="storm_compiler_mode_performance">Performance (Turbo)</string>
     <string name="storm_compiler_mode_maximum">Ultra (Maximum)</string>
@@ -1396,4 +1396,6 @@
     <string name="skin_aleck64_storm_aurora">STORM AURORA Aleck 64</string>
     <string name="skin_aleck64_storm_style">STORM STYLE Aleck 64</string>
     <string name="sgw_filter_other_teams">Other teams</string>
+    <string name="library_sort_label">Sort</string>
+    <string name="library_sort_platform_chip">By platform</string>
 </resources>

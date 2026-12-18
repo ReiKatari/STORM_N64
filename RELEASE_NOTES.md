@@ -1,43 +1,45 @@
-# STORM N64 1.3.3
+# STORM N64 1.3.10
 
 ## Русский (RU)
-- **Иконки платформ в STORM GAMES WORLD:** на чипах и фильтрах платформ (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64) теперь отображаются фирменные значки систем на Android и Windows.
-- **Безопасное удаление игр с подтверждением:** добавлен пункт «Удалить игру» в контекстное меню карточек и таблицы (Android и Windows) с диалогом подтверждения, физическим удалением файла с диска и обновлением библиотеки. Облачные игры STORM GAMES WORLD защищены от удаления.
-- **Улучшенная поддержка microSD и USB OTG:** устранены проблемы с дисками без UUID и сбросом кеша томов на Android, добавлено сохранение кешированных ROM при временном отключении накопителя, а на Windows сканер игнорирует системные папки (`System Volume Information`) и распознает съемные накопители.
-- **Прямой запуск из каталога STORM GAMES WORLD:** добавлен опциональный переключатель в настройках папок ROM (Android и Windows) для объединения облачных игр с библиотекой и их мгновенного запуска через внутренний LRU-кеш (`sgw_stream_cache`) без захламления пользовательских папок ROM.
+- **Кристально чистый звук и стабильность Android 13 / TV Box:** полностью устранены принудительные глухие low-pass фильтры звука и инверсия Oboe DRC (возвращено чистое звучание эталона 1.3.0), перенесены защита пересоздания Vulkan-семафоров, безопасный жизненный цикл пользовательских ICD-драйверов (`safe_close_vk_lib`), единственная активная видеоповерхность и троттленный ADPF, исключающие белый экран и вылеты на Android 13 и ТВ-приставках.
+- **Истинно замедленная перемотка Rewind:** скорость 0.5x откалибрована до плавного покадрового замедления (~6 кадров/сек назад с учетом интервала снимков) для миллисекундного контроля, сохранены единые 3 жеста (короткое нажатие, удержание, двойной клик для кругового меню скорости) для Ускорения и Перемотки.
+- **Крупные горячие клавиши и идеальные оверлеи:** горячие клавиши в горизонтальном режиме увеличены в 1.5+ раза (от 44dp) с гарантированным резервом пространства без наложения и обрезки кнопок платформ (MIC, COIN, L/R, ZL/ZR), во всех эмуляторах применена единая прямоугольная портретная панель горячих клавиш и аутентичная ровная геометрия реальных контроллеров без наклонов.
+- **Полная унификация главного экрана, Настроек и Windows x64:** внедрена единая строка сортировки в стиле STORM GCW (выпадающий список с иконками A-Z, Недавние, По времени, Платформа + счетчик игр + Сетка/Список), двойные выпадающие фильтры Категорий и Платформ с иконками, единый 12-раздельный хаб Настроек, 5 канонических профилей STORM COMPILER, 4 профиля производительности, очищенные рабочие шейдеры и уникальные безели.
+- **Платформенные улучшения STORM N64:** Заменены все упоминания Dynarec на единый бренд «Режим STORM COMPILER» на всех 12 языках и в Windows; удалена дублирующая плашка обновлений SGW, кнопка выхода скрыта на телефонах и планшетах, добавлены выпадающий фильтр MOD с уникальными иконками и полноширинная панель «Сортировка» с 4 новыми иконками, уменьшен заголовок (280 правил EQ8 Ultra).
 
 ## English (EN)
-- **Platform Icons in STORM GAMES WORLD:** platform filter chips and tabs (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64) now display dedicated system icons on both Android and Windows.
-- **Safe Game Deletion with Confirmation:** added a Delete Game action to card and table context menus on Android and Windows with a confirmation modal, physical file removal, and immediate library refresh. Cloud STORM GAMES WORLD entries are strictly read-only.
-- **Full microSD & USB OTG External Storage Support:** fixed null-UUID USB OTG volume handling and stale cache invalidation on Android, preserved cached ROMs when external drives are temporarily disconnected, and updated Windows scanning with `EnumerationOptions` (`IgnoreInaccessible`, `System | Hidden`) plus removable drive detection.
-- **Opt-In Direct Launch from STORM GAMES WORLD:** added a reactive toggle in ROM Folders settings (Android and Windows) to merge unmatched cloud catalog entries into the main library and stream-boot them on demand through an internal LRU cache (`sgw_stream_cache`) without modifying user ROM folders.
+- **Crystal-Clear Audio & Android 13 / TV Box Stability:** eliminated forced muffled audio low-pass filters and Oboe DRC issues (restoring crystal-clear 1.3.0-grade fidelity), deployed Vulkan acquire semaphore recreation, safe custom ICD lifecycle (`safe_close_vk_lib`), single active video surface allocation, and throttled ADPF to eliminate 2-3 minute white-screen exits on Android 13 TV boxes.
+- **True Slow-Motion Rewind Calibration:** calibrated 0.5x rewind to smooth millisecond-accurate slow motion (~6 game frames/sec backward, capture-interval compensated) with unified 3-gesture controls (tap toggle, hold momentary, double-tap radial speed wheel) for both Fast-Forward and Rewind.
+- **Larger Landscape Hotkeys & Authentic Overlays:** enlarged landscape wing hotkeys by 1.5x+ (>= 44dp) with dedicated clearance preventing MIC/COIN/shoulder overlap, unified edge-to-edge rectangular portrait hotkey bars, and authentic straight real-hardware controller geometry across all platforms.
+- **Full Home, Settings & Windows x64 Unification:** unified STORM GCW-style Sort Bar (icon dropdown + game counter + Grid/List toggle), dual Category + Platform icon dropdowns, 12-section Settings hub, 5 canonical STORM COMPILER modes, 4 Performance modes, deduplicated working shaders, and unique platform bezels.
+- **STORM N64 Highlights:** Unified all Dynarec labels to STORM COMPILER across all 12 locales and Windows; removed top SGW banner, gated Exit to TV only, added MOD dropdown with unique icons, full-width Sort bar with 4 new icons, and compact title (280-rule EQ8 Ultra).
 
 ## Español (ES)
-- **STORM N64 1.3.3:** iconos de plataforma dedicados en STORM GAMES WORLD (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64), eliminación segura de juegos desde el menú contextual con confirmación en Android y Windows, soporte completo de microSD / USB OTG con conservación de juegos desconectados, y lanzamiento directo opcional desde STORM GAMES WORLD mediante caché interno LRU (`sgw_stream_cache`).
+- **STORM N64 1.3.10:** Audio cristalino sin filtro low-pass forzado, estabilidad total en Android 13 y TV Box (semaforos Vulkan y superficie unica), rebobinado 0.5x en camara lenta real, teclas rapidas horizontales 1.5x mas grandes sin solapamiento, barra de ordenacion unificada estilo STORM GCW, 12 secciones de Ajustes y paridad completa en Windows x64.
 
 ## Français (FR)
-- **STORM N64 1.3.3:** icônes de plateforme dédiées dans STORM GAMES WORLD (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64), suppression sécurisée des jeux via le menu contextuel avec confirmation sur Android et Windows, prise en charge complète microSD / USB OTG avec conservation des jeux déconnectés, et lancement direct optionnel depuis STORM GAMES WORLD via cache interne LRU (`sgw_stream_cache`).
+- **STORM N64 1.3.10:** Audio cristallin sans filtre passe-bas force, stabilite Android 13 / TV Box (semaphores Vulkan et surface unique), rembobinage 0.5x au ralenti precis, raccourcis paysage agrandis 1.5x sans chevauchement, barre de tri unifiee style STORM GCW, 12 sections de Parametres et parite Windows x64 complete.
 
 ## Deutsch (DE)
-- **STORM N64 1.3.3:** eigene Plattform-Symbole in STORM GAMES WORLD (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64), sicheres Löschen von Spielen über das Kontextmenü mit Bestätigung unter Android und Windows, vollständige microSD- / USB-OTG-Unterstützung mit Erhalt getrennter Laufwerke sowie optionaler Direktstart aus STORM GAMES WORLD über den internen LRU-Cache (`sgw_stream_cache`).
+- **STORM N64 1.3.10:** Kristallklarer Ton ohne erzwungenen Tiefpassfilter, volle Android 13 / TV-Box-Stabilitaet (Vulkan-Semaphoren und Einzelflaeche), echtes Zeitlupen-Rewind bei 0.5x, 1.5x groessere Querformat-Hotkeys ohne Ueberlappung, einheitliche STORM GCW-Sortierleiste, 12 Einstellungsbereiche und Windows x64 Paritaet.
 
 ## Italiano (IT)
-- **STORM N64 1.3.3:** icone dedicate delle piattaforme in STORM GAMES WORLD (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64), eliminazione sicura dei giochi dal menu contestuale con conferma su Android e Windows, supporto completo microSD / USB OTG con conservazione dei titoli scollegati e avvio diretto opzionale da STORM GAMES WORLD tramite cache interna LRU (`sgw_stream_cache`).
+- **STORM N64 1.3.10:** Audio cristallino senza filtro passa-basso forzato, stabilita completa su Android 13 e TV Box (semafori Vulkan e superficie singola), riavvolgimento 0.5x al rallentatore reale, tasti rapidi orizzontali 1.5x piu grandi senza sovrapposizioni, barra ordinamento stile STORM GCW, 12 sezioni Impostazioni e parita Windows x64.
 
 ## Português (PT-BR)
-- **STORM N64 1.3.3:** ícones dedicados de plataforma no STORM GAMES WORLD (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64), exclusão segura de jogos pelo menu de contexto com confirmação no Android e Windows, suporte completo a microSD / USB OTG preservando ROMs desconectados e inicialização direta opcional do STORM GAMES WORLD via cache interno LRU (`sgw_stream_cache`).
+- **STORM N64 1.3.10:** Audio cristalino sem filtro passa-baixa forcado, estabilidade total no Android 13 e TV Box (semaforos Vulkan e superficie unica), retrocesso 0.5x em camera lenta real, atalhos horizontais 1.5x maiores sem sobreposicao, barra de ordenacao unificada estilo STORM GCW, 12 secoes de Configuracoes e paridade Windows x64.
 
 ## Bahasa Indonesia (ID)
-- **STORM N64 1.3.3:** ikon platform khusus di STORM GAMES WORLD (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64), hapus game aman dari menu konteks dengan konfirmasi di Android dan Windows, dukungan penuh microSD / USB OTG yang menjaga daftar game saat drive dilepas, serta peluncuran langsung opsional dari STORM GAMES WORLD melalui cache internal LRU (`sgw_stream_cache`).
+- **STORM N64 1.3.10:** Audio jernih tanpa filter low-pass paksa, stabilitas penuh Android 13 / TV Box (semafor Vulkan dan permukaan tunggal), rewind 0.5x gerak lambat presisi, tombol pintas lanskap 1.5x lebih besar tanpa tumpang tindih, bilah urut terpadu gaya STORM GCW, 12 halaman Pengaturan, dan paritas Windows x64.
 
 ## 日本語 (JA)
-- **STORM N64 1.3.3:** STORM GAMES WORLD に各プラットフォーム専用アイコン (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64) を表示、Android と Windows のコンテキストメニューに確認付きゲーム削除機能を追加、microSD / USB OTG の未接続ドライブ保持とスキャン安定性を強化、さらに内部 LRU キャッシュ (`sgw_stream_cache`) による STORM GAMES WORLD 直接起動オプションを搭載しました。
+- **STORM N64 1.3.10:** 強制ローパスフィルタを除去したクリアな音質、Android 13 / TV Box向けVulkanセマフォ再生成・単一サーフェスによる安定化、真のスローモーション0.5x巻き戻し、重なりのない1.5倍大型横画面ホットキー、STORM GCW形式の並び替えバー、12カテゴリ統一設定およびWindows x64完全統一を実現しました。
 
 ## 한국어 (KO)
-- **STORM N64 1.3.3:** STORM GAMES WORLD 에 전용 플랫폼 아이콘 (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64) 적용, Android 및 Windows 컨텍스트 메뉴에 확인 창 포함 게임 삭제 기능 추가, microSD / USB OTG 연결 해제 시 캐시 보존 및 스캔 안정화, 내부 LRU 캐시 (`sgw_stream_cache`)를 통한 STORM GAMES WORLD 바로 실행 옵션을 추가했습니다.
+- **STORM N64 1.3.10:** 강제 로우패스 필터를 제거한 선명한 오디오, Android 13 / TV 박스 안정화(Vulkan 세마포어 재생성 및 단일 서피스), 진정한 슬로우모션 0.5x 되감기, 겹침 없는 1.5배 대형 가로 핫키, STORM GCW 스타일 정렬 바, 12개 통합 설정 페이지 및 Windows x64 완전 통일을 적용했습니다.
 
-## 中文 (ZH)
-- **STORM N64 1.3.3:** 在 STORM GAMES WORLD 中为各平台筛选标签 (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64) 添加专属图标，在 Android 和 Windows 右键/长按菜单中新增带确认框的安全删除游戏功能，完善 microSD / USB OTG 外置存储支持与断连缓存保留，并新增通过内部 LRU 缓存 (`sgw_stream_cache`) 直接启动 STORM GAMES WORLD 云端游戏的选项。
+## 简体中文 (ZH-Hans)
+- **STORM N64 1.3.10:** 彻底移除强制闷音低通滤波并恢复清澈音质，全面加固 Android 13 与电视盒子稳定性（Vulkan 信号量重建与单一画面层），精准校准 0.5x 慢动作倒带，横屏快捷键放大 1.5 倍以上且零重叠，统一 STORM GCW 风格排序栏、12 大设置页面及 Windows x64 完整体验。
 
 ## हिन्दी (HI)
-- **STORM N64 1.3.3:** STORM GAMES WORLD में प्लेटफ़ॉर्म फ़िल्टर के लिए समर्पित आइकन (Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64), Android और Windows कॉन्टेक्स्ट मेनू में पुष्टि के साथ सुरक्षित गेम हटाने की सुविधा, microSD / USB OTG बाहरी स्टोरेज का पूर्ण समर्थन, और आंतरिक LRU कैश (`sgw_stream_cache`) के माध्यम से STORM GAMES WORLD से सीधे गेम चलाने का वैकल्पिक टॉगल जोड़ा गया है।
+- **STORM N64 1.3.10:** जबरन मफल लो-पास ऑडियो हटाकर साफ ध्वनि, Android 13 और TV Box स्थिरता (Vulkan सेमाफोर और सिंगल सरफेस), सटीक स्लो-मोशन 0.5x रिवाइंड, बिना ओवरलैप 1.5x बड़े लैंडस्केप हॉटकी, STORM GCW शैली की सॉर्ट बार, 12 एकीकृत सेटिंग पेज और Windows x64 पूर्ण समानता जोड़ी गई है।

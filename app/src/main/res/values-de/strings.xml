@@ -1102,10 +1102,10 @@
     <string name="rom_no_favorites">Noch keine Favoriten. Halte ein ROM gedrückt, um es als Favorit zu markieren.</string>
     <string name="rom_filter_retro_achievements_empty">Keine Spiele mit RetroAchievements gefunden</string>
     <string name="v870_favorites_star_label">★ Favoriten</string>
-    <string name="pref_cat_core_compiler">Emulationskern &amp; Dynarec</string>
-    <string name="enable_storm_compiler">R4300i-Dynarec-Pipeline aktivieren</string>
-    <string name="enable_storm_compiler_summary">SIMD NEON/SSE2 Grafik- &amp; Zurückspul-Pipeline, FastMem-Cache und R4300i-Dynarec-Optimierer</string>
-    <string name="storm_compiler_mode_title">Dynarec- &amp; Pipeline-Modus</string>
+    <string name="pref_cat_core_compiler">STORM CORE &amp; STORM COMPILER</string>
+    <string name="enable_storm_compiler">STORM COMPILER aktivieren</string>
+    <string name="enable_storm_compiler_summary">SIMD NEON/SSE2 Grafik- &amp; Zurückspul-Pipeline, FastMem-Cache und STORM COMPILER R4300i-Beschleunigung</string>
+    <string name="storm_compiler_mode_title">STORM COMPILER-Modus</string>
     <string name="storm_compiler_mode_balanced">Ausgewogen</string>
     <string name="storm_compiler_mode_performance">Leistung (Turbo)</string>
     <string name="storm_compiler_mode_maximum">Maximum - Empfohlen</string>
@@ -1131,7 +1131,7 @@
     <string name="opt_accuracy_desc">Hermite-Audiointerpolation und erweiterter 24-MB-Rewind-Puffer für höchste Genauigkeit</string>
     <string name="storm_compiler_mode_balanced_desc">SIMD NEON/SSE2-Pipeline + sichere Leerlauferkennung</string>
     <string name="storm_compiler_mode_performance_desc">Aktiviert 64-Byte-FastMem-Cache und aggressives Überspringen von R4300i-Leerlaufschleifen</string>
-    <string name="storm_compiler_mode_maximum_desc">Volle R4300i-Dynarec-Pipeline: FastMem + SIMD NEON/SSE2 + parallele RDP/RSP-Sync</string>
+    <string name="storm_compiler_mode_maximum_desc">Volle STORM COMPILER-Pipeline: FastMem + SIMD NEON/SSE2 + parallele RDP/RSP-Synchronisation</string>
     <string name="vid_aspect_orig_desc">Erhält das originale 4:3-Konsolen-Seitenverhältnis ohne Verzerrung</string>
     <string name="vid_aspect_int_desc">Strikte ganzzahlige Skalierung für messerscharfe Pixel</string>
     <string name="vid_aspect_full_desc">Streckt das Spielbild auf den gesamten Bildschirm</string>
@@ -1239,7 +1239,7 @@
     <string name="cc_low_contrast_desc">Authentisches warmes CRT-Fernseh-Kontrastprofil</string>
     <string name="cc_modern_accurate_desc">Referenz-Farbmatrix fuer NTSC-CRT-Phosphor</string>
     <string name="storm_compiler_mode_auto">Auto (Adaptiv)</string>
-    <string name="storm_compiler_mode_auto_desc">Wählt automatisch das optimale R4300i-Dynarec-Profil für dieses Gerät</string>
+    <string name="storm_compiler_mode_auto_desc">Wählt automatisch das optimale STORM COMPILER-Profil für dieses Gerät</string>
     <string name="storm_compiler_mode_compatibility">Kompatibilität (Sicher)</string>
     <string name="storm_compiler_mode_compatibility_desc">Sichere skalare Ausführung ohne spekulative Leerlauf-Übersprünge</string>
     <string name="qbtn_screenshot">Bildschirmfoto</string>
@@ -1396,4 +1396,6 @@
     <string name="skin_aleck64_storm_aurora">STORM AURORA Aleck 64</string>
     <string name="skin_aleck64_storm_style">STORM STYLE Aleck 64</string>
     <string name="sgw_filter_other_teams">Andere Teams</string>
+    <string name="library_sort_label">Sortieren</string>
+    <string name="library_sort_platform_chip">Nach Plattform</string>
 </resources>

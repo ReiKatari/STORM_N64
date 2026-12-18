@@ -198,7 +198,7 @@
     <string name="tv_picker_empty_hint">Keine passenden Dateien oder Unterordner vorhanden.</string>
     <string name="tv_picker_no_saf">Systemdateiauswahl ist auf diesem Geraet nicht verfuegbar.</string>
     <string name="rstick_map_c_buttons">C-Tasten</string>
-    <string name="n64_cpu_dynarec">Dynamischer Recompiler (Dynarec)</string>
+    <string name="n64_cpu_dynarec">STORM COMPILER</string>
     <string name="n64_cpu_cached_interp">Zwischengespeicherter Interpreter</string>
     <string name="n64_cpu_pure_interp">Reiner Interpreter</string>
     <string name="ctx_delete_game">Spiel löschen</string>

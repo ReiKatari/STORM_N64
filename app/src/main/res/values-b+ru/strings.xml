@@ -1102,10 +1102,10 @@
     <string name="rom_no_favorites">У вас пока нет избранных игр</string>
     <string name="rom_filter_retro_achievements_empty">Игры с достижениями не найдены</string>
     <string name="v870_favorites_star_label">★ Избранное</string>
-    <string name="pref_cat_core_compiler">Ядро эмуляции и Dynarec</string>
-    <string name="enable_storm_compiler">Включить конвейер R4300i Dynarec</string>
+    <string name="pref_cat_core_compiler">STORM CORE и STORM COMPILER</string>
+    <string name="enable_storm_compiler">Включить STORM COMPILER</string>
     <string name="enable_storm_compiler_summary">Векторный SIMD-пайплайн графики/перемотки, кэш FastMem и оптимизация динамической рекомпиляции R4300i</string>
-    <string name="storm_compiler_mode_title">Режим Dynarec и конвейера</string>
+    <string name="storm_compiler_mode_title">Режим STORM COMPILER</string>
     <string name="storm_compiler_mode_balanced">Сбалансированный</string>
     <string name="storm_compiler_mode_performance">Производительность (Турбо)</string>
     <string name="storm_compiler_mode_maximum">Ультра (Максимум)</string>
@@ -1396,4 +1396,6 @@
     <string name="skin_aleck64_storm_aurora">STORM AURORA Aleck 64</string>
     <string name="skin_aleck64_storm_style">STORM STYLE Aleck 64</string>
     <string name="sgw_filter_other_teams">Другие команды</string>
+    <string name="library_sort_label">Сортировка</string>
+    <string name="library_sort_platform_chip">По платформе</string>
 </resources>

@@ -122,8 +122,6 @@ class FullLocalizationCompletenessTest {
             "8-Sprite Limit",
             "Front Loader",
             "Steepler",
-            "STORM CORE",
-            "STORM COMPILER",
             "STORM NES",
             "STORM GBCA",
             "STORM SNES",
