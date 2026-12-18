@@ -58,7 +58,7 @@ class RewindSpeedAndPlayer2AuditTest {
         assertEquals("1.5x", formatRewindSpeedLabel(1.5f))
         assertEquals("4x", formatRewindSpeedLabel(4.0f))
 
-        // 0.5x should average exactly 5 steps across 10 ticks via fractional accumulator
+        // 0.5x true slow-motion (0.10 frames/tick = 6 game fps) accumulates 1 step across 10 ticks
         var acc = 0f
         var stepsHalf = 0
         repeat(10) {
@@ -66,10 +66,10 @@ class RewindSpeedAndPlayer2AuditTest {
             stepsHalf += steps
             acc = rem
         }
-        assertEquals(2, stepsHalf)
+        assertEquals(1, stepsHalf)
         assertEquals(0f, acc, 0.001f)
 
-        // 1.5x should accumulate to 15 steps across 10 ticks (1, 2, 1, 2, ...)
+        // 1.5x (0.50 frames/tick) accumulates 5 steps across 10 ticks
         acc = 0f
         var stepsOneAndHalf = 0
         repeat(10) {
@@ -77,14 +77,14 @@ class RewindSpeedAndPlayer2AuditTest {
             stepsOneAndHalf += steps
             acc = rem
         }
-        assertEquals(10, stepsOneAndHalf)
+        assertEquals(5, stepsOneAndHalf)
         assertEquals(0f, acc, 0.001f)
 
-        // Clamping lower and upper bounds
-        assertEquals(4, EmulatorCoreConfigSync.resolveRewindStepsForTick(0f, 9.0f).first)
+        // Clamping lower and upper bounds (4x = 3.50 frames/tick -> 3 steps; 0.1f -> 0.10f)
+        assertEquals(3, EmulatorCoreConfigSync.resolveRewindStepsForTick(0f, 9.0f).first)
         val (sZero, remLow) = EmulatorCoreConfigSync.resolveRewindStepsForTick(0f, 0.1f)
         assertEquals(0, sZero)
-        assertEquals(0.2f, remLow, 0.001f)
+        assertEquals(0.10f, remLow, 0.001f)
 
         // Radial sector geometry maps every speed index deterministically
         val center = Offset(500f, 500f)

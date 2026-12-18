@@ -29,7 +29,7 @@ bool VulkanRenderer::probe_info(std::string& out_device_name,
         return false;
     }
     if (!tmp.check_required_instance_extensions()) {
-        if (tmp.lib) dlclose(tmp.lib);
+        safe_close_vk_lib(tmp.lib, tmp.using_custom_driver);
         return false;
     }
 
@@ -55,7 +55,7 @@ bool VulkanRenderer::probe_info(std::string& out_device_name,
     }
     std::string inst_ver_str = format_vk_version(inst_ver);
     if (cres != VK_SUCCESS || inst == VK_NULL_HANDLE) {
-        if (tmp.lib) dlclose(tmp.lib);
+        safe_close_vk_lib(tmp.lib, tmp.using_custom_driver);
         return false;
     }
     tmp.load_instance(inst);
@@ -83,7 +83,7 @@ bool VulkanRenderer::probe_info(std::string& out_device_name,
         }
     }
     if (tmp.destroyInstance) tmp.destroyInstance(inst, nullptr);
-    if (tmp.lib) dlclose(tmp.lib);
+    safe_close_vk_lib(tmp.lib, tmp.using_custom_driver);
     if (ok) {
         probed_once_ = true;
         probe_ok_ = true;
@@ -321,6 +321,18 @@ void VulkanRenderer::destroy() {
 std::string VulkanRenderer::device_name() {
     std::lock_guard<std::mutex> lock(mu_);
     return device_name_;
+}
+
+void VulkanRenderer::recreate_frame_img_avail_locked(FrameSlot& slot) {
+    if (!device_) return;
+    if (slot.img_avail && vk_.destroySemaphore) {
+        vk_.destroySemaphore(device_, slot.img_avail, nullptr);
+        slot.img_avail = VK_NULL_HANDLE;
+    }
+    if (vk_.createSemaphore) {
+        VkSemaphoreCreateInfo sci{ VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, nullptr, 0 };
+        vk_.createSemaphore(device_, &sci, nullptr, &slot.img_avail);
+    }
 }
 
 void VulkanRenderer::destroy_swapchain_views_and_fbs_locked() {
@@ -627,7 +639,7 @@ void VulkanRenderer::destroy_locked() {
     if (surface_ && instance_ && vk_.destroySurfaceKHR) { vk_.destroySurfaceKHR(instance_, surface_, nullptr); surface_ = VK_NULL_HANDLE; }
     if (instance_ && vk_.destroyInstance) { vk_.destroyInstance(instance_, nullptr); instance_ = VK_NULL_HANDLE; }
     if (window_) { ANativeWindow_release(window_); window_ = nullptr; }
-    if (vk_.lib) { dlclose(vk_.lib); vk_.lib = nullptr; }
+    safe_close_vk_lib(vk_.lib, vk_.using_custom_driver);
     swap_images_.clear();
     raw_mirror_[0].clear();
     raw_mirror_[1].clear();

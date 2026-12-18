@@ -50,18 +50,20 @@ public:
             emit_fade_tail_and_zero(dst, 0, numFrames);
             return oboe::DataCallbackResult::Continue;
         }
+        (void)stream;
         int got = storm_n64_read_audio(ctx, dst, numFrames);
-        if (stream) {
-            const float bias = (got < numFrames) ? 0.12f : -1.0f;
-            storm_n64_set_audio_buffer_level(ctx, bias);
-        }
         if (got > 0) {
             last_out_l_ = dst[(got - 1) * 2];
             last_out_r_ = dst[(got - 1) * 2 + 1];
         }
-        if (got < numFrames) {
-            emit_fade_tail_and_zero(dst, got, numFrames);
+        if (got == 0) {
+            emit_fade_tail_and_zero(dst, 0, numFrames);
+        } else if (got < numFrames) {
+            // AudioDsp::read_frames already wrote a click-free decay tail and zeroed remainder.
+            last_out_l_ = 0;
+            last_out_r_ = 0;
         }
+        // Closed-loop SPSC ring occupancy in AudioDsp drives DRC directly; never overwrite with Oboe bias.
         return oboe::DataCallbackResult::Continue;
     }
 

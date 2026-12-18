@@ -8,6 +8,7 @@
 #include <vulkan/vulkan.h>
 #include <android/native_window.h>
 #include <android/log.h>
+#include <dlfcn.h>
 
 #include "storm_n64_core.h"
 #include "storm_postprocess.hpp"
@@ -129,6 +130,15 @@ struct PresentPushConstants {
     float pad0;
     float pad1;
 };
+
+inline void safe_close_vk_lib(void*& lib, bool is_custom_driver) {
+    if (!lib) return;
+    // Never dlclose custom Mesa/Turnip/MaliSX2/adrenotools ICDs (background util_queue threads crash if unmapped).
+    if (!is_custom_driver) {
+        dlclose(lib);
+    }
+    lib = nullptr;
+}
 
 struct VkFuncs {
     void* lib = nullptr;
@@ -291,6 +301,7 @@ private:
     bool ensure_raw_images_locked(uint32_t w, uint32_t h);
     bool ensure_fsr_targets_locked(uint32_t st_w, uint32_t st_h, bool need_history);
     void destroy_swapchain_views_and_fbs_locked();
+    void recreate_frame_img_avail_locked(FrameSlot& slot);
     bool recreate_swapchain_locked();
     void destroy_slot_staging_locked(FrameSlot& slot);
     void destroy_offscreen_locked(OffscreenTarget& t);

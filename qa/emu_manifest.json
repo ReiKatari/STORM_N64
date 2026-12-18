@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM N64",
   "package": "com.stormn64.emulator",
-  "version": "1.3.8",
-  "version_code": 138,
-  "artifact_path": "releases/STORM_N64_1.3.8.apk",
-  "artifact_sha256": "4f253bfa955bd2a879b6235589877478e6a5ee8df13d54ce0ebab38d6b09d920",
+  "version": "1.3.9",
+  "version_code": 139,
+  "artifact_path": "releases/STORM_N64_1.3.9.apk",
+  "artifact_sha256": "0ea626fd03d53a8f95d11497636d66eddef624a01310092642ad23139d4be47e",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_N64_1.3.8.apk",
-      "sha256": "4f253bfa955bd2a879b6235589877478e6a5ee8df13d54ce0ebab38d6b09d920",
-      "size_bytes": 47429509
+      "path": "releases/STORM_N64_1.3.9.apk",
+      "sha256": "0ea626fd03d53a8f95d11497636d66eddef624a01310092642ad23139d4be47e",
+      "size_bytes": 47430367
     },
     "windows_setup": {
-      "path": "releases/STORM_N64_1.3.8_Setup.exe",
-      "sha256": "12e4c276d73a39af3bbbc1492c140d82a3e40062a8bdba4b1c15e4baf1a3e535",
+      "path": "releases/STORM_N64_1.3.9_Setup.exe",
+      "sha256": "8adee032164e89fc5f3c4b98f256687fa8add35c10352918fa6c916a04a571bc",
       "size_bytes": 136199072
     },
     "windows_zip": {
-      "path": "releases/STORM_N64_1.3.8_Windows.zip",
-      "sha256": "788839a62ab1f16786d7bee9306cac436fa60ead99dcbb1b2b4112f5e4b9c626",
-      "size_bytes": 84119659
+      "path": "releases/STORM_N64_1.3.9_Windows.zip",
+      "sha256": "14b45466bbf2fc4e6c3883428efc61310a2386704a5e4431e4904b21504fa3e2",
+      "size_bytes": 84119661
     }
   },
   "device": {
@@ -32,14 +32,14 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 242,
+  "rules_version_audited": 270,
   "screen_categories_verified": [
+    "about_credits",
+    "ingame_hud",
     "library",
-    "sgw_store",
     "settings",
     "shader_preview",
-    "ingame_hud",
-    "about_credits"
+    "sgw_store"
   ],
   "screenshots": {
     "library": "phone_n64_final_library.png",
@@ -106,9 +106,40 @@
     "save_reload_verified": true,
     "ra_hardcore_lock_verified": true,
     "settings_zero_crashes": true,
-    "tester_fixes_bug_t1_t7_verified": true
+    "tester_fixes_bug_t1_t7_verified": true,
+    "all_platforms_boot_verified": true,
+    "audio_clean_verified": true,
+    "rewind_slowmo_verified": true,
+    "hotkey_no_overlap_verified": true,
+    "windows_parity_verified": true
   },
-  "notes": "Verified on physical Samsung Galaxy S25 Ultra (SM-S938B, R5CY52F0SKW, Android 17, Adreno 830). APK installed and launched cleanly with 0 fatal logcat lines. All 91 JVM unit tests PASS including BUG-T1..BUG-T7 fixes (ADPF throttle, thermal main-thread marshal, RA ping thread safety + boot hardcore guard, rewindInterval scaling + 450ms radial window + PauseMenu speed bar, dedicated P2 device/vibration/deadzone/turbo settings, Compose Dialog gamepad callback & TextField IME activation, Vulkan driver meta.json persistence). All main Kotlin files strictly <= 680 LOC. Signed Windows x64 Setup + ZIP built.",
-  "verified_at_utc": "2026-12-17T21:14:10Z",
-  "previous_version": "1.3.7"
+  "notes": "EQ8 Ultra: Oboe audio clarity, Android 13/Mali Vulkan semaphore & ICD stability, true slow-motion rewind 0.5x=0.10f, >=46dp landscape wing hotkeys, STORM GCW Sort Bar",
+  "verified_at_utc": "2026-12-18T02:09:22Z",
+  "previous_version": "1.3.8",
+  "platforms_verified": [
+    {
+      "platform": "N64",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "N64DD",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "IQUE",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "ALECK64",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    }
+  ]
 }

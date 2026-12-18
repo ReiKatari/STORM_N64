@@ -76,7 +76,7 @@ internal object EmulatorCoreConfigSync {
         rewindInterval: Int = 1,
     ): Pair<Int, Float> {
         val m = if (speedMultiplier.isNaN() || speedMultiplier <= 0f) 1.0f else speedMultiplier.coerceIn(0.5f, 4.0f)
-        val clamped = (when { m <= 0.55f -> 0.20f; m <= 1.05f -> 0.50f; m <= 1.55f -> 1.00f; m <= 2.05f -> 1.50f; m <= 3.05f -> 2.50f; else -> 4.00f }) / rewindInterval.coerceIn(1, 8).toFloat()
+        val clamped = (when { m <= 0.55f -> 0.10f; m <= 1.05f -> 0.25f; m <= 1.55f -> 0.50f; m <= 2.05f -> 1.00f; m <= 3.05f -> 2.00f; else -> 3.50f }) / rewindInterval.coerceIn(1, 8).toFloat()
         val total = accumulator.coerceAtLeast(0f) + clamped
         val steps = total.toInt().coerceIn(0, 4)
         val remainder = (total - steps).coerceAtLeast(0f)

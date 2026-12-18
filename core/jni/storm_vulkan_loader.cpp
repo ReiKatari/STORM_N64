@@ -79,10 +79,7 @@ void* VkFuncs::try_open_direct_icd(const std::string& driver_path, PFN_vkGetInst
 bool VkFuncs::load_library(const std::string& custom_driver_path,
                            const std::string& native_lib_dir,
                            const std::string& tmp_dir) {
-    if (lib) {
-        dlclose(lib);
-        lib = nullptr;
-    }
+    safe_close_vk_lib(lib, using_custom_driver);
     getInstanceProcAddr = nullptr;
     getDeviceProcAddr = nullptr;
     enumerateInstanceExtensionProperties = nullptr;
@@ -160,8 +157,7 @@ bool VkFuncs::load_library(const std::string& custom_driver_path,
         }
     }
     if (!getInstanceProcAddr) {
-        dlclose(lib);
-        lib = nullptr;
+        safe_close_vk_lib(lib, using_custom_driver);
         return false;
     }
     enumerateInstanceExtensionProperties = reinterpret_cast<PFN_vkEnumerateInstanceExtensionProperties>(
@@ -176,8 +172,7 @@ bool VkFuncs::load_library(const std::string& custom_driver_path,
         createInstance = reinterpret_cast<PFN_vkCreateInstance>(dlsym(lib, "vkCreateInstance"));
     }
     if (!createInstance) {
-        dlclose(lib);
-        lib = nullptr;
+        safe_close_vk_lib(lib, using_custom_driver);
         getInstanceProcAddr = nullptr;
         return false;
     }

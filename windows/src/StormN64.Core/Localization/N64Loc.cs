@@ -18,7 +18,7 @@ public sealed record N64LanguageInfo(string Code, string NativeName, string Engl
 
 /// <summary>
 
-/// Complete 12-language localization dictionary for STORM N64 1.3.8
+/// Complete 12-language localization dictionary for STORM N64 1.3.9
 
 /// Enforces 100% key parity across all 12 languages, full words, and zero em-dashes.
 
@@ -28,7 +28,7 @@ public static class N64Loc
 
 {
 
-    public const string AppVersion = "1.3.8";
+    public const string AppVersion = "1.3.9";
 
 
 

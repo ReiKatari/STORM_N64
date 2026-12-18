@@ -439,10 +439,10 @@ internal fun GamepadHotkeysAndDockLayer(
         val sharedGridMaxH = minOf((leftMaxHeightDp - leftReservedDp).coerceAtLeast(24.dp), (rightMaxHeightDp - rightReservedDp).coerceAtLeast(24.dp))
         val maxRows = maxOf(if (leftHotkeys.size > 2) (leftHotkeys.size + 1) / 2 else 1, if (rightHotkeys.size > 2) (rightHotkeys.size + 1) / 2 else 1)
         val maxCols = if (leftHotkeys.size >= 2 || rightHotkeys.size >= 2) 2 else 1
-        val desiredBtnDp = (40.dp * hotkeyScale).coerceIn(32.dp, 50.dp)
-        val fitW = ((sharedWingW - spacingDp * (maxCols - 1)) / maxCols.toFloat()).coerceAtLeast(16.dp)
-        val fitH = ((sharedGridMaxH - spacingDp * (maxRows - 1)) / maxRows.toFloat()).coerceAtLeast(16.dp)
-        val symmetricBtnDp = minOf(desiredBtnDp, fitW, fitH).coerceIn(16.dp, 50.dp)
+        val desiredBtnDp = (46.dp * hotkeyScale).coerceIn(38.dp, 54.dp)
+        val fitW = ((sharedWingW - spacingDp * (maxCols - 1)) / maxCols.toFloat()).coerceAtLeast(36.dp)
+        val fitH = ((sharedGridMaxH - spacingDp * (maxRows - 1)) / maxRows.toFloat()).coerceAtLeast(36.dp)
+        val symmetricBtnDp = minOf(desiredBtnDp, fitW, fitH).coerceIn(36.dp, 54.dp)
 
         @Composable
         fun LandscapeWingColumn(wingRect: Rect, wingWidthDp: Dp, maxHeightDp: Dp, items: List<OrderedHotkeySpec>, isDpadSide: Boolean) {
