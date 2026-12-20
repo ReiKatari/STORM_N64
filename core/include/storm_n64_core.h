@@ -20,7 +20,7 @@ extern "C" {
   #define STORM_N64_API __attribute__((visibility("default")))
 #endif
 
-#define STORM_N64_VERSION_STRING  "1.3.11"
+#define STORM_N64_VERSION_STRING  "1.3.12"
 #define STORM_CORE_BRAND_NAME     "STORM CORE"
 #define STORM_COMPILER_BRAND_NAME "STORM COMPILER"
 
@@ -340,6 +340,7 @@ STORM_N64_API void storm_n64_set_audio_sample_rate(StormN64Context* ctx, int sam
 STORM_N64_API void storm_n64_set_audio_buffer_level(StormN64Context* ctx, float fill_ratio);
 STORM_N64_API void storm_n64_set_audio_latency_ms(StormN64Context* ctx, int latency_ms);
 STORM_N64_API void storm_n64_set_rewind_active(StormN64Context* ctx, int active);
+STORM_N64_API void storm_n64_set_audio_stereo_panorama(StormN64Context* ctx, int level_0_to_12);
 STORM_N64_API void storm_n64_flush_rewind_audio(StormN64Context* ctx);
 
 /* Savestates & SRAM */

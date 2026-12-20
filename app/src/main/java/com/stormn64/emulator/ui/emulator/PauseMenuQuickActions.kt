@@ -221,21 +221,6 @@ internal fun PauseTileCard(
             .bouncingClickable(interactionSource = interactionSource, onClick = tile.onClick)
             .padding(horizontal = 6.dp, vertical = 6.dp),
     ) {
-        if (!tile.badge.isNullOrBlank()) {
-            val badgeBg = if (tile.lockedInHardcore) Color(0x33FACC15) else colors.greenDim
-            val badgeFg = if (tile.lockedInHardcore) Color(0xFFFACC15) else colors.green
-            val badgeBorder = if (tile.lockedInHardcore) Color(0x66FACC15) else colors.greenLine
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(badgeBg)
-                    .border(1.dp, badgeBorder, RoundedCornerShape(5.dp))
-                    .padding(horizontal = 4.dp, vertical = 1.dp),
-            ) {
-                Text(tile.badge, color = badgeFg, fontFamily = WatermelonMono, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
-            }
-        }
         Column(
             modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -280,6 +265,22 @@ internal fun PauseTileCard(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 2.dp),
                 )
+            }
+        }
+
+        if (!tile.badge.isNullOrBlank()) {
+            val badgeBg = if (tile.lockedInHardcore) Color(0x33FACC15) else colors.greenDim
+            val badgeFg = if (tile.lockedInHardcore) Color(0xFFFACC15) else colors.green
+            val badgeBorder = if (tile.lockedInHardcore) Color(0x66FACC15) else colors.greenLine
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(badgeBg)
+                    .border(1.dp, badgeBorder, RoundedCornerShape(5.dp))
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+            ) {
+                Text(tile.badge, color = badgeFg, fontFamily = WatermelonMono, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

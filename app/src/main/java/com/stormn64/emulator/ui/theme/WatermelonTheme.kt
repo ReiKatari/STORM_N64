@@ -26,6 +26,7 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.darkColors
 import androidx.compose.material.lightColors
 import androidx.compose.runtime.Composable
+import com.stormn64.emulator.ui.common.isSoftwareKeyboardVisible
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -211,14 +212,20 @@ private fun StormActivityImmersiveGuard() {
         if (!imeVisible) {
             AppThemeManager.applyImmersiveFullscreen(hostActivity)
             hostActivity.window?.decorView?.post {
-                AppThemeManager.applyImmersiveFullscreen(hostActivity)
+                if (!isSoftwareKeyboardVisible(hostActivity.window?.decorView)) {
+                    AppThemeManager.applyImmersiveFullscreen(hostActivity)
+                }
             }
         }
     }
 
     DisposableEffect(hostActivity) {
         val decorView = hostActivity.window?.decorView
-        val reapply = Runnable { AppThemeManager.applyImmersiveFullscreen(hostActivity) }
+        val reapply = Runnable {
+            if (!isSoftwareKeyboardVisible(decorView)) {
+                AppThemeManager.applyImmersiveFullscreen(hostActivity)
+            }
+        }
         val focusListener = ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
             if (hasFocus) {
                 reapply.run()

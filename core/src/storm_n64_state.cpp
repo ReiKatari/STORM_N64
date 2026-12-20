@@ -98,11 +98,16 @@ STORM_N64_API void storm_n64_set_audio_buffer_level(StormN64Context* ctx, float 
 
 STORM_N64_API void storm_n64_set_audio_latency_ms(StormN64Context* ctx, int latency_ms) {
     if (!ctx) return;
-    ctx->audio_latency_ms = std::clamp(latency_ms, 8, 250);
+    ctx->audio_latency_ms = std::clamp(latency_ms, 6, 250);
 }
 
 STORM_N64_API void storm_n64_set_rewind_active(StormN64Context* ctx, int active) {
     if (ctx) ctx->audio_dsp.set_rewind_active(active != 0);
+}
+
+
+STORM_N64_API void storm_n64_set_audio_stereo_panorama(StormN64Context* ctx, int level_0_to_12) {
+    if (ctx) ctx->audio_dsp.set_stereo_panorama(level_0_to_12);
 }
 
 STORM_N64_API void storm_n64_flush_rewind_audio(StormN64Context* ctx) {

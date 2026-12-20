@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import com.stormn64.emulator.ui.common.isSoftwareKeyboardVisible
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -587,7 +588,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            AppThemeManager.applyImmersiveFullscreen(this)
+            if (!isSoftwareKeyboardVisible(window?.decorView)) AppThemeManager.applyImmersiveFullscreen(this)
             surfaceMountReadyState.value = true
         }
     }
@@ -608,6 +609,9 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         ::controller.isInitialized && !controller.showPauseMenuState.value && !hasOpenModalOverlay()
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (isSoftwareKeyboardVisible(window?.decorView) && event.keyCode != KeyEvent.KEYCODE_BUTTON_B) {
+            return super.dispatchKeyEvent(event)
+        }
         if (isGameplayInputActive() && ::inputBridge.isInitialized && event.keyCode != KeyEvent.KEYCODE_BACK) {
             val handled = when (event.action) {
                 KeyEvent.ACTION_DOWN -> inputBridge.onKeyDown(event.keyCode, event)
@@ -620,6 +624,9 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (isSoftwareKeyboardVisible(window?.decorView)) {
+            return super.dispatchGenericMotionEvent(event)
+        }
         val activeGameplay = isGameplayInputActive()
         val isMouse = (event.source and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE ||
             (event.source and InputDevice.SOURCE_TOUCHPAD) == InputDevice.SOURCE_TOUCHPAD

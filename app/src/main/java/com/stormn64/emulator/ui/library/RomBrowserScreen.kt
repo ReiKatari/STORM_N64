@@ -19,6 +19,14 @@ import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import com.stormn64.emulator.ui.theme.stormBlockFocusCycle
+import com.stormn64.emulator.ui.theme.rememberStormBlockFocusCycle
+import com.stormn64.emulator.ui.theme.TvCalibrationMode
+import com.stormn64.emulator.ui.theme.StormTvCalibrationBackgroundLayer
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.SideEffect
+import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +101,7 @@ fun RomBrowserScreen(
     onCheckUpdates: () -> Unit = {},
     onOpenSettings: () -> Unit,
     onOpenUpdateDialog: () -> Unit,
+    onRegisterFocusBlockCycler: (((Int) -> Boolean) -> Unit)? = null,
     onLaunchRom: (RomEntry) -> Unit,
     onOpenRomDetails: (RomEntry) -> Unit = {},
     onToggleFavorite: (RomEntry) -> Unit,
@@ -125,6 +134,7 @@ fun RomBrowserScreen(
     val gridState = rememberLazyGridState()
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
+    val focusCycle = rememberStormBlockFocusCycle(4)
 
     val alphabetIndex = remember(roms, sortMode, sortAscending, useHeaderTitle) {
         if (sortMode == RomSortMode.TITLE && roms.isNotEmpty()) {
@@ -160,7 +170,8 @@ fun RomBrowserScreen(
 
     val isTv = LocalIsTvMode.current
     Surface(color = colors.bg, modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().stormAllSystemBarsPadding().tvOverscanPadding(isTv)) {
+        Column(modifier = Modifier.fillMaxSize().stormAllSystemBarsPadding().tvOverscanPadding(isTv).stormBlockFocusCycle(focusCycle)) {
+            Box(modifier = Modifier.fillMaxWidth().focusRequester(focusCycle.blocks[0]).onFocusChanged { if (it.hasFocus) focusCycle.syncActiveBlock(0) }.focusGroup()) {
             WatermelonLibraryHeader(
                 searchOpen = searchOpen,
                 searchQuery = searchQuery,
@@ -194,6 +205,7 @@ fun RomBrowserScreen(
                     if (onReportProblem != null) onReportProblem() else showReportProblemDialog = true
                 },
             )
+            }
 
             if (searchQuery.isNotBlank()) {
                 Row(
@@ -255,6 +267,7 @@ fun RomBrowserScreen(
                             .fillMaxHeight()
                             .padding(start = 16.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
                     ) {
+                        Box(modifier = Modifier.fillMaxSize().focusRequester(focusCycle.blocks[1]).onFocusChanged { if (it.hasFocus) focusCycle.syncActiveBlock(1) }.focusGroup()) {
                         ContinuePlayingLandscapeColumn(
                             roms = continuePlayingRoms,
                             boxArtMap = boxArtMap,
@@ -263,6 +276,7 @@ fun RomBrowserScreen(
                             onRomClicked = onLaunchRom,
                             onRomLongPressed = { contextRom = it },
                         )
+                        }
                     }
 
                     Box(
@@ -286,7 +300,8 @@ fun RomBrowserScreen(
                     Column(
                         modifier = Modifier.weight(1f).fillMaxHeight().padding(start = 10.dp, end = 8.dp),
                     ) {
-                        FilterChipsRow(
+                        Box(modifier = Modifier.fillMaxWidth().focusRequester(focusCycle.blocks[2]).onFocusChanged { if (it.hasFocus) focusCycle.syncActiveBlock(2) }.focusGroup()) {
+                    FilterChipsRow(
                             selected = filter,
                             onFilterSelected = onFilterChange,
                             hasActiveModFilter = modFilter != RomModFilter.NONE,
@@ -296,6 +311,7 @@ fun RomBrowserScreen(
                             onModFilterSelected = onModFilterChange,
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                         )
+                    }
                         if (!searchOpen) {
                             LibrarySectionHeader(
                                 title = sectionTitle,
@@ -310,7 +326,8 @@ fun RomBrowserScreen(
                                 modifier = Modifier.padding(horizontal = 6.dp),
                             )
                         }
-                        LibraryItemsArea(
+                        Box(modifier = Modifier.fillMaxWidth().weight(1f).focusRequester(focusCycle.blocks[3]).onFocusChanged { if (it.hasFocus) focusCycle.syncActiveBlock(3) }.focusGroup()) {
+LibraryItemsArea(
                             roms = roms,
                             storageVolumes = storageVolumes,
                             onPickStorageVolume = onPickStorageVolume,
@@ -336,12 +353,14 @@ fun RomBrowserScreen(
                             onOpenSingleFile = onOpenSingleFile,
                             onOpenCatalog = onOpenCatalog,
                             onJumpToIndex = jumpToIndex,
-                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            modifier = Modifier.fillMaxSize(),
                         )
+                    }
                     }
                 }
             } else {
-                FilterChipsRow(
+                Box(modifier = Modifier.fillMaxWidth().focusRequester(focusCycle.blocks[2]).onFocusChanged { if (it.hasFocus) focusCycle.syncActiveBlock(2) }.focusGroup()) {
+                    FilterChipsRow(
                     selected = filter,
                     onFilterSelected = onFilterChange,
                     hasActiveModFilter = modFilter != RomModFilter.NONE,
@@ -351,7 +370,9 @@ fun RomBrowserScreen(
                     onModFilterSelected = onModFilterChange,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 )
+                    }
                 if (showContinueShelf) {
+                    Box(modifier = Modifier.fillMaxWidth().focusRequester(focusCycle.blocks[1]).onFocusChanged { if (it.hasFocus) focusCycle.syncActiveBlock(1) }.focusGroup()) {
                     ContinuePlayingShelf(
                         roms = continuePlayingRoms,
                         boxArtMap = boxArtMap,
@@ -361,6 +382,7 @@ fun RomBrowserScreen(
                         onRomLongPressed = { contextRom = it },
                         horizontalPadding = 16.dp,
                     )
+                    }
                 }
                 if (!searchOpen) {
                     LibrarySectionHeader(
@@ -375,7 +397,8 @@ fun RomBrowserScreen(
                         onSortSelected = onSortChange,
                     )
                 }
-                LibraryItemsArea(
+                Box(modifier = Modifier.fillMaxWidth().weight(1f).focusRequester(focusCycle.blocks[3]).onFocusChanged { if (it.hasFocus) focusCycle.syncActiveBlock(3) }.focusGroup()) {
+LibraryItemsArea(
                     roms = roms,
                     storageVolumes = storageVolumes,
                     onPickStorageVolume = onPickStorageVolume,
@@ -401,8 +424,9 @@ fun RomBrowserScreen(
                     onOpenSingleFile = onOpenSingleFile,
                     onOpenCatalog = onOpenCatalog,
                     onJumpToIndex = jumpToIndex,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                 )
+                    }
             }
         }
     }

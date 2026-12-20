@@ -59,6 +59,12 @@ Java_ru_stormgames_n64_NativeCore_nativeSetAudioLatencyMs(JNIEnv*, jclass, jlong
 }
 
 JNIEXPORT void JNICALL
+Java_ru_stormgames_n64_NativeCore_nativeSetAudioStereoPanorama(JNIEnv*, jclass, jlong handle, jint level) {
+    storm_n64_set_audio_stereo_panorama(reinterpret_cast<StormN64Context*>(handle), level);
+}
+
+
+JNIEXPORT void JNICALL
 Java_ru_stormgames_n64_NativeCore_nativeSetAudioBufferLevel(JNIEnv*, jclass, jlong handle, jfloat fillRatio) {
     storm_n64_set_audio_buffer_level(reinterpret_cast<StormN64Context*>(handle), fillRatio);
 }

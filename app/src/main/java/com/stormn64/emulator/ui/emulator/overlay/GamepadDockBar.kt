@@ -30,7 +30,7 @@ import kotlin.math.roundToInt
 
 internal val STORM_HOTKEY_DOCK_BG = Color(0xEB0B0F1A)
 internal val STORM_HOTKEY_CRIMSON = Color(0xFFEF4444)
-internal val STORM_HOTKEY_REWIND_RING = Color(0xFF00E5FF)
+internal val STORM_HOTKEY_REWIND_RING = STORM_HOTKEY_CRIMSON
 
 internal data class DockActionCallbacks(
     val onOpenMenu: () -> Unit,

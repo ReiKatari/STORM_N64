@@ -4,6 +4,12 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.BatteryManager
 import androidx.activity.compose.BackHandler
+import com.stormn64.emulator.ui.theme.stormBlockFocusCycle
+import com.stormn64.emulator.ui.theme.rememberStormBlockFocusCycle
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,15 +38,12 @@ import androidx.compose.material.Switch
 import androidx.compose.material.SwitchDefaults
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.DashboardCustomize
 import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,7 +58,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,12 +79,10 @@ import com.stormn64.emulator.ui.common.stormTopSystemBarPadding
 import com.stormn64.emulator.ui.common.stormTvFocusRing
 import com.stormn64.emulator.ui.common.tvOverscanPadding
 import com.stormn64.emulator.ui.emulator.skin.N64SkinId
-import com.stormn64.emulator.ui.ra.GameAchievementsDialog
 import com.stormn64.emulator.ui.ra.RaMeasuredProgress
 import com.stormn64.emulator.ui.settings.VideoInterlockCompactLine
 import com.stormn64.emulator.ui.settings.computeVideoInterlockState
 import com.stormn64.emulator.ui.settings.readDisplayRefreshHz
-import com.stormn64.emulator.ui.theme.Manrope
 import com.stormn64.emulator.ui.emulator.overlay.formatFastForwardLabel
 import com.stormn64.emulator.ui.emulator.overlay.formatRewindSpeedLabel
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
@@ -94,10 +94,8 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-private enum class PauseSubDialog { NONE, SLOTS, VIDEO, AUDIO_MIXER, CHEATS, SENSORS, NETPLAY, ACHIEVEMENTS, CUSTOMIZER }
+internal enum class PauseSubDialog { NONE, SLOTS, VIDEO, AUDIO_MIXER, CHEATS, SENSORS, NETPLAY, ACHIEVEMENTS, CUSTOMIZER }
 private enum class ConfirmAction { NONE, RESET, EXIT }
-
 @Composable
 fun PauseMenuOverlay(
     rom: RomEntry,
@@ -155,7 +153,6 @@ fun PauseMenuOverlay(
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
     val cfg = N64Prefs.coreConfigState.value
-
     var subDialog by remember { mutableStateOf(PauseSubDialog.NONE) }
     var confirmAction by remember { mutableStateOf(ConfirmAction.NONE) }
     val activeQuickSlot = N64Prefs.activeQuickSlotState.intValue
@@ -163,13 +160,14 @@ fun PauseMenuOverlay(
     val pinnedKeys = N64Prefs.pinnedPauseTilesState.value
     val tileOrder = N64Prefs.pauseTileOrderState.value
     val isExtended = cfg.extendedPauseMenu
-
+    val isLandscapePauseSplit = isLandscape
+    val leftPaneWeight = 0.42f
+    val excludeSpeedTiles = isLandscapePauseSplit
     val batteryManager = remember(context) { context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager }
     var batteryLevel by remember { mutableStateOf<Int?>(null) }
     val timeFmt = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
     var currentTimeStr by remember { mutableStateOf(timeFmt.format(Date())) }
     var sessionDurationMs by remember { mutableStateOf((System.currentTimeMillis() - sessionStartMs).coerceAtLeast(0L)) }
-
     LaunchedEffect(batteryManager) {
         while (true) {
             val level = withContext(Dispatchers.IO) {
@@ -181,7 +179,6 @@ fun PauseMenuOverlay(
             delay(15_000L)
         }
     }
-
     val hoursUnit = stringResource(R.string.unit_hours_short)
     val minutesUnit = stringResource(R.string.unit_minutes_short)
     val formattedSession = remember(sessionDurationMs, hoursUnit, minutesUnit) {
@@ -194,7 +191,6 @@ fun PauseMenuOverlay(
             else -> "${mins}${minutesUnit}"
         }
     }
-
     BackHandler {
         when {
             subDialog != PauseSubDialog.NONE -> subDialog = PauseSubDialog.NONE
@@ -202,14 +198,12 @@ fun PauseMenuOverlay(
             else -> onResume()
         }
     }
-
     val activeSkinKey = N64Prefs.skinStateFor(system).value
     val activeSkinLabel = if (cfg.consoleSkinEnabled) {
         N64SkinId.fromKey(activeSkinKey, system).localizedLabel()
     } else {
         stringResource(R.string.off_label)
     }
-
     val allTiles = buildPauseTiles(
         system = system,
         activeQuickSlot = activeQuickSlot,
@@ -246,17 +240,17 @@ fun PauseMenuOverlay(
         onHardcoreBlocked = onHardcoreBlocked,
         onResume = onResume,
     )
-
     val orderedTiles = remember(allTiles, tileOrder) {
         if (tileOrder.isEmpty()) allTiles else {
             val rank = tileOrder.withIndex().associate { it.value to it.index }
             allTiles.sortedWith(compareBy { rank[it.key] ?: Int.MAX_VALUE })
         }
     }
-    val displayedTiles = remember(orderedTiles, isExtended, hiddenKeys, pinnedKeys) {
+    val displayedTiles = remember(orderedTiles, isExtended, hiddenKeys, pinnedKeys, excludeSpeedTiles) {
         orderedTiles.filter { tile ->
-            tile.key == "settings" ||
-                (!hiddenKeys.contains(tile.key) && (!tile.extendedOnly || isExtended || pinnedKeys.contains(tile.key)))
+            val notDupSpeed = !excludeSpeedTiles || (tile.key != "fast_forward" && tile.key != "rewind")
+            notDupSpeed && (tile.key == "settings" ||
+                (!hiddenKeys.contains(tile.key) && (!tile.extendedOnly || isExtended || pinnedKeys.contains(tile.key))))
         }
     }
     val gridColumns = if (isLandscape) {
@@ -269,7 +263,6 @@ fun PauseMenuOverlay(
     val panelMaxWidth = if (isLandscape) when (gridColumns) { 3 -> 480.dp; 4 -> 560.dp; else -> 650.dp } else 460.dp
     val horizontalEdge = if (isLandscape) 16.dp else 12.dp
     val compactHeight = displayedTiles.size > 12
-
     val pauseOverlayProf = N64Prefs.getOverlayProfile(system)
     val isVulkanActive = activeBackendLabel.startsWith("Vulkan", ignoreCase = true) || cfg.graphicsBackend == 1
     val pauseRefreshHz = remember { readDisplayRefreshHz(context) }
@@ -282,7 +275,6 @@ fun PauseMenuOverlay(
         fsrQualityMode = cfg.fsrQualityMode,
         fsrSharpness = cfg.fsrSharpness,
     )
-
     val isTv = LocalIsTvMode.current
     val firstTileFocus = remember { FocusRequester() }
     if (subDialog == PauseSubDialog.NONE && confirmAction == ConfirmAction.NONE) {
@@ -299,7 +291,192 @@ fun PauseMenuOverlay(
                 .padding(top = if (isLandscape) 4.dp else 6.dp, bottom = reservedBackH),
             contentAlignment = if (isLandscape) Alignment.TopCenter else Alignment.BottomCenter,
         ) {
-            Column(
+            if (isLandscapePauseSplit) {
+                val pauseFocusCycle = rememberStormBlockFocusCycle(2)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (isLandscape) Modifier.fillMaxHeight() else Modifier)
+                        .padding(horizontal = horizontalEdge)
+                        .stormBlockFocusCycle(pauseFocusCycle)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(leftPaneWeight)
+                            .fillMaxHeight()
+                            .focusRequester(pauseFocusCycle.blocks[0])
+                            .onFocusChanged { if (it.hasFocus) pauseFocusCycle.syncActiveBlock(0) }
+                            .focusGroup()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        PauseTopTelemetryCard(
+                    rom = rom,
+                    boxArtPath = boxArtPath,
+                    activeCoreName = activeCoreName,
+                    activeBackendLabel = activeBackendLabel,
+                    isLandscape = isLandscape,
+                    horizontalEdge = if (isLandscapePauseSplit) 0.dp else horizontalEdge,
+                    raSession = raSession,
+                    raHardcoreActive = raHardcoreActive,
+                    raRichPresence = raRichPresence,
+                    currentTimeStr = currentTimeStr,
+                    batteryLevel = batteryLevel,
+                    formattedSession = formattedSession,
+                    hoursUnit = hoursUnit,
+                    minutesUnit = minutesUnit,
+                    onToggleHardcoreMode = onToggleHardcoreMode,
+                    onResume = onResume,
+                )
+                        VideoInterlockCompactLine(state = pauseVideoInterlock, modifier = Modifier.padding(horizontal = if (isLandscapePauseSplit) 0.dp else horizontalEdge, vertical = 2.dp)) {
+                    subDialog = PauseSubDialog.VIDEO
+                }
+                        PauseNetplayStatusBanner(
+                    linkStatus = linkStatus,
+                    onOpenMultiplayer = { subDialog = PauseSubDialog.NETPLAY },
+                    modifier = Modifier.padding(horizontal = if (isLandscapePauseSplit) 0.dp else horizontalEdge, vertical = 2.dp),
+                )
+                        Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 0.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val ffPresets = listOf(1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f)
+                    val rwPresets = listOf(0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f)
+                    val ffSrc = remember { MutableInteractionSource() }; val rwSrc = remember { MutableInteractionSource() }
+                    Row(
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(10.dp)).stormTvFocusRing(ffSrc, shape = RoundedCornerShape(10.dp))
+                            .clickable(interactionSource = ffSrc, indication = LocalIndication.current) {
+                                val idx = ffPresets.indexOfFirst { kotlin.math.abs(it - cfg.fastForwardMultiplier) < 0.08f }
+                                N64Prefs.updateCoreConfig { it.copy(fastForwardMultiplier = ffPresets[(idx + 1) % ffPresets.size]) }
+                                onConfigApplied()
+                            }.padding(horizontal = 10.dp, vertical = 7.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(R.string.ff_speed_menu_title), color = colors.text2, fontFamily = SpaceGrotesk, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(formatFastForwardLabel(cfg.fastForwardMultiplier, stringResource(R.string.ff_speed_unlimited)), color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Row(
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(10.dp)).stormTvFocusRing(rwSrc, shape = RoundedCornerShape(10.dp))
+                            .clickable(interactionSource = rwSrc, indication = LocalIndication.current) {
+                                val idx = rwPresets.indexOfFirst { kotlin.math.abs(it - cfg.rewindSpeedMultiplier) < 0.08f }
+                                N64Prefs.updateCoreConfig { it.copy(rewindSpeedMultiplier = rwPresets[(idx + 1) % rwPresets.size]) }
+                                onConfigApplied()
+                            }.padding(horizontal = 10.dp, vertical = 7.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(R.string.rewind_speed_menu_title), color = colors.text2, fontFamily = SpaceGrotesk, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(formatRewindSpeedLabel(cfg.rewindSpeedMultiplier), color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                        Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = if (isLandscapePauseSplit) 0.dp else horizontalEdge, vertical = if (isLandscape) 2.dp else 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (isLandscape) {
+                        val landSlotSrc = remember { MutableInteractionSource() }
+                        Row(
+                            modifier = Modifier.height(38.dp).clip(RoundedCornerShape(11.dp)).background(colors.surface2)
+                                .border(1.dp, colors.line, RoundedCornerShape(11.dp))
+                                .stormTvFocusRing(landSlotSrc, shape = RoundedCornerShape(11.dp))
+                                .clickable(interactionSource = landSlotSrc, indication = LocalIndication.current) { subDialog = PauseSubDialog.SLOTS }.padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Icon(Icons.Filled.Layers, contentDescription = null, tint = colors.green, modifier = Modifier.size(15.dp))
+                            Text(stringResource(R.string.pause_quick_slot_fmt, activeQuickSlot), color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    val extSrc = remember { MutableInteractionSource() }
+                    Row(
+                        modifier = Modifier.weight(1f).height(if (isLandscape) 38.dp else 40.dp).clip(RoundedCornerShape(11.dp))
+                            .background(colors.surface2).border(1.dp, colors.line, RoundedCornerShape(11.dp))
+                            .stormTvFocusRing(extSrc, shape = RoundedCornerShape(11.dp))
+                            .clickable(interactionSource = extSrc, indication = LocalIndication.current) { N64Prefs.updateCoreConfig { it.copy(extendedPauseMenu = !isExtended) } }.padding(horizontal = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f, fill = false)) {
+                            Icon(Icons.Filled.DashboardCustomize, contentDescription = null, tint = if (isExtended) colors.green else colors.text2, modifier = Modifier.size(15.dp))
+                            Text(stringResource(R.string.pause_extended_menu), color = colors.text, fontFamily = SpaceGrotesk, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Switch(
+                            checked = isExtended,
+                            onCheckedChange = { v -> N64Prefs.updateCoreConfig { it.copy(extendedPauseMenu = v) } },
+                            colors = SwitchDefaults.colors(checkedThumbColor = colors.green, checkedTrackColor = colors.greenDim, uncheckedThumbColor = colors.text, uncheckedTrackColor = colors.line),
+                        )
+                    }
+
+                    val custSrc = remember { MutableInteractionSource() }
+                    Box(
+                        modifier = Modifier.height(if (isLandscape) 38.dp else 40.dp).clip(RoundedCornerShape(11.dp))
+                            .background(colors.surface2).border(1.dp, colors.line, RoundedCornerShape(11.dp))
+                            .stormTvFocusRing(custSrc, shape = RoundedCornerShape(11.dp))
+                            .bouncingClickable(interactionSource = custSrc) { subDialog = PauseSubDialog.CUSTOMIZER }.padding(horizontal = 11.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Icon(Icons.Filled.Tune, contentDescription = null, tint = colors.green, modifier = Modifier.size(15.dp))
+                            Text(stringResource(R.string.pause_customize), color = colors.text, fontFamily = SpaceGrotesk, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f - leftPaneWeight)
+                            .fillMaxHeight()
+                            .focusRequester(pauseFocusCycle.blocks[1])
+                            .onFocusChanged { if (it.hasFocus) pauseFocusCycle.syncActiveBlock(1) }
+                            .focusGroup(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.pause_landscape_actions_header),
+                                color = colors.text,
+                                fontFamily = SpaceGrotesk,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = stringResource(R.string.gamepad_block_switch_hint),
+                                color = colors.text2,
+                                fontSize = 10.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(if (displayedTiles.size > 12) 4 else 3),
+                                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp),
+                                modifier = Modifier.fillMaxSize().padding(vertical = 2.dp),
+                            ) {
+                                itemsIndexed(displayedTiles, key = { _, tile -> tile.key }) { idx, tile ->
+                                    PauseTileCard(
+                                        tile = tile,
+                                        compactHeight = compactHeight || isLandscape,
+                                        focusRequester = if (idx == 0) firstTileFocus else null,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                Column(
                 modifier = Modifier
                     .widthIn(max = panelMaxWidth)
                     .fillMaxWidth()
@@ -461,6 +638,7 @@ fun PauseMenuOverlay(
                     }
                 }
             }
+            }
         }
 
         Box(
@@ -480,122 +658,18 @@ fun PauseMenuOverlay(
         )
     }
 
-    when (subDialog) {
-        PauseSubDialog.SLOTS -> SaveSlotsDialog(
-            rom = rom, activeSlot = activeQuickSlot, raHardcoreActive = raHardcoreActive, onHardcoreBlocked = onHardcoreBlocked,
-            onSelectActive = { slot -> N64Prefs.setActiveQuickSlot(slot) },
-            onSaveSlot = { slot -> N64Prefs.setActiveQuickSlot(slot); onSaveSlot(slot) },
-            onLoadSlot = { slot -> N64Prefs.setActiveQuickSlot(slot); onLoadSlot(slot); subDialog = PauseSubDialog.NONE; onResume() },
-            onDeleteSlot = onDeleteSlot,
-            onDismiss = { subDialog = PauseSubDialog.NONE },
-        )
-        PauseSubDialog.VIDEO -> VideoSettingsDialog(
-            system = system, isVulkanActive = isVulkanActive, liveFrameBitmap = liveFrameBitmap,
-            onConfigApplied = onConfigApplied, onDismiss = { subDialog = PauseSubDialog.NONE },
-        )
-        PauseSubDialog.AUDIO_MIXER -> AudioMixerDialog(
-            onConfigApplied = onConfigApplied,
-            onDismiss = { subDialog = PauseSubDialog.NONE },
-        )
-        PauseSubDialog.CHEATS -> CheatsDialog(rom = rom, onCheatsUpdated = onCheatsUpdated, onDismiss = { subDialog = PauseSubDialog.NONE })
-        PauseSubDialog.SENSORS -> SensorsDialog(
-            system = system,
-            nativeHandle = nativeHandle,
-            onDdFlipSide = onDdFlipSide,
-            onDdEjectInsert = onDdEjectInsert,
-            onPickDdDisk = onPickDdDisk,
-            onPickTransferPakRom = onPickTransferPakRom,
-            onPickTransferPakSave = onPickTransferPakSave,
-            onInsertCoin = onInsertCoin,
-            onAleckTest = onAleckTest,
-            onAleckService = onAleckService,
-            onIqueHome = onIqueHome,
-            onConfigApplied = onConfigApplied,
-            onDismiss = { subDialog = PauseSubDialog.NONE },
-        )
-        PauseSubDialog.NETPLAY -> PauseNetplayTabSheet(linkStatus = linkStatus, onOpenMultiplayer = onOpenMultiplayer, onDismiss = { subDialog = PauseSubDialog.NONE })
-        PauseSubDialog.ACHIEVEMENTS -> GameAchievementsDialog(
-            gameTitleFallback = rom.displayTitle, session = raSession, raHardcoreActive = raHardcoreActive,
-            richPresenceText = raRichPresence, primedIds = raPrimedIds, measuredMap = raMeasuredMap,
-            onToggleHardcoreMode = onToggleHardcoreMode, onOpenLogin = { subDialog = PauseSubDialog.NONE; onOpenRaAccount() },
-            onDismiss = { subDialog = PauseSubDialog.NONE },
-        )
-        PauseSubDialog.CUSTOMIZER -> PauseCustomizerDialog(
-            allTiles = orderedTiles, hiddenKeys = hiddenKeys, pinnedKeys = pinnedKeys, isExtended = isExtended,
-            onToggleVisible = { tile ->
-                if (tile.key == "settings") return@PauseCustomizerDialog
-                val currentlyVisible = !hiddenKeys.contains(tile.key) && (!tile.extendedOnly || isExtended || pinnedKeys.contains(tile.key))
-                if (tile.extendedOnly) {
-                    if (!currentlyVisible) {
-                        N64Prefs.setHiddenPauseTiles(hiddenKeys - tile.key)
-                        if (!isExtended) N64Prefs.setPinnedPauseTiles(pinnedKeys + tile.key)
-                    } else {
-                        N64Prefs.setPinnedPauseTiles(pinnedKeys - tile.key)
-                        if (isExtended) N64Prefs.setHiddenPauseTiles(hiddenKeys + tile.key)
-                    }
-                } else {
-                    N64Prefs.setHiddenPauseTiles(if (currentlyVisible) hiddenKeys + tile.key else hiddenKeys - tile.key)
-                }
-            },
-            onMoveTile = { fromIndex, delta ->
-                val targetIndex = fromIndex + delta
-                if (fromIndex in orderedTiles.indices && targetIndex in orderedTiles.indices) {
-                    val keys = orderedTiles.map { it.key }.toMutableList().apply { add(targetIndex, removeAt(fromIndex)) }
-                    N64Prefs.setPauseTileOrder(context, keys)
-                }
-            },
-            onResetAll = {
-                N64Prefs.setHiddenPauseTiles(emptySet())
-                N64Prefs.setPinnedPauseTiles(emptySet())
-                N64Prefs.setPauseTileOrder(context, emptyList())
-            },
-            onDismiss = { subDialog = PauseSubDialog.NONE },
-        )
-        PauseSubDialog.NONE -> {}
-    }
-}
-
-@Composable
-private fun PauseConfirmationModal(isReset: Boolean, onCancel: () -> Unit, onConfirm: () -> Unit) {
-    val colors = watermelon
-    val title = stringResource(if (isReset) R.string.pause_reset else R.string.pause_exit)
-    val message = stringResource(if (isReset) R.string.pause_confirm_reset else R.string.pause_confirm_exit)
-    BackHandler { onCancel() }
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onCancel() },
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(28.dp).widthIn(max = 330.dp).clip(RoundedCornerShape(20.dp))
-                .background(colors.surface).border(1.dp, colors.line, RoundedCornerShape(20.dp))
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
-                .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 16.dp),
-        ) {
-            Icon(if (isReset) Icons.Filled.RestartAlt else Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = colors.red, modifier = Modifier.size(34.dp))
-            Text(title, color = colors.text, fontFamily = Manrope, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
-            Text(message, color = colors.text3, fontFamily = Manrope, fontSize = 12.5.sp, lineHeight = 18.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
-            val cancelSrc = remember { MutableInteractionSource() }
-            val confirmSrc = remember { MutableInteractionSource() }
-            val modalFocus = remember { FocusRequester() }
-            StormRequestInitialFocus(modalFocus, isReset)
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                Box(
-                    modifier = Modifier.weight(1f).heightIn(min = 42.dp).clip(RoundedCornerShape(11.dp)).background(colors.surface2)
-                        .focusRequester(modalFocus)
-                        .stormTvFocusRing(cancelSrc, shape = RoundedCornerShape(11.dp))
-                        .clickable(interactionSource = cancelSrc, indication = LocalIndication.current, onClick = onCancel).padding(10.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Text(stringResource(R.string.cancel), color = colors.text, fontFamily = Manrope, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                Spacer(Modifier.width(9.dp))
-                Box(
-                    modifier = Modifier.weight(1f).heightIn(min = 42.dp).clip(RoundedCornerShape(11.dp)).background(colors.red)
-                        .stormTvFocusRing(confirmSrc, shape = RoundedCornerShape(11.dp))
-                        .clickable(interactionSource = confirmSrc, indication = LocalIndication.current, onClick = onConfirm).padding(10.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Text(title, color = Color.White, fontFamily = Manrope, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
-        }
-    }
+    PauseSubDialogHost(
+        subDialog = subDialog, onDismiss = { subDialog = PauseSubDialog.NONE }, onResume = onResume,
+        context = context, rom = rom, system = system, nativeHandle = nativeHandle,
+        isVulkanActive = isVulkanActive, liveFrameBitmap = liveFrameBitmap, activeQuickSlot = activeQuickSlot,
+        raHardcoreActive = raHardcoreActive, raSession = raSession, raRichPresence = raRichPresence,
+        raPrimedIds = raPrimedIds, raMeasuredMap = raMeasuredMap, linkStatus = linkStatus,
+        orderedTiles = orderedTiles, hiddenKeys = hiddenKeys, pinnedKeys = pinnedKeys, isExtended = isExtended,
+        onHardcoreBlocked = onHardcoreBlocked, onSaveSlot = onSaveSlot, onLoadSlot = onLoadSlot,
+        onDeleteSlot = onDeleteSlot, onConfigApplied = onConfigApplied, onCheatsUpdated = onCheatsUpdated,
+        onOpenMultiplayer = onOpenMultiplayer, onToggleHardcoreMode = onToggleHardcoreMode, onOpenRaAccount = onOpenRaAccount,
+        onDdFlipSide = onDdFlipSide, onDdEjectInsert = onDdEjectInsert, onPickDdDisk = onPickDdDisk,
+        onPickTransferPakRom = onPickTransferPakRom, onPickTransferPakSave = onPickTransferPakSave,
+        onInsertCoin = onInsertCoin, onAleckTest = onAleckTest, onAleckService = onAleckService, onIqueHome = onIqueHome,
+    )
 }

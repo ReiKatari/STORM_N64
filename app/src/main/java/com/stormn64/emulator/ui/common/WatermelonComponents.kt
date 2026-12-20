@@ -59,6 +59,26 @@ import com.stormn64.emulator.ui.theme.Manrope
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
 import com.stormn64.emulator.ui.theme.WatermelonMono
 import com.stormn64.emulator.ui.theme.watermelon
+import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.Cable
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Gamepad
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 
 @Composable
 fun WatermelonSwitch(
@@ -238,6 +258,46 @@ fun StormDsPreferenceCategory(
 }
 
 @Composable
+fun settingsCategoryAccent(icon: ImageVector): Color = when (icon) {
+    Icons.Filled.Memory -> Color(0xFF3B82F6)
+    Icons.Filled.Videocam, Icons.Filled.AspectRatio, Icons.Filled.Tv -> Color(0xFF06B6D4)
+    Icons.Filled.GraphicEq, Icons.Filled.VolumeUp -> Color(0xFFA855F7)
+    Icons.Filled.Gamepad, Icons.Filled.SportsEsports -> Color(0xFF10B981)
+    Icons.Filled.EmojiEvents -> Color(0xFFF59E0B)
+    Icons.Filled.Cable, Icons.Filled.Wifi, Icons.Filled.Public -> Color(0xFF6366F1)
+    Icons.Filled.Folder -> Color(0xFFF97316)
+    Icons.Filled.Description, Icons.Filled.Save -> Color(0xFF14B8A6)
+    Icons.Filled.Settings, Icons.Filled.Palette -> Color(0xFFEC4899)
+    Icons.Filled.Info -> Color(0xFF38BDF8)
+    else -> watermelon.green
+}
+
+@Composable
+fun StormSettingsIconBadge(
+    icon: ImageVector,
+    accent: Color = settingsCategoryAccent(icon),
+    size: Dp = 38.dp,
+    iconSize: Dp = 20.dp,
+) {
+    val shape = RoundedCornerShape(11.dp)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(size)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.28f), accent.copy(alpha = 0.14f))))
+            .border(1.dp, accent.copy(alpha = 0.55f), shape),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = lerp(accent, Color.White, 0.22f),
+            modifier = Modifier.size(iconSize),
+        )
+    }
+}
+
+@Composable
 fun StormDsPreferenceCard(
     title: String,
     summary: String? = null,
@@ -286,11 +346,9 @@ fun StormDsPreferenceCard(
                 .alpha(contentAlpha),
         ) {
             if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint ?: colors.green,
-                    modifier = Modifier.size(22.dp),
+                StormSettingsIconBadge(
+                    icon = icon,
+                    accent = iconTint ?: settingsCategoryAccent(icon),
                 )
                 Spacer(Modifier.width(12.dp))
             }

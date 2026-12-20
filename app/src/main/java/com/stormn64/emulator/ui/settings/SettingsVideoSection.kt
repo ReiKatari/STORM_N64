@@ -12,6 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import com.stormn64.emulator.ui.theme.TvCalibrationMode
+import com.stormn64.emulator.ui.theme.StormTvCalibrationFullscreenDialog
+import com.stormn64.emulator.ui.emulator.skin.UnifiedSkinBezelDialog
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -372,10 +379,85 @@ internal fun SettingsVideoSection(
         checked = cfg.widescreen169,
         onCheckedChange = { c -> onUpdateConfig { it.copy(widescreen169 = c) } },
     )
-    StormDsSwitchPreferenceCard(
-        title = stringResource(R.string.auto_skin_bezel_title),
-        summary = stringResource(R.string.auto_skin_bezel_sub),
-        checked = cfg.autoSkinBezelOrientation,
-        onCheckedChange = { c -> N64Prefs.setAutoSkinBezelOrientation(c, shaderTabSystem) },
+    
+    var showUnifiedSkinBezel by remember { mutableStateOf(false) }
+    var showTvCalibration by remember { mutableStateOf(false) }
+    val tvResources = LocalResources.current
+    val activeTvMode = TvCalibrationMode.fromId(cfg.tvCalibrationMode)
+
+    StormDsPreferenceCategory(stringResource(R.string.skin_bezel_unified_title))
+    StormDsPreferenceCard(
+        title = stringResource(R.string.skin_bezel_unified_title),
+        summary = stringResource(R.string.skin_bezel_unified_desc),
+        onClick = { showUnifiedSkinBezel = true },
     )
+
+    StormDsPreferenceCategory(stringResource(R.string.tv_calibration_title))
+    StormDsPreferenceCard(
+        title = stringResource(R.string.tv_calibration_title),
+        summary = "${localizedTvModeLabel(activeTvMode, tvResources)} - ${stringResource(R.string.tv_calibration_desc)}",
+        onClick = { showTvCalibration = true },
+    )
+    StormDsSwitchPreferenceCard(
+        title = stringResource(R.string.tv_calibration_bg_toggle),
+        summary = stringResource(R.string.tv_calibration_bg_desc),
+        checked = cfg.tvCalibrationAsBackground,
+        onCheckedChange = { enabled ->
+            onUpdateConfig {
+                val nextMode = if (enabled && TvCalibrationMode.fromId(it.tvCalibrationMode) == TvCalibrationMode.OFF) {
+                    TvCalibrationMode.WHITE_SNOW.id
+                } else {
+                    it.tvCalibrationMode
+                }
+                it.copy(tvCalibrationAsBackground = enabled, tvCalibrationMode = nextMode)
+            }
+        },
+    )
+
+    if (showUnifiedSkinBezel) {
+        UnifiedSkinBezelDialog(
+            initialSystem = shaderTabSystem,
+            initialTab = 0,
+            onDismiss = { showUnifiedSkinBezel = false },
+        )
+    }
+    if (showTvCalibration) {
+        StormTvCalibrationFullscreenDialog(
+            initialMode = activeTvMode,
+            backgroundEnabled = cfg.tvCalibrationAsBackground,
+            onSelectMode = { mode -> onUpdateConfig { it.copy(tvCalibrationMode = mode.id) } },
+            onToggleBackground = { enabled ->
+                onUpdateConfig {
+                    val nextMode = if (enabled && TvCalibrationMode.fromId(it.tvCalibrationMode) == TvCalibrationMode.OFF) {
+                        TvCalibrationMode.WHITE_SNOW.id
+                    } else {
+                        it.tvCalibrationMode
+                    }
+                    it.copy(tvCalibrationAsBackground = enabled, tvCalibrationMode = nextMode)
+                }
+            },
+            onDismiss = { showTvCalibration = false },
+            modeLabel = { mode -> localizedTvModeLabel(mode, tvResources) },
+            titleText = stringResource(R.string.tv_calibration_title),
+            backgroundToggleLabel = stringResource(R.string.tv_calibration_bg_toggle),
+            hudHintText = stringResource(R.string.tv_calibration_hud_hint),
+            closeLabel = stringResource(R.string.close),
+        )
+    }
+}
+
+
+private fun localizedTvModeLabel(mode: TvCalibrationMode, resources: android.content.res.Resources): String {
+    val resId = when (mode) {
+        TvCalibrationMode.OFF -> R.string.tv_mode_off
+        TvCalibrationMode.WHITE_SNOW -> R.string.tv_mode_white_snow
+        TvCalibrationMode.UEIT -> R.string.tv_mode_ueit
+        TvCalibrationMode.TIT_0249 -> R.string.tv_mode_tit_0249
+        TvCalibrationMode.SMPTE -> R.string.tv_mode_smpte
+        TvCalibrationMode.PM5544 -> R.string.tv_mode_pm5544
+        TvCalibrationMode.EBU -> R.string.tv_mode_ebu
+        TvCalibrationMode.FUBK -> R.string.tv_mode_fubk
+        TvCalibrationMode.INDIAN_HEAD -> R.string.tv_mode_indian_head
+    }
+    return resources.getString(resId)
 }

@@ -72,4 +72,15 @@ internal fun SettingsAudioSection(
         checked = cfg.dynamicRateControl,
         onCheckedChange = { c -> onUpdateConfig { it.copy(dynamicRateControl = c) } },
     )
+    val panoLevel = cfg.audioStereoPanorama.coerceIn(0, 12)
+    val panoSummary = if (panoLevel == 0) {
+        stringResource(R.string.audio_stereo_panorama_off)
+    } else {
+        stringResource(R.string.audio_stereo_panorama_level, panoLevel)
+    }
+    StormDsPreferenceCard(
+        title = stringResource(R.string.audio_stereo_panorama_title),
+        summary = panoSummary,
+        onClick = { onOpenChoice(SettingsChoiceKind.AUDIO_STEREO_PANORAMA) },
+    )
 }

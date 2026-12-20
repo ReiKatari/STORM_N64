@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -51,7 +52,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,7 +66,6 @@ import com.stormn64.emulator.sgw.SgwInstalledMeta
 import com.stormn64.emulator.sgw.SgwUpdateCandidate
 import com.stormn64.emulator.ui.common.StormRequestInitialFocus
 import com.stormn64.emulator.ui.common.WatermelonMark
-import com.stormn64.emulator.ui.common.cancelDpadDownIf
 import com.stormn64.emulator.ui.common.stormTvFocusRing
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
 import com.stormn64.emulator.ui.theme.watermelon
@@ -147,9 +146,10 @@ internal fun LibraryItemsArea(
             val listBottomPadding = if (filter == RomFilter.FAVORITES) 96.dp else 32.dp
             val firstCardFocus = remember { FocusRequester() }
             StormRequestInitialFocus(firstCardFocus, roms.firstOrNull()?.uriString)
-            val screenWidthDp = LocalConfiguration.current.screenWidthDp
-            val estCols = (((screenWidthDp - 32 + 11) / (104 + 11))).coerceAtLeast(1)
-            val lastRowStart = ((roms.size - 1) / estCols) * estCols
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val paneCols = (((maxWidth.value - 32f + 11f) / (104f + 11f))).toInt().coerceAtLeast(1)
+                val lastPaneRowStart = ((roms.size - 1) / paneCols) * paneCols
+                if (lastPaneRowStart >= 0) {
             AnimatedContent(
                 targetState = viewMode,
                 transitionSpec = {
@@ -181,7 +181,6 @@ internal fun LibraryItemsArea(
                             itemsIndexed(roms, key = { _, rom -> rom.uriString }) { idx, rom ->
                                 val upd = gameUpdatesMap[rom.uriString]
                                 val cardMod = (if (idx == 0) Modifier.focusRequester(firstCardFocus) else Modifier)
-                                    .cancelDpadDownIf(idx >= lastRowStart)
                                 RomGridCard(
                                     rom = rom,
                                     boxArtPath = boxArtMap[rom.uriString],
@@ -210,7 +209,6 @@ internal fun LibraryItemsArea(
                             itemsIndexed(roms, key = { _, rom -> rom.uriString }) { idx, rom ->
                                 val upd = gameUpdatesMap[rom.uriString]
                                 val rowMod = (if (idx == 0) Modifier.focusRequester(firstCardFocus) else Modifier)
-                                    .cancelDpadDownIf(idx == roms.lastIndex)
                                 RomListRow(
                                     rom = rom,
                                     boxArtPath = boxArtMap[rom.uriString],
@@ -227,6 +225,8 @@ internal fun LibraryItemsArea(
                         }
                     }
                 }
+                }
+            }
             }
         }
 

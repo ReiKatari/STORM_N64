@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import com.stormn64.emulator.ui.emulator.skin.UnifiedSkinBezelDialog
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -201,35 +202,9 @@ internal fun VideoSettingsDialog(
             )
 
             val curBezelStyle = SystemBezelStyle.fromKey(N64Prefs.getOverlayProfile(system).bezelStyle)
-            val pmBezelActive = curBezelStyle != SystemBezelStyle.NONE
-            val pmSkinLocked = (!cfg.autoSkinBezelOrientation && pmBezelActive) || cfg.aspectMode == 2 || cfg.depth3dMode != 0
-            val pmBezelLocked = (!cfg.autoSkinBezelOrientation && cfg.consoleSkinEnabled) || cfg.aspectMode == 2
-
-            PauseVideoSwitchRow(
-                title = stringResource(R.string.auto_skin_bezel_title),
-                subtitle = stringResource(R.string.auto_skin_bezel_sub),
-                checked = cfg.autoSkinBezelOrientation,
-                useWatermelonSwitch = true,
-            ) { c ->
-                N64Prefs.setAutoSkinBezelOrientation(c, system)
-                onConfigApplied()
-            }
-
-            PauseVideoSwitchRow(
-                title = stringResource(R.string.ctrl_skin_enabled),
-                subtitle = if (pmSkinLocked) stringResource(R.string.video_interlock_locked_by_bezel) else stringResource(R.string.ctrl_skin_enabled_sub),
-                checked = cfg.consoleSkinEnabled && (cfg.autoSkinBezelOrientation || !pmBezelActive),
-                enabled = !pmSkinLocked,
-            ) { c ->
-                N64Prefs.setConsoleSkinEnabled(c)
-                if (c && !cfg.autoSkinBezelOrientation) N64Prefs.updateOverlayProfile(system) { it.copy(bezelStyle = "none") }
-                onConfigApplied()
-            }
-
             StormDsPreferenceCard(
-                title = stringResource(R.string.ctrl_bezel_fmt, system.label),
-                summary = if (pmBezelLocked) stringResource(R.string.video_interlock_locked_by_skin) else stringResource(curBezelStyle.labelRes),
-                enabled = !pmBezelLocked,
+                title = stringResource(R.string.skin_bezel_unified_title),
+                summary = stringResource(R.string.skin_bezel_unified_desc),
                 horizontalPadding = 0.dp,
                 onClick = { showBezelPicker = true },
             )

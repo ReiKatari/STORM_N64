@@ -30,6 +30,9 @@ import com.stormn64.emulator.ui.common.StormRequestInitialFocus
 import com.stormn64.emulator.ui.common.tvOverscanPadding
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import com.stormn64.emulator.ui.theme.TvCalibrationMode
+import com.stormn64.emulator.ui.theme.StormTvCalibrationBackgroundLayer
+import com.stormn64.emulator.data.N64Prefs
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -276,10 +279,17 @@ fun StormGamesWorldScreen(
         StormRequestInitialFocus(firstCardFocus, selectedTab to filteredAndSortedItems.size)
     }
 
-    Column(
+    Box(modifier = Modifier.fillMaxSize().background(colors.bg)) {
+        val tvBgCfg = N64Prefs.coreConfigState.value
+        StormTvCalibrationBackgroundLayer(
+            mode = TvCalibrationMode.fromId(tvBgCfg.tvCalibrationMode),
+            enabled = tvBgCfg.tvCalibrationAsBackground,
+            isDarkTheme = colors.isDark,
+        )
+        Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.bg)
+            
             .tvOverscanPadding(isTv),
     ) {
         SgwTopHeaderBar(
@@ -402,6 +412,7 @@ fun StormGamesWorldScreen(
             onResetFilters = onResetFilters,
             onBack = onBack,
         )
+    }
     }
 
     if (showSortDialog) {

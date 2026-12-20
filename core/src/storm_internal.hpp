@@ -4,6 +4,7 @@
 #include "storm_n64_core.h"
 #include "storm_compiler.hpp"
 #include "storm_netplay_transport.hpp"
+#include "StormAudioStereoPanorama.hpp"
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -39,6 +40,7 @@ struct VideoPostProcessor {
 struct AudioDsp {
     static constexpr size_t kRingFrames = 65536;
     static constexpr size_t kRingMask = kRingFrames - 1;
+    static constexpr size_t kMaxBufferedFrames = 4608;
     static constexpr size_t kWsolaWin = 1024;
     static constexpr size_t kWsolaOverlap = 512;
     static constexpr size_t kWsolaHopOut = 512;
@@ -60,6 +62,9 @@ struct AudioDsp {
     std::atomic<bool> rewind_active_{false};
     std::atomic<float> fast_forward_mult_{1.0f};
     std::atomic<bool> user_muted_{false};
+    std::atomic<int> stereo_panorama_level_{0};
+    std::atomic<int> target_sample_rate_{48000};
+    storm::audio::StormStereoPanoramaState stereo_panorama_state_{};
     std::atomic<bool> wsola_reset_pending_{false};
     std::vector<int16_t> out_ring;
     std::atomic<uint32_t> write_pos_{0};
@@ -89,6 +94,9 @@ struct AudioDsp {
     void set_rewind_active(bool active);
     void set_fast_forward_mult(float mult);
     void set_muted(bool muted);
+    void set_stereo_panorama(int level_0_to_12);
+    void flush_on_ff_exit();
+    void trim_ring_buffer(int sample_rate = 48000, int max_latency_ms = 96, int target_latency_ms = 48);
     void set_external_fill_ratio(float ratio);
     void push_source_frames(const int16_t* src_interleaved, int src_frames,
                             double src_rate, const StormN64AudioConfig& cfg);

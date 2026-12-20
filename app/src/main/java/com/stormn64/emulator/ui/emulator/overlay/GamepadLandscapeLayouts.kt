@@ -21,23 +21,18 @@ internal fun computeLandscapeControlRects(env: LayoutMeasureEnv): ResolvedContro
     val dpadBoundR: Float
     val abBoundL: Float
     val abBoundR: Float
-    if (hasWings) {
-        dpadBoundL = dpadWing.left + dpPx(4f)
-        dpadBoundR = (dpadWing.right - dpPx(4f)).coerceAtLeast(dpadBoundL + dpPx(32f))
-        abBoundL = abWing.left + dpPx(4f)
-        abBoundR = (abWing.right - dpPx(4f)).coerceAtLeast(abBoundL + dpPx(32f))
+    val edgeAnchorMargin = dpPx(8f)
+    val bezelInvariantRail = minOf(safeW * 0.19f, dpPx(148f))
+    val leftSideL = if (hasWings) lw.left else safeLeftPx + edgeAnchorMargin
+    val leftSideR = if (hasWings) (lw.right - dpPx(2f)).coerceAtLeast(leftSideL + dpPx(32f)) else leftSideL + bezelInvariantRail
+    val rightSideR = if (hasWings) rw.right else w - safeRightPx - edgeAnchorMargin
+    val rightSideL = if (hasWings) (rw.left + dpPx(2f)).coerceAtMost(rightSideR - dpPx(32f)) else rightSideR - bezelInvariantRail
+    if (swapped) {
+        dpadBoundL = rightSideL; dpadBoundR = rightSideR
+        abBoundL = leftSideL; abBoundR = leftSideR
     } else {
-        val leftSideL = safeLeftPx + dpPx(6f)
-        val leftSideR = safeLeftPx + safeW * 0.24f
-        val rightSideR = w - safeRightPx - dpPx(6f)
-        val rightSideL = w - safeRightPx - safeW * 0.24f
-        if (swapped) {
-            dpadBoundL = rightSideL; dpadBoundR = rightSideR
-            abBoundL = leftSideL; abBoundR = leftSideR
-        } else {
-            dpadBoundL = leftSideL; dpadBoundR = leftSideR
-            abBoundL = rightSideL; abBoundR = rightSideR
-        }
+        dpadBoundL = leftSideL; dpadBoundR = leftSideR
+        abBoundL = rightSideL; abBoundR = rightSideR
     }
     val dpadWingW = (dpadBoundR - dpadBoundL).coerceAtLeast(dpPx(32f))
     val abWingW = (abBoundR - abBoundL).coerceAtLeast(dpPx(32f))

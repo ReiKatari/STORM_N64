@@ -211,7 +211,8 @@ internal object EmulatorCoreConfigSync {
         else applyCheatsLocked(h, N64Prefs.getCheatsForRom(RomRepository.getRomStorageKey(rom)))
         NativeCore.nativeAudioStart(h)
         val cfg = N64Prefs.coreConfigState.value
-        runCatching { NativeCore.nativeSetAudioLatencyMs(h, cfg.audioLatencyMs.coerceIn(16, 160)) }
+        runCatching { NativeCore.nativeSetAudioLatencyMs(h, cfg.audioLatencyMs.coerceIn(6, 250)) }
+        runCatching { NativeCore.nativeSetAudioStereoPanorama(h, cfg.audioStereoPanorama.coerceIn(0, 12)) }
         runCatching { NativeCore.nativeSetAudioBufferLevel(h, 0.5f) }
         if (cfg.audioMuted) NativeCore.nativeAudioPause(true)
         return BootLoadOutcome(0, newW, newH, resolvedCore)
@@ -290,7 +291,8 @@ internal object EmulatorCoreConfigSync {
         NativeCore.nativeSetOptimizationProfile(h, opt)
         NativeCore.nativeSetCompilerConfig(h, cfg.enableStormCompiler, effCompilerMode)
         runCatching { NativeCore.nativeSetEmulationThreadTuning(opt != NativeCore.OPT_LITE, true) }
-        runCatching { NativeCore.nativeSetAudioLatencyMs(h, cfg.audioLatencyMs.coerceIn(16, 160)) }
+        runCatching { NativeCore.nativeSetAudioLatencyMs(h, cfg.audioLatencyMs.coerceIn(6, 250)) }
+        runCatching { NativeCore.nativeSetAudioStereoPanorama(h, cfg.audioStereoPanorama.coerceIn(0, 12)) }
 
         val tpakRom = saveManager.resolvePathOrMaterializeSync(cfg.transferPakGbRomPath, "tpak", "cart.gb")
         val tpakSave = saveManager.resolvePathOrMaterializeSync(cfg.transferPakGbSavePath, "tpak", "cart.sav")

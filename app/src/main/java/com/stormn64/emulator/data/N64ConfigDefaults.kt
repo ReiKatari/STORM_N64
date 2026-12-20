@@ -105,6 +105,8 @@ internal object N64ConfigDefaults {
             depth3dMode = cfg.depth3dMode.coerceIn(0, 3),
             depth3dStrength = allowedStrength,
             turboRateHz = cfg.turboRateHz.coerceIn(5, 30),
+            audioLatencyMs = cfg.audioLatencyMs.coerceIn(6, 250),
+            audioStereoPanorama = cfg.audioStereoPanorama.coerceIn(0, 12),
             fastForwardMultiplier = effFfMult,
             rewindSpeedMultiplier = effRwMult,
             updateChannel = "stable",

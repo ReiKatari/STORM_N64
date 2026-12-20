@@ -141,7 +141,7 @@ internal fun StormDrawerIconButton(
 ) {
     val shape = remember(hotkeyStyle) { OverlayCustomizationKit.resolveHotkeyShape(hotkeyStyle) }
     val isMinimal = hotkeyStyle.equals("minimal", ignoreCase = true)
-    val activeAccent = lerp(borderGlow, accent, 0.35f)
+    val activeAccent = if (pulseWhenActive && accent == Color(0xFFA855F7)) Color(0xFF00E5FF) else lerp(borderGlow, accent, 0.35f)
 
     val glowAlpha by animateFloatAsState(
         targetValue = if (active) 1f else 0f,

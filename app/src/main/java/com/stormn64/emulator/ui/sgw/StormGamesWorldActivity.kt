@@ -3,6 +3,7 @@ package com.stormn64.emulator.ui.sgw
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
+import com.stormn64.emulator.ui.common.isSoftwareKeyboardVisible
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -110,6 +111,9 @@ class StormGamesWorldActivity : AppCompatActivity() {
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (isSoftwareKeyboardVisible(window?.decorView)) {
+            return super.dispatchGenericMotionEvent(event)
+        }
         return tvInputDispatcher.dispatchGenericMotionEvent(event) { super.dispatchGenericMotionEvent(it) }
     }
 
@@ -123,7 +127,7 @@ class StormGamesWorldActivity : AppCompatActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            AppThemeManager.applyImmersiveFullscreen(this)
+            if (!isSoftwareKeyboardVisible(window?.decorView)) AppThemeManager.applyImmersiveFullscreen(this)
         }
     }
 }
