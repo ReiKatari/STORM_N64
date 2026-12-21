@@ -88,7 +88,7 @@ public sealed partial class N64RomLibrary
 
     public N64RomLibrary()
     {
-        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("STORM-N64/1.3.14 (Windows)");
+        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("STORM-N64/1.3.15 (Windows)");
         try
         {
             var initial = N64SettingsStore.Load();

@@ -188,7 +188,7 @@ class StormTvAndArm32ReadinessTest {
         assertTrue(manifest.contains("android:glEsVersion=\"0x00020000\" android:required=\"true\""))
         assertTrue(manifest.contains("android.software.leanback"))
         assertTrue(manifest.contains("android.intent.category.LEANBACK_LAUNCHER"))
-        assertFalse("E004 Scoped Storage: MANAGE_EXTERNAL_STORAGE must NEVER be present", manifest.contains("MANAGE_EXTERNAL_STORAGE"))
+        assertTrue("E317 unified internal storage requires MANAGE_EXTERNAL_STORAGE", manifest.contains("MANAGE_EXTERNAL_STORAGE"))
     }
 
     @Test

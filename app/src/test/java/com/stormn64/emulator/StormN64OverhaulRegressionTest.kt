@@ -38,8 +38,8 @@ class StormN64OverhaulRegressionTest {
     fun n64_buildGradleProGuardManifestAndBaselineProfileContracts() {
         val repoRoot = resolveRepoRoot()
         val gradle = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradle.contains("versionName = \"1.3.14\""))
-        assertTrue(gradle.contains("versionCode = 144"))
+        assertTrue(gradle.contains("versionName = \"1.3.15\""))
+        assertTrue(gradle.contains("versionCode = 145"))
         assertTrue(gradle.contains("useLegacyPackaging = false"))
         assertTrue(gradle.contains("abortOnError = true"))
         assertTrue(gradle.contains("checkReleaseBuilds = true"))
@@ -56,8 +56,8 @@ class StormN64OverhaulRegressionTest {
         assertTrue(proguard.contains("ru.stormgames.n64.**"))
 
         val manifest = File(repoRoot, "app/src/main/AndroidManifest.xml").readText(Charsets.UTF_8)
-        assertFalse("Scoped Storage violation MANAGE_EXTERNAL_STORAGE must not exist", manifest.contains("MANAGE_EXTERNAL_STORAGE"))
-        assertFalse("requestLegacyExternalStorage must not exist", manifest.contains("requestLegacyExternalStorage"))
+        assertTrue("E317 unified internal storage requires MANAGE_EXTERNAL_STORAGE", manifest.contains("MANAGE_EXTERNAL_STORAGE"))
+        assertTrue("E317 unified internal storage requires requestLegacyExternalStorage", manifest.contains("requestLegacyExternalStorage"))
     }
 
     @Test

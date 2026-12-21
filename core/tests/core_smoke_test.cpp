@@ -236,7 +236,7 @@ void test_n64_core_execution_and_restart_stress() {
     for (int cycle = 0; cycle < 3; ++cycle) {
         StormN64Context* ctx = storm_n64_create();
         TEST_CHECK(ctx != nullptr);
-        TEST_CHECK(std::strcmp(storm_n64_version(), "1.3.14") == 0);
+        TEST_CHECK(std::strcmp(storm_n64_version(), "1.3.15") == 0);
 
         StormN64Config cfg{};
         storm_n64_get_default_config(&cfg);

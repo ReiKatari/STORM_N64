@@ -74,6 +74,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import ru.stormgames.n64.NativeCore
+import com.stormn64.emulator.data.StormUserStorage
 
 class MainActivity : AppCompatActivity() {
     private val json = Json { encodeDefaults = true }
@@ -510,6 +511,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        StormUserStorage.ensureAndMigrateAsync(this, force = true)
         supportActionBar?.hide()
         window?.decorView?.post { AppThemeManager.applyImmersiveFullscreen(this) }
         StormUpdateSession.retryPendingInstallIfPermitted(this)
