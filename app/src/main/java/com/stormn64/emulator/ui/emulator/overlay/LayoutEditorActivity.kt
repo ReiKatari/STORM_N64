@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.stormn64.emulator.ui.emulator.overlay
 
 import android.content.res.Configuration
@@ -10,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.Surface
@@ -92,6 +91,8 @@ import com.stormn64.emulator.ui.theme.WatermelonMono
 import com.stormn64.emulator.ui.theme.watermelon
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 
 class LayoutEditorActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -275,7 +276,7 @@ private fun LayoutEditorScreen(initialSystem: ConsoleSystem, onDone: () -> Unit)
                             onSelectSystem = { activeSystem = it; selectedElement = null },
                             modifier = Modifier.widthIn(min = 148.dp, max = 210.dp),
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
                             LayoutEditorActionChips(
                                 panelExpanded = panelExpanded, onTogglePanel = { panelExpanded = !panelExpanded },
                                 elementsExpanded = elementsPanelExpanded, onToggleElements = { elementsPanelExpanded = !elementsPanelExpanded },
@@ -296,7 +297,7 @@ private fun LayoutEditorScreen(initialSystem: ConsoleSystem, onDone: () -> Unit)
                         onSelectSystem = { activeSystem = it; selectedElement = null },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
                         LayoutEditorActionChips(
                             panelExpanded = panelExpanded, onTogglePanel = { panelExpanded = !panelExpanded },
                             elementsExpanded = elementsPanelExpanded, onToggleElements = { elementsPanelExpanded = !elementsPanelExpanded },

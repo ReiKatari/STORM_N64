@@ -11,7 +11,7 @@
     <string name="ff_mode_hold_sub">ВКЛ = ускорение пока кнопка зажата; ВЫКЛ = вкл/выкл одним нажатием горячей кнопки</string>
     <string name="hotkey_hold_fast_forward">Ускорение (удержание)</string>
     <string name="hotkey_open_menu">Вызов меню</string>
-    <string name="hotkey_toggle_touch">Вкл/выкл сенсорное управление</string>
+    <string name="hotkey_toggle_touch">Переключить сенсорное управление</string>
     <string name="hotkey_lock_rotation">Закрепить поворот</string>
     <string name="hotkey_cycle_layout">Сменить макет экрана</string>
     <string name="hotkey_slow_motion">Замедление времени</string>

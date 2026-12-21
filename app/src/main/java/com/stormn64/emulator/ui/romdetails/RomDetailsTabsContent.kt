@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.stormn64.emulator.ui.romdetails
 
 import android.content.Context
@@ -5,7 +6,6 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,6 +71,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
 import com.stormn64.emulator.ui.theme.watermelon
 import ru.stormgames.n64.NativeCore
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 
 private enum class RomConfigCategory(val titleRes: Int) {
     ALL(R.string.rom_config_cat_all),
@@ -236,13 +238,12 @@ fun RomConfigTab(
         }
 
         // Horizontal RomConfigCategory Filter Chip Strip (1:1 STORM DS)
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             RomConfigCategory.entries.forEach { cat ->
                 val isSelected = selectedCategory == cat

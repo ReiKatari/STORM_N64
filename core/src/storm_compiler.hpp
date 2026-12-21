@@ -38,7 +38,7 @@ struct R4300Profile {
     bool dynarec_active = false;
 };
 
-class FastMemCache {
+class alignas(64) FastMemCache {
 public:
     struct Region {
         const uint8_t* ptr = nullptr;
@@ -64,19 +64,19 @@ public:
 
     bool try_read(int slot, uint32_t offset, uint8_t* dst, size_t len, size_t* out_copied) const;
 
-    void record_hit() const { hits_.fetch_add(1, std::memory_order_relaxed); }
-    void record_miss() const { misses_.fetch_add(1, std::memory_order_relaxed); }
-    uint64_t hits() const { return hits_.load(std::memory_order_relaxed); }
-    uint64_t misses() const { return misses_.load(std::memory_order_relaxed); }
+    void record_hit() const { ++hits_; }
+    void record_miss() const { ++misses_; }
+    uint64_t hits() const { return hits_; }
+    uint64_t misses() const { return misses_; }
     void reset_counters() {
-        hits_.store(0, std::memory_order_relaxed);
-        misses_.store(0, std::memory_order_relaxed);
+        hits_ = 0;
+        misses_ = 0;
     }
 
 private:
-    std::array<Region, FASTMEM_SLOT_COUNT> regions_{};
-    mutable std::atomic<uint64_t> hits_{0};
-    mutable std::atomic<uint64_t> misses_{0};
+    alignas(64) std::array<Region, FASTMEM_SLOT_COUNT> regions_{};
+    alignas(64) mutable uint64_t hits_{0};
+    alignas(64) mutable uint64_t misses_{0};
 };
 
 class StormCompiler {

@@ -28,7 +28,7 @@ public static class N64Loc
 
 {
 
-    public const string AppVersion = "1.3.13";
+    public const string AppVersion = "1.3.14";
 
 
 
@@ -353,7 +353,7 @@ public static class N64Loc
 
             ["BtnClearCoverCache"] = "Очистить кэш обложек",
 
-            ["BtnFetchCoversNow"] = "Загрузить обложки сейчас",
+            ["BtnFetchCoversNow"] = "Загрузить обложки",
 
             ["OptProfileTitle"] = "Режим производительности",
 
@@ -429,7 +429,7 @@ public static class N64Loc
 
             ["UpdateWhatsNewLabel"] = "Что нового:",
 
-            ["UpdateNowBtn"] = "Обновить сейчас",
+            ["UpdateNowBtn"] = "Обновить",
 
             ["UpdateRemindLaterBtn"] = "Напомнить позже",
 
@@ -1426,7 +1426,7 @@ public static class N64Loc
             ["AudStereoPanoramaOff"] = "Выключено",
             ["AudStereoPanoramaLevelFmt"] = "Уровень {0} / 12",
             ["TvCalTitle"] = "Настройка телевизора",
-            ["TvCalDesc"] = "Аналоговый белый снежок и коллекция классических ТВ-таблиц (ТИТ)",
+            ["TvCalDesc"] = "Аналоговый белый снежок и коллекция классических ТВ-таблиц",
             ["TvCalOpenBtn"] = "Открыть экран настройки",
             ["TvCalBgToggle"] = "Включить фоном в эмуляторе",
             ["TvCalHudHint"] = "Влево/Вправо - таблица | Enter/Пробел - скрыть меню | Esc - выход",
@@ -1542,7 +1542,7 @@ public static class N64Loc
 
             ["SetAutoCheckUpdatesChk"] = "Автопроверка обновлений",
 
-            ["SetBtnCheckUpdatesNow"] = "Проверить обновления сейчас",
+            ["SetBtnCheckUpdatesNow"] = "Проверить обновления",
 
             ["SetSecAboutOpenSource"] = "О программе и благодарности",
 
@@ -1562,7 +1562,7 @@ public static class N64Loc
 
             ["ShaderCatHandheld"] = "Матричные (LCD)",
 
-            ["ShaderCatCrt"] = "ЭЛТ (CRT)",
+            ["ShaderCatCrt"] = "ЭЛТ",
 
             ["ShaderCatPixel"] = "Пиксель-арт",
 
@@ -1799,7 +1799,7 @@ public static class N64Loc
 
             ["FilterXbrzLiteDesc"] = "Лёгкое сглаживание диагональных контуров пиксель-арта",
 
-            ["FilterCrtScanlinesDesc"] = "Эффект горизонтальных строк ЭЛТ-монитора (CRT)",
+            ["FilterCrtScanlinesDesc"] = "Эффект горизонтальных строк ЭЛТ-монитора",
 
             ["FilterSharpBilinearDesc"] = "Чёткое билинейное масштабирование без размытия с целочисленной привязкой",
 
@@ -1853,7 +1853,7 @@ public static class N64Loc
 
             ["KeyHoldFastForward"] = "Ускорение (удержание)",
 
-            ["KeyToggleTouch"] = "Вкл/выкл сенсорное управление",
+            ["KeyToggleTouch"] = "Переключить сенсорное управление",
 
             ["KeyLockScreenView"] = "Закрепить вид экрана",
 
@@ -2029,7 +2029,7 @@ public static class N64Loc
 
             ["Np4ErrorFmt"] = "Ошибка релея: {0}",
 
-            ["Np4PacketsFmt"] = "Отпр. {0} / Получ. {1}",
+            ["Np4PacketsFmt"] = "Отправлено {0} / Получено {1}",
 
             ["Np4LocalStarted"] = "Локальный мультиплеер активен",
 
@@ -3376,7 +3376,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "Enable as emulator background",
             ["TvCalHudHint"] = "Left/Right - pattern | Enter/Space - toggle HUD | Esc - exit",
             ["TvModeOff"] = "Off",
-            ["TvModeWhiteSnow"] = "White Snow (CRT)",
+            ["TvModeWhiteSnow"] = "White Snow",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",
@@ -5321,7 +5321,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "Als Emulator-Hintergrund aktivieren",
             ["TvCalHudHint"] = "Links/Rechts - Testbild | Enter/Leertaste - HUD | Esc - beenden",
             ["TvModeOff"] = "Aus",
-            ["TvModeWhiteSnow"] = "Weisses Rauschen (CRT)",
+            ["TvModeWhiteSnow"] = "Weisses Rauschen",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",
@@ -7266,7 +7266,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "Activer en arriere-plan",
             ["TvCalHudHint"] = "Gauche/Droite - mire | Entree/Espace - HUD | Esc - quitter",
             ["TvModeOff"] = "Desactive",
-            ["TvModeWhiteSnow"] = "Neige blanche (CRT)",
+            ["TvModeWhiteSnow"] = "Neige blanche",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",
@@ -9211,7 +9211,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "Activar como fondo del emulador",
             ["TvCalHudHint"] = "Izquierda/Derecha - carta | Enter/Espacio - HUD | Esc - salir",
             ["TvModeOff"] = "Desactivado",
-            ["TvModeWhiteSnow"] = "Nieve blanca (CRT)",
+            ["TvModeWhiteSnow"] = "Nieve blanca",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",
@@ -11156,7 +11156,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "Attiva come sfondo emulatore",
             ["TvCalHudHint"] = "Sinistra/Destra - monoscopio | Invio/Spazio - HUD | Esc - esci",
             ["TvModeOff"] = "Disattivato",
-            ["TvModeWhiteSnow"] = "Neve bianca (CRT)",
+            ["TvModeWhiteSnow"] = "Neve bianca",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",
@@ -13101,7 +13101,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "Ativar como fundo do emulador",
             ["TvCalHudHint"] = "Esquerda/Direita - padrao | Enter/Espaco - HUD | Esc - sair",
             ["TvModeOff"] = "Desligado",
-            ["TvModeWhiteSnow"] = "Chuvisco branco (CRT)",
+            ["TvModeWhiteSnow"] = "Chuvisco branco",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",
@@ -15046,7 +15046,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "エミュレータ背景として有効化",
             ["TvCalHudHint"] = "左右 - パターン切替 | Enter/Space - HUD | Esc - 終了",
             ["TvModeOff"] = "オフ",
-            ["TvModeWhiteSnow"] = "ホワイトスノー (CRT)",
+            ["TvModeWhiteSnow"] = "ホワイトスノー",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",
@@ -16991,7 +16991,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "设为模拟器背景",
             ["TvCalHudHint"] = "左/右 - 切换测试图 | Enter/Space - HUD | Esc - 退出",
             ["TvModeOff"] = "关闭",
-            ["TvModeWhiteSnow"] = "白雪花噪点 (CRT)",
+            ["TvModeWhiteSnow"] = "白雪花噪点",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",
@@ -18936,7 +18936,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "에뮬레이터 배경으로 사용",
             ["TvCalHudHint"] = "좌/우 - 패턴 전환 | Enter/Space - HUD | Esc - 닫기",
             ["TvModeOff"] = "끔",
-            ["TvModeWhiteSnow"] = "화이트 스노우 (CRT)",
+            ["TvModeWhiteSnow"] = "화이트 스노우",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",
@@ -20881,7 +20881,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "एमुलेटर पृष्ठभूमि में सक्षम करें",
             ["TvCalHudHint"] = "बाएं/दाएं - चार्ट बदलें | Enter/Space - HUD | Esc - बाहर निकलें",
             ["TvModeOff"] = "बंद",
-            ["TvModeWhiteSnow"] = "सफेद स्नो (CRT)",
+            ["TvModeWhiteSnow"] = "सफेद स्नो",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",
@@ -22826,7 +22826,7 @@ public static class N64Loc
             ["TvCalBgToggle"] = "Aktifkan sebagai latar emulator",
             ["TvCalHudHint"] = "Kiri/Kanan - ganti pola | Enter/Spasi - HUD | Esc - keluar",
             ["TvModeOff"] = "Mati",
-            ["TvModeWhiteSnow"] = "Salju Putih (CRT)",
+            ["TvModeWhiteSnow"] = "Salju Putih",
             ["TvModeUeit"] = "UEIT-0167",
             ["TvModeTit0249"] = "TIT-0249",
             ["TvModeSmpte"] = "SMPTE RP 219",

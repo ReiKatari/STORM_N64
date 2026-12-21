@@ -25,6 +25,10 @@ struct StormStereoPanoramaState {
     float delay_buf[kDelayBufferSize] = {};
     uint32_t delay_pos = 0;
     float sample_rate_hz = 48000.0f;
+    float last_sample_rate_hz = -1.0f;
+    float cached_alpha_bass = 0.0f;
+    float cached_alpha_mid_hp = 0.0f;
+    int cached_delay_samples = 1;
     bool initialized = false;
 
     inline void reset() {
@@ -185,14 +189,20 @@ inline void storm_apply_stereo_panorama_f32(
 
     const int clamped = std::min(level_0_to_12, 12);
     const float safe_sr = (sample_rate_hz > 8000.0f && sample_rate_hz <= 384000.0f) ? sample_rate_hz : 48000.0f;
+    if (std::fabs(safe_sr - state.last_sample_rate_hz) > 0.5f) {
+        state.last_sample_rate_hz = safe_sr;
+        state.cached_alpha_bass = 1.0f - std::exp(-6.2831853f * 140.0f / safe_sr);
+        state.cached_alpha_mid_hp = 1.0f - std::exp(-6.2831853f * 220.0f / safe_sr);
+        state.cached_delay_samples = detail::storm_stereo_delay_samples(safe_sr);
+    }
     state.sample_rate_hz = safe_sr;
 
     const float width = storm_stereo_panorama_width(clamped);
     const float pseudo_gain = storm_stereo_panorama_pseudo_gain(clamped);
-    const float alpha_bass = 1.0f - std::exp(-6.2831853f * 140.0f / safe_sr);
-    const float alpha_mid_hp = 1.0f - std::exp(-6.2831853f * 220.0f / safe_sr);
+    const float alpha_bass = state.cached_alpha_bass;
+    const float alpha_mid_hp = state.cached_alpha_mid_hp;
     const float bass_side_scale = 1.0f - 0.30f * (static_cast<float>(clamped) / 12.0f);
-    const int delay_samples = detail::storm_stereo_delay_samples(safe_sr);
+    const int delay_samples = state.cached_delay_samples;
 
     if (!state.initialized) {
         const float l0 = interleaved_lr[0];
@@ -258,14 +268,20 @@ inline void storm_apply_stereo_panorama_s16(
 
     const int clamped = std::min(level_0_to_12, 12);
     const float safe_sr = (sample_rate_hz > 8000.0f && sample_rate_hz <= 384000.0f) ? sample_rate_hz : 48000.0f;
+    if (std::fabs(safe_sr - state.last_sample_rate_hz) > 0.5f) {
+        state.last_sample_rate_hz = safe_sr;
+        state.cached_alpha_bass = 1.0f - std::exp(-6.2831853f * 140.0f / safe_sr);
+        state.cached_alpha_mid_hp = 1.0f - std::exp(-6.2831853f * 220.0f / safe_sr);
+        state.cached_delay_samples = detail::storm_stereo_delay_samples(safe_sr);
+    }
     state.sample_rate_hz = safe_sr;
 
     const float width = storm_stereo_panorama_width(clamped);
     const float pseudo_gain = storm_stereo_panorama_pseudo_gain(clamped);
-    const float alpha_bass = 1.0f - std::exp(-6.2831853f * 140.0f / safe_sr);
-    const float alpha_mid_hp = 1.0f - std::exp(-6.2831853f * 220.0f / safe_sr);
+    const float alpha_bass = state.cached_alpha_bass;
+    const float alpha_mid_hp = state.cached_alpha_mid_hp;
     const float bass_side_scale = 1.0f - 0.30f * (static_cast<float>(clamped) / 12.0f);
-    const int delay_samples = detail::storm_stereo_delay_samples(safe_sr);
+    const int delay_samples = state.cached_delay_samples;
 
     if (!state.initialized) {
         const float l0 = static_cast<float>(interleaved_lr[0]) / 32768.0f;

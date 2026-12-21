@@ -1,9 +1,9 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.stormn64.emulator.ui.emulator.overlay
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.Slider
@@ -59,6 +58,8 @@ import com.stormn64.emulator.ui.common.WatermelonSwitch
 import com.stormn64.emulator.ui.theme.WatermelonMono
 import com.stormn64.emulator.ui.theme.watermelon
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 
 /**
  * Hotkeys Customization Studio: live dock preview bar, placement mode, button style chips,
@@ -152,10 +153,11 @@ internal fun OverlayHotkeySettingsSection(
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
     )
-    Row(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-    ) {
+        modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
         OverlayCustomizationKit.HOTKEY_STYLES.forEach { opt ->
             val selected = profile.hotkeyStyle.equals(opt.key, ignoreCase = true)
             Box(
@@ -274,10 +276,11 @@ internal fun OverlayHotkeySettingsSection(
                     }
                     if (isIconOpen) {
                         val activeIconKey = profile.buttonIconOverrides[key].orEmpty()
-                        Row(
+                        FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        ) {
+                            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
                             OverlayCustomizationKit.ICON_CHOICES.forEach { choice ->
                                 val sel = activeIconKey == choice.key
                                 Box(
@@ -360,10 +363,10 @@ private fun HotkeyDockPreviewBar(
             .padding(horizontal = 10.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier,
         ) {
             visibleItems.forEach { (key, icon) ->
                 val itemAccent = when (key) {

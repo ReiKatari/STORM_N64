@@ -194,9 +194,9 @@ internal fun InstalledDriversTabContent(
                             )
                             Spacer(Modifier.width(6.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(drv.displayName, color = colors.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(drv.displayName, color = colors.text, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 drv.description?.takeIf { it.isNotBlank() }?.let { desc ->
-                                    Text(desc, color = colors.text2, fontSize = 12.sp)
+                                    Text(desc, color = colors.text2, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                             IconButton(onClick = { onDeleteDriver(drv) }) {

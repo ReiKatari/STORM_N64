@@ -64,6 +64,7 @@ import com.stormn64.emulator.ui.theme.AppThemeManager
 import com.stormn64.emulator.ui.theme.WatermelonMono
 import com.stormn64.emulator.ui.theme.findComponentActivity
 import com.stormn64.emulator.ui.theme.watermelon
+import androidx.compose.ui.text.style.TextOverflow
 
 data class GamepadHint(val button: String?, val label: String)
 
@@ -108,6 +109,8 @@ fun GamepadHintsFooter(
                                 lineHeight = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -116,7 +119,9 @@ fun GamepadHintsFooter(
                         color = colors.text3,
                         fontFamily = WatermelonMono,
                         fontSize = 10.sp,
-                        modifier = Modifier.padding(start = 6.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp),
                     )
                 }
             }

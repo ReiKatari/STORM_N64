@@ -642,7 +642,7 @@ public sealed class StormTvCalibrationFullscreenModal : Grid
     private readonly Border _bottomHud;
     private readonly TextBlock _titleText;
     private readonly AuroraNeonCheckBox _bgToggle;
-    private readonly StackPanel _chipRow;
+    private readonly WrapPanel _chipRow;
 
     private TvCalibrationMode _currentMode;
     private bool _hudVisible = true;
@@ -711,7 +711,7 @@ public sealed class StormTvCalibrationFullscreenModal : Grid
         };
         Children.Add(_topHud);
 
-        _chipRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        _chipRow = new WrapPanel { Orientation = Orientation.Horizontal };
         _bgToggle = new AuroraNeonCheckBox
         {
             Label = N64Loc.T("TvCalBgToggle"),
@@ -743,7 +743,13 @@ public sealed class StormTvCalibrationFullscreenModal : Grid
                 Spacing = 10,
                 Children =
                 {
-                    new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, Content = _chipRow },
+                    new ScrollViewer
+                    {
+                        MaxHeight = 96,
+                        HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+                        VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+                        Content = _chipRow,
+                    },
                     _bgToggle,
                 },
             },

@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.stormn64.emulator.ui.library
 
 import android.text.format.DateUtils
@@ -80,6 +81,8 @@ import com.stormn64.emulator.ui.theme.watermelon
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 
 @Composable
 internal fun ContinuePlayingShelf(
@@ -120,6 +123,9 @@ internal fun ContinuePlayingShelf(
                     fontFamily = SpaceGrotesk,
                     fontSize = 15.5.sp,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(Modifier.width(6.dp))
                 Box(
@@ -134,6 +140,7 @@ internal fun ContinuePlayingShelf(
                         fontSize = 11.sp,
                         fontFamily = WatermelonMono,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
                     )
                 }
             }
@@ -172,11 +179,12 @@ internal fun ContinuePlayingShelf(
                         modifier = Modifier.padding(horizontal = horizontalPadding),
                     )
                 }
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = horizontalPadding),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(roms, key = { it.uriString }) { rom ->
+                FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        roms.take(6).forEach { rom ->
                         ContinuePlayingCard(
                             rom = rom,
                             boxArtPath = boxArtMap[rom.uriString],

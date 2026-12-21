@@ -3,6 +3,11 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#include <intrin.h>
+#elif (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
+#include <cpuid.h>
+#endif
 
 #if defined(__AVX2__)
 #include <immintrin.h>
@@ -22,30 +27,68 @@ bool FastMemCache::try_read(int slot, uint32_t offset, uint8_t* dst, size_t len,
     if (slot < 0 || slot >= FASTMEM_SLOT_COUNT || !dst || len == 0) return false;
     const Region& r = regions_[slot];
     if (!r.ptr || offset >= r.size) {
-        misses_.fetch_add(1, std::memory_order_relaxed);
+        ++misses_;
         return false;
     }
     const size_t avail = r.size - static_cast<size_t>(offset);
     const size_t n = std::min(len, avail);
     std::memcpy(dst, r.ptr + offset, n);
     if (out_copied) *out_copied = n;
-    hits_.fetch_add(1, std::memory_order_relaxed);
+    ++hits_;
     return true;
 }
 
 const char* StormCompiler::detect_simd_backend(bool* out_hw_simd) {
-#if defined(__AVX2__)
-    if (out_hw_simd) *out_hw_simd = true;
-    return "x86_64 AVX2";
-#elif defined(__aarch64__)
+#if defined(__aarch64__)
     if (out_hw_simd) *out_hw_simd = true;
     return "ARM64 NEON";
 #elif defined(STORM_HAS_NEON)
     if (out_hw_simd) *out_hw_simd = true;
     return "ARM NEON";
-#elif defined(__SSSE3__)
-    if (out_hw_simd) *out_hw_simd = true;
-    return "x86_64 SSSE3";
+#elif defined(_M_X64) || defined(__x86_64__)
+    bool has_avx2 = false;
+    bool has_ssse3 = false;
+    bool has_sse2 = true;
+#if defined(_MSC_VER)
+    int info[4] = {0, 0, 0, 0};
+    __cpuid(info, 0);
+    const int max_leaf = info[0];
+    if (max_leaf >= 1) {
+        __cpuid(info, 1);
+        has_sse2 = (info[3] & (1 << 26)) != 0;
+        has_ssse3 = (info[2] & (1 << 9)) != 0;
+        const bool has_osxsave = (info[2] & (1 << 27)) != 0;
+        const bool has_avx = (info[2] & (1 << 28)) != 0;
+        if (has_osxsave && has_avx && max_leaf >= 7) {
+            unsigned long long xcr0 = _xgetbv(0);
+            if ((xcr0 & 0x6ULL) == 0x6ULL) {
+                int ext[4] = {0, 0, 0, 0};
+                __cpuidex(ext, 7, 0);
+                has_avx2 = (ext[1] & (1 << 5)) != 0;
+            }
+        }
+    }
+#elif defined(__GNUC__) || defined(__clang__)
+    unsigned int eax = 0, ebx = 0, ecx = 0, edx = 0;
+    if (__get_cpuid(1, &eax, &ebx, &ecx, &edx)) {
+        has_sse2 = (edx & (1u << 26)) != 0;
+        has_ssse3 = (ecx & (1u << 9)) != 0;
+        const bool has_osxsave = (ecx & (1u << 27)) != 0;
+        const bool has_avx = (ecx & (1u << 28)) != 0;
+        if (has_osxsave && has_avx) {
+            unsigned int lo = 0, hi = 0;
+            __asm__ __volatile__("xgetbv" : "=a"(lo), "=d"(hi) : "c"(0));
+            if ((lo & 0x6u) == 0x6u && __get_cpuid_count(7, 0, &eax, &ebx, &ecx, &edx)) {
+                has_avx2 = (ebx & (1u << 5)) != 0;
+            }
+        }
+    }
+#endif
+    if (out_hw_simd) *out_hw_simd = has_sse2;
+    if (has_avx2) return "x86_64 AVX2";
+    if (has_ssse3) return "x86_64 SSSE3";
+    if (has_sse2) return "x86_64 SSE2";
+    return "Scalar";
 #elif defined(STORM_HAS_SSE2)
     if (out_hw_simd) *out_hw_simd = true;
     return "x86_64 SSE2";
@@ -398,8 +441,12 @@ bool StormCompiler::diff_segment_64(const uint8_t* a, const uint8_t* b, bool use
         const uint8x16_t d1 = veorq_u8(vld1q_u8(a + 16), vld1q_u8(b + 16));
         const uint8x16_t d2 = veorq_u8(vld1q_u8(a + 32), vld1q_u8(b + 32));
         const uint8x16_t d3 = veorq_u8(vld1q_u8(a + 48), vld1q_u8(b + 48));
+        #if defined(__aarch64__)
+        return vmaxvq_u32(vreinterpretq_u32_u8(vorrq_u8(vorrq_u8(d0, d1), vorrq_u8(d2, d3)))) != 0;
+#else
         const uint64x2_t acc = vreinterpretq_u64_u8(vorrq_u8(vorrq_u8(d0, d1), vorrq_u8(d2, d3)));
         return (vgetq_lane_u64(acc, 0) | vgetq_lane_u64(acc, 1)) != 0;
+#endif
 #elif defined(STORM_HAS_SSE2)
         const __m128i d0 = _mm_xor_si128(_mm_loadu_si128(reinterpret_cast<const __m128i*>(a + 0)),
                                          _mm_loadu_si128(reinterpret_cast<const __m128i*>(b + 0)));

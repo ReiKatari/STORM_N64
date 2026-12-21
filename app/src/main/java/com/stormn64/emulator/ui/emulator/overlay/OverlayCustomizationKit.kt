@@ -1,10 +1,10 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.stormn64.emulator.ui.emulator.overlay
 
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
@@ -55,6 +54,8 @@ import com.stormn64.emulator.R
 import com.stormn64.emulator.StormN64Application
 import com.stormn64.emulator.ui.theme.WatermelonMono
 import com.stormn64.emulator.ui.theme.watermelon
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 
 private fun n64UiResId(resName: String): Int = when (resName) {
     "apply" -> R.string.apply
@@ -258,9 +259,10 @@ fun OverlayCustomizationSection(
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
         )
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OverlayCustomizationKit.ACCENT_SWATCHES.forEach { sw ->
                 val selected = customAccentHex.equals(sw.hex, ignoreCase = true)
@@ -296,9 +298,10 @@ fun OverlayCustomizationSection(
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
         )
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             OverlayCustomizationKit.STICK_STYLES.forEach { opt ->
                 val selected = stickStyle.equals(opt.key, ignoreCase = true)
@@ -329,9 +332,10 @@ fun OverlayCustomizationSection(
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
         )
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             OverlayCustomizationKit.HOTKEY_STYLES.forEach { opt ->
                 val selected = hotkeyStyle.equals(opt.key, ignoreCase = true)
@@ -362,9 +366,10 @@ fun OverlayCustomizationSection(
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
         )
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             OverlayCustomizationKit.TARGET_BUTTONS.forEach { (btnKey, btnRaw) ->
                 val btnLbl = OverlayCustomizationKit.localizedTargetLabel(btnKey, btnRaw)
@@ -394,9 +399,10 @@ fun OverlayCustomizationSection(
             }
         }
         val activeIconKey = buttonIconOverrides[selectedBtnTarget].orEmpty()
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             OverlayCustomizationKit.ICON_CHOICES.forEach { choice ->
                 val selected = activeIconKey == choice.key

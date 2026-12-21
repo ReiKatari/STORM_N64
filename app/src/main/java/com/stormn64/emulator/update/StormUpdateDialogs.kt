@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.stormn64.emulator.update
 
 import android.content.Intent
@@ -6,7 +7,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +55,8 @@ import com.stormn64.emulator.ui.theme.WatermelonMono
 import com.stormn64.emulator.ui.theme.watermelon
 import java.io.File
 import java.util.Locale
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 
 enum class StormUpdateInfoMode {
     UP_TO_DATE,
@@ -181,12 +183,12 @@ fun StormUpdateDialog(
                     }
 
                     // 2. Metadata Chips: Source, Size, Date in horizontally scrollable Row (1:1 STORM DS)
-                    Row(
+                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                    ) {
+                            .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
                         MetadataChip(Icons.Filled.Public, activeRelease.sourceLabel, colors, highlighted = true)
                         if (sizeLabel.isNotBlank()) {
                             MetadataChip(Icons.Filled.Storage, sizeLabel, colors)

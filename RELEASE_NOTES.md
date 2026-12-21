@@ -1,45 +1,43 @@
-# STORM N64 1.3.13
+# STORM N64 1.3.14
 
-## Русский (RU)
-- **Стабильность Android 13 и безопасный запрос доступа к файлам:** синхронный запуск системного экрана доступа к хранилищу при старте заменен на аккуратное отложенное окно с понятным описанием на 12 языках, флагом `.commit()` и безопасной обработкой `ActivityNotFoundException`.
-- **Аутентичные ТВ-таблицы калибровки и живой фон:** обновлены классические таблицы (УЭИТ-0167, ТИТ-0249 бис, SMPTE RP 219, Philips PM5544, EBU, Telefunken FuBK, RCA Индеец с оригинальным растровым шаблоном и белый снежок CRT) без посторонних подписей, добавлен прозрачный живой фон в браузере, настройках и Windows x64.
-- **Корректное состояние пустой библиотеки:** карточка первоначальной настройки больше не конфликтует со сканированием и отображается только при отсутствии настроенных папок; выровнены размеры кнопок и плашек накопителей.
-- **Точное сопоставление версий и загрузок SGW:** объединены метаданные и контрольные суммы (`md5`, `crc`, `fileSizeBytes`, `chdSha1`) из обоих каналов каталога, добавлено чтение SHA-1 заголовка CHD v5, приоритет `/dl/<releaseId>`, проверка размера и защита от устаревших `.part`-файлов.
-- **Двухступенчатая стереопанорама DSP на Android и Windows:** внедрен процессор расширения стереобазы с моно-бас якорем (~140 Гц), псевдостерео-декоррелятором (>220 Гц, задержка 12 отсчетов и 2 фазовых фильтра) и мягким лимитером, полная подпись "Выключено" и паритет в Windows x64.
+## RU
+- Единое оформление интерфейса на 12 языках по канону: убраны сокращения и лишние слова, приведены к единому стилю окна, меню и диалоги.
+- Полностью устранены горизонтальные списки прокрутки для вкладок, фильтров и настроек (заменены на перенос рядов FlowRow и адаптивные панели).
+- Добавлены проверки геометрии кнопок и отсутствия перекрытий на 6 типовых разрешениях экрана.
+- Оптимизированы STORM COMPILER и STORM CORE: выравнивание кэш-линий alignas(64), выбор AVX2/SSSE3/SSE2 через CPUID, NEON vmaxvq_u32, кэш коэффициентов стереопанорамы DSP и флаги компоновщика Release (/Gy, /OPT:REF, /OPT:ICF).
 
-## English (EN)
-- **Android 13 Storage Safety:** replaced synchronous startup all-files access launch with a post-frame dismissible 12-locale dialog, `.commit()` guard, `FLAG_ACTIVITY_NO_HISTORY`, `ActivityNotFoundException` handling, and deferred immersive fullscreen.
-- **Authentic TV Calibration Cards & Live Background:** updated UEIT-0167, TIT-0249 bis, SMPTE RP 219, Philips PM5544, EBU, Telefunken FuBK, authentic RCA Indian Head bitmap asset, and CRT white snow with zero fake labels; wired transparent live background across Library, Settings, SGW, and Windows x64.
-- **Empty Library Scan Guard & Onboarding Layout:** guarded onboarding strictly with `!isScanning && !hasConfiguredFolders`, added centered scanning and empty-folder cards, guarded `pruneMissingCachedRoms()` during active scans, and aligned uniform `48.dp` buttons.
-- **SGW Catalog Hash Merge & Download Integrity:** merged per-platform and overview translation feeds preserving `md5`, `crc`, `fileSizeBytes`, and `chdSha1`, added CHD v5 header SHA-1 reader, prioritized `/dl/<releaseId>`, added release-aware `.part` cleanup, and verified exact downloaded size.
-- **Dual-Stage Stereo Panorama DSP (Android & Windows):** deployed 140 Hz mono-bass anchor M/S widener, >220 Hz 12-sample all-pass pseudo-stereo decorrelator, soft-knee limiter above 0.85, and full Windows x64 DSP + slider parity (`0..12`).
+## EN
+- Unified 12-language UI nomenclature: removed Russian abbreviations and redundant wording with consistent dark dialogs and menus.
+- Replaced horizontal scrolling chip, tab, filter, and option strips with wrapping FlowRow layouts and responsive vertical tab rails.
+- Added deterministic overlay geometry unit tests verifying zero overlap and zero clipping across 6 canonical viewports.
+- Optimized STORM COMPILER and STORM CORE: alignas(64) cache-line alignment, runtime x86_64 CPUID dispatch, ARM64 NEON vmaxvq_u32, non-atomic FastMemCache counters, cached stereo panorama DSP coefficients, and Release linker flags (/Gy, /OPT:REF, /OPT:ICF).
 
-## Español (ES)
-- **STORM N64 1.3.13:** Dialogo seguro de almacenamiento en Android 13 en 12 idiomas, cartas de ajuste de TV autenticas (incluida RCA Indian Head) con fondo vivo en Android y Windows x64, proteccion de escaneo en biblioteca vacia, fusion completa de hashes SGW (`md5`/`crc`/`chdSha1`) con prioridad `/dl/<releaseId>` y DSP estereo de doble etapa con paridad en Windows.
+## DE
+- Vereinheitlichte 12-Sprachen-UI, FlowRow statt horizontalem Scrollen, pruefbare Overlay-Geometrie ohne Ueberlappung sowie CPUID/NEON-SIMD- und DSP-Optimierungen in Release-Version 1.3.14.
 
-## Français (FR)
-- **STORM N64 1.3.13:** Dialogue securise d'acces au stockage sur Android 13 (12 langues), mires TV authentiques (dont RCA Indian Head) en arriere-plan transparent sur Android et Windows x64, protection du scan pour bibliotheque vide, fusion complete des hashes SGW (`md5`/`crc`/`chdSha1`) avec priorite `/dl/<releaseId>` et DSP stereo double etage sur Windows.
+## FR
+- Interface unifiee en 12 langues, dispositions FlowRow sans defilement horizontal, tests geometriques sans chevauchement et optimisations SIMD CPUID/NEON et DSP pour 1.3.14.
 
-## Deutsch (DE)
-- **STORM N64 1.3.13:** Sicherer Android-13-Speicherdialog in 12 Sprachen, authentische TV-Testbilder (inklusive RCA Indian Head) als transparenter Live-Hintergrund unter Android und Windows x64, Scan-Schutz fuer leere Bibliotheken, vollstaendige SGW-Hash-Zusammenfuehrung (`md5`/`crc`/`chdSha1`) mit `/dl/<releaseId>`-Prioritaet und Dual-Stage-Stereopanorama-DSP auf Windows.
+## ES
+- Interfaz unificada en 12 idiomas, paneles FlowRow sin desplazamiento horizontal, pruebas de geometria sin solapamientos y optimizaciones SIMD CPUID/NEON y DSP en 1.3.14.
 
-## Italiano (IT)
-- **STORM N64 1.3.13:** Finestra sicura per i permessi di archiviazione su Android 13 in 12 lingue, monoscopi TV autentici (incluso RCA Indian Head) come sfondo trasparente su Android e Windows x64, protezione scansione libreria vuota, unione hash SGW (`md5`/`crc`/`chdSha1`) con priorita `/dl/<releaseId>` e DSP stereo a doppio stadio anche su Windows.
+## IT
+- Interfaccia unificata in 12 lingue, layout FlowRow senza scorrimento orizzontale, test geometrici senza sovrapposizioni e ottimizzazioni SIMD CPUID/NEON e DSP per 1.3.14.
 
-## Português (PT-BR)
-- **STORM N64 1.3.13:** Dialogo seguro de armazenamento no Android 13 em 12 idiomas, padroes de TV autenticos (incluindo RCA Indian Head) como fundo vivo transparente no Android e Windows x64, protecao durante escaneamento de biblioteca vazia, mesclagem completa de hashes SGW (`md5`/`crc`/`chdSha1`) com prioridade `/dl/<releaseId>` e DSP estereo de estagio duplo no Windows.
+## PT-BR
+- Interface unificada em 12 idiomas, layouts FlowRow sem rolagem horizontal, testes de geometria sem sobreposicao e otimizacoes SIMD CPUID/NEON e DSP em 1.3.14.
 
-## Bahasa Indonesia (ID)
-- **STORM N64 1.3.13:** Dialog izin penyimpanan Android 13 yang aman dalam 12 bahasa, pola uji TV autentik (termasuk RCA Indian Head) sebagai latar langsung transparan di Android dan Windows x64, perlindungan pemindaian pustaka kosong, penggabungan hash SGW (`md5`/`crc`/`chdSha1`) dengan prioritas `/dl/<releaseId>`, serta DSP panorama stereo dua tahap di Windows.
+## JA
+- 12言語UIの統一、水平スクロールを廃止したFlowRowレイアウト、6解像度での重なりゼロ検証、CPUID/NEON SIMDとDSP係数のキャッシュ最適化を1.3.14で実装しました。
 
-## 日本語 (JA)
-- **STORM N64 1.3.13:** Android 13向けの安全なストレージ許可ダイアログ(12言語)、RCA Indian Headを含む本物のTV調整パターンとAndroid/Windows x64透過ライブ背景、空ライブラリ時のスキャン保護、SGWハッシュ統合(`md5`/`crc`/`chdSha1`)および`/dl/<releaseId>`優先取得、Windows x64対応デュアルステージ・ステレオパノラマDSPを追加しました。
+## ZH
+- 1.3.14 统一12种语言界面规范,使用 FlowRow 替代横向滚动条,新增6种分辨率无重叠几何测试,并优化 CPUID/NEON SIMD 与立体声 DSP 系数缓存。
 
-## 한국어 (KO)
-- **STORM N64 1.3.13:** Android 13 안전 저장소 권한 대화상자(12개 언어), RCA Indian Head를 포함한 정통 TV 테스트 패턴 및 Android/Windows x64 투명 라이브 배경, 빈 라이브러리 스캔 보호, SGW 해시 병합(`md5`/`crc`/`chdSha1`) 및 `/dl/<releaseId>` 우선 다운로드, Windows x64 듀얼 스테이지 스테레오 파노라마 DSP를 적용했습니다.
+## KO
+- 1.3.14에서 12개 언어 UI 통일, 가로 스크롤을 FlowRow로 전환, 6개 해상도 겹침 없음 테스트 및 CPUID/NEON SIMD와 DSP 계수 캐시 최적화를 적용했습니다.
 
-## 简体中文 (ZH-Hans)
-- **STORM N64 1.3.13:** 新增 Android 13 安全存储权限提示对话框(12种语言)，更新含 RCA Indian Head 的正版 TV 测试图并在 Android 与 Windows x64 支持透明动态背景，加固空库扫描状态保护，完整合并 SGW 哈希(`md5`/`crc`/`chdSha1`)并优先使用 `/dl/<releaseId>` 下载，同时部署双级立体声全景 DSP(含 Windows x64)。
+## HI
+- 1.3.14 में 12 भाषाओं का एकीकृत UI, क्षैतिज स्क्रॉल की जगह FlowRow लेआउट, 6 रिज़ॉल्यूशन पर शून्य ओवरलैप परीक्षण और CPUID/NEON SIMD व DSP ऑप्टिमाइज़ेशन जोड़े गए हैं।
 
-## हिन्दी (HI)
-- **STORM N64 1.3.13:** Android 13 सुरक्षित स्टोरेज अनुमति संवाद (12 भाषाएं), RCA Indian Head सहित प्रामाणिक TV टेस्ट कार्ड और Android व Windows x64 पर पारदर्शी लाइव पृष्ठभूमि, खाली लाइब्रेरी स्कैन सुरक्षा, SGW हैश मर्ज (`md5`/`crc`/`chdSha1`) व `/dl/<releaseId>` प्राथमिकता और Windows x64 में डुअल-स्टेज स्टीरियो पैनोरमा DSP जोड़ा गया।
+## ID
+- 1.3.14 menyatukan UI 12 bahasa, mengganti gulir horizontal dengan FlowRow, menambahkan uji geometri tanpa tumpang tindih pada 6 resolusi, serta optimasi SIMD CPUID/NEON dan cache koefisien DSP.

@@ -535,7 +535,7 @@ class MainActivity : AppCompatActivity() {
             if (prefs.getBoolean("storage_all_files_prompted", false)) return@post
             prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
             runCatching {
-                androidx.appcompat.app.AlertDialog.Builder(this)
+                androidx.appcompat.app.AlertDialog.Builder(this, R.style.Theme_StormDarkDialog)
                     .setTitle(R.string.storage_all_files_title)
                     .setMessage(R.string.storage_all_files_message)
                     .setCancelable(true)

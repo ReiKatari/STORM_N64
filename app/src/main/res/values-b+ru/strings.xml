@@ -618,7 +618,7 @@
     <string name="ctx_group_launch">Запуск и профиль игры</string>
     <string name="ctx_group_data">Обложка и данные</string>
     <string name="ctx_group_tech">Технические данные</string>
-    <string name="ctx_sub_launch">Запустить игру сейчас</string>
+    <string name="ctx_sub_launch">Запустить игру</string>
     <string name="ctx_sub_pin">Закрепить в разделе Избранное</string>
     <string name="ctx_sub_refresh_cover">Загрузить обложку по региону игры</string>
     <string name="ctx_sub_set_cover">Выбрать изображение из галереи</string>
@@ -679,7 +679,7 @@
     <string name="rom_offline_queue_title">Очередь синхронизации достижений</string>
     <string name="rom_offline_sync_done">Синхронизировано: %1$d</string>
     <string name="rom_offline_sync_none">Нет данных для синхронизации</string>
-    <string name="rom_offline_sync_now">Синхронизировать сейчас</string>
+    <string name="rom_offline_sync_now">Синхронизировать</string>
     <string name="rom_ra_filter_all">Все</string>
     <string name="rom_ra_filter_locked">Неполученные</string>
     <string name="rom_ra_filter_unlocked">Полученные</string>
