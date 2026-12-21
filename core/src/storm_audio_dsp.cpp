@@ -273,7 +273,7 @@ void AudioDsp::reset() {
     rewind_active_.store(false, std::memory_order_release);
     fast_forward_mult_.store(1.0f, std::memory_order_release);
     user_muted_.store(false, std::memory_order_release);
-    stereo_panorama_state_ = {};
+    stereo_panorama_state_.reset();
     wsola_reset_pending_.store(true, std::memory_order_release);
     clear_ring();
 }
@@ -633,16 +633,18 @@ int AudioDsp::read_frames(int16_t* dst_interleaved, int max_frames) {
         const int pano_level = stereo_panorama_level_.load(std::memory_order_acquire);
         if (pano_level > 0) {
             const int sr = target_sample_rate_.load(std::memory_order_relaxed);
+            const float safe_sr = static_cast<float>(sr > 8000 ? sr : 48000);
+            stereo_panorama_state_.set_sample_rate(safe_sr);
             storm::audio::storm_apply_stereo_panorama_s16(
                 dst_interleaved,
                 static_cast<size_t>(to_read),
                 pano_level,
                 stereo_panorama_state_,
-                static_cast<float>(sr > 8000 ? sr : 48000),
+                safe_sr,
                 true
             );
         } else {
-            stereo_panorama_state_.initialized = false;
+            stereo_panorama_state_.reset();
         }
         last_out_l_ = dst_interleaved[(to_read - 1) * 2u + 0];
         last_out_r_ = dst_interleaved[(to_read - 1) * 2u + 1];

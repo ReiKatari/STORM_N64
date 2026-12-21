@@ -4,7 +4,7 @@
     <string name="audio_latency_12ms">12 мс (Низкая)</string>
     <string name="audio_stereo_panorama_title">Стереопанорама</string>
     <string name="audio_stereo_panorama_desc">Калиброванное расширение стереобазы с сохранением плотного моно-баса</string>
-    <string name="audio_stereo_panorama_off">Выкл</string>
+    <string name="audio_stereo_panorama_off">Выключено</string>
     <string name="audio_stereo_panorama_level">Уровень %d / 12</string>
     <string name="skin_bezel_unified_title">3D-скины и безели</string>
     <string name="skin_bezel_unified_desc">Единая настройка 3D-скинов, безелей и автопереключения ориентации</string>
@@ -15,7 +15,7 @@
     <string name="tv_calibration_bg_toggle">Включить фоном в эмуляторе</string>
     <string name="tv_calibration_bg_desc">Мягкий аналоговый снежок или тест-таблица позади меню и настроек</string>
     <string name="tv_calibration_hud_hint">L1 / R1 или Влево/Вправо - таблица | A/OK - скрыть меню | B/Назад - выход</string>
-    <string name="tv_mode_off">Выкл</string>
+    <string name="tv_mode_off">Выключено</string>
     <string name="tv_mode_white_snow">Белый снежок</string>
     <string name="tv_mode_ueit">УЭИТ-0167</string>
     <string name="tv_mode_tit_0249">ТИТ-0249</string>

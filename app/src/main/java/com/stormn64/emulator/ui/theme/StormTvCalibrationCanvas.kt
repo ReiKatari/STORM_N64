@@ -1,11 +1,11 @@
 package com.stormn64.emulator.ui.theme
 
-import com.stormn64.emulator.ui.common.StormDialogImmersiveEffect
-
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Color as AndroidColor
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
@@ -34,13 +34,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,11 +61,14 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.stormn64.emulator.ui.common.StormDialogImmersiveEffect
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
@@ -75,7 +77,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Block 22 TV calibration modes: analog CRT white snow + 7 classic broadcast test cards.
+ * Block 22/23 TV calibration modes: analog CRT white snow + 7 classic broadcast test cards.
  */
 enum class TvCalibrationMode(val id: String) {
     OFF("off"),
@@ -145,9 +147,6 @@ class WhiteSnowNoiseRenderer(
         tone = warmTone.coerceIn(-1f, 1f)
     }
 
-    /**
-     * Advances the noise buffer by one frame with zero heap allocations.
-     */
     fun advanceFrame() {
         var x = rngState
         if (x == 0) {
@@ -165,11 +164,9 @@ class WhiteSnowNoiseRenderer(
                 x = x xor (x ushr 17)
                 x = x xor (x shl 5)
 
-                // Triangular soft phosphor distribution from two independent 8-bit taps
                 val a = x and 0xFF
                 val b = (x ushr 8) and 0xFF
                 val softLuma = ((a + b) ushr 1)
-                // Gentle lift above deep black to keep CRT phosphor glow natural
                 val luma = 18f + softLuma * 0.88f * scanFactor
 
                 val r = (luma * rScale).toInt().coerceIn(0, 255)
@@ -192,7 +189,6 @@ class WhiteSnowNoiseRenderer(
         bitmapPaint.alpha = (clampedAlpha * 255f).roundToInt()
         canvas.drawBitmap(bitmap, srcRect, dstRect, bitmapPaint)
 
-        // Gentle horizontal CRT scanlines
         val lineAlpha = (38f * clampedAlpha).roundToInt()
         if (lineAlpha > 0) {
             scanlinePaint.alpha = lineAlpha
@@ -204,7 +200,6 @@ class WhiteSnowNoiseRenderer(
             }
         }
 
-        // Subtle CRT curvature vignette cached by dimensions
         if (cachedWidth != width || cachedHeight != height) {
             cachedWidth = width
             cachedHeight = height
@@ -229,23 +224,30 @@ class WhiteSnowNoiseRenderer(
     }
 }
 
+
 /**
- * Shared android.graphics.Canvas renderer for all 7 classic TV test cards.
- * Used identically by Compose Canvas and StormTvCalibrationOverlayView.
+ * Background calibration layer placed behind Home/Settings/menus with readability scrim.
+ * E307 default opacity: 0.52f dark / 0.38f light; scrim: 0.22f dark / 0.30f light.
  */
 @Composable
 fun StormTvCalibrationBackgroundLayer(
     mode: TvCalibrationMode,
     enabled: Boolean,
-    opacity: Float = 0.24f,
+    opacity: Float = -1f,
     isDarkTheme: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     if (!enabled || mode == TvCalibrationMode.OFF) return
 
+    val context = LocalContext.current
     val snowRenderer = remember { WhiteSnowNoiseRenderer() }
-    val cardPainter = remember { TvTestCardPainter() }
+    val cardPainter = remember(context) { TvTestCardPainter(context.applicationContext) }
     var frameTick by remember { mutableIntStateOf(0) }
+    val effectiveOpacity = if (opacity < 0f) {
+        if (isDarkTheme) 0.52f else 0.38f
+    } else {
+        opacity.coerceIn(0.05f, 0.90f)
+    }
 
     LaunchedEffect(mode, enabled) {
         if (enabled && mode == TvCalibrationMode.WHITE_SNOW) {
@@ -264,7 +266,6 @@ fun StormTvCalibrationBackgroundLayer(
 
     Box(modifier = modifier.fillMaxSize()) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            // Read frameTick inside draw scope for invalidation on ~24fps snow frames
             val tickSnapshot = frameTick
             if (tickSnapshot >= 0) {
                 drawIntoCanvas { canvas ->
@@ -273,18 +274,18 @@ fun StormTvCalibrationBackgroundLayer(
                         mode = mode,
                         width = size.width,
                         height = size.height,
-                        alpha = opacity.coerceIn(0.05f, 0.85f),
+                        alpha = effectiveOpacity,
                         snowRenderer = snowRenderer
                     )
                 }
             }
         }
 
-        // Readability scrim to guarantee 100% foreground UI legibility
+        // Lightened readability scrim preserving vivid authentic test card details
         val scrimColor = if (isDarkTheme) {
-            Color(0xFF0A0C12).copy(alpha = 0.42f)
+            Color(0xFF0A0C12).copy(alpha = 0.22f)
         } else {
-            Color(0xFFF6F7FA).copy(alpha = 0.56f)
+            Color(0xFFF6F7FA).copy(alpha = 0.30f)
         }
         Box(
             modifier = Modifier
@@ -295,7 +296,7 @@ fun StormTvCalibrationBackgroundLayer(
 }
 
 /**
- * Fullscreen interactive TV calibration screen (TV Calibration) supporting touch and gamepad.
+ * Fullscreen interactive TV calibration screen supporting touch and gamepad.
  */
 @Composable
 fun StormTvCalibrationFullscreenDialog(
@@ -321,8 +322,9 @@ fun StormTvCalibrationFullscreenDialog(
     var hudVisible by remember { mutableStateOf(true) }
     var frameTick by remember { mutableIntStateOf(0) }
 
+    val context = LocalContext.current
     val snowRenderer = remember { WhiteSnowNoiseRenderer() }
-    val cardPainter = remember { TvTestCardPainter() }
+    val cardPainter = remember(context) { TvTestCardPainter(context.applicationContext) }
     val rootFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
@@ -535,9 +537,11 @@ fun StormTvCalibrationFullscreenDialog(
                                 .clickable {
                                     val checked = !bgActive
                                     bgActive = checked
-                                    onToggleBackground(checked)
                                     if (checked) {
                                         onSelectMode(currentMode)
+                                        onToggleBackground(true)
+                                    } else {
+                                        onToggleBackground(false)
                                     }
                                 }
                                 .padding(vertical = 4.dp)
@@ -590,8 +594,3 @@ private fun defaultTvModeLabel(mode: TvCalibrationMode): String {
         TvCalibrationMode.INDIAN_HEAD -> "RCA Indian Head"
     }
 }
-
-/**
- * Pure Android View drawing the exact same WHITE_SNOW + 7 TV test cards on android.graphics.Canvas
- * for Template C XML SettingsActivity / RomListActivity without requiring Compose root rewrites.
- */

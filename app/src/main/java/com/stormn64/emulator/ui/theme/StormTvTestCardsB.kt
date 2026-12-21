@@ -1,403 +1,391 @@
 package com.stormn64.emulator.ui.theme
 
-import com.stormn64.emulator.ui.common.StormDialogImmersiveEffect
-import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Color as AndroidColor
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.util.AttributeSet
-import android.view.Choreographer
-import android.view.View
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-internal fun TvTestCardPainter.drawPm5544(canvas: AndroidCanvas, w: Float, h: Float) {
-    val bgGray = AndroidColor.rgb(88, 88, 88)
-    val white = AndroidColor.rgb(235, 235, 235)
-    val black = AndroidColor.rgb(16, 16, 16)
+internal fun TvTestCardPainter.drawPm5544(canvas: AndroidCanvas, fx: Float, fy: Float, fw: Float, fh: Float) {
+    val bgGray = AndroidColor.rgb(128, 128, 128)
+    val white = AndroidColor.rgb(255, 255, 255)
+    val black = AndroidColor.rgb(0, 0, 0)
 
     fillPaint.color = bgGray
-    canvas.drawRect(0f, 0f, w, h, fillPaint)
+    canvas.drawRect(fx, fy, fx + fw, fy + fh, fillPaint)
 
-    // Dark gray background grid + white border castellations
-    val cols = 18
-    val rows = 14
-    val cellW = w / cols
-    val cellH = h / rows
+    // Authentic square grid matching reference 28px/500px cell pitch
+    val cell = fw * (28f / 500f)
+    val cx = fx + fw * 0.5f
+    val cy = fy + fh * 0.5f
 
     strokePaint.color = white
-    strokePaint.strokeWidth = max(1.2f, min(w, h) * 0.0028f)
-    for (c in 1 until cols) {
-        canvas.drawLine(c * cellW, 0f, c * cellW, h, strokePaint)
+    strokePaint.strokeWidth = max(1.2f, fw * 0.0038f)
+    var gx = cx
+    while (gx >= fx) {
+        canvas.drawLine(gx, fy, gx, fy + fh, strokePaint)
+        gx -= cell
     }
-    for (r in 1 until rows) {
-        canvas.drawLine(0f, r * cellH, w, r * cellH, strokePaint)
+    gx = cx + cell
+    while (gx <= fx + fw) {
+        canvas.drawLine(gx, fy, gx, fy + fh, strokePaint)
+        gx += cell
+    }
+    var gy = cy
+    while (gy >= fy) {
+        canvas.drawLine(fx, gy, fx + fw, gy, strokePaint)
+        gy -= cell
+    }
+    gy = cy + cell
+    while (gy <= fy + fh) {
+        canvas.drawLine(fx, gy, fx + fw, gy, strokePaint)
+        gy += cell
     }
 
-    for (c in 0 until cols) {
-        fillPaint.color = if (c % 2 == 0) white else black
-        canvas.drawRect(c * cellW, 0f, (c + 1) * cellW, cellH * 0.42f, fillPaint)
-        canvas.drawRect(c * cellW, h - cellH * 0.42f, (c + 1) * cellW, h, fillPaint)
+    // B/W castellated outer border
+    val bThick = cell * 0.34f
+    var cIdx = 0
+    var bx = cx - 9f * cell
+    while (bx < fx + fw + cell) {
+        fillPaint.color = if (cIdx % 2 == 0) white else black
+        canvas.drawRect(bx, fy, bx + cell, fy + bThick, fillPaint)
+        canvas.drawRect(bx, fy + fh - bThick, bx + cell, fy + fh, fillPaint)
+        bx += cell
+        cIdx++
     }
-    for (r in 0 until rows) {
-        fillPaint.color = if (r % 2 == 0) white else black
-        canvas.drawRect(0f, r * cellH, cellW * 0.42f, (r + 1) * cellH, fillPaint)
-        canvas.drawRect(w - cellW * 0.42f, r * cellH, w, (r + 1) * cellH, fillPaint)
+    var rIdx = 0
+    var by = cy - 7f * cell
+    while (by < fy + fh + cell) {
+        fillPaint.color = if (rIdx % 2 == 0) white else black
+        canvas.drawRect(fx, by, fx + bThick, by + cell, fillPaint)
+        canvas.drawRect(fx + fw - bThick, by, fx + fw, by + cell, fillPaint)
+        by += cell
+        rIdx++
     }
 
-    // Corner PAL phase accent blocks
-    val cornerBoxW = cellW * 1.8f
-    val cornerBoxH = cellH * 1.4f
-    fillPaint.color = AndroidColor.rgb(191, 191, 0)
-    canvas.drawRect(cellW * 0.8f, cellH * 0.8f, cellW * 0.8f + cornerBoxW, cellH * 0.8f + cornerBoxH, fillPaint)
-    fillPaint.color = AndroidColor.rgb(0, 191, 191)
-    canvas.drawRect(w - cellW * 0.8f - cornerBoxW, cellH * 0.8f, w - cellW * 0.8f, cellH * 0.8f + cornerBoxH, fillPaint)
-    fillPaint.color = AndroidColor.rgb(191, 0, 191)
-    canvas.drawRect(cellW * 0.8f, h - cellH * 0.8f - cornerBoxH, cellW * 0.8f + cornerBoxW, h - cellH * 0.8f, fillPaint)
-    fillPaint.color = AndroidColor.rgb(191, 0, 0)
-    canvas.drawRect(w - cellW * 0.8f - cornerBoxW, h - cellH * 0.8f - cornerBoxH, w - cellW * 0.8f, h - cellH * 0.8f, fillPaint)
+    // Left & right PAL chroma phase side bars (exact 4-corner L-shapes from reference)
+    val sideW = cell * 1.0f
+    val barTopY = cy - 5.5f * cell
+    val barMidY = cy
+    val barBotY = cy + 5.5f * cell
+    val lOutX = cx - 7.5f * cell
+    val lInX = cx - 6.5f * cell
+    val rInX = cx + 5.5f * cell
+    val rOutX = cx + 6.5f * cell
 
-    // Big center circle
-    val cx = w * 0.5f
-    val cy = h * 0.5f
-    val radius = min(w, h) * 0.42f
+    fillPaint.color = AndroidColor.rgb(54, 157, 122)
+    canvas.drawRect(lOutX, barTopY, lOutX + sideW, barMidY, fillPaint)
+    fillPaint.color = AndroidColor.rgb(81, 122, 233)
+    canvas.drawRect(lInX, barTopY, lInX + sideW, barTopY + 2f * cell, fillPaint)
+    fillPaint.color = AndroidColor.rgb(189, 88, 122)
+    canvas.drawRect(lOutX, barMidY, lOutX + sideW, barBotY, fillPaint)
+    fillPaint.color = AndroidColor.rgb(164, 122, 13)
+    canvas.drawRect(lInX, barBotY - 2f * cell, lInX + sideW, barBotY, fillPaint)
 
+    fillPaint.color = AndroidColor.rgb(81, 122, 231)
+    canvas.drawRect(rInX, barTopY, rInX + sideW, barTopY + 2f * cell, fillPaint)
+    fillPaint.color = AndroidColor.rgb(122, 146, 1)
+    canvas.drawRect(rOutX, barTopY, rOutX + sideW, barMidY, fillPaint)
+    fillPaint.color = AndroidColor.rgb(122, 99, 243)
+    canvas.drawRect(rOutX, barMidY, rOutX + sideW, barBotY, fillPaint)
+    fillPaint.color = AndroidColor.rgb(164, 123, 11)
+    canvas.drawRect(rInX, barBotY - 2f * cell, rInX + sideW, barBotY, fillPaint)
+
+    // Authentic central circle (radius = 6 grid cells)
+    val radius = 6f * cell
     canvas.save()
     clipPath.reset()
     clipPath.addCircle(cx, cy, radius, Path.Direction.CW)
     canvas.clipPath(clipPath)
 
+    // Solid white base inside circle
     fillPaint.color = white
     canvas.drawRect(cx - radius, cy - radius, cx + radius, cy + radius, fillPaint)
 
-    // Top black/white field
-    fillPaint.color = white
-    canvas.drawRect(cx - radius, cy - radius, cx + radius, cy - radius * 0.68f, fillPaint)
+    // Top solid black ID box (zero fake text)
     fillPaint.color = black
-    canvas.drawRect(cx - radius * 0.42f, cy - radius, cx + radius * 0.42f, cy - radius * 0.72f, fillPaint)
+    canvas.drawRect(cx - 2f * cell, cy - 5.5f * cell, cx + 2f * cell, cy - 4.4f * cell, fillPaint)
 
-    // Station text box ("STORM TV")
-    val idTop = cy - radius * 0.68f
-    val idBot = cy - radius * 0.44f
+    // Side black shoulders flanking white center zone + thin vertical needle pulse
     fillPaint.color = black
-    canvas.drawRect(cx - radius * 0.68f, idTop, cx + radius * 0.68f, idBot, fillPaint)
-    textPaint.color = white
-    textPaint.textSize = (idBot - idTop) * 0.58f
-    drawCenteredText(canvas, "STORM TV", cx, (idTop + idBot) * 0.5f)
+    canvas.drawRect(cx - 6f * cell, cy - 4.5f * cell, cx - 3f * cell, cy - 3.5f * cell, fillPaint)
+    canvas.drawRect(cx + 3f * cell, cy - 4.5f * cell, cx + 6f * cell, cy - 3.5f * cell, fillPaint)
+    canvas.drawRect(cx - 2.5f * cell, cy - 4.3f * cell, cx - 2.4f * cell, cy - 3.4f * cell, fillPaint)
 
-    // 75% color bars (Yellow, Cyan, Green, Magenta, Red, Blue)
-    val cbTop = cy - radius * 0.44f
-    val cbBot = cy - radius * 0.14f
-    drawColorBarStrip(canvas, cx - radius, cbTop, radius * 2f, cbBot - cbTop, PM5544_COLORS)
+    // B/W/gray castellations row
+    val castTop = cy - 3.5f * cell
+    val castBot = cy - 2.5f * cell
+    val castStart = cx - 6f * cell
+    val castStep = cell
+    for (i in 0 until 12) {
+        fillPaint.color = when (i % 4) {
+            0 -> AndroidColor.rgb(188, 188, 188)
+            1 -> black
+            2 -> white
+            else -> black
+        }
+        canvas.drawRect(castStart + i * castStep, castTop, castStart + (i + 1) * castStep + 0.5f, castBot, fillPaint)
+    }
 
-    // Center black cross band with white vertical reference ticks
-    val crossTop = cy - radius * 0.14f
-    val crossBot = cy + radius * 0.14f
+    // 6 color bars (Yellow, Cyan, Green, Magenta, Red, Blue)
+    drawColorBarStrip(canvas, cx - radius, cy - 2.5f * cell, radius * 2f, 2f * cell, TvTestCardPainter.PM5544_COLORS)
+
+    // Black equator crosshair band with crisp white grid ticks
     fillPaint.color = black
-    canvas.drawRect(cx - radius, crossTop, cx + radius, crossBot, fillPaint)
+    canvas.drawRect(cx - radius, cy - 0.5f * cell, cx + radius, cy + 0.5f * cell, fillPaint)
     strokePaint.color = white
-    strokePaint.strokeWidth = max(1.6f, radius * 0.01f)
+    strokePaint.strokeWidth = max(1.1f, fw * 0.0028f)
     canvas.drawLine(cx - radius, cy, cx + radius, cy, strokePaint)
-    canvas.drawLine(cx, crossTop, cx, crossBot, strokePaint)
-    for (k in -4..4) {
-        val tx = cx + k * (radius * 0.18f)
-        canvas.drawLine(tx, cy - radius * 0.06f, tx, cy + radius * 0.06f, strokePaint)
+    for (k in -5..5) {
+        val tx = cx + k * cell
+        canvas.drawLine(tx, cy - 0.5f * cell, tx, cy + 0.5f * cell, strokePaint)
     }
 
-    // 6-step grayscale
-    val grayTop = cy + radius * 0.14f
-    val grayBot = cy + radius * 0.34f
-    drawGrayscaleSteps(canvas, cx - radius, grayTop, radius * 2f, grayBot - grayTop, 6, false)
-
-    // Multi-frequency sinusoidal grill (0.8 .. 4.8 MHz)
-    val grillTop = cy + radius * 0.34f
-    val grillBot = cy + radius * 0.66f
-    val grillBands = 5
-    val bandW = (radius * 2f) / grillBands
-    val cycles = intArrayOf(6, 11, 18, 26, 36)
-    for (b in 0 until grillBands) {
-        drawSinusoidalGrill(
-            canvas,
-            cx - radius + b * bandW,
-            grillTop,
-            bandW,
-            grillBot - grillTop,
-            cycles[b]
-        )
-    }
-
-    // Yellow-Red-Yellow bottom bar
-    val botTop = cy + radius * 0.66f
-    val botBot = cy + radius
-    fillPaint.color = AndroidColor.rgb(225, 225, 0)
-    canvas.drawRect(cx - radius, botTop, cx + radius, botBot, fillPaint)
-    fillPaint.color = AndroidColor.rgb(210, 16, 16)
-    canvas.drawRect(cx - radius * 0.28f, botTop, cx + radius * 0.28f, botBot, fillPaint)
+    // Vertical black center bar cutting into color bars & multiburst
     fillPaint.color = black
-    canvas.drawRect(cx - radius * 0.05f, botTop, cx + radius * 0.05f, cy + radius * 0.86f, fillPaint)
+    canvas.drawRect(cx - 0.5f * cell, cy - 1.5f * cell, cx + 0.5f * cell, cy + 1.5f * cell, fillPaint)
+    strokePaint.color = white
+    canvas.drawLine(cx, cy - 1.5f * cell, cx, cy + 1.5f * cell, strokePaint)
+    canvas.drawLine(cx - 0.5f * cell, cy, cx + 0.5f * cell, cy, strokePaint)
+
+    // 5-band sinusoidal multiburst row
+    val mbTop = cy + 0.5f * cell
+    val mbBot = cy + 2.5f * cell
+    fillPaint.color = black
+    canvas.drawRect(cx - radius, mbTop, cx + radius, mbBot, fillPaint)
+    val bandLeft = cx - 5f * cell
+    val bandW = 2f * cell
+    val freqs = intArrayOf(6, 12, 18, 25, 34)
+    for (i in 0 until 5) {
+        val bStart = bandLeft + i * bandW
+        val bWidth = if (i == 2) bandW else bandW
+        drawSinusoidalGrill(canvas, bStart, mbTop, bWidth, mbBot - mbTop, freqs[i])
+    }
+    // Re-overlay central black vertical bar above middle multiburst
+    fillPaint.color = black
+    canvas.drawRect(cx - 0.5f * cell, cy + 0.5f * cell, cx + 0.5f * cell, cy + 1.5f * cell, fillPaint)
+    strokePaint.color = white
+    canvas.drawLine(cx, cy - 1.5f * cell, cx, cy + 1.5f * cell, strokePaint)
+
+    // 6-step grayscale row
+    val gsTop = cy + 2.5f * cell
+    val gsBot = cy + 3.5f * cell
+    drawGrayscaleStepsRaw(canvas, cx - 5f * cell, gsTop, 10f * cell, gsBot - gsTop, 5)
+
+    // Bottom white band with solid black ID box + white needle pulse
+    fillPaint.color = white
+    canvas.drawRect(cx - radius, cy + 3.5f * cell, cx + radius, cy + 4.5f * cell, fillPaint)
+    fillPaint.color = black
+    canvas.drawRect(cx - 3f * cell, cy + 3.5f * cell, cx + 3f * cell, cy + 4.5f * cell, fillPaint)
+    fillPaint.color = white
+    canvas.drawRect(cx - 2.55f * cell, cy + 3.5f * cell, cx - 2.40f * cell, cy + 4.5f * cell, fillPaint)
+
+    // Yellow bottom segment with centered red rectangle
+    val botTop = cy + 4.5f * cell
+    fillPaint.color = AndroidColor.rgb(192, 192, 0)
+    canvas.drawRect(cx - radius, botTop, cx + radius, cy + radius, fillPaint)
+    fillPaint.color = AndroidColor.rgb(191, 0, 0)
+    canvas.drawRect(cx - 0.5f * cell, botTop, cx + 0.5f * cell, cy + radius, fillPaint)
 
     canvas.restore()
-
-    strokePaint.color = white
-    strokePaint.strokeWidth = max(2f, min(w, h) * 0.005f)
-    canvas.drawCircle(cx, cy, radius, strokePaint)
 }
 
 internal fun TvTestCardPainter.drawEbu(canvas: AndroidCanvas, w: Float, h: Float) {
-    // Full-frame 8 vertical color bars (75% primary body + 100% top/bottom reference bands)
-    drawColorBarStrip(canvas, 0f, 0f, w, h * 0.12f, EBU_100_COLORS)
-    drawColorBarStrip(canvas, 0f, h * 0.12f, w, h * 0.76f, EBU_75_COLORS)
-    drawColorBarStrip(canvas, 0f, h * 0.88f, w, h * 0.12f, EBU_100_COLORS)
-
-    // Crisp broadcast edge markers
-    val markerLen = min(w, h) * 0.032f
-    val white = AndroidColor.rgb(245, 245, 245)
-    strokePaint.color = white
-    strokePaint.strokeWidth = max(1.8f, min(w, h) * 0.004f)
-    val barW = w / 8f
-    for (i in 1 until 8) {
-        val bx = i * barW
-        canvas.drawLine(bx, h * 0.12f - markerLen * 0.45f, bx, h * 0.12f + markerLen * 0.45f, strokePaint)
-        canvas.drawLine(bx, h * 0.88f - markerLen * 0.45f, bx, h * 0.88f + markerLen * 0.45f, strokePaint)
-    }
-    canvas.drawRect(1f, 1f, w - 1f, h - 1f, strokePaint)
+    // Pure full-height 8 vertical bars: White, Yellow, Cyan, Green, Magenta, Red, Blue, Black
+    drawColorBarStrip(canvas, 0f, 0f, w, h, TvTestCardPainter.EBU_75_COLORS_PURE)
 }
 
-internal fun TvTestCardPainter.drawFubk(canvas: AndroidCanvas, w: Float, h: Float) {
-    val bgDark = AndroidColor.rgb(90, 90, 90)
-    val bgLight = AndroidColor.rgb(118, 118, 118)
-    val white = AndroidColor.rgb(236, 236, 236)
-    val black = AndroidColor.rgb(16, 16, 16)
-
-    // Gray checkerboard grid
-    val cols = 16
-    val rows = 12
-    val cellW = w / cols
-    val cellH = h / rows
-    for (r in 0 until rows) {
-        for (c in 0 until cols) {
-            fillPaint.color = if ((r + c) % 2 == 0) bgLight else bgDark
-            canvas.drawRect(c * cellW, r * cellH, (c + 1) * cellW, (r + 1) * cellH, fillPaint)
-        }
-    }
-
-    // Crisp grid lines
-    strokePaint.color = AndroidColor.argb(140, 235, 235, 235)
-    strokePaint.strokeWidth = max(1f, min(w, h) * 0.002f)
-    for (c in 1 until cols) canvas.drawLine(c * cellW, 0f, c * cellW, h, strokePaint)
-    for (r in 1 until rows) canvas.drawLine(0f, r * cellH, w, r * cellH, strokePaint)
-
-    // 45-degree diagonal resolution stripes on side panels
-    val cx = w * 0.5f
-    val cy = h * 0.5f
-    val radius = min(w, h) * 0.41f
-    drawDiagonalResolutionBox(canvas, cellW * 0.6f, cy - radius * 0.55f, max(cellW * 1.6f, cx - radius - cellW * 0.9f), radius * 1.1f, white, black)
-    drawDiagonalResolutionBox(canvas, w - cellW * 0.6f - max(cellW * 1.6f, cx - radius - cellW * 0.9f), cy - radius * 0.55f, max(cellW * 1.6f, cx - radius - cellW * 0.9f), radius * 1.1f, white, black)
-
-    // Central circle
-    canvas.save()
-    clipPath.reset()
-    clipPath.addCircle(cx, cy, radius, Path.Direction.CW)
-    canvas.clipPath(clipPath)
-
-    fillPaint.color = AndroidColor.rgb(128, 128, 128)
-    canvas.drawRect(cx - radius, cy - radius, cx + radius, cy + radius, fillPaint)
-
-    // Upper color bars
-    drawColorBarStrip(canvas, cx - radius, cy - radius * 0.86f, radius * 2f, radius * 0.36f, PM5544_COLORS)
-
-    // Grayscale steps
-    drawGrayscaleSteps(canvas, cx - radius, cy - radius * 0.50f, radius * 2f, radius * 0.24f, 6, false)
-
-    // Mid reference field + cross
-    fillPaint.color = AndroidColor.rgb(128, 128, 128)
-    canvas.drawRect(cx - radius, cy - radius * 0.26f, cx + radius, cy + radius * 0.26f, fillPaint)
-
-    // Lower complementary chroma bars
-    val lowerColors = intArrayOf(
-        AndroidColor.rgb(0, 191, 191),
-        AndroidColor.rgb(191, 0, 191),
-        AndroidColor.rgb(191, 191, 0),
-        AndroidColor.rgb(0, 0, 191),
-        AndroidColor.rgb(0, 191, 0),
-        AndroidColor.rgb(191, 0, 0)
-    )
-    drawColorBarStrip(canvas, cx - radius, cy + radius * 0.26f, radius * 2f, radius * 0.34f, lowerColors)
-
-    // Bottom resolution grill + FuBK tag
-    drawVerticalGrill(canvas, cx - radius, cy + radius * 0.60f, radius * 2f, radius * 0.40f, 28, white, black)
-    fillPaint.color = black
-    canvas.drawRect(cx - radius * 0.35f, cy - radius * 0.99f, cx + radius * 0.35f, cy - radius * 0.78f, fillPaint)
-    textPaint.color = white
-    textPaint.textSize = radius * 0.14f
-    drawCenteredText(canvas, "FuBK / STORM", cx, cy - radius * 0.885f)
-
-    // Central reference cross
-    strokePaint.color = white
-    strokePaint.strokeWidth = max(2f, radius * 0.014f)
-    canvas.drawLine(cx - radius * 0.45f, cy, cx + radius * 0.45f, cy, strokePaint)
-    canvas.drawLine(cx, cy - radius * 0.45f, cx, cy + radius * 0.45f, strokePaint)
-
-    canvas.restore()
-
-    strokePaint.color = white
-    strokePaint.strokeWidth = max(2f, min(w, h) * 0.005f)
-    canvas.drawCircle(cx, cy, radius, strokePaint)
-}
-
-internal fun TvTestCardPainter.drawIndianHead(canvas: AndroidCanvas, w: Float, h: Float) {
-    // 1940s-70s RCA Monoscope monochrome aesthetic
-    val bg = AndroidColor.rgb(42, 42, 42)
-    val bright = AndroidColor.rgb(228, 224, 212)
-    val mid = AndroidColor.rgb(138, 136, 128)
-    val dark = AndroidColor.rgb(20, 20, 20)
+internal fun TvTestCardPainter.drawFubk(canvas: AndroidCanvas, fx: Float, fy: Float, fw: Float, fh: Float) {
+    val bg = AndroidColor.rgb(62, 62, 62)
+    val white = AndroidColor.rgb(255, 255, 255)
+    val black = AndroidColor.rgb(0, 0, 0)
+    val grayMid = AndroidColor.rgb(128, 128, 128)
+    val ochre = AndroidColor.rgb(177, 128, 0)
 
     fillPaint.color = bg
-    canvas.drawRect(0f, 0f, w, h, fillPaint)
+    canvas.drawRect(fx, fy, fx + fw, fy + fh, fillPaint)
 
-    val cx = w * 0.5f
-    val cy = h * 0.5f
-    val minDim = min(w, h)
+    // Square grid matching reference 26px/500px cell pitch
+    val cell = fw * (26f / 500f)
+    val cx = fx + fw * 0.5f
+    val cy = fy + fh * 0.5f
 
-    // Outer concentric calibration rings
-    val outerR = minDim * 0.46f
-    val midR = minDim * 0.39f
-    val innerR = minDim * 0.27f
+    strokePaint.color = white
+    strokePaint.strokeWidth = max(1.1f, fw * 0.0032f)
+    var gx = cx
+    while (gx >= fx) {
+        canvas.drawLine(gx, fy, gx, fy + fh, strokePaint)
+        gx -= cell
+    }
+    gx = cx + cell
+    while (gx <= fx + fw) {
+        canvas.drawLine(gx, fy, gx, fy + fh, strokePaint)
+        gx += cell
+    }
+    var gy = cy
+    while (gy >= fy) {
+        canvas.drawLine(fx, gy, fx + fw, gy, strokePaint)
+        gy -= cell
+    }
+    gy = cy + cell
+    while (gy <= fy + fh) {
+        canvas.drawLine(fx, gy, fx + fw, gy, strokePaint)
+        gy += cell
+    }
+
+    // Inner rect: 12 cells wide x 10 cells tall centered
+    val rLeft = cx - 6f * cell
+    val rRight = cx + 6f * cell
+    val rTop = cy - 5f * cell
+    val rBot = cy + 5f * cell
+    val rW = rRight - rLeft
+
+    // Row 1 (3 cells): 8 color bars (75% light gray first bar matching reference)
+    drawColorBarStrip(canvas, rLeft, rTop, rW, 3f * cell, TvTestCardPainter.UEIT_FULL_COLORS)
+
+    // Row 2 (2 cells): 5-step grayscale split by white center line
+    val gsTop = rTop + 3f * cell
+    val gsH = 2f * cell
+    val gsColors = intArrayOf(
+        black,
+        AndroidColor.rgb(62, 62, 62),
+        grayMid,
+        AndroidColor.rgb(191, 191, 191),
+        white
+    )
+    val gsWidths = floatArrayOf(2.4f, 2.4f, 2.4f, 2.4f, 2.4f)
+    var curX = rLeft
+    for (i in gsColors.indices) {
+        val bw = gsWidths[i] * cell
+        fillPaint.color = gsColors[i]
+        canvas.drawRect(curX, gsTop, curX + bw + 0.5f, gsTop + gsH, fillPaint)
+        curX += bw
+    }
+
+    // Rows 3..5 (3 cells): white background field
+    val wTop = rTop + 5f * cell
+    fillPaint.color = white
+    canvas.drawRect(rLeft, wTop, rRight, wTop + 3f * cell, fillPaint)
+
+    // Twin black bars (row 3)
+    fillPaint.color = black
+    canvas.drawRect(cx - 3.6f * cell, wTop, cx - 0.04f * cell, wTop + cell, fillPaint)
+    canvas.drawRect(cx + 0.04f * cell, wTop, cx + 3.6f * cell, wTop + cell, fillPaint)
+
+    // Multiburst + ochre bar row (row 4)
+    val mbTop = wTop + cell
+    val mbBot = mbTop + cell
+    fillPaint.color = grayMid
+    canvas.drawRect(cx - 4.6f * cell, mbTop, rRight, mbBot, fillPaint)
+    drawSinusoidalGrill(canvas, cx - 4.3f * cell, mbTop, 1.8f * cell, cell, 6)
+    drawSinusoidalGrill(canvas, cx - 2.2f * cell, mbTop, 1.7f * cell, cell, 10)
+    drawSinusoidalGrill(canvas, cx + 0.5f * cell, mbTop, 1.7f * cell, cell, 14)
+    fillPaint.color = ochre
+    canvas.drawRect(cx + 2.5f * cell, mbTop, cx + 5.5f * cell, mbBot, fillPaint)
+
+    // Downward black triangle marker (row 5)
+    scratchPath.reset()
+    scratchPath.moveTo(cx - 0.2f * cell, mbBot)
+    scratchPath.lineTo(cx + 0.2f * cell, mbBot)
+    scratchPath.lineTo(cx - 0.2f * cell, mbBot + cell)
+    scratchPath.close()
+    fillPaint.color = black
+    canvas.drawPath(scratchPath, fillPaint)
+
+    // Crisp white vertical center line across grayscale & twin black bars
+    strokePaint.color = white
+    strokePaint.strokeWidth = max(1.2f, fw * 0.0032f)
+    canvas.drawLine(cx, gsTop, cx, mbBot, strokePaint)
+
+    // Bottom 2 cells: red-to-black & blue-to-black chroma ramps + R/G and B/Y scanlines
+    val cTop = rTop + 8f * cell
+    val cMid = cTop + cell
+    val rampEnd = cx + 2f * cell
+    val rampW = rampEnd - rLeft
+
+    fillPaint.shader = LinearGradient(
+        rLeft, cTop, rampEnd, cTop,
+        AndroidColor.rgb(254, 13, 94), black,
+        Shader.TileMode.CLAMP
+    )
+    canvas.drawRect(rLeft, cTop, rampEnd, cMid, fillPaint)
+    fillPaint.shader = LinearGradient(
+        rLeft, cMid, rampEnd, cMid,
+        AndroidColor.rgb(95, 64, 255), black,
+        Shader.TileMode.CLAMP
+    )
+    canvas.drawRect(rLeft, cMid, rampEnd, rBot, fillPaint)
+    fillPaint.shader = null
+
+    val midScanX = cx + 4f * cell
+    val lineH = max(1f, cell / 18f)
+    var sy = cTop
+    var toggle = false
+    while (sy < rBot) {
+        val endY = min(sy + lineH, rBot)
+        fillPaint.color = if (toggle) AndroidColor.rgb(220, 20, 70) else AndroidColor.rgb(0, 180, 110)
+        canvas.drawRect(rampEnd, sy, midScanX, endY, fillPaint)
+        fillPaint.color = if (toggle) AndroidColor.rgb(70, 50, 255) else AndroidColor.rgb(160, 180, 0)
+        canvas.drawRect(midScanX, sy, rRight, endY, fillPaint)
+        toggle = !toggle
+        sy += lineH
+    }
+
+    // Large thin white circle wrapping inner rect
+    strokePaint.color = white
+    strokePaint.strokeWidth = max(1.5f, fw * 0.0040f)
+    canvas.drawCircle(cx, cy, 6.72f * cell, strokePaint)
+}
+
+internal fun TvTestCardPainter.drawIndianHead(canvas: AndroidCanvas, fx: Float, fy: Float, fw: Float, fh: Float) {
+    val bmp = resolveIndianHeadBitmap()
+    if (bmp != null && !bmp.isRecycled) {
+        srcRect.set(0, 0, bmp.width, bmp.height)
+        scratchRect.set(fx, fy, fx + fw, fy + fh)
+        bitmapPaint.alpha = 255
+        canvas.drawBitmap(bmp, srcRect, scratchRect, bitmapPaint)
+        return
+    }
+
+    // Safe procedural monochrome fallback only if drawable asset is missing (no fake brand text)
+    val bg = AndroidColor.rgb(42, 42, 42)
+    val bright = AndroidColor.rgb(220, 218, 206)
+    val mid = AndroidColor.rgb(138, 136, 128)
+    val dark = AndroidColor.rgb(22, 22, 22)
+
+    fillPaint.color = bg
+    canvas.drawRect(fx, fy, fx + fw, fy + fh, fillPaint)
+
+    val cx = fx + fw * 0.5f
+    val cy = fy + fh * 0.5f
+    val outerR = fh * 0.45f
+    val innerR = fh * 0.25f
 
     fillPaint.color = mid
     canvas.drawCircle(cx, cy, outerR, fillPaint)
     strokePaint.color = bright
-    strokePaint.strokeWidth = max(2f, minDim * 0.005f)
+    strokePaint.strokeWidth = max(2f, fh * 0.006f)
     canvas.drawCircle(cx, cy, outerR, strokePaint)
-    canvas.drawCircle(cx, cy, midR, strokePaint)
-
     fillPaint.color = dark
     canvas.drawCircle(cx, cy, innerR, fillPaint)
     strokePaint.color = bright
     canvas.drawCircle(cx, cy, innerR, strokePaint)
-
-    // Four directional frequency resolution wedges
-    drawResolutionWedge(canvas, cx, cy, -90f, innerR * 0.96f, outerR * 0.98f, 15, 11, bright, dark)
-    drawResolutionWedge(canvas, cx, cy, 90f, innerR * 0.96f, outerR * 0.98f, 15, 11, bright, dark)
-    drawResolutionWedge(canvas, cx, cy, 180f, innerR * 0.96f, outerR * 0.98f, 15, 11, bright, dark)
-    drawResolutionWedge(canvas, cx, cy, 0f, innerR * 0.96f, outerR * 0.98f, 15, 11, bright, dark)
-
-    // Contrast step strips left & right of inner ring
-    val stripW = minDim * 0.055f
-    val stripH = innerR * 1.15f
-    drawVerticalGrayscaleSteps(canvas, cx - innerR * 1.32f, cy - stripH * 0.5f, stripW, stripH, 6)
-    drawVerticalGrayscaleSteps(canvas, cx + innerR * 1.32f - stripW, cy - stripH * 0.5f, stripW, stripH, 6)
-
-    // Numbered corner resolution circles (200, 300, 400, 500)
-    val cR = minDim * 0.11f
-    val cDx = w * 0.36f
-    val cDy = h * 0.32f
-    drawNumberedCornerCircle(canvas, cx - cDx, cy - cDy, cR, "200", bright, dark)
-    drawNumberedCornerCircle(canvas, cx + cDx, cy - cDy, cR, "300", bright, dark)
-    drawNumberedCornerCircle(canvas, cx - cDx, cy + cDy, cR, "400", bright, dark)
-    drawNumberedCornerCircle(canvas, cx + cDx, cy + cDy, cR, "500", bright, dark)
-
-    // Stylized monochrome geometric broadcast crest in upper-center
-    val crestCy = cy - innerR * 0.10f
-    val crestR = innerR * 0.52f
-    strokePaint.color = bright
-    strokePaint.strokeWidth = max(1.8f, minDim * 0.004f)
-    canvas.drawCircle(cx, crestCy, crestR, strokePaint)
-
-    // Feathered geometric crown arcs
-    fillPaint.color = bright
-    for (i in -4..4) {
-        val angleDeg = -90f + i * 16f
-        val rad = angleDeg * (PI.toFloat() / 180f)
-        val x1 = cx + cos(rad) * (crestR * 0.52f)
-        val y1 = crestCy + sin(rad) * (crestR * 0.52f)
-        val x2 = cx + cos(rad) * (crestR * 0.94f)
-        val y2 = crestCy + sin(rad) * (crestR * 0.94f)
-        strokePaint.strokeWidth = max(2.2f, crestR * 0.09f)
-        canvas.drawLine(x1, y1, x2, y2, strokePaint)
-    }
-
-    // Geometric profile medallion silhouette
-    scratchPath.reset()
-    scratchPath.moveTo(cx - crestR * 0.24f, crestCy + crestR * 0.44f)
-    scratchPath.lineTo(cx - crestR * 0.26f, crestCy - crestR * 0.05f)
-    scratchPath.lineTo(cx - crestR * 0.04f, crestCy - crestR * 0.30f)
-    scratchPath.lineTo(cx + crestR * 0.22f, crestCy - crestR * 0.12f)
-    scratchPath.lineTo(cx + crestR * 0.28f, crestCy + crestR * 0.08f)
-    scratchPath.lineTo(cx + crestR * 0.18f, crestCy + crestR * 0.22f)
-    scratchPath.lineTo(cx + crestR * 0.20f, crestCy + crestR * 0.44f)
-    scratchPath.close()
-    fillPaint.color = bright
-    canvas.drawPath(scratchPath, fillPaint)
-
-    fillPaint.color = dark
-    canvas.drawCircle(cx + crestR * 0.06f, crestCy - crestR * 0.04f, crestR * 0.065f, fillPaint)
-
-    // Monoscope label banner
+    drawBullseyeRings(canvas, cx - fw * 0.36f, cy - fh * 0.32f, fh * 0.11f, bright, dark, 4)
+    drawBullseyeRings(canvas, cx + fw * 0.36f, cy - fh * 0.32f, fh * 0.11f, bright, dark, 4)
+    drawBullseyeRings(canvas, cx - fw * 0.36f, cy + fh * 0.32f, fh * 0.11f, bright, dark, 4)
+    drawBullseyeRings(canvas, cx + fw * 0.36f, cy + fh * 0.32f, fh * 0.11f, bright, dark, 4)
     textPaint.color = bright
-    textPaint.textSize = innerR * 0.19f
-    drawCenteredText(canvas, "RCA STORM", cx, cy + innerR * 0.64f)
+    textPaint.textSize = fh * 0.075f
+    drawCenteredText(canvas, "PLEASE STAND BY", cx, cy)
 }
-

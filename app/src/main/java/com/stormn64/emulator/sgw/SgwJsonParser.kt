@@ -277,8 +277,8 @@ internal object SgwJsonParser {
             val best = pickBestTranslationRelease(o.optJSONArray("translationReleases"), baseGame.id)
             val resolvedEntry = if (best != null) {
                 val orderedUrls = listOfNotNull(
-                    best.fileUrl.takeIf { it.isNotBlank() }?.let(::resolveUrl),
                     best.id.takeIf { it > 0 }?.let { "${SgwApiClient.BASE_URL}/dl/$it" },
+                    best.fileUrl.takeIf { it.isNotBlank() }?.let(::resolveUrl),
                     "${SgwApiClient.BASE_URL}/dl/game/${baseGame.id}",
                     "${SgwApiClient.BASE_URL}/api/games/${baseGame.id}/download",
                 ).distinct()
@@ -472,6 +472,7 @@ internal object SgwJsonParser {
         val translator = apiTranslator ?: modTranslation.translator
 
         val translationVersion = SgwVersionMatcher.stripVersionPrefix(o.optCleanString("translationVersion"))
+            .ifBlank { SgwVersionMatcher.stripVersionPrefix(o.optCleanString("latestVersion")) }
             .ifBlank { SgwVersionMatcher.stripVersionPrefix(o.optCleanString("rusVersion")) }
             .takeIf { it.isNotBlank() }
             ?: modTranslation.version
@@ -515,6 +516,7 @@ internal object SgwJsonParser {
 
         val md5 = o.optCleanString("md5").takeIf { it.isNotBlank() }
         val crc = o.optCleanString("crc").takeIf { it.isNotBlank() }
+        val chdSha1 = o.optCleanString("chdSha1").ifBlank { o.optCleanString("sha1") }.takeIf { it.isNotBlank() }
         val fileName = o.optCleanString("fileName")
             .ifBlank { o.optCleanString("filename") }
             .takeIf { it.isNotBlank() }
@@ -542,6 +544,7 @@ internal object SgwJsonParser {
             fallbackDownloadUrls = fallbackUrls,
             md5 = md5,
             crc = crc,
+            chdSha1 = chdSha1,
             fileName = fileName,
             gameVersion = gameVersion,
         )

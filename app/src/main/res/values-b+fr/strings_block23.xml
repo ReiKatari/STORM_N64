@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_all_files_title">Acces a tous les fichiers</string>
+    <string name="storage_all_files_message">Autorisez acces a tous les fichiers afin que STORM N64 puisse analyser les dossiers ROM, charger les jaquettes et conserver les sauvegardes. Vous pouvez ignorer cette etape.</string>
+    <string name="storage_all_files_allow">Ouvrir les parametres</string>
+    <string name="storage_all_files_later">Plus tard</string>
+    <string name="empty_folder_title">Aucun jeu trouve dans les dossiers configures</string>
+    <string name="empty_folder_desc">Verifiez que vos dossiers contiennent des fichiers N64, 64DD, iQue ou Aleck 64 pris en charge, ou ajoutez un autre dossier.</string>
+</resources>

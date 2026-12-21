@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_all_files_title">所有文件访问权限</string>
+    <string name="storage_all_files_message">授予所有文件访问权限后，STORM N64 可扫描 ROM 文件夹、加载封面并直接管理存档。您也可以跳过并手动选择文件夹。</string>
+    <string name="storage_all_files_allow">打开设置</string>
+    <string name="storage_all_files_later">暂不</string>
+    <string name="empty_folder_title">在已配置的文件夹中未找到游戏</string>
+    <string name="empty_folder_desc">请确认文件夹中包含受支持的 N64、64DD、iQue 或 Aleck 64 文件，或添加其他文件夹。</string>
+</resources>

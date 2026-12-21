@@ -62,6 +62,7 @@ data class LibraryUiState(
     val viewMode: RomViewMode = RomViewMode.LIST,
     val searchQuery: String = "",
     val isScanning: Boolean = false,
+    val hasConfiguredFolders: Boolean = false,
     val hasNearbyRooms: Boolean = false,
     val storageVolumes: List<StorageVolumeDescriptor> = emptyList(),
 )
@@ -130,7 +131,7 @@ class LibraryViewModel : ViewModel() {
         val initialView = N64Prefs.getRomViewMode()
         val initialRoms = N64Prefs.cachedRomsFlow.value
         val initialMeta = N64Prefs.sgwInstalledMetaFlow.value
-        val volumes = RemovableStorageHelper.listStorageVolumes(context)
+        val hasFolders = N64Prefs.getRomFolders().isNotEmpty()
         _uiState.update { cur ->
             recomputeDerived(
                 cur.copy(
@@ -140,15 +141,25 @@ class LibraryViewModel : ViewModel() {
                     sortMode = initialSort,
                     sortAscending = initialAsc,
                     viewMode = initialView,
-                    storageVolumes = volumes,
+                    hasConfiguredFolders = hasFolders,
                 ),
             )
+        }
+        val appContext = context.applicationContext
+        viewModelScope.launch(Dispatchers.IO) {
+            val volumes = runCatching { RemovableStorageHelper.listStorageVolumes(appContext) }.getOrDefault(emptyList())
+            val hasSource = runCatching { RomRepository.hasAnyScanSource(appContext) }.getOrDefault(hasFolders)
+            _uiState.update { it.copy(storageVolumes = volumes, hasConfiguredFolders = hasSource) }
         }
     }
 
     fun refreshStorageVolumes(context: Context) {
-        val volumes = RemovableStorageHelper.listStorageVolumes(context)
-        _uiState.update { it.copy(storageVolumes = volumes) }
+        val appContext = context.applicationContext
+        viewModelScope.launch(Dispatchers.IO) {
+            val volumes = runCatching { RemovableStorageHelper.listStorageVolumes(appContext) }.getOrDefault(emptyList())
+            val hasSource = runCatching { RomRepository.hasAnyScanSource(appContext) }.getOrDefault(N64Prefs.getRomFolders().isNotEmpty())
+            _uiState.update { it.copy(storageVolumes = volumes, hasConfiguredFolders = hasSource) }
+        }
     }
 
     fun setSearchQuery(query: String) {
@@ -292,6 +303,7 @@ class LibraryViewModel : ViewModel() {
                         roms = mergeCloudIfEnabled(emptyList(), emptyMap()),
                         installedMetaByUri = emptyMap(),
                         isScanning = false,
+                        hasConfiguredFolders = false,
                     ),
                 )
             }
@@ -305,15 +317,18 @@ class LibraryViewModel : ViewModel() {
         val appContext = context.applicationContext
         scanJob = viewModelScope.launch {
             scanMutex.withLock {
-                _uiState.update { it.copy(isScanning = true) }
+                val hasSource = withContext(Dispatchers.IO) { runCatching { RomRepository.hasAnyScanSource(appContext) }.getOrDefault(N64Prefs.getRomFolders().isNotEmpty()) }
+                _uiState.update { it.copy(isScanning = true, hasConfiguredFolders = hasSource) }
                 try {
                     val scanned = RomRepository.scanFolders(appContext, forceRescan = forceRescan)
-                    withContext(Dispatchers.IO) {
-                        N64Prefs.pruneMissingCachedRoms(appContext)
-                    }
                     val meta = N64Prefs.getSgwInstalledMeta()
                     _uiState.update { cur ->
-                        recomputeDerived(cur.copy(roms = mergeCloudIfEnabled(scanned, meta), installedMetaByUri = meta, isScanning = false))
+                        recomputeDerived(cur.copy(roms = mergeCloudIfEnabled(scanned, meta), installedMetaByUri = meta, isScanning = false, hasConfiguredFolders = hasSource))
+                    }
+                    if (!_uiState.value.isScanning) {
+                        withContext(Dispatchers.IO) {
+                            N64Prefs.pruneMissingCachedRoms(appContext)
+                        }
                     }
                     checkSgwGameUpdates(scanned)
                 } catch (e: Throwable) {
@@ -341,14 +356,16 @@ class LibraryViewModel : ViewModel() {
             }
             return
         }
-        if (scanJob?.isActive == true || scanMutex.isLocked) return
+        if (scanJob?.isActive == true || scanMutex.isLocked || _uiState.value.isScanning) return
         val cachedInitial = N64Prefs.getCachedRoms()
         applyRomsUpdate(cachedInitial)
         val appContext = context.applicationContext
         sgwUpdateCheckJob?.cancel()
         sgwUpdateCheckJob = viewModelScope.launch {
+            val hasSource = withContext(Dispatchers.IO) { runCatching { RomRepository.hasAnyScanSource(appContext) }.getOrDefault(N64Prefs.getRomFolders().isNotEmpty()) }
+            _uiState.update { it.copy(hasConfiguredFolders = hasSource) }
             val cached = withContext(Dispatchers.IO) {
-                N64Prefs.pruneMissingCachedRoms(appContext)
+                if (!_uiState.value.isScanning) N64Prefs.pruneMissingCachedRoms(appContext) else N64Prefs.getCachedRoms()
             }
             val freshMeta = N64Prefs.getSgwInstalledMeta()
             _uiState.update { cur ->

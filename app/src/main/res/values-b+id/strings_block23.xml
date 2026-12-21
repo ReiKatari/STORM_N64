@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_all_files_title">Akses semua file</string>
+    <string name="storage_all_files_message">Izinkan akses semua file agar STORM N64 dapat memindai folder ROM, memuat sampul, dan menyimpan progres secara langsung. Anda dapat melewati langkah ini.</string>
+    <string name="storage_all_files_allow">Buka pengaturan</string>
+    <string name="storage_all_files_later">Nanti</string>
+    <string name="empty_folder_title">Tidak ada game di folder yang dipilih</string>
+    <string name="empty_folder_desc">Pastikan folder berisi file N64, 64DD, iQue, atau Aleck 64 yang didukung, atau tambahkan folder lain.</string>
+</resources>

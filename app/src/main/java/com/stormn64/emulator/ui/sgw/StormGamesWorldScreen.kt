@@ -34,6 +34,7 @@ import com.stormn64.emulator.ui.theme.TvCalibrationMode
 import com.stormn64.emulator.ui.theme.StormTvCalibrationBackgroundLayer
 import com.stormn64.emulator.data.N64Prefs
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -280,9 +281,11 @@ fun StormGamesWorldScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(colors.bg)) {
-        val tvBgCfg = N64Prefs.coreConfigState.value
+        val tvBgCfg by N64Prefs.coreConfigFlow.collectAsState()
+        val tvBgMode = TvCalibrationMode.fromId(tvBgCfg.tvCalibrationMode)
+        val tvBgActive = tvBgCfg.tvCalibrationAsBackground && tvBgMode != TvCalibrationMode.OFF
         StormTvCalibrationBackgroundLayer(
-            mode = TvCalibrationMode.fromId(tvBgCfg.tvCalibrationMode),
+            mode = tvBgMode,
             enabled = tvBgCfg.tvCalibrationAsBackground,
             isDarkTheme = colors.isDark,
         )
@@ -299,6 +302,7 @@ fun StormGamesWorldScreen(
             isLoading = isLoading,
             refreshRotation = refreshRotation,
             onRefresh = onRefresh,
+            transparentBg = tvBgActive,
         )
 
         Column(

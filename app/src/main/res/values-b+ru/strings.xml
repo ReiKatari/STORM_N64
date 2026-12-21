@@ -14,7 +14,7 @@
     <string name="auto">Авто</string>
     <string name="default_label">По умолчанию</string>
     <string name="empty_slot">Пусто</string>
-    <string name="off_label">Выкл</string>
+    <string name="off_label">Выключено</string>
     <string name="hint_search_roms">Поиск игр...</string>
     <string name="filter_all">Все</string>
     <string name="filter_favorites">Избранное</string>

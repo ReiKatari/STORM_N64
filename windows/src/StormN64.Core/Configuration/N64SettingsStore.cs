@@ -248,6 +248,9 @@ public sealed class N64AppSettings
     public bool ShowStatusBarFrametime { get; set; } = true;
     public bool ShowStatusBarRam { get; set; } = true;
     public bool MuteAudioOnFastForward { get; set; } = false;
+    public int AudioStereoPanorama { get; set; } = 0;
+    public string TvCalibrationMode { get; set; } = "off";
+    public bool TvCalibrationAsBackground { get; set; } = false;
 
     // Independent Per-System 3D Console Skins (OFF by default; 10 per platform = 70 total)
     public bool ConsoleSkinEnabled { get; set; } = false;
@@ -743,6 +746,8 @@ public static class N64SettingsStore
         s.Depth3dStrength = s.Depth3dStrength <= 37 ? 25 : s.Depth3dStrength <= 62 ? 50 : s.Depth3dStrength <= 87 ? 75 : 100;
         s.CpuOverclockPct = Math.Clamp(s.CpuOverclockPct, 50, 400);
         s.FrameSkip = Math.Clamp(s.FrameSkip, 0, 4);
+        s.AudioStereoPanorama = Math.Clamp(s.AudioStereoPanorama, 0, 12);
+        s.TvCalibrationMode = string.IsNullOrWhiteSpace(s.TvCalibrationMode) ? "off" : s.TvCalibrationMode.Trim().ToLowerInvariant();
         s.StormCompilerMode = s.EnableStormCompiler ? Math.Clamp(s.StormCompilerMode, 0, 5) : (int)StormCompilerMode.Accuracy;
         s.KeyBindings ??= new Dictionary<string, string>();
         s.KeyBindings.TryAdd("L", "A");

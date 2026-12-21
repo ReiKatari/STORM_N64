@@ -182,7 +182,9 @@ object SgwVersionMatcher {
 
     fun extractVersion(raw: String?): String? {
         if (raw.isNullOrBlank()) return null
+        val baseTupleRegex = Regex("""\(\s*(?:[vV]|ver\.?)?\s*\d+(?:\.\d+)+[a-zA-Z]?\s+-\s+[A-Za-z0-9-]+\s+-\s+[0-9A-Fa-f]{4,16}\s*\)""")
         val sanitized = EM_EN_DASH_REGEX.replace(raw, "-")
+            .let { baseTupleRegex.replace(it, " ") }
             .let { DATE_DD_MM_YYYY_REGEX.replace(it, " ") }
             .let { DATE_YYYY_MM_DD_REGEX.replace(it, " ") }
 

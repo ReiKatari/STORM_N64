@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -234,6 +235,7 @@ internal fun SettingsHeaderBar(
     launchedInGame: Boolean,
     onReturnToGame: () -> Unit,
     onOpenSearch: () -> Unit,
+    transparentBg: Boolean = false,
 ) {
     val colors = watermelon
     val pageTitle = when (currentPage) {
@@ -281,7 +283,7 @@ internal fun SettingsHeaderBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.bg)
+            .background(if (transparentBg) Color.Transparent else colors.bg)
             .stormTopSystemBarPadding(),
     ) {
         Row(

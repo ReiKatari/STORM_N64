@@ -19,8 +19,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -90,6 +93,7 @@ internal fun LibraryItemsArea(
     showAlphabetBar: Boolean,
     alphabetIndex: Map<Char, Int>,
     isScanning: Boolean,
+    hasConfiguredFolders: Boolean = false,
     hasActiveSearchOrFilter: Boolean,
     onRefresh: () -> Unit,
     onLaunchRom: (RomEntry) -> Unit,
@@ -132,9 +136,16 @@ internal fun LibraryItemsArea(
                         )
                     }
                 }
-            } else {
+            } else if (isScanning) {
+                ScanningLibraryCard()
+            } else if (hasConfiguredFolders) {
+                EmptyConfiguredFolderCard(
+                    onRefresh = onRefresh,
+                    onAddFolder = onAddFolder,
+                )
+            } else if (!isScanning && !hasConfiguredFolders) {
                 EmptyLibraryOnboarding(
-                    isScanning = isScanning,
+                    isScanning = false,
                     onAddFolder = onAddFolder,
                     onOpenSingleFile = onOpenSingleFile,
                     onOpenCatalog = { onOpenCatalog(false) },
@@ -284,14 +295,7 @@ internal fun LibraryItemsArea(
 }
 
 @Composable
-internal fun EmptyLibraryOnboarding(
-    isScanning: Boolean,
-    onAddFolder: () -> Unit,
-    onOpenSingleFile: () -> Unit,
-    onOpenCatalog: () -> Unit,
-    storageVolumes: List<StorageVolumeDescriptor> = emptyList(),
-    onPickStorageVolume: (StorageVolumeDescriptor) -> Unit = {},
-) {
+internal fun ScanningLibraryCard() {
     val colors = watermelon
     Box(
         modifier = Modifier.fillMaxSize().padding(28.dp),
@@ -300,10 +304,144 @@ internal fun EmptyLibraryOnboarding(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier
+                .widthIn(max = 360.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(colors.surface.copy(alpha = 0.88f))
+                .border(1.dp, colors.line, RoundedCornerShape(20.dp))
+                .padding(horizontal = 24.dp, vertical = 28.dp),
         ) {
-            WatermelonMark(height = 76.dp)
+            CircularProgressIndicator(color = colors.green, modifier = Modifier.size(34.dp), strokeWidth = 3.dp)
             Text(
-                text = if (isScanning) stringResource(R.string.scanning_library) else stringResource(R.string.empty_library_title),
+                text = stringResource(R.string.scanning_library),
+                color = colors.text,
+                fontFamily = SpaceGrotesk,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun EmptyConfiguredFolderCard(
+    onRefresh: () -> Unit,
+    onAddFolder: () -> Unit,
+) {
+    val colors = watermelon
+    val rescanSrc = remember { MutableInteractionSource() }
+    val addSrc = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier.fillMaxSize().padding(28.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .widthIn(max = 420.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(colors.surface.copy(alpha = 0.88f))
+                .border(1.dp, colors.line, RoundedCornerShape(20.dp))
+                .padding(horizontal = 22.dp, vertical = 24.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.empty_folder_title),
+                color = colors.text,
+                fontFamily = SpaceGrotesk,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.empty_folder_desc),
+                color = colors.text2,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.green)
+                        .stormTvFocusRing(rescanSrc, RoundedCornerShape(12.dp))
+                        .clickable(interactionSource = rescanSrc, indication = null, onClick = onRefresh)
+                        .padding(horizontal = 12.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.refresh_library),
+                        color = Color(0xFF05060A),
+                        fontFamily = SpaceGrotesk,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.surface2)
+                        .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                        .stormTvFocusRing(addSrc, RoundedCornerShape(12.dp))
+                        .clickable(interactionSource = addSrc, indication = null, onClick = onAddFolder)
+                        .padding(horizontal = 12.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.add_rom_folder),
+                        color = colors.text,
+                        fontFamily = SpaceGrotesk,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun EmptyLibraryOnboarding(
+    @Suppress("UNUSED_PARAMETER") isScanning: Boolean,
+    onAddFolder: () -> Unit,
+    onOpenSingleFile: () -> Unit,
+    onOpenCatalog: () -> Unit,
+    storageVolumes: List<StorageVolumeDescriptor> = emptyList(),
+    onPickStorageVolume: (StorageVolumeDescriptor) -> Unit = {},
+) {
+    val colors = watermelon
+    Box(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier
+                .widthIn(max = 460.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(colors.surface.copy(alpha = 0.88f))
+                .border(1.dp, colors.line, RoundedCornerShape(22.dp))
+                .padding(horizontal = 22.dp, vertical = 26.dp),
+        ) {
+            WatermelonMark(height = 72.dp)
+            Text(
+                text = stringResource(R.string.empty_library_title),
                 color = colors.text,
                 fontFamily = SpaceGrotesk,
                 fontSize = 18.sp,
@@ -321,15 +459,21 @@ internal fun EmptyLibraryOnboarding(
             val addSrc = remember { MutableInteractionSource() }
             val singleSrc = remember { MutableInteractionSource() }
             val catSrc = remember { MutableInteractionSource() }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(colors.green)
                         .focusRequester(addBtnFocus)
                         .stormTvFocusRing(addSrc, RoundedCornerShape(12.dp))
                         .clickable(interactionSource = addSrc, indication = null, onClick = onAddFolder)
-                        .padding(horizontal = 16.dp, vertical = 11.dp),
+                        .padding(horizontal = 12.dp),
                 ) {
                     Text(
                         stringResource(R.string.add_rom_folder),
@@ -337,16 +481,21 @@ internal fun EmptyLibraryOnboarding(
                         fontFamily = SpaceGrotesk,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                     )
                 }
                 Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(colors.surface2)
                         .border(1.dp, colors.line, RoundedCornerShape(12.dp))
                         .stormTvFocusRing(singleSrc, RoundedCornerShape(12.dp))
                         .clickable(interactionSource = singleSrc, indication = null, onClick = onOpenSingleFile)
-                        .padding(horizontal = 16.dp, vertical = 11.dp),
+                        .padding(horizontal = 12.dp),
                 ) {
                     Text(
                         stringResource(R.string.open_rom_file),
@@ -354,17 +503,22 @@ internal fun EmptyLibraryOnboarding(
                         fontFamily = SpaceGrotesk,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
             Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(colors.green.copy(alpha = 0.14f))
                     .border(1.dp, colors.green.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
                     .stormTvFocusRing(catSrc, RoundedCornerShape(12.dp))
                     .clickable(interactionSource = catSrc, indication = null, onClick = onOpenCatalog)
-                    .padding(horizontal = 18.dp, vertical = 11.dp),
+                    .padding(horizontal = 16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     Icon(Icons.Filled.CloudDownload, contentDescription = null, tint = colors.green, modifier = Modifier.size(17.dp))
@@ -374,13 +528,15 @@ internal fun EmptyLibraryOnboarding(
                         fontFamily = SpaceGrotesk,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
             if (storageVolumes.isNotEmpty()) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 ) {
                     storageVolumes.forEach { vol ->
                         val volLabel = when (vol.kind) {
@@ -390,13 +546,16 @@ internal fun EmptyLibraryOnboarding(
                         }
                         val volSrc = remember { MutableInteractionSource() }
                         Box(
+                            contentAlignment = Alignment.Center,
                             modifier = Modifier
+                                .weight(1f)
+                                .height(40.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(colors.surface2)
                                 .border(1.dp, colors.line, RoundedCornerShape(10.dp))
                                 .stormTvFocusRing(volSrc, RoundedCornerShape(10.dp))
                                 .clickable(interactionSource = volSrc, indication = null) { onPickStorageVolume(vol) }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                .padding(horizontal = 10.dp),
                         ) {
                             Text(
                                 volLabel,
@@ -404,6 +563,8 @@ internal fun EmptyLibraryOnboarding(
                                 fontFamily = SpaceGrotesk,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                textAlign = TextAlign.Center,
                             )
                         }
                     }

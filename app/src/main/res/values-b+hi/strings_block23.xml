@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_all_files_title">सभी फाइलों तक पहुंच</string>
+    <string name="storage_all_files_message">ROM फ़ोल्डर स्कैन करने, कवर लोड करने और सेव डेटा सीधे सहेजने के लिए सभी फाइलों की अनुमति दें। आप इसे छोड़ कर फ़ोल्डर स्वयं चुन सकते हैं।</string>
+    <string name="storage_all_files_allow">सेटिंग्स खोलें</string>
+    <string name="storage_all_files_later">अभी नहीं</string>
+    <string name="empty_folder_title">चयनित फ़ोल्डरों में कोई गेम नहीं मिला</string>
+    <string name="empty_folder_desc">कृपया जांचें कि फ़ोल्डरों में समर्थित N64, 64DD, iQue या Aleck 64 फाइलें हैं, या कोई दूसरा फ़ोल्डर जोड़ें।</string>
+</resources>

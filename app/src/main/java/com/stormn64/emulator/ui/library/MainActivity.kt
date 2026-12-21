@@ -1,5 +1,6 @@
 package com.stormn64.emulator.ui.library
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -204,6 +205,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppThemeManager.init(this)
+        setTheme(AppThemeManager.themeState.value.getThemeResId())
         super.onCreate(savedInstanceState)
         supportActionBar?.hide()
         AppThemeManager.applyEdgeToEdgeTheme(this)
@@ -275,6 +278,7 @@ class MainActivity : AppCompatActivity() {
                     viewMode = uiState.viewMode,
                     searchQuery = uiState.searchQuery,
                     isScanning = uiState.isScanning,
+                    hasConfiguredFolders = uiState.hasConfiguredFolders,
                     hasUpdateAvailable = latestUpdateState.value != null,
                     onSearchQueryChange = libraryViewModel::setSearchQuery,
                     onFilterChange = libraryViewModel::setFilter,
@@ -507,7 +511,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         supportActionBar?.hide()
-        AppThemeManager.applyImmersiveFullscreen(this)
+        window?.decorView?.post { AppThemeManager.applyImmersiveFullscreen(this) }
         StormUpdateSession.retryPendingInstallIfPermitted(this)
         libraryViewModel.refreshStorageVolumes(this)
         libraryViewModel.onResumeRefresh(this)
@@ -516,21 +520,46 @@ class MainActivity : AppCompatActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            if (!isSoftwareKeyboardVisible(window?.decorView)) AppThemeManager.applyImmersiveFullscreen(this)
+            window?.decorView?.post {
+                if (!isSoftwareKeyboardVisible(window?.decorView)) AppThemeManager.applyImmersiveFullscreen(this)
+            }
         }
     }
 
     private fun checkAndRequestStoragePermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()) return
         val prefs = getSharedPreferences("storm_storage_prefs", MODE_PRIVATE)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            if (!prefs.getBoolean("storage_all_files_prompted", false)) {
-                prefs.edit().putBoolean("storage_all_files_prompted", true).apply()
-                val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                    data = Uri.parse("package:$packageName")
-                }
-                if (runCatching { startActivity(intent) }.isFailure) {
-                    runCatching { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
-                }
+        if (prefs.getBoolean("storage_all_files_prompted", false)) return
+        window?.decorView?.post {
+            if (isFinishing || isDestroyed) return@post
+            if (prefs.getBoolean("storage_all_files_prompted", false)) return@post
+            prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
+            runCatching {
+                androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.storage_all_files_title)
+                    .setMessage(R.string.storage_all_files_message)
+                    .setCancelable(true)
+                    .setNegativeButton(R.string.storage_all_files_later, null)
+                    .setPositiveButton(R.string.storage_all_files_allow) { _, _ ->
+                        val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                            data = Uri.parse("package:$packageName")
+                            addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+                        }
+                        try {
+                            startActivity(intent)
+                        } catch (_: ActivityNotFoundException) {
+                            try {
+                                startActivity(
+                                    Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).apply {
+                                        addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+                                    },
+                                )
+                            } catch (_: Exception) {
+                            }
+                        } catch (_: Exception) {
+                        }
+                    }
+                    .show()
             }
         }
     }

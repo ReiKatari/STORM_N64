@@ -98,6 +98,7 @@ internal fun WatermelonLibraryHeader(
     onLaunchRandomRom: () -> Unit,
     onShowPlayerStats: () -> Unit,
     onReportProblem: () -> Unit,
+    transparentBg: Boolean = false,
 ) {
     val colors = watermelon
     var overflowOpen by remember { mutableStateOf(false) }
@@ -129,7 +130,7 @@ internal fun WatermelonLibraryHeader(
         onSearchOpenChange(false)
     }
 
-    Column(modifier = Modifier.fillMaxWidth().background(colors.bg)) {
+    Column(modifier = Modifier.fillMaxWidth().background(if (transparentBg) Color.Transparent else colors.bg)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

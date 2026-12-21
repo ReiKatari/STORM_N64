@@ -18,6 +18,7 @@ using StormN64.Core.Native;
 using StormN64.Core.Subsystems;
 using StormN64.UI.Common;
 using StormN64.UI.Views.Bento;
+using StormN64.UI.Views.Calibration;
 using StormN64.UI.Views.Emulation;
 using StormN64.UI.Views.Inspector;
 using StormN64.UI.Views.Modals;
@@ -50,6 +51,7 @@ public class StormN64MainView : Grid
     private readonly SingleScreenSessionView _emulationView;
     private readonly StormStatusBar _statusBar;
     private readonly DropImportOverlay _dropOverlay;
+    private readonly StormTvCalibrationBackgroundControl _tvCalibrationBg;
     private readonly AuroraModalHost _modalHost;
 
     private SettingsWindow? _settingsWindow;
@@ -75,6 +77,10 @@ public class StormN64MainView : Grid
         RowDefinitions = includeTitleBar
             ? new RowDefinitions("Auto,Auto,*,Auto")
             : new RowDefinitions("Auto,*,Auto");
+
+        _tvCalibrationBg = new StormTvCalibrationBackgroundControl { IsVisible = false };
+        Children.Add(_tvCalibrationBg);
+        Grid.SetRowSpan(_tvCalibrationBg, totalRows);
 
         if (includeTitleBar)
         {
@@ -161,6 +167,9 @@ public class StormN64MainView : Grid
         StormN64UiState.Instance.CoverViewerRequested += ShowCoverViewer;
         StormN64UiState.Instance.DeleteRomRequested += ShowDeleteConfirmModal;
         StormN64UiState.Instance.CloudLaunchRequested += ShowCloudLaunchModal;
+        StormN64UiState.Instance.TvCalibrationViewerRequested += ShowTvCalibrationModal;
+        StormN64UiState.Instance.TvCalibrationChanged += ApplyTvCalibrationBackground;
+        ApplyTvCalibrationBackground();
         N64Loc.LanguageChanged += _ => Dispatcher.UIThread.Post(ApplyHeaderTextsAndTheme);
         StormThemeBrushes.BindTheme(this, ApplyHeaderTextsAndTheme);
 
@@ -256,9 +265,25 @@ public class StormN64MainView : Grid
         return root;
     }
 
+    private void ApplyTvCalibrationBackground()
+    {
+        var cfg = StormN64UiState.Instance.Settings;
+        var mode = TvCalibrationModeExtensions.FromId(cfg.TvCalibrationMode);
+        bool active = cfg.TvCalibrationAsBackground && mode != TvCalibrationMode.Off;
+        _tvCalibrationBg.UpdateState(mode, cfg.TvCalibrationAsBackground, StormThemeBrushes.IsDark);
+        _bodyHeaderGrid.Background = active ? Brushes.Transparent : StormThemeBrushes.ChromeSurface;
+    }
+
+    private void ShowTvCalibrationModal()
+    {
+        var modal = new StormTvCalibrationFullscreenModal();
+        modal.CloseRequested += () => _modalHost.Dismiss();
+        _modalHost.Show(modal);
+    }
+
     private void ApplyHeaderTextsAndTheme()
     {
-        _bodyHeaderGrid.Background = StormThemeBrushes.ChromeSurface;
+        ApplyTvCalibrationBackground();
         if (_stormTitleText != null) _stormTitleText.Foreground = StormThemeBrushes.Accent;
         if (_gbcaTitleText != null) _gbcaTitleText.Foreground = StormThemeBrushes.PrimaryText;
         if (_subTitleText != null)

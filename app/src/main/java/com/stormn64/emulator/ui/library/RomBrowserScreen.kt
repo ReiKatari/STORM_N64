@@ -28,6 +28,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,6 +86,7 @@ fun RomBrowserScreen(
     viewMode: RomViewMode,
     searchQuery: String,
     isScanning: Boolean,
+    hasConfiguredFolders: Boolean = false,
     hasUpdateAvailable: Boolean,
     onSearchQueryChange: (String) -> Unit,
     onFilterChange: (RomFilter) -> Unit,
@@ -121,7 +123,9 @@ fun RomBrowserScreen(
     val colors = watermelon
     val context = LocalContext.current
     val resources = LocalResources.current
-    val cfg = N64Prefs.coreConfigState.value
+    val cfg by N64Prefs.coreConfigFlow.collectAsState()
+    val tvBgMode = TvCalibrationMode.fromId(cfg.tvCalibrationMode)
+    val tvBgActive = cfg.tvCalibrationAsBackground && tvBgMode != TvCalibrationMode.OFF
     val useHeaderTitle = cfg.romDisplayNameMode == 1
     var searchOpen by remember { mutableStateOf(false) }
     var contextRom by remember { mutableStateOf<RomEntry?>(null) }
@@ -169,7 +173,13 @@ fun RomBrowserScreen(
     }
 
     val isTv = LocalIsTvMode.current
-    Surface(color = colors.bg, modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(colors.bg)) {
+        StormTvCalibrationBackgroundLayer(
+            mode = tvBgMode,
+            enabled = cfg.tvCalibrationAsBackground,
+            isDarkTheme = colors.isDark,
+        )
+        Surface(color = if (tvBgActive) Color.Transparent else colors.bg, modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().stormAllSystemBarsPadding().tvOverscanPadding(isTv).stormBlockFocusCycle(focusCycle)) {
             Box(modifier = Modifier.fillMaxWidth().focusRequester(focusCycle.blocks[0]).onFocusChanged { if (it.hasFocus) focusCycle.syncActiveBlock(0) }.focusGroup()) {
             WatermelonLibraryHeader(
@@ -204,6 +214,7 @@ fun RomBrowserScreen(
                 onReportProblem = {
                     if (onReportProblem != null) onReportProblem() else showReportProblemDialog = true
                 },
+                transparentBg = tvBgActive,
             )
             }
 
@@ -343,6 +354,7 @@ LibraryItemsArea(
                             showAlphabetBar = showAlphabetBar,
                             alphabetIndex = alphabetIndex,
                             isScanning = isScanning,
+                            hasConfiguredFolders = hasConfiguredFolders,
                             hasActiveSearchOrFilter = hasActiveSearchOrFilter,
                             onRefresh = onRefresh,
                             onLaunchRom = onLaunchRom,
@@ -414,6 +426,7 @@ LibraryItemsArea(
                     showAlphabetBar = showAlphabetBar,
                     alphabetIndex = alphabetIndex,
                     isScanning = isScanning,
+                    hasConfiguredFolders = hasConfiguredFolders,
                     hasActiveSearchOrFilter = hasActiveSearchOrFilter,
                     onRefresh = onRefresh,
                     onLaunchRom = onLaunchRom,
@@ -429,6 +442,7 @@ LibraryItemsArea(
                     }
             }
         }
+    }
     }
 
     contextRom?.let { rom ->

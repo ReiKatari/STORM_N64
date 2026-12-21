@@ -80,12 +80,15 @@ public sealed unsafe partial class WinMmAudioOutput : IDisposable
     private readonly nint[] _headers = new nint[PoolCount];
     private readonly nint[] _pcmBuffers = new nint[PoolCount];
     private readonly bool[] _inFlight = new bool[PoolCount];
+    private readonly StormStereoPanoramaDsp _panoramaDsp = new();
+    private readonly short[] _panoramaScratch = new short[MaxFramesPerBuffer * Channels];
     private int _nextSlot;
     private bool _timerPeriodActive;
     private bool _disposed;
 
     public bool IsMuted { get; set; }
     public float Volume { get; set; } = 1.0f;
+    public int StereoPanoramaLevel { get; set; }
     public bool IsOpened => _hWaveOut != nint.Zero;
 
     public WinMmAudioOutput()
@@ -236,10 +239,22 @@ public sealed unsafe partial class WinMmAudioOutput : IDisposable
             if (IsMuted)
             {
                 dst.Clear();
+                _panoramaDsp.Reset();
             }
             else
             {
-                interleavedStereo[..sampleCount].CopyTo(dst);
+                int panoLevel = Math.Clamp(StereoPanoramaLevel, 0, 12);
+                if (panoLevel > 0)
+                {
+                    var scratch = _panoramaScratch.AsSpan(0, sampleCount);
+                    _panoramaDsp.ProcessS16(interleavedStereo[..sampleCount], scratch, frames, panoLevel, SampleRate, monoBassAnchor: true);
+                    scratch.CopyTo(dst);
+                }
+                else
+                {
+                    _panoramaDsp.Reset();
+                    interleavedStereo[..sampleCount].CopyTo(dst);
+                }
             }
 
             hdr->lpData = _pcmBuffers[chosen];
@@ -266,6 +281,7 @@ public sealed unsafe partial class WinMmAudioOutput : IDisposable
         lock (_lock)
         {
             if (_hWaveOut == nint.Zero) return;
+            _panoramaDsp.Reset();
             waveOutReset(_hWaveOut);
             for (int i = 0; i < PoolCount; i++)
             {

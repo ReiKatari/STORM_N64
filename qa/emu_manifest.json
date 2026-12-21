@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM N64",
   "package": "com.stormn64.emulator",
-  "version": "1.3.12",
-  "version_code": 142,
-  "artifact_path": "releases/STORM_N64_1.3.12.apk",
-  "artifact_sha256": "b4c911c0225c23f49b1cc0913568ff9078127304cd4a1a4b1d2a7222c2a3a702",
+  "version": "1.3.13",
+  "version_code": 143,
+  "artifact_path": "releases/STORM_N64_1.3.13.apk",
+  "artifact_sha256": "41b60106dc4b773708b4a0b834120802ce3897c3ad885d7ac8310d93ff6c428a",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_N64_1.3.12.apk",
-      "sha256": "b4c911c0225c23f49b1cc0913568ff9078127304cd4a1a4b1d2a7222c2a3a702",
-      "size_bytes": 48221814
+      "path": "releases/STORM_N64_1.3.13.apk",
+      "sha256": "41b60106dc4b773708b4a0b834120802ce3897c3ad885d7ac8310d93ff6c428a",
+      "size_bytes": 48231578
     },
     "windows_setup": {
-      "path": "releases/STORM_N64_1.3.12_Setup.exe",
-      "sha256": "9dff12fed3e45d613d01ed4108dbd3958c2aa3dad7928a9ccc0a88eec8c9126f",
-      "size_bytes": 136501664
+      "path": "releases/STORM_N64_1.3.13_Setup.exe",
+      "sha256": "896506d630cc3b4bfc3f0289b9d6d0b2b3ac3b1b1cfffa8ba3b549b610d8cb72",
+      "size_bytes": 137427360
     },
     "windows_zip": {
-      "path": "releases/STORM_N64_1.3.12_Windows.zip",
-      "sha256": "04e0a119158b7777ac430e4acc88f1cb832f5694363686e11795b892cda1bb81",
-      "size_bytes": 84422257
+      "path": "releases/STORM_N64_1.3.13_Windows.zip",
+      "sha256": "27782969fb8ae18ed6bda5e62b3fe09aa716f41821a1b2068c7533ddbb23cfe6",
+      "size_bytes": 85347562
     }
   },
   "device": {
@@ -32,7 +32,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 300,
+  "rules_version_audited": 308,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -114,8 +114,8 @@
     "windows_parity_verified": true
   },
   "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
-  "verified_at_utc": "2026-12-20T16:32:45Z",
-  "previous_version": "1.3.11",
+  "verified_at_utc": "2026-12-21T07:00:29Z",
+  "previous_version": "1.3.12",
   "platforms_verified": [
     {
       "platform": "Nintendo 64",

@@ -593,6 +593,32 @@ object RomRepository {
         }.getOrNull()
     }
 
+    fun readChdV5HeaderSha1(file: File): String? {
+        if (!file.isFile || !file.canRead() || file.length() < 124L) return null
+        return runCatching {
+            java.io.RandomAccessFile(file, "r").use { raf ->
+                val hdr = ByteArray(124)
+                raf.readFully(hdr)
+                val magic = String(hdr, 0, 8, Charsets.US_ASCII)
+                if (magic != "MComprHD") return@use null
+                val headerLen = ((hdr[8].toInt() and 0xFF) shl 24) or
+                    ((hdr[9].toInt() and 0xFF) shl 16) or
+                    ((hdr[10].toInt() and 0xFF) shl 8) or
+                    (hdr[11].toInt() and 0xFF)
+                val version = ((hdr[12].toInt() and 0xFF) shl 24) or
+                    ((hdr[13].toInt() and 0xFF) shl 16) or
+                    ((hdr[14].toInt() and 0xFF) shl 8) or
+                    (hdr[15].toInt() and 0xFF)
+                if (headerLen < 124 || version != 5) return@use null
+                val sb = StringBuilder(40)
+                for (i in 84 until 104) {
+                    sb.append("%02x".format(hdr[i].toInt() and 0xFF))
+                }
+                sb.toString().takeIf { it.any { ch -> ch != '0' } }
+            }
+        }.getOrNull()
+    }
+
     fun getRomStorageKey(rom: RomEntry): String {
         rom.cachedStorageKey?.takeIf { it.isNotBlank() }?.let { return it }
         val seed = when {

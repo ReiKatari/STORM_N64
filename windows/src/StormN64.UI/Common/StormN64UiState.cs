@@ -90,6 +90,10 @@ public sealed class StormN64UiState
     public event Action? CatalogUpdatesRequested;
     public event Action<N64RomRecord>? DeleteRomRequested;
     public event Action<N64RomRecord>? CloudLaunchRequested;
+    public event Action? TvCalibrationViewerRequested;
+    public event Action? TvCalibrationChanged;
+    public void RequestTvCalibrationViewer() => TvCalibrationViewerRequested?.Invoke();
+    public void NotifyTvCalibrationChanged() => TvCalibrationChanged?.Invoke();
 
     public void RequestDeleteRom(N64RomRecord rom) => DeleteRomRequested?.Invoke(rom);
     public void RequestCloudLaunch(N64RomRecord rom) => CloudLaunchRequested?.Invoke(rom);

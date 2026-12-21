@@ -164,12 +164,13 @@ internal fun SgwTopHeaderBar(
     isLoading: Boolean,
     refreshRotation: Float,
     onRefresh: () -> Unit,
+    transparentBg: Boolean = false,
 ) {
     val colors = watermelon
     Column(
     modifier = Modifier
         .fillMaxWidth()
-        .background(colors.surface)
+        .background(if (transparentBg) Color.Transparent else colors.surface)
         .stormTopSystemBarPadding(),
     ) {
         Row(

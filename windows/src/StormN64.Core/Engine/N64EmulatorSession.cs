@@ -154,6 +154,11 @@ public sealed unsafe class N64EmulatorSession : IDisposable
         }
     }
 
+    public void SetStereoPanoramaLevel(int level0To12)
+    {
+        _audioOut.StereoPanoramaLevel = Math.Clamp(level0To12, 0, 12);
+    }
+
     public void ApplySettings(N64AppSettings settings, bool hardcoreActive = false)
     {
         if (_ctx == nint.Zero || !NativeCoreBindings.IsAvailable) return;
@@ -230,6 +235,7 @@ public sealed unsafe class N64EmulatorSession : IDisposable
         _muteAudioOnFastForward = settings.MuteAudioOnFastForward;
         _audioOut.IsMuted = settings.AudioMuted;
         _audioOut.Volume = 1.0f;
+        _audioOut.StereoPanoramaLevel = Math.Clamp(settings.AudioStereoPanorama, 0, 12);
         _turboRateHz = Math.Clamp(settings.TurboRateHz, 5, 30);
         _gamepad.DeadzonePercent = Math.Clamp(settings.AnalogDeadzonePercent, 0, 35);
         _xInputXyAsTurbo = settings.XInputXYAsTurbo;

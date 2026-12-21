@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_all_files_title">Acceso a todos los archivos</string>
+    <string name="storage_all_files_message">Concede acceso a todos los archivos para que STORM N64 pueda escanear carpetas de ROM, cargar portadas y guardar partidas. Puedes omitirlo y elegir carpetas manualmente.</string>
+    <string name="storage_all_files_allow">Abrir ajustes</string>
+    <string name="storage_all_files_later">Ahora no</string>
+    <string name="empty_folder_title">No se encontraron juegos en las carpetas configuradas</string>
+    <string name="empty_folder_desc">Comprueba que tus carpetas contengan imagenes compatibles de N64, 64DD, iQue o Aleck 64, o agrega otra carpeta.</string>
+</resources>

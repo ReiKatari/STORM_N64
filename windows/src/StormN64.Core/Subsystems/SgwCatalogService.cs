@@ -59,6 +59,7 @@ public sealed class SgwCatalogGame
     public double AverageRating { get; set; }
     public string Md5 { get; set; } = string.Empty;
     public string Crc { get; set; } = string.Empty;
+    public string ChdSha1 { get; set; } = string.Empty;
     public bool IsInMainCatalog { get; set; }
     public bool IsTranslationRelease { get; set; }
     public bool HasTranslation { get; set; }
@@ -189,7 +190,7 @@ public sealed class SgwCatalogService
     public const string PrimaryHost = "https://stormgamesworld.ru";
     public const string SgwHostname = "stormgamesworld.ru";
     public const string SgwFallbackIp = "87.255.6.63";
-    public const string UserAgentHeader = "STORM-N64/1.3.11 (Windows)";
+    public const string UserAgentHeader = "STORM-N64/1.3.13 (Windows)";
     public const int FallbackN64PlatformId = 181;
     public const int FallbackN64DdPlatformId = 182;
     public const int FallbackIquePlatformId = 195;
@@ -465,17 +466,12 @@ public sealed class SgwCatalogService
             .Select(grp => grp.First())
             .ToList();
 
-        var rawTranslations = transTasks
+        var perPlatformTranslations = transTasks
             .SelectMany(t => t.Result)
             .Where(g => g.GameId > 0)
-            .GroupBy(g => (g.Platform, g.GameId))
-            .Select(grp => grp.First())
             .ToList();
-
-        if (rawTranslations.Count == 0)
-        {
-            rawTranslations = await FetchTranslationsOverviewAsync(host, ids, ct).ConfigureAwait(false);
-        }
+        var overviewTranslations = await FetchTranslationsOverviewAsync(host, ids, ct).ConfigureAwait(false);
+        var rawTranslations = MergeTranslationFeeds(perPlatformTranslations, overviewTranslations);
 
         var transByPlatId = rawTranslations.ToDictionary(t => (t.Platform, t.GameId));
         var transById = rawTranslations.GroupBy(t => t.GameId).ToDictionary(g => g.Key, g => g.First());
@@ -521,6 +517,65 @@ public sealed class SgwCatalogService
             .ToList();
     }
 
+    private static List<SgwCatalogGame> MergeTranslationFeeds(List<SgwCatalogGame> perPlatform, List<SgwCatalogGame> overview)
+    {
+        var map = new Dictionary<(StormPlatform, int), SgwCatalogGame>();
+        foreach (var item in perPlatform.Concat(overview))
+        {
+            if (item.GameId <= 0) continue;
+            var key = (item.Platform, item.GameId);
+            if (!map.TryGetValue(key, out var existing))
+            {
+                map[key] = item;
+                continue;
+            }
+            if (string.IsNullOrWhiteSpace(existing.Md5) && !string.IsNullOrWhiteSpace(item.Md5)) existing.Md5 = item.Md5;
+            if (string.IsNullOrWhiteSpace(existing.Crc) && !string.IsNullOrWhiteSpace(item.Crc)) existing.Crc = item.Crc;
+            if (string.IsNullOrWhiteSpace(existing.ChdSha1) && !string.IsNullOrWhiteSpace(item.ChdSha1)) existing.ChdSha1 = item.ChdSha1;
+            if (existing.FileSizeBytes <= 0 && item.FileSizeBytes > 0)
+            {
+                existing.FileSizeBytes = item.FileSizeBytes;
+                existing.SizeText = FirstNonEmpty(existing.SizeText, item.SizeText);
+            }
+            if (existing.TranslationReleaseId <= 0 && item.TranslationReleaseId > 0) existing.TranslationReleaseId = item.TranslationReleaseId;
+            if (string.IsNullOrWhiteSpace(existing.TranslationVersion) && !string.IsNullOrWhiteSpace(item.TranslationVersion)) existing.TranslationVersion = item.TranslationVersion;
+            if (string.IsNullOrWhiteSpace(existing.TranslationFileUrl) && !string.IsNullOrWhiteSpace(item.TranslationFileUrl)) existing.TranslationFileUrl = item.TranslationFileUrl;
+            if (string.IsNullOrWhiteSpace(existing.TranslationFileName) && !string.IsNullOrWhiteSpace(item.TranslationFileName)) existing.TranslationFileName = item.TranslationFileName;
+            if (existing.Regions.Count == 0 && item.Regions.Count > 0) existing.Regions = item.Regions;
+            if (string.IsNullOrWhiteSpace(existing.CodeName)) existing.CodeName = item.CodeName;
+            if (string.IsNullOrWhiteSpace(existing.SerialId)) existing.SerialId = item.SerialId;
+            foreach (var u in new[] { item.DownloadUrl }.Concat(item.FallbackDownloadUrls))
+            {
+                if (!string.IsNullOrWhiteSpace(u) && !existing.FallbackDownloadUrls.Contains(u, StringComparer.OrdinalIgnoreCase) && !string.Equals(existing.DownloadUrl, u, StringComparison.OrdinalIgnoreCase))
+                {
+                    existing.FallbackDownloadUrls.Add(u);
+                }
+            }
+        }
+        return map.Values.ToList();
+    }
+
+    public static string ReadChdV5HeaderSha1(string filePath)
+    {
+        try
+        {
+            using var fs = File.OpenRead(filePath);
+            if (fs.Length < 124) return string.Empty;
+            Span<byte> hdr = stackalloc byte[124];
+            if (fs.Read(hdr) != 124) return string.Empty;
+            if (System.Text.Encoding.ASCII.GetString(hdr[..8]) != "MComprHD") return string.Empty;
+            uint headerLen = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(hdr.Slice(8, 4));
+            uint version = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(hdr.Slice(12, 4));
+            if (headerLen < 124 || version != 5) return string.Empty;
+            string hex = Convert.ToHexString(hdr.Slice(84, 20)).ToLowerInvariant();
+            return hex.All(c => c == '0') ? string.Empty : hex;
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
+
     private static SgwCatalogGame EnrichMainWithTranslation(SgwCatalogGame main, SgwCatalogGame? trans, string host)
     {
         if (trans == null) return main;
@@ -534,11 +589,12 @@ public sealed class SgwCatalogService
             }
         }
 
+        if (trans.TranslationReleaseId > 0) AddUnique($"{host}/dl/{trans.TranslationReleaseId}");
+        if (!string.IsNullOrWhiteSpace(trans.TranslationFileUrl)) AddUnique(ResolveHostUrl(host, trans.TranslationFileUrl));
         AddUnique(trans.DownloadUrl);
         foreach (var u in trans.FallbackDownloadUrls) AddUnique(u);
         AddUnique(main.DownloadUrl);
         foreach (var u in main.FallbackDownloadUrls) AddUnique(u);
-        if (trans.TranslationReleaseId > 0) AddUnique($"{host}/dl/{trans.TranslationReleaseId}");
         AddUnique($"{host}/dl/game/{main.GameId}");
         AddUnique($"{host}/api/games/{main.GameId}/download");
 
@@ -575,6 +631,9 @@ public sealed class SgwCatalogService
         if (main.Regions.Count == 0 && trans.Regions.Count > 0) main.Regions = trans.Regions;
         if (string.IsNullOrWhiteSpace(main.CodeName)) main.CodeName = trans.CodeName;
         if (string.IsNullOrWhiteSpace(main.SerialId)) main.SerialId = trans.SerialId;
+        if (string.IsNullOrWhiteSpace(main.Md5)) main.Md5 = trans.Md5;
+        if (string.IsNullOrWhiteSpace(main.Crc)) main.Crc = trans.Crc;
+        if (string.IsNullOrWhiteSpace(main.ChdSha1)) main.ChdSha1 = trans.ChdSha1;
         if (string.IsNullOrWhiteSpace(main.Description)) main.Description = notes;
         if (!main.TextLangs.Any(l => l.Contains("ru", StringComparison.OrdinalIgnoreCase)))
         {
@@ -907,8 +966,8 @@ public sealed class SgwCatalogService
         }
         else
         {
-            AddUrl(staticFileUrl);
             if (releaseId > 0) AddUrl($"{host}/dl/{releaseId}");
+            AddUrl(staticFileUrl);
             AddUrl($"{host}/dl/game/{id}");
             AddUrl($"{host}/api/games/{id}/download");
         }
@@ -940,6 +999,7 @@ public sealed class SgwCatalogService
             AverageRating = GetDouble(item, "averageRating"),
             Md5 = GetString(item, "md5"),
             Crc = GetString(item, "crc"),
+            ChdSha1 = FirstNonEmpty(GetString(item, "chdSha1"), GetString(item, "sha1")),
             IsInMainCatalog = !isTranslationSource,
             IsTranslationRelease = isTranslationSource,
             HasTranslation = hasTrans,
@@ -1049,8 +1109,8 @@ public sealed class SgwCatalogService
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(best.FileUrl)) AddUrl(ResolveHostUrl(host, best.FileUrl));
         if (best.Id > 0) AddUrl($"{host}/dl/{best.Id}");
+        if (!string.IsNullOrWhiteSpace(best.FileUrl)) AddUrl(ResolveHostUrl(host, best.FileUrl));
         AddUrl($"{host}/dl/game/{game.GameId}");
         AddUrl($"{host}/api/games/{game.GameId}/download");
         AddUrl(game.DownloadUrl);
@@ -1757,7 +1817,7 @@ public sealed class SgwCatalogService
 
         string downloadsCacheDir = Path.Combine(StormN64Paths.CacheDirectory, "downloads");
         Directory.CreateDirectory(downloadsCacheDir);
-        string tempRawPath = Path.Combine(downloadsCacheDir, $"sgw_{game.GameId}_{Guid.NewGuid():N}.part");
+        string tempRawPath = Path.Combine(downloadsCacheDir, $"sgw_{game.GameId}_{game.TranslationReleaseId}_{Guid.NewGuid():N}.part");
         string? stagedRomPath = null;
 
         try
@@ -1839,7 +1899,12 @@ public sealed class SgwCatalogService
                 if (downloaded) break;
             }
 
-            if (!downloaded || !File.Exists(tempRawPath) || new FileInfo(tempRawPath).Length == 0)
+            if (downloaded && File.Exists(tempRawPath) && game.FileSizeBytes > 0 && new FileInfo(tempRawPath).Length != game.FileSizeBytes)
+        {
+            try { File.Delete(tempRawPath); } catch { }
+            return new SgwDownloadResult(false, null, string.Empty, $"Incomplete download: expected {game.FileSizeBytes} bytes");
+        }
+        if (!downloaded || !File.Exists(tempRawPath) || new FileInfo(tempRawPath).Length == 0)
             {
                 if (all404)
                 {
@@ -2179,10 +2244,10 @@ public sealed class SgwCatalogService
         string host = PrimaryHost;
         if (game.IsTranslationRelease || game.HasTranslation || game.IsStormTeam)
         {
+            if (game.TranslationReleaseId > 0) Add($"{host}/dl/{game.TranslationReleaseId}");
             if (!string.IsNullOrWhiteSpace(game.TranslationFileUrl)) Add(ResolveHostUrl(host, game.TranslationFileUrl));
             Add(game.DownloadUrl);
             foreach (var u in game.FallbackDownloadUrls) Add(u);
-            if (game.TranslationReleaseId > 0) Add($"{host}/dl/{game.TranslationReleaseId}");
             if (game.GameId > 0)
             {
                 Add($"{host}/dl/game/{game.GameId}");

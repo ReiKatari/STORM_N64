@@ -237,7 +237,10 @@ internal object SgwCatalogMatcherHelper {
         if (translated) {
             val fromMeta = meta?.let(::metaEffectiveVersion)?.takeIf { it.isNotBlank() }
             if (fromMeta != null) return fromMeta
-            return SgwVersionMatcher.extractVersion(rom.fileName) ?: SgwVersionMatcher.extractVersion(rom.internalTitle)
+            return SgwVersionMatcher.extractVersion(rom.fileName)
+                ?: SgwVersionMatcher.extractVersion(rom.internalTitle)
+                ?: SgwVersionMatcher.extractBaseGameVersion(rom.fileName)
+                ?: SgwVersionMatcher.extractBaseGameVersion(rom.internalTitle)
         }
         val fromMeta = meta?.version?.let(SgwVersionMatcher::normalizeBaseGameVersion)?.takeIf { it.isNotBlank() }
         if (fromMeta != null) return fromMeta

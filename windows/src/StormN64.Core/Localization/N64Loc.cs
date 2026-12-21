@@ -18,7 +18,7 @@ public sealed record N64LanguageInfo(string Code, string NativeName, string Engl
 
 /// <summary>
 
-/// Complete 12-language localization dictionary for STORM N64 1.3.11
+/// Complete 12-language localization dictionary for STORM N64 1.3.13
 
 /// Enforces 100% key parity across all 12 languages, full words, and zero em-dashes.
 
@@ -28,7 +28,7 @@ public static class N64Loc
 
 {
 
-    public const string AppVersion = "1.3.11";
+    public const string AppVersion = "1.3.13";
 
 
 
@@ -755,7 +755,7 @@ public static class N64Loc
 
             ["StormCompilerModeMaximum"] = "Максимум (Рек.)",
 
-            ["StormCompilerOffLabel"] = "Выкл (Scalar)",
+            ["StormCompilerOffLabel"] = "Выключено (Scalar)",
 
             ["BentoCompilerPrefix"] = "Компилятор:",
 
@@ -1313,7 +1313,7 @@ public static class N64Loc
 
             ["SetFrameSkipLabel"] = "Пропуск кадров:",
 
-            ["SetFrameSkip0"] = "Выкл (0)",
+            ["SetFrameSkip0"] = "Выключено (0)",
 
             ["SetFrameSkip1"] = "1 кадр",
 
@@ -1422,6 +1422,23 @@ public static class N64Loc
             ["AudCh6"] = "Канал 6: Реверберация и саб-бас",
 
             ["AudUiSoundsLabel"] = "Тактильные звуки интерфейса STORM",
+            ["AudStereoPanoramaTitle"] = "Стереопанорама",
+            ["AudStereoPanoramaOff"] = "Выключено",
+            ["AudStereoPanoramaLevelFmt"] = "Уровень {0} / 12",
+            ["TvCalTitle"] = "Настройка телевизора",
+            ["TvCalDesc"] = "Аналоговый белый снежок и коллекция классических ТВ-таблиц (ТИТ)",
+            ["TvCalOpenBtn"] = "Открыть экран настройки",
+            ["TvCalBgToggle"] = "Включить фоном в эмуляторе",
+            ["TvCalHudHint"] = "Влево/Вправо - таблица | Enter/Пробел - скрыть меню | Esc - выход",
+            ["TvModeOff"] = "Выключено",
+            ["TvModeWhiteSnow"] = "Белый снежок",
+            ["TvModeUeit"] = "УЭИТ-0167",
+            ["TvModeTit0249"] = "ТИТ-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "Полосы EBU",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA Индеец",
 
             ["SetSecSkins"] = "Независимые 3D-корпусы и оверлеи по системам",
 
@@ -3350,6 +3367,23 @@ public static class N64Loc
             ["AudCh6"] = "Channel 6: Reverb & Sub-Bass",
 
             ["AudUiSoundsLabel"] = "STORM UI tactile sounds",
+            ["AudStereoPanoramaTitle"] = "Stereo Panorama",
+            ["AudStereoPanoramaOff"] = "Off",
+            ["AudStereoPanoramaLevelFmt"] = "Level {0} / 12",
+            ["TvCalTitle"] = "TV Calibration",
+            ["TvCalDesc"] = "Analog CRT white snow and classic broadcast TV test cards",
+            ["TvCalOpenBtn"] = "Open Calibration Viewer",
+            ["TvCalBgToggle"] = "Enable as emulator background",
+            ["TvCalHudHint"] = "Left/Right - pattern | Enter/Space - toggle HUD | Esc - exit",
+            ["TvModeOff"] = "Off",
+            ["TvModeWhiteSnow"] = "White Snow (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "EBU Color Bars",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA Indian Head",
 
             ["SetSecSkins"] = "Per-system 3D skins & overlays",
 
@@ -5278,6 +5312,23 @@ public static class N64Loc
             ["AudCh6"] = "Kanal 6: Hall & Sub-Bass",
 
             ["AudUiSoundsLabel"] = "Taktile STORM-UI-Töne",
+            ["AudStereoPanoramaTitle"] = "Stereopanorama",
+            ["AudStereoPanoramaOff"] = "Aus",
+            ["AudStereoPanoramaLevelFmt"] = "Stufe {0} / 12",
+            ["TvCalTitle"] = "TV-Kalibrierung",
+            ["TvCalDesc"] = "Analoges CRT-Bildrauschen und klassische Fernsehtestbilder",
+            ["TvCalOpenBtn"] = "Kalibrierungsansicht oeffnen",
+            ["TvCalBgToggle"] = "Als Emulator-Hintergrund aktivieren",
+            ["TvCalHudHint"] = "Links/Rechts - Testbild | Enter/Leertaste - HUD | Esc - beenden",
+            ["TvModeOff"] = "Aus",
+            ["TvModeWhiteSnow"] = "Weisses Rauschen (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "EBU-Farbbalken",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA Indian Head",
 
             ["SetSecSkins"] = "System-spezifische 3D-Skins & Overlays",
 
@@ -7206,6 +7257,23 @@ public static class N64Loc
             ["AudCh6"] = "Canal 6 : Réverbération et sub-basses",
 
             ["AudUiSoundsLabel"] = "Sons tactiles d'interface STORM",
+            ["AudStereoPanoramaTitle"] = "Panorama stereo",
+            ["AudStereoPanoramaOff"] = "Desactive",
+            ["AudStereoPanoramaLevelFmt"] = "Niveau {0} / 12",
+            ["TvCalTitle"] = "Calibration TV",
+            ["TvCalDesc"] = "Neige blanche analogique CRT et mires de television classiques",
+            ["TvCalOpenBtn"] = "Ouvrir la mire TV",
+            ["TvCalBgToggle"] = "Activer en arriere-plan",
+            ["TvCalHudHint"] = "Gauche/Droite - mire | Entree/Espace - HUD | Esc - quitter",
+            ["TvModeOff"] = "Desactive",
+            ["TvModeWhiteSnow"] = "Neige blanche (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "Barres EBU",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA Indian Head",
 
             ["SetSecSkins"] = "Habillages 3D & calques par système",
 
@@ -9134,6 +9202,23 @@ public static class N64Loc
             ["AudCh6"] = "Canal 6: Reverberación y subgraves",
 
             ["AudUiSoundsLabel"] = "Sonidos táctiles de interfaz STORM",
+            ["AudStereoPanoramaTitle"] = "Panorama estereo",
+            ["AudStereoPanoramaOff"] = "Desactivado",
+            ["AudStereoPanoramaLevelFmt"] = "Nivel {0} / 12",
+            ["TvCalTitle"] = "Calibracion de TV",
+            ["TvCalDesc"] = "Nieve blanca analogica CRT y cartas de ajuste clasicas",
+            ["TvCalOpenBtn"] = "Abrir visor de calibracion",
+            ["TvCalBgToggle"] = "Activar como fondo del emulador",
+            ["TvCalHudHint"] = "Izquierda/Derecha - carta | Enter/Espacio - HUD | Esc - salir",
+            ["TvModeOff"] = "Desactivado",
+            ["TvModeWhiteSnow"] = "Nieve blanca (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "Barras EBU",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA Indian Head",
 
             ["SetSecSkins"] = "Carcasas 3D y botones por sistema",
 
@@ -11062,6 +11147,23 @@ public static class N64Loc
             ["AudCh6"] = "Canale 6: Riverbero e sub-bassi",
 
             ["AudUiSoundsLabel"] = "Suoni tattili interfaccia STORM",
+            ["AudStereoPanoramaTitle"] = "Panorama stereo",
+            ["AudStereoPanoramaOff"] = "Disattivato",
+            ["AudStereoPanoramaLevelFmt"] = "Livello {0} / 12",
+            ["TvCalTitle"] = "Calibrazione TV",
+            ["TvCalDesc"] = "Neve bianca analogica CRT e monoscopi televisivi classici",
+            ["TvCalOpenBtn"] = "Apri schermata calibrazione",
+            ["TvCalBgToggle"] = "Attiva come sfondo emulatore",
+            ["TvCalHudHint"] = "Sinistra/Destra - monoscopio | Invio/Spazio - HUD | Esc - esci",
+            ["TvModeOff"] = "Disattivato",
+            ["TvModeWhiteSnow"] = "Neve bianca (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "Barre EBU",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA Indian Head",
 
             ["SetSecSkins"] = "Skin 3D e overlay per sistema",
 
@@ -12990,6 +13092,23 @@ public static class N64Loc
             ["AudCh6"] = "Canal 6: Reverberação e subgraves",
 
             ["AudUiSoundsLabel"] = "Sons táteis da interface STORM",
+            ["AudStereoPanoramaTitle"] = "Panorama estereo",
+            ["AudStereoPanoramaOff"] = "Desligado",
+            ["AudStereoPanoramaLevelFmt"] = "Nivel {0} / 12",
+            ["TvCalTitle"] = "Calibracao de TV",
+            ["TvCalDesc"] = "Chuvisco branco analogico CRT e padroes classicos de TV",
+            ["TvCalOpenBtn"] = "Abrir tela de calibracao",
+            ["TvCalBgToggle"] = "Ativar como fundo do emulador",
+            ["TvCalHudHint"] = "Esquerda/Direita - padrao | Enter/Espaco - HUD | Esc - sair",
+            ["TvModeOff"] = "Desligado",
+            ["TvModeWhiteSnow"] = "Chuvisco branco (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "Barras EBU",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA Indian Head",
 
             ["SetSecSkins"] = "Skins 3D e sobreposições por sistema",
 
@@ -14918,6 +15037,23 @@ public static class N64Loc
             ["AudCh6"] = "CH6: リバーブ・サブベース",
 
             ["AudUiSoundsLabel"] = "STORM UI タッチ効果音",
+            ["AudStereoPanoramaTitle"] = "ステレオパノラマ",
+            ["AudStereoPanoramaOff"] = "オフ",
+            ["AudStereoPanoramaLevelFmt"] = "レベル {0} / 12",
+            ["TvCalTitle"] = "テレビ調整",
+            ["TvCalDesc"] = "アナログCRT砂嵐ノイズとクラシックTVテストパターン集",
+            ["TvCalOpenBtn"] = "調整画面を開く",
+            ["TvCalBgToggle"] = "エミュレータ背景として有効化",
+            ["TvCalHudHint"] = "左右 - パターン切替 | Enter/Space - HUD | Esc - 終了",
+            ["TvModeOff"] = "オフ",
+            ["TvModeWhiteSnow"] = "ホワイトスノー (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "EBU カラーバー",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA インディアンヘッド",
 
             ["SetSecSkins"] = "機種別の 3D スキンとオーバーレイ",
 
@@ -16846,6 +16982,23 @@ public static class N64Loc
             ["AudCh6"] = "声道 6: 混响与重低音",
 
             ["AudUiSoundsLabel"] = "STORM 界面反馈音效",
+            ["AudStereoPanoramaTitle"] = "立体声全景",
+            ["AudStereoPanoramaOff"] = "关闭",
+            ["AudStereoPanoramaLevelFmt"] = "等级 {0} / 12",
+            ["TvCalTitle"] = "电视校准",
+            ["TvCalDesc"] = "模拟 CRT 雪花噪点与经典电视广播测试图集合",
+            ["TvCalOpenBtn"] = "打开校准视图",
+            ["TvCalBgToggle"] = "设为模拟器背景",
+            ["TvCalHudHint"] = "左/右 - 切换测试图 | Enter/Space - HUD | Esc - 退出",
+            ["TvModeOff"] = "关闭",
+            ["TvModeWhiteSnow"] = "白雪花噪点 (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "EBU 彩条",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA 印第安人像",
 
             ["SetSecSkins"] = "分机种 3D 外壳与覆盖层",
 
@@ -18774,6 +18927,23 @@ public static class N64Loc
             ["AudCh6"] = "채널 6: 리버브 및 서브 베이스",
 
             ["AudUiSoundsLabel"] = "STORM UI 터치 사운드",
+            ["AudStereoPanoramaTitle"] = "스테레오 파노라마",
+            ["AudStereoPanoramaOff"] = "끔",
+            ["AudStereoPanoramaLevelFmt"] = "레벨 {0} / 12",
+            ["TvCalTitle"] = "TV 보정",
+            ["TvCalDesc"] = "아날로그 CRT 백색 노이즈 및 클래식 방송 테스트 패턴 모음",
+            ["TvCalOpenBtn"] = "보정 화면 열기",
+            ["TvCalBgToggle"] = "에뮬레이터 배경으로 사용",
+            ["TvCalHudHint"] = "좌/우 - 패턴 전환 | Enter/Space - HUD | Esc - 닫기",
+            ["TvModeOff"] = "끔",
+            ["TvModeWhiteSnow"] = "화이트 스노우 (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "EBU 컬러바",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA 인디언 헤드",
 
             ["SetSecSkins"] = "시스템별 3D 스킨 및 오버레이",
 
@@ -20702,6 +20872,23 @@ public static class N64Loc
             ["AudCh6"] = "चैनल 6: रीवर्ब और सब-बास",
 
             ["AudUiSoundsLabel"] = "STORM UI स्पर्श ध्वनि",
+            ["AudStereoPanoramaTitle"] = "स्टीरियो पैनोरमा",
+            ["AudStereoPanoramaOff"] = "बंद",
+            ["AudStereoPanoramaLevelFmt"] = "स्तर {0} / 12",
+            ["TvCalTitle"] = "टीवी कैलिब्रेशन",
+            ["TvCalDesc"] = "एनालॉग CRT सफेद स्नो और क्लासिक टीवी टेस्ट चार्ट संग्रह",
+            ["TvCalOpenBtn"] = "कैलिब्रेशन व्यूअर खोलें",
+            ["TvCalBgToggle"] = "एमुलेटर पृष्ठभूमि में सक्षम करें",
+            ["TvCalHudHint"] = "बाएं/दाएं - चार्ट बदलें | Enter/Space - HUD | Esc - बाहर निकलें",
+            ["TvModeOff"] = "बंद",
+            ["TvModeWhiteSnow"] = "सफेद स्नो (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "EBU कलर बार",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA इंडियन हेड",
 
             ["SetSecSkins"] = "प्रति-सिस्टम 3D स्किन और ओवरले",
 
@@ -22630,6 +22817,23 @@ public static class N64Loc
             ["AudCh6"] = "Kanal 6: Reverb & Sub-Bass",
 
             ["AudUiSoundsLabel"] = "STORM UI tactile sounds",
+            ["AudStereoPanoramaTitle"] = "Panorama Stereo",
+            ["AudStereoPanoramaOff"] = "Mati",
+            ["AudStereoPanoramaLevelFmt"] = "Level {0} / 12",
+            ["TvCalTitle"] = "Kalibrasi TV",
+            ["TvCalDesc"] = "Derau salju putih analog CRT dan koleksi pola uji siaran TV klasik",
+            ["TvCalOpenBtn"] = "Buka Layar Kalibrasi",
+            ["TvCalBgToggle"] = "Aktifkan sebagai latar emulator",
+            ["TvCalHudHint"] = "Kiri/Kanan - ganti pola | Enter/Spasi - HUD | Esc - keluar",
+            ["TvModeOff"] = "Mati",
+            ["TvModeWhiteSnow"] = "Salju Putih (CRT)",
+            ["TvModeUeit"] = "UEIT-0167",
+            ["TvModeTit0249"] = "TIT-0249",
+            ["TvModeSmpte"] = "SMPTE RP 219",
+            ["TvModePm5544"] = "Philips PM5544",
+            ["TvModeEbu"] = "Batang Warna EBU",
+            ["TvModeFubk"] = "Telefunken FuBK",
+            ["TvModeIndianHead"] = "RCA Indian Head",
 
             ["SetSecSkins"] = "Per-system 3D skins & overlays",
 

@@ -23,6 +23,7 @@ using StormN64.Core.Localization;
 using StormN64.Core.Native;
 using StormN64.Core.Paths;
 using StormN64.UI.Common;
+using StormN64.UI.Views.Calibration;
 using StormN64.UI.Views.Emulation;
 
 namespace StormN64.UI.Views.Settings;
@@ -1128,6 +1129,30 @@ bool isLiteProfile = s.OptimizationProfile == StormOptimizationProfile.Lite;
             StormN64UiState.Instance.NotifySkinOrOverlayChanged();
         }));
 
+        // Block 23 TV Calibration viewer + live background toggle
+        p.Children.Add(CreateSectionTitle(N64Loc.T("TvCalTitle")));
+        var tvOpenBtn = new AuroraVolumetricButton { Height = 36, Padding = new Thickness(14, 0), HorizontalAlignment = HorizontalAlignment.Left };
+        tvOpenBtn.Content = new TextBlock
+        {
+            Text = $"{N64Loc.T("TvCalOpenBtn")} - {TvCalibrationModeExtensions.LocalizedLabel(TvCalibrationModeExtensions.FromId(s.TvCalibrationMode))}",
+            FontSize = 12,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = StormThemeBrushes.PrimaryText,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        tvOpenBtn.Click += (_, _) => StormN64UiState.Instance.RequestTvCalibrationViewer();
+        p.Children.Add(tvOpenBtn);
+        p.Children.Add(CreateCheck(N64Loc.T("TvCalBgToggle"), s.TvCalibrationAsBackground, v =>
+        {
+            s.TvCalibrationAsBackground = v;
+            if (v && TvCalibrationModeExtensions.FromId(s.TvCalibrationMode) == TvCalibrationMode.Off)
+            {
+                s.TvCalibrationMode = TvCalibrationMode.WhiteSnow.ToId();
+            }
+            StormN64UiState.Instance.SaveSettings();
+            StormN64UiState.Instance.NotifyTvCalibrationChanged();
+        }));
+
         // Interactive Shader Gallery + Categories + Search + Before/After Live Skia Preview + Apply/Cancel
         p.Children.Add(CreateSectionTitle(N64Loc.T("ShaderGalleryTitle")));
         var shaderPanel = new StackPanel { Spacing = 8 };
@@ -1607,6 +1632,37 @@ bool isLiteProfile = s.OptimizationProfile == StormOptimizationProfile.Lite;
         p.Children.Add(CreateCheck(N64Loc.T("AudMuteLabel"), s.AudioMuted, v => s.AudioMuted = v));
         p.Children.Add(CreateCheck(N64Loc.T("AudMuteFfLabel"), s.MuteAudioOnFastForward, v => s.MuteAudioOnFastForward = v));
         p.Children.Add(CreateSlider(N64Loc.T("AudMasterVolLabel"), 0.0, 2.0, s.MasterVolume, "x", v => s.MasterVolume = (float)v));
+
+        var panoHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 6, 0, 2) };
+        var panoTitle = new TextBlock { Text = N64Loc.T("AudStereoPanoramaTitle"), FontSize = 11.5, Foreground = StormThemeBrushes.BodyText, VerticalAlignment = VerticalAlignment.Center };
+        var panoValue = new TextBlock
+        {
+            Text = s.AudioStereoPanorama <= 0 ? N64Loc.T("AudStereoPanoramaOff") : string.Format(N64Loc.T("AudStereoPanoramaLevelFmt"), s.AudioStereoPanorama),
+            FontSize = 11.5,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = StormThemeBrushes.Accent,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        panoHeader.Children.Add(panoTitle);
+        panoHeader.Children.Add(panoValue);
+        Grid.SetColumn(panoValue, 1);
+        var panoSlider = new AuroraVolumetricSlider
+        {
+            Minimum = 0,
+            Maximum = 12,
+            Height = 24,
+            Value = Math.Clamp(s.AudioStereoPanorama, 0, 12),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        panoSlider.ValueChanged += (_, val) =>
+        {
+            int lvl = Math.Clamp((int)Math.Round(val), 0, 12);
+            s.AudioStereoPanorama = lvl;
+            panoValue.Text = lvl <= 0 ? N64Loc.T("AudStereoPanoramaOff") : string.Format(N64Loc.T("AudStereoPanoramaLevelFmt"), lvl);
+            StormN64UiState.Instance.Emulator.SetStereoPanoramaLevel(lvl);
+            ScheduleDebouncedSave();
+        };
+        p.Children.Add(new StackPanel { Spacing = 2, Children = { panoHeader, panoSlider } });
 
         string[] chLabels = [N64Loc.T("AudCh1"), N64Loc.T("AudCh2"), N64Loc.T("AudCh3"), N64Loc.T("AudCh4"), N64Loc.T("AudCh5"), N64Loc.T("AudCh6")];
         for (int i = 0; i < 6; i++)

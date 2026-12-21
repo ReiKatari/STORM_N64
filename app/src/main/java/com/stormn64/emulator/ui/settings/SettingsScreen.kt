@@ -35,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -246,12 +247,21 @@ internal fun SettingsScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(colors.bg).tvOverscanPadding(isTv)) {
+    val tvBgMode = TvCalibrationMode.fromId(cfg.tvCalibrationMode)
+    val tvBgActive = cfg.tvCalibrationAsBackground && tvBgMode != TvCalibrationMode.OFF
+    Box(modifier = Modifier.fillMaxSize().background(colors.bg)) {
+        StormTvCalibrationBackgroundLayer(
+            mode = tvBgMode,
+            enabled = cfg.tvCalibrationAsBackground,
+            isDarkTheme = colors.isDark,
+        )
+        Column(modifier = Modifier.fillMaxSize().background(if (tvBgActive) Color.Transparent else colors.bg).tvOverscanPadding(isTv)) {
         SettingsHeaderBar(
             currentPage = currentPage,
             launchedInGame = launchedInGame,
             onReturnToGame = onReturnToGame,
             onOpenSearch = { searchOpen = true },
+            transparentBg = tvBgActive,
         )
 
         Column(
@@ -352,10 +362,11 @@ internal fun SettingsScreen(
 
         StormBottomBackBar(
             onBack = handleBack,
-            backgroundColor = colors.bg,
+            backgroundColor = if (tvBgActive) Color.Transparent else colors.bg,
             showDivider = false,
             applyNavigationBarPadding = true,
         )
+    }
     }
 
     if (searchOpen) {

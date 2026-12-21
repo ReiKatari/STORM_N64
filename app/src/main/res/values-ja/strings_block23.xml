@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_all_files_title">すべてのファイルへのアクセス</string>
+    <string name="storage_all_files_message">ROMフォルダの検索、カバー読込、セーブデータ保存のためにすべてのファイルへのアクセスを許可できます。スキップして手動でフォルダを選択することもできます。</string>
+    <string name="storage_all_files_allow">設定を開く</string>
+    <string name="storage_all_files_later">あとで</string>
+    <string name="empty_folder_title">設定されたフォルダにゲームが見つかりません</string>
+    <string name="empty_folder_desc">対応する N64 / 64DD / iQue / Aleck 64 ファイルがあるか確認するか、別のフォルダを追加してください。</string>
+</resources>

@@ -209,6 +209,17 @@ object SgwApiClient {
             activeCall.get()?.cancel()
         }
 
+        val metaFile = File("${partFile.absolutePath}.meta")
+        val releaseFingerprint = "${entry.id}|${entry.translationReleaseId ?: 0}|${entry.translationVersion.orEmpty()}|${entry.fileSizeBytes}"
+        val savedFingerprint = if (metaFile.isFile) runCatching { metaFile.readText().trim() }.getOrDefault("") else ""
+        if (partFile.exists() && savedFingerprint != releaseFingerprint) {
+            runCatching { partFile.delete() }
+        }
+        runCatching {
+            partFile.parentFile?.mkdirs()
+            metaFile.writeText(releaseFingerprint)
+        }
+
         try {
             for ((urlIndex, targetUrl) in urls.withIndex()) {
                 if (urlIndex > 0) {
@@ -315,10 +326,17 @@ object SgwApiClient {
                                 }
                             }
 
-                            if (partFile.length() <= 0L) {
+                            val actualLen = partFile.length()
+                            if (actualLen <= 0L) {
                                 lastError = StormN64Application.appString(R.string.err_empty_download)
                                 return@use
                             }
+                            if (entry.fileSizeBytes > 0L && actualLen != entry.fileSizeBytes) {
+                                runCatching { partFile.delete() }
+                                lastError = "Incomplete download: got $actualLen bytes, expected ${entry.fileSizeBytes} bytes"
+                                return@use
+                            }
+                            runCatching { metaFile.delete() }
 
                             return@withContext DownloadOutcome(
                                 success = true,

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_all_files_title">모든 파일 접근 권한</string>
+    <string name="storage_all_files_message">ROM 폴더 검색, 커버 로드 및 저장 파일 관리를 위해 모든 파일 접근 권한을 허용할 수 있습니다. 건너뛰고 폴더를 직접 선택할 수도 있습니다.</string>
+    <string name="storage_all_files_allow">설정 열기</string>
+    <string name="storage_all_files_later">나중에</string>
+    <string name="empty_folder_title">설정된 폴더에서 게임을 찾을 수 없습니다</string>
+    <string name="empty_folder_desc">지원되는 N64, 64DD, iQue 또는 Aleck 64 파일이 있는지 확인하거나 다른 폴더를 추가하세요.</string>
+</resources>
