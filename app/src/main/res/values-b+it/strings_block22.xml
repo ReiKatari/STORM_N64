@@ -27,4 +27,8 @@
     <string name="gamepad_block_switch_hint">L1 / R1 o Tab - passa tra i blocchi del menu</string>
     <string name="pause_landscape_panels_header">Pannelli e calibrazione</string>
     <string name="pause_landscape_actions_header">Azioni sessione</string>
+    <string name="storage_permission_dialog_title">Accesso allo spazio</string>
+    <string name="storage_permission_dialog_body">Consenti l\'accesso a tutti i file per creare e scansionare /storage/emulated/0/STORM N64/ (ROM, salvataggi, stati, copertine, shader). Puoi attivarlo più tardi nelle Impostazioni.</string>
+    <string name="storage_permission_allow">Consenti</string>
+    <string name="storage_permission_later">Più tardi</string>
 </resources>

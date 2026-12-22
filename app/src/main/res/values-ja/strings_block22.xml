@@ -27,4 +27,8 @@
     <string name="gamepad_block_switch_hint">L1 / R1 または Tab - メニューブロック切替</string>
     <string name="pause_landscape_panels_header">パネルと調整</string>
     <string name="pause_landscape_actions_header">セッション操作</string>
+    <string name="storage_permission_dialog_title">ストレージアクセス</string>
+    <string name="storage_permission_dialog_body">/storage/emulated/0/STORM N64/ (ROM、セーブ、ステート、カバー、シェーダー) を作成およびスキャンするためすべてのファイルへのアクセスを許可してください。後から設定で変更できます。</string>
+    <string name="storage_permission_allow">許可</string>
+    <string name="storage_permission_later">後で</string>
 </resources>

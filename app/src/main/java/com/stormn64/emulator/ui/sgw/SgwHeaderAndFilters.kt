@@ -335,11 +335,9 @@ internal fun SgwSearchAndFilterSection(
         StormDropdownEntry(SgwStoreTab.N64DD, stringResource(R.string.sgw_tab_n64dd), iconRes = R.drawable.ic_plat_n64dd, countBadge = snapshot.n64ddGames.size.toString()),
         StormDropdownEntry(SgwStoreTab.IQUE, stringResource(R.string.sgw_tab_ique), iconRes = R.drawable.ic_plat_ique, countBadge = snapshot.iqueGames.size.toString()),
         StormDropdownEntry(SgwStoreTab.ALECK64, stringResource(R.string.sgw_tab_aleck64), iconRes = R.drawable.ic_plat_aleck64, countBadge = snapshot.aleck64Games.size.toString()),
-        StormDropdownEntry(SgwStoreTab.TRANSLATIONS, stringResource(R.string.sgw_tab_translations), iconRes = R.drawable.ic_cat_translations, countBadge = snapshot.translations.size.toString()),
-        StormDropdownEntry(SgwStoreTab.UPDATES, stringResource(R.string.sgw_tab_updates, snapshot.updates.size), vectorIcon = Icons.Filled.Update, countBadge = snapshot.updates.size.toString()),
     )
     StormIconDropdown(
-        selectedKey = selectedTab,
+        selectedKey = if (selectedTab == SgwStoreTab.TRANSLATIONS || selectedTab == SgwStoreTab.UPDATES) SgwStoreTab.ALL else selectedTab,
         options = tabOptions,
         onSelect = onSelectTab,
         highlighted = selectedTab != SgwStoreTab.ALL,

@@ -28,7 +28,7 @@ public static class N64Loc
 
 {
 
-    public const string AppVersion = "1.3.15";
+    public const string AppVersion = "1.3.16";
 
 
 

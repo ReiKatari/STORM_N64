@@ -27,4 +27,8 @@
     <string name="gamepad_block_switch_hint">L1 / R1 oder Tab - zwischen Menuebloecken wechseln</string>
     <string name="pause_landscape_panels_header">Bereiche &amp; Kalibrierung</string>
     <string name="pause_landscape_actions_header">Sitzungsaktionen</string>
+    <string name="storage_permission_dialog_title">Speicherzugriff</string>
+    <string name="storage_permission_dialog_body">Erlauben Sie den Zugriff auf alle Dateien für /storage/emulated/0/STORM N64/ (ROMs, Spielstände, Savestates, Cover, Shader). Sie können dies später in den Einstellungen ändern.</string>
+    <string name="storage_permission_allow">Erlauben</string>
+    <string name="storage_permission_later">Später</string>
 </resources>

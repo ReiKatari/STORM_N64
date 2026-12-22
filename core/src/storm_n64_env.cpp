@@ -408,6 +408,61 @@ bool RETRO_CALLCONV storm_environ_cb(unsigned cmd, void* data) {
     }
 }
 
+
+#if defined(__ARM_NEON)
+#include <arm_neon.h>
+#elif defined(__SSE2__) || defined(_M_X64) || defined(_M_IX86)
+#include <emmintrin.h>
+#endif
+
+static inline void storm_convert_rgb565_row_simd(const uint16_t* p16, uint32_t* dst, unsigned width) {
+    unsigned x = 0;
+#if defined(__ARM_NEON)
+    const uint16x8_t m5 = vdupq_n_u16(0x1Fu);
+    const uint16x8_t m6 = vdupq_n_u16(0x3Fu);
+    const uint8x8_t a8 = vdup_n_u8(0xFFu);
+    for (; x + 8 <= width; x += 8) {
+        uint16x8_t v = vld1q_u16(p16 + x);
+        uint16x8_t r5 = vshrq_n_u16(v, 11);
+        uint16x8_t g6 = vandq_u16(vshrq_n_u16(v, 5), m6);
+        uint16x8_t b5 = vandq_u16(v, m5);
+        uint8x8x4_t rgba;
+        rgba.val[0] = vmovn_u16(vorrq_u16(vshlq_n_u16(r5, 3), vshrq_n_u16(r5, 2)));
+        rgba.val[1] = vmovn_u16(vorrq_u16(vshlq_n_u16(g6, 2), vshrq_n_u16(g6, 4)));
+        rgba.val[2] = vmovn_u16(vorrq_u16(vshlq_n_u16(b5, 3), vshrq_n_u16(b5, 2)));
+        rgba.val[3] = a8;
+        vst4_u8(reinterpret_cast<uint8_t*>(dst + x), rgba);
+    }
+#elif defined(__SSE2__) || defined(_M_X64) || defined(_M_IX86)
+    const __m128i m5 = _mm_set1_epi32(0x1F);
+    const __m128i m6 = _mm_set1_epi32(0x3F);
+    const __m128i a_mask = _mm_set1_epi32(static_cast<int>(0xFF000000u));
+    const __m128i zero = _mm_setzero_si128();
+    for (; x + 4 <= width; x += 4) {
+        __m128i v16 = _mm_loadl_epi64(reinterpret_cast<const __m128i*>(p16 + x));
+        __m128i v = _mm_unpacklo_epi16(v16, zero);
+        __m128i r5 = _mm_srli_epi32(v, 11);
+        __m128i g6 = _mm_and_si128(_mm_srli_epi32(v, 5), m6);
+        __m128i b5 = _mm_and_si128(v, m5);
+        __m128i r = _mm_or_si128(_mm_slli_epi32(r5, 3), _mm_srli_epi32(r5, 2));
+        __m128i g = _mm_or_si128(_mm_slli_epi32(g6, 2), _mm_srli_epi32(g6, 4));
+        __m128i b = _mm_or_si128(_mm_slli_epi32(b5, 3), _mm_srli_epi32(b5, 2));
+        __m128i out = _mm_or_si128(_mm_or_si128(a_mask, _mm_slli_epi32(b, 16)), _mm_or_si128(_mm_slli_epi32(g, 8), r));
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(dst + x), out);
+    }
+#endif
+    for (; x < width; ++x) {
+        const uint16_t v = p16[x];
+        const uint32_t r5 = (v >> 11) & 0x1Fu;
+        const uint32_t g6 = (v >> 5) & 0x3Fu;
+        const uint32_t b5 = v & 0x1Fu;
+        const uint32_t r = (r5 << 3) | (r5 >> 2);
+        const uint32_t g = (g6 << 2) | (g6 >> 4);
+        const uint32_t b = (b5 << 3) | (b5 >> 2);
+        dst[x] = 0xFF000000u | (b << 16) | (g << 8) | r;
+    }
+}
+
 void RETRO_CALLCONV storm_video_refresh_cb(const void* data, unsigned width, unsigned height, size_t pitch) {
     StormN64Context* ctx = g_active_ctx;
     if (!ctx || !data || width == 0 || height == 0) return;
@@ -444,15 +499,10 @@ void RETRO_CALLCONV storm_video_refresh_cb(const void* data, unsigned width, uns
     } else if (ctx->libretro_pixfmt == RETRO_PIXEL_FORMAT_RGB565) {
         const auto* src = static_cast<const uint8_t*>(data);
         for (unsigned y = 0; y < height; ++y) {
-            const auto* srow = reinterpret_cast<const uint16_t*>(src + static_cast<size_t>(y) * pitch);
-            uint32_t* drow = dst + static_cast<size_t>(y) * width;
-            for (unsigned x = 0; x < width; ++x) {
-                uint16_t p = srow[x];
-                uint32_t r = ((p >> 11) & 0x1Fu) * 255u / 31u;
-                uint32_t g = ((p >> 5) & 0x3Fu) * 255u / 63u;
-                uint32_t b = (p & 0x1Fu) * 255u / 31u;
-                drow[x] = 0xFF000000u | (b << 16) | (g << 8) | r;
-            }
+            storm_convert_rgb565_row_simd(
+                reinterpret_cast<const uint16_t*>(src + static_cast<size_t>(y) * pitch),
+                dst + static_cast<size_t>(y) * width,
+                width);
         }
     } else {
         const auto* src = static_cast<const uint8_t*>(data);

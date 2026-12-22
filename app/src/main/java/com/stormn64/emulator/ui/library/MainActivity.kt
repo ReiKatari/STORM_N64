@@ -1,12 +1,8 @@
 package com.stormn64.emulator.ui.library
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.os.Environment
-import android.provider.Settings
 import android.view.KeyEvent
 import android.view.MotionEvent
 import com.stormn64.emulator.ui.common.isSoftwareKeyboardVisible
@@ -205,10 +201,15 @@ class MainActivity : AppCompatActivity() {
         if (uri != null) pendingImportSaveConfirmState.value = rom to uri
     }
 
+    private var hadStoragePermissionOnPause = false
+
+    private val showStoragePermissionDialogState = mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         AppThemeManager.init(this)
         setTheme(AppThemeManager.themeState.value.getThemeResId())
         super.onCreate(savedInstanceState)
+        hadStoragePermissionOnPause = StormUserStorage.hasStoragePermission(this)
         supportActionBar?.hide()
         AppThemeManager.applyEdgeToEdgeTheme(this)
 
@@ -223,6 +224,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             ProvideStormTvMode {
                 StormWatermelonTheme {
+                    StoragePermissionPromptHost(this@MainActivity, showStoragePermissionDialogState)
                     val fm = LocalFocusManager.current
                     SideEffect { activeFocusManager = fm }
                     val uiState by libraryViewModel.uiState.collectAsState()
@@ -511,7 +513,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        StormUserStorage.ensureAndMigrateAsync(this, force = true)
+        hadStoragePermissionOnPause = syncStorageOnResume(this, hadStoragePermissionOnPause) { libraryViewModel.rescanLibrary(this, forceRescan = true) }
         supportActionBar?.hide()
         window?.decorView?.post { AppThemeManager.applyImmersiveFullscreen(this) }
         StormUpdateSession.retryPendingInstallIfPermitted(this)
@@ -524,44 +526,6 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) {
             window?.decorView?.post {
                 if (!isSoftwareKeyboardVisible(window?.decorView)) AppThemeManager.applyImmersiveFullscreen(this)
-            }
-        }
-    }
-
-    private fun checkAndRequestStoragePermission() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()) return
-        val prefs = getSharedPreferences("storm_storage_prefs", MODE_PRIVATE)
-        if (prefs.getBoolean("storage_all_files_prompted", false)) return
-        window?.decorView?.post {
-            if (isFinishing || isDestroyed) return@post
-            if (prefs.getBoolean("storage_all_files_prompted", false)) return@post
-            prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
-            runCatching {
-                androidx.appcompat.app.AlertDialog.Builder(this, R.style.Theme_StormDarkDialog)
-                    .setTitle(R.string.storage_all_files_title)
-                    .setMessage(R.string.storage_all_files_message)
-                    .setCancelable(true)
-                    .setNegativeButton(R.string.storage_all_files_later, null)
-                    .setPositiveButton(R.string.storage_all_files_allow) { _, _ ->
-                        val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                            data = Uri.parse("package:$packageName")
-                            addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
-                        }
-                        try {
-                            startActivity(intent)
-                        } catch (_: ActivityNotFoundException) {
-                            try {
-                                startActivity(
-                                    Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).apply {
-                                        addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
-                                    },
-                                )
-                            } catch (_: Exception) {
-                            }
-                        } catch (_: Exception) {
-                        }
-                    }
-                    .show()
             }
         }
     }
@@ -652,5 +616,10 @@ class MainActivity : AppCompatActivity() {
                 showUpdateDialogState.value = true
             }
         }
+    }
+    private fun checkAndRequestStoragePermission() = requestStoragePromptIfNeeded(this, showStoragePermissionDialogState)
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (handleLegacyStoragePermissionResult(this, requestCode) { libraryViewModel.rescanLibrary(this, forceRescan = true) }) hadStoragePermissionOnPause = true
     }
 }

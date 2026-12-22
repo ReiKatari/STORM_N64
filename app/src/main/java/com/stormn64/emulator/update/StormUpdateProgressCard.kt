@@ -1,5 +1,6 @@
 package com.stormn64.emulator.update
 
+import com.stormn64.emulator.ui.common.StormModalDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -234,25 +235,18 @@ internal fun StormUpdateDialogCardShell(
     showHeaderClose: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Dialog(
+    StormModalDialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        showBottomBackButton = true,
+        maxWidth = 560.dp.coerceAtLeast(maxWidth),
     ) {
-        StormDialogImmersiveEffect()
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 20.dp),
-            contentAlignment = Alignment.Center,
+                .clip(RoundedCornerShape(20.dp))
+                .background(colors.surface)
+                .border(1.2.dp, colors.line, RoundedCornerShape(20.dp)),
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = maxWidth)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(colors.surface)
-                    .border(1.2.dp, colors.line, RoundedCornerShape(20.dp)),
-            ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -312,7 +306,6 @@ internal fun StormUpdateDialogCardShell(
                 }
             }
             content()
-            }
         }
     }
 }

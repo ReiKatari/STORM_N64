@@ -96,7 +96,13 @@ internal object RomReplacementStorageHelper {
             ?: entry.fileName?.trim()?.takeIf { it.isNotBlank() }
             ?: "${entry.title}.$defaultExt"
         val cleanTargetName = normalizeRomFilename(rawCandidate, defaultExt)
-        return partFile to cleanTargetName
+        val ext = cleanTargetName.substringAfterLast('.', defaultExt).lowercase(Locale.ROOT)
+        val stagedFile = File(partFile.parentFile, "staged_${entry.id}_${entry.translationReleaseId ?: 0}.$ext")
+        if (stagedFile.exists()) stagedFile.delete()
+        if (!partFile.renameTo(stagedFile)) {
+            partFile.inputStream().use { inp -> FileOutputStream(stagedFile, false).use { out -> inp.copyTo(out, 64 * 1024); out.flush() } }
+        }
+        return stagedFile to cleanTargetName
     }
 
     private fun extractRarPayloadIfSupported(partFile: File, entry: SgwGameEntry): Pair<File, String>? {

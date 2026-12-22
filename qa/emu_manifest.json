@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM N64",
   "package": "com.stormn64.emulator",
-  "version": "1.3.15",
-  "version_code": 145,
-  "artifact_path": "releases/STORM_N64_1.3.15.apk",
-  "artifact_sha256": "23d08afbf332e674705dbef27fad7790e2cabeceeaf2a31b48c94e04c1b42039",
+  "version": "1.3.16",
+  "version_code": 146,
+  "artifact_path": "releases/STORM_N64_1.3.16.apk",
+  "artifact_sha256": "bc9661beccb08e63ae16dfea449a3d7fbc3a129c6cb788afbab864c1b4639b94",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_N64_1.3.15.apk",
-      "sha256": "23d08afbf332e674705dbef27fad7790e2cabeceeaf2a31b48c94e04c1b42039",
-      "size_bytes": 48232503
+      "path": "releases/STORM_N64_1.3.16.apk",
+      "sha256": "bc9661beccb08e63ae16dfea449a3d7fbc3a129c6cb788afbab864c1b4639b94",
+      "size_bytes": 48233791
     },
     "windows_setup": {
-      "path": "releases/STORM_N64_1.3.15_Setup.exe",
-      "sha256": "edb56f4c456eccd8f8938bbb1120c2d832569a1f049a2e0635ec8760b17c32ab",
+      "path": "releases/STORM_N64_1.3.16_Setup.exe",
+      "sha256": "1e966d12bd64a40988b6a2a9b6bb71d70040194acf3ec5ae864a6c2b3e180764",
       "size_bytes": 137427360
     },
     "windows_zip": {
-      "path": "releases/STORM_N64_1.3.15_Windows.zip",
-      "sha256": "818cd4906d1eb5ae501093f3c6050c9a3982daa4603a27a0a652b04b48d3f00a",
-      "size_bytes": 85351080
+      "path": "releases/STORM_N64_1.3.16_Windows.zip",
+      "sha256": "4437bcfc65f3165df24bedaa1e37845ab72a83f30102d493412dc4274b3a8adf",
+      "size_bytes": 85351778
     }
   },
   "device": {
@@ -32,7 +32,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 317,
+  "rules_version_audited": 329,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -116,11 +116,12 @@
     "zero_hscroll_and_overlap_verified": true,
     "compiler_simd_wx_verified": true,
     "hotpath_zero_alloc_verified": true,
-    "internal_storage_storm_root_verified": true
+    "internal_storage_storm_root_verified": true,
+    "live_game_boot_verified": true
   },
   "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
-  "verified_at_utc": "2026-12-21T19:49:45Z",
-  "previous_version": "1.3.12",
+  "verified_at_utc": "2026-12-22T13:17:25Z",
+  "previous_version": "1.3.15",
   "platforms_verified": [
     {
       "platform": "Nintendo 64",
