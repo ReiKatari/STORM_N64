@@ -20,7 +20,7 @@ extern "C" {
   #define STORM_N64_API __attribute__((visibility("default")))
 #endif
 
-#define STORM_N64_VERSION_STRING  "1.3.16"
+#define STORM_N64_VERSION_STRING  "1.3.17"
 #define STORM_CORE_BRAND_NAME     "STORM CORE"
 #define STORM_COMPILER_BRAND_NAME "STORM COMPILER"
 

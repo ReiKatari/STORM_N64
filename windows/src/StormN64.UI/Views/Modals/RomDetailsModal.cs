@@ -360,7 +360,7 @@ public class RomDetailsModal : AuroraGlassCard
         stack.Children.Add(listPanel);
 
         var nameBox = new TextBox { PlaceholderText = N64Loc.T("CheatNamePlaceholder"), Height = 32, IsEnabled = !cheatsBlocked };
-        var codeBox = new TextBox { PlaceholderText = N64Loc.T("CheatCodePlaceholder"), Height = 54, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, IsEnabled = !cheatsBlocked };
+        var codeBox = new TextBox { PlaceholderText = N64Loc.T("CheatCodePlaceholder"), Height = 96, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, IsEnabled = !cheatsBlocked };
         var statusMsg = new TextBlock { FontSize = 11, Foreground = StormThemeBrushes.AccentSecondary, TextWrapping = TextWrapping.Wrap };
         var addBtn = new AuroraVolumetricButton { Height = 32, Width = 180, HorizontalAlignment = HorizontalAlignment.Left, IsEnabled = !cheatsBlocked };
         addBtn.Content = new TextBlock { Text = N64Loc.T("BtnAddCheatCode"), FontSize = 11.5, FontWeight = FontWeight.SemiBold, Foreground = StormThemeBrushes.PrimaryText, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -382,7 +382,19 @@ public class RomDetailsModal : AuroraGlassCard
         };
         stack.Children.Add(nameBox);
         stack.Children.Add(codeBox);
-        stack.Children.Add(addBtn);
+        var addToCodeBtn = new AuroraVolumetricButton { Height = 32, Width = 180, HorizontalAlignment = HorizontalAlignment.Left, IsEnabled = !cheatsBlocked };
+        addToCodeBtn.Content = new TextBlock { Text = N64Loc.T("BtnAddToCheatCode"), FontSize = 11.5, FontWeight = FontWeight.SemiBold, Foreground = StormThemeBrushes.PrimaryText };
+        addToCodeBtn.Click += (_, _) =>
+        {
+            string cur = (codeBox.Text ?? string.Empty).TrimEnd('\r', '\n');
+            codeBox.Text = cur.Length == 0 ? string.Empty : cur + Environment.NewLine;
+            codeBox.CaretIndex = codeBox.Text.Length;
+            codeBox.Focus();
+        };
+        var cheatBtnRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        cheatBtnRow.Children.Add(addToCodeBtn);
+        cheatBtnRow.Children.Add(addBtn);
+        stack.Children.Add(cheatBtnRow);
         stack.Children.Add(statusMsg);
     }
 

@@ -204,7 +204,7 @@ public sealed class CatalogView : Grid
         _filterDropdown.SelectionChanged += (_, _) =>
         {
             if (_suppressFilterEvents || _filterDropdown.SelectedIndex < 0) return;
-            _activeFilter = (CatalogFilterKind)Math.Clamp(_filterDropdown.SelectedIndex, 0, (int)CatalogFilterKind.Updates);
+            _activeFilter = (CatalogFilterKind)Math.Clamp(_filterDropdown.SelectedIndex, 0, (int)CatalogFilterKind.Aleck64);
             AuroraTactileFeedbackService.Instance.PlayClick();
             RebuildCards();
         };
@@ -461,13 +461,11 @@ public sealed class CatalogView : Grid
 
         DropdownOptionItem[] items =
         [
-            new($"{N64Loc.T("CatalogFilterAll")} ({allGames.Count})", "ic_plat_all.png"),
+            new(N64Loc.T("FilterAllPlatforms"), "ic_plat_all.png"),
             new($"Nintendo 64 ({c0})", "ic_plat_n64.png"),
             new($"Nintendo 64DD ({c1})", "ic_plat_n64dd.png"),
             new($"Nintendo iQue Player ({c2})", "ic_plat_ique.png"),
-            new($"Seta Aleck 64 ({c3})", "ic_plat_aleck64.png"),
-            new($"{N64Loc.T("CatalogFilterTranslations")} ({transCount})", "ic_cat_translations.png"),
-            new(string.Format(CultureInfo.InvariantCulture, N64Loc.T("CatalogFilterUpdatesFmt"), updateCount), "ic_cat_all_games.png")
+            new($"Seta Aleck 64 ({c3})", "ic_plat_aleck64.png")
         ];
 
         var sourceList = new List<DropdownOptionItem>
@@ -501,7 +499,7 @@ public sealed class CatalogView : Grid
 
         _suppressFilterEvents = true;
         _filterDropdown.ItemsSource = items;
-        _filterDropdown.SelectedIndex = Math.Clamp((int)_activeFilter, 0, items.Length - 1);
+        _filterDropdown.SelectedIndex = (int)_activeFilter < items.Length ? (int)_activeFilter : 0;
         _sourceDropdown.ItemsSource = sourceList;
         int srcIdx = sourceList.FindIndex(x => string.Equals(x.Key, _activeSourceKey, StringComparison.OrdinalIgnoreCase));
         if (srcIdx < 0)

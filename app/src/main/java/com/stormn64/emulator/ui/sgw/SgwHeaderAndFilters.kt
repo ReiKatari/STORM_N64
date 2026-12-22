@@ -330,7 +330,7 @@ internal fun SgwSearchAndFilterSection(
 
     // Platform & Section Dropdown with bespoke ic_plat_*.png icons & Live Counts ("All" always first & default)
     val tabOptions = listOf(
-        StormDropdownEntry(SgwStoreTab.ALL, stringResource(R.string.sgw_filter_all), iconRes = R.drawable.ic_plat_all, countBadge = allCatalogCount.toString()),
+        StormDropdownEntry(SgwStoreTab.ALL, stringResource(R.string.filter_all_platforms), iconRes = R.drawable.ic_plat_all, countBadge = allCatalogCount.toString()),
         StormDropdownEntry(SgwStoreTab.N64, stringResource(R.string.sgw_tab_n64), iconRes = R.drawable.ic_plat_n64, countBadge = snapshot.n64Games.size.toString()),
         StormDropdownEntry(SgwStoreTab.N64DD, stringResource(R.string.sgw_tab_n64dd), iconRes = R.drawable.ic_plat_n64dd, countBadge = snapshot.n64ddGames.size.toString()),
         StormDropdownEntry(SgwStoreTab.IQUE, stringResource(R.string.sgw_tab_ique), iconRes = R.drawable.ic_plat_ique, countBadge = snapshot.iqueGames.size.toString()),

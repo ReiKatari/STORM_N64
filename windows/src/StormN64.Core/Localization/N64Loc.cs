@@ -28,7 +28,7 @@ public static class N64Loc
 
 {
 
-    public const string AppVersion = "1.3.16";
+    public const string AppVersion = "1.3.17";
 
 
 
@@ -920,6 +920,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "Код (GameShark, ActionReplay или GameGenie)",
 
             ["BtnAddCheatCode"] = "Добавить чит-код",
+            ["BtnAddToCheatCode"] = "Добавить к коду",
+            ["FilterAllPlatforms"] = "Все платформы",
 
             ["BootInitCore"] = "Инициализация ядра и 3D-корпуса...",
 
@@ -2865,6 +2867,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "Code (GameShark, ActionReplay or GameGenie)",
 
             ["BtnAddCheatCode"] = "Add Cheat Code",
+            ["BtnAddToCheatCode"] = "Add to code",
+            ["FilterAllPlatforms"] = "All Platforms",
 
             ["BootInitCore"] = "Initializing core and 3D skin...",
 
@@ -4810,6 +4814,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "Code (GameShark, ActionReplay oder GameGenie)",
 
             ["BtnAddCheatCode"] = "Cheat-Code hinzufügen",
+            ["BtnAddToCheatCode"] = "Zum Code hinzufügen",
+            ["FilterAllPlatforms"] = "Alle Plattformen",
 
             ["BootInitCore"] = "Kern und 3D-Skin werden initialisiert...",
 
@@ -6755,6 +6761,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "Code (GameShark, ActionReplay ou GameGenie)",
 
             ["BtnAddCheatCode"] = "Ajouter un code",
+            ["BtnAddToCheatCode"] = "Ajouter au code",
+            ["FilterAllPlatforms"] = "Toutes les plateformes",
 
             ["BootInitCore"] = "Initialisation du cœur et habillage 3D...",
 
@@ -8700,6 +8708,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "Código (GameShark, ActionReplay o GameGenie)",
 
             ["BtnAddCheatCode"] = "Añadir código",
+            ["BtnAddToCheatCode"] = "Añadir al código",
+            ["FilterAllPlatforms"] = "Todas las plataformas",
 
             ["BootInitCore"] = "Inicializando núcleo y carcasa 3D...",
 
@@ -10645,6 +10655,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "Codice (GameShark, ActionReplay o GameGenie)",
 
             ["BtnAddCheatCode"] = "Aggiungi trucco",
+            ["BtnAddToCheatCode"] = "Aggiungi al codice",
+            ["FilterAllPlatforms"] = "Tutte le piattaforme",
 
             ["BootInitCore"] = "Inizializzazione core e skin 3D...",
 
@@ -12590,6 +12602,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "Código (GameShark, ActionReplay ou GameGenie)",
 
             ["BtnAddCheatCode"] = "Adicionar código",
+            ["BtnAddToCheatCode"] = "Adicionar ao código",
+            ["FilterAllPlatforms"] = "Todas as plataformas",
 
             ["BootInitCore"] = "Inicializando núcleo e skin 3D...",
 
@@ -14535,6 +14549,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "コード (GameShark / ActionReplay / GameGenie)",
 
             ["BtnAddCheatCode"] = "チートを追加",
+            ["BtnAddToCheatCode"] = "コードに追加",
+            ["FilterAllPlatforms"] = "すべてのプラットフォーム",
 
             ["BootInitCore"] = "コアと 3D スキンを初期化中...",
 
@@ -16480,6 +16496,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "代码 (GameShark / ActionReplay / GameGenie)",
 
             ["BtnAddCheatCode"] = "添加金手指代码",
+            ["BtnAddToCheatCode"] = "添加到代码",
+            ["FilterAllPlatforms"] = "全部平台",
 
             ["BootInitCore"] = "正在初始化核心与 3D 外壳...",
 
@@ -18425,6 +18443,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "코드 (GameShark / ActionReplay / GameGenie)",
 
             ["BtnAddCheatCode"] = "치트 코드 추가",
+            ["BtnAddToCheatCode"] = "코드에 추가",
+            ["FilterAllPlatforms"] = "모든 플랫폼",
 
             ["BootInitCore"] = "코어 및 3D 스킨 초기화 중...",
 
@@ -20370,6 +20390,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "कोड (GameShark, ActionReplay या GameGenie)",
 
             ["BtnAddCheatCode"] = "चीट कोड जोड़ें",
+            ["BtnAddToCheatCode"] = "कोड में जोड़ें",
+            ["FilterAllPlatforms"] = "सभी प्लेटफ़ॉर्म",
 
             ["BootInitCore"] = "कोर और 3D स्किन प्रारंभ हो रहा है...",
 
@@ -22315,6 +22337,8 @@ public static class N64Loc
             ["CheatCodePlaceholder"] = "Code (GameShark, ActionReplay or GameGenie)",
 
             ["BtnAddCheatCode"] = "Add Cheat Code",
+            ["BtnAddToCheatCode"] = "Tambah ke kode",
+            ["FilterAllPlatforms"] = "Semua Platform",
 
             ["BootInitCore"] = "Initializing core and 3D skin...",
 

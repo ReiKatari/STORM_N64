@@ -38,8 +38,8 @@ class StormN64OverhaulRegressionTest {
     fun n64_buildGradleProGuardManifestAndBaselineProfileContracts() {
         val repoRoot = resolveRepoRoot()
         val gradle = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradle.contains("versionName = \"1.3.16\""))
-        assertTrue(gradle.contains("versionCode = 146"))
+        assertTrue(gradle.contains("versionName = \"1.3.17\""))
+        assertTrue(gradle.contains("versionCode = 147"))
         assertTrue(gradle.contains("useLegacyPackaging = false"))
         assertTrue(gradle.contains("abortOnError = true"))
         assertTrue(gradle.contains("checkReleaseBuilds = true"))
