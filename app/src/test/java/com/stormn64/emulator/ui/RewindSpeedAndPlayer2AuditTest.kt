@@ -239,7 +239,7 @@ class RewindSpeedAndPlayer2AuditTest {
         // Rule 23 & 24: Single-player touch overlay ONLY, auto-hide ON by default, 2P + Netplay stick & relay wiring
         val defaultCfg = N64CoreConfig()
         assertTrue("hideTouchOnGamepad must default to true", defaultCfg.hideTouchOnGamepad)
-        assertEquals(8, defaultCfg.analogDeadzonePercent)
+        assertEquals(15, defaultCfg.analogDeadzonePercent)
 
         val bridgeKt = File(root, "app/src/main/java/com/stormn64/emulator/ui/emulator/EmulatorInputBridge.kt").readText(Charsets.UTF_8)
         assertFalse("EmulatorInputBridge must lock touch to P1 (no activeVirtualPort)", bridgeKt.contains("activeVirtualPort"))
@@ -252,7 +252,7 @@ class RewindSpeedAndPlayer2AuditTest {
 
         val winStore = File(root, "windows/src/StormN64.Core/Configuration/N64SettingsStore.cs").readText(Charsets.UTF_8)
         assertTrue(winStore.contains("public bool HideTouchOnGamepad { get; set; } = true;"))
-        assertTrue(winStore.contains("public int AnalogDeadzonePercent { get; set; } = 8;"))
+        assertTrue(winStore.contains("public int AnalogDeadzonePercent { get; set; } = 15;"))
 
         val winSessionView = File(root, "windows/src/StormN64.UI/Views/Emulation/SingleScreenSessionView.cs").readText(Charsets.UTF_8)
         assertTrue("Windows session view must honor HideTouchOnGamepad", winSessionView.contains("settings.HideTouchOnGamepad"))

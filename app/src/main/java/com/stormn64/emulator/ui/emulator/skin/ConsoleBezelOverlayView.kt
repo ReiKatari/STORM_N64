@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -103,7 +104,7 @@ fun ConsoleBezelOverlayView(
         if (wInt <= 1 || hInt <= 1) return@BoxWithConstraints
 
         val isPortraitLayout = hInt > wInt
-        val studioLoadResult by produceState<Pair<ImageBitmap?, BezelRepository.BezelCutoutSpec?>?>(
+        val studioLoadResult by produceState<Pair<BezelRepository.BitmapLease?, BezelRepository.BezelCutoutSpec?>?>(
             initialValue = null,
             system,
             style,
@@ -113,22 +114,26 @@ fun ConsoleBezelOverlayView(
             hInt,
         ) {
             value = withContext(Dispatchers.IO) {
-                val bmp = if (style == SystemBezelStyle.CUSTOM) {
-                    BezelRepository.loadScaledBitmap(profile.customBezelPath, wInt, hInt)
-                        ?: BezelRepository.loadStudioBezelBitmap(context, system, SystemBezelStyle.HARDWARE_ART.key, isPortraitLayout, wInt, hInt)
+                val lease = if (style == SystemBezelStyle.CUSTOM) {
+                    BezelRepository.acquireScaledLease(profile.customBezelPath, wInt, hInt)
+                        ?: BezelRepository.acquireStudioBezelLease(context, system, SystemBezelStyle.HARDWARE_ART.key, isPortraitLayout, wInt, hInt)
                 } else {
-                    BezelRepository.loadStudioBezelBitmap(context, system, style.key, isPortraitLayout, wInt, hInt)
+                    BezelRepository.acquireStudioBezelLease(context, system, style.key, isPortraitLayout, wInt, hInt)
                 }
                 val cutout = if (style == SystemBezelStyle.CUSTOM) {
-                    if (profile.customBezelPath.isNotBlank()) null else BezelRepository.getCutoutSpec(context, SystemBezelStyle.HARDWARE_ART.key)
+                    if (profile.customBezelPath.isNotBlank()) null else BezelRepository.getCutoutSpec(context, SystemBezelStyle.HARDWARE_ART.key, system)
                 } else {
-                    BezelRepository.getCutoutSpec(context, style.key)
+                    BezelRepository.getCutoutSpec(context, style.key, system)
                 }
-                bmp to cutout
+                lease to cutout
             }
         }
+        DisposableEffect(studioLoadResult?.first) {
+            val activeLease = studioLoadResult?.first
+            onDispose { activeLease?.close() }
+        }
         val loadReady = studioLoadResult != null
-        val studioBmp = studioLoadResult?.first
+        val studioBmp = studioLoadResult?.first?.imageBitmap
         val manifestCutout = studioLoadResult?.second
 
         var cachedBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -206,47 +211,64 @@ fun BezelMiniPreview(
         val wPx = with(density) { maxWidth.toPx() }.roundToInt().coerceAtLeast(80)
         val hPx = with(density) { maxHeight.toPx() }.roundToInt().coerceAtLeast(45)
 
-        val previewBitmap = remember(wPx, hPx, system, style, customPath) {
-            val bmp = ImageBitmap(wPx, hPx, ImageBitmapConfig.Argb8888)
-            val canvas = ComposeCanvas(bmp)
-            val scope = CanvasDrawScope()
-            scope.draw(density, layoutDirection, canvas, Size(wPx.toFloat(), hPx.toFloat())) {
-                val rect = Rect(wPx * 0.21f, hPx * 0.08f, wPx * 0.79f, hPx * 0.92f)
-                if (style == SystemBezelStyle.NONE) {
-                    drawRect(Color(0xFF0A0D16), size = size)
+        val previewBitmap by produceState<ImageBitmap?>(
+            initialValue = null,
+            wPx,
+            hPx,
+            system,
+            style,
+            customPath,
+        ) {
+            value = withContext(Dispatchers.IO) {
+                val lease = if (style == SystemBezelStyle.NONE) {
+                    null
+                } else if (style == SystemBezelStyle.CUSTOM) {
+                    BezelRepository.acquireScaledLease(customPath, wPx, hPx)
+                        ?: BezelRepository.acquireStudioBezelLease(ctx, system, SystemBezelStyle.HARDWARE_ART.key, false, wPx, hPx)
                 } else {
-                    val previewBmp = if (style == SystemBezelStyle.CUSTOM) {
-                        BezelRepository.loadScaledBitmap(customPath, wPx, hPx)
-                            ?: BezelRepository.loadStudioBezelBitmap(ctx, system, SystemBezelStyle.HARDWARE_ART.key, false, wPx, hPx)
-                    } else {
-                        BezelRepository.loadStudioBezelBitmap(ctx, system, style.key, false, wPx, hPx)
-                    }
-                    val cutout = if (style == SystemBezelStyle.CUSTOM) {
-                        if (customPath.isNotBlank()) null else BezelRepository.getCutoutSpec(ctx, SystemBezelStyle.HARDWARE_ART.key)
-                    } else {
-                        BezelRepository.getCutoutSpec(ctx, style.key)
-                    }
-                    val hole = Path().apply { addRoundRect(RoundRect(rect, CornerRadius(4f, 4f))) }
-                    clipPath(hole, ClipOp.Difference) {
-                        if (previewBmp != null) {
-                            drawStudioImageBezelFrame(previewBmp, wPx, hPx, rect, 1f, cutout)
-                        } else {
-                            drawProceduralBezelArtwork(size.width, size.height, rect, system, if (style == SystemBezelStyle.CUSTOM) SystemBezelStyle.HARDWARE_ART else style, 1f)
-                        }
-                    }
-                    drawBezelInnerFrame(rect, theme, 1f)
+                    BezelRepository.acquireStudioBezelLease(ctx, system, style.key, false, wPx, hPx)
                 }
-                drawRect(
-                    brush = Brush.verticalGradient(listOf(Color(0xFF1E293B), Color(0xFF0F172A))),
-                    topLeft = Offset(rect.left, rect.top),
-                    size = Size(rect.width, rect.height),
-                )
+                val cutout = if (style == SystemBezelStyle.CUSTOM) {
+                    if (customPath.isNotBlank()) null else BezelRepository.getCutoutSpec(ctx, SystemBezelStyle.HARDWARE_ART.key, system)
+                } else {
+                    BezelRepository.getCutoutSpec(ctx, style.key, system)
+                }
+                try {
+                    val bmp = ImageBitmap(wPx, hPx, ImageBitmapConfig.Argb8888)
+                    val canvas = ComposeCanvas(bmp)
+                    val scope = CanvasDrawScope()
+                    scope.draw(density, layoutDirection, canvas, Size(wPx.toFloat(), hPx.toFloat())) {
+                        val rect = Rect(wPx * 0.21f, hPx * 0.08f, wPx * 0.79f, hPx * 0.92f)
+                        if (style == SystemBezelStyle.NONE) {
+                            drawRect(Color(0xFF0A0D16), size = size)
+                        } else {
+                            val hole = Path().apply { addRoundRect(RoundRect(rect, CornerRadius(4f, 4f))) }
+                            clipPath(hole, clipOp = ClipOp.Difference) {
+                                val previewBmp = lease?.imageBitmap
+                                if (previewBmp != null) {
+                                    drawStudioImageBezelFrame(previewBmp, wPx, hPx, rect, 1f, cutout)
+                                } else {
+                                    drawProceduralBezelArtwork(size.width, size.height, rect, system, if (style == SystemBezelStyle.CUSTOM) SystemBezelStyle.HARDWARE_ART else style, 1f)
+                                }
+                            }
+                            drawBezelInnerFrame(rect, theme, 1f)
+                        }
+                        drawRect(
+                            brush = Brush.verticalGradient(listOf(Color(0xFF1E293B), Color(0xFF0F172A))),
+                            topLeft = Offset(rect.left, rect.top),
+                            size = Size(rect.width, rect.height),
+                        )
+                    }
+                    bmp.prepareToDraw()
+                    bmp
+                } finally {
+                    lease?.close()
+                }
             }
-            bmp
         }
 
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawImage(previewBitmap)
+            previewBitmap?.let { drawImage(it) }
         }
     }
 }

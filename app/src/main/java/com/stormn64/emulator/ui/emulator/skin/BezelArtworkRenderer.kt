@@ -26,6 +26,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.roundToInt
 import com.stormn64.emulator.data.StormUserStorage
 
@@ -70,12 +71,49 @@ object BezelRepository {
 
     fun bezelsDir(context: Context): File = StormUserStorage.resolveSubdir(context, "bezels")
 
-    private val studioCache = object : LruCache<String, ImageBitmap>(14 * 1024 * 1024) {
-        override fun sizeOf(key: String, value: ImageBitmap): Int = (value.width * value.height * 4).coerceAtLeast(1)
+    internal class RefCountedBitmap(val bitmap: Bitmap) {
+        private val refs = AtomicInteger(1)
+
+        fun tryAcquire(): Boolean {
+            while (true) {
+                val cur = refs.get()
+                if (cur <= 0 || bitmap.isRecycled) return false
+                if (refs.compareAndSet(cur, cur + 1)) return true
+            }
+        }
+
+        fun release() {
+            if (refs.decrementAndGet() == 0 && !bitmap.isRecycled) {
+                bitmap.recycle()
+            }
+        }
     }
 
-    private val customCache = object : LruCache<String, ImageBitmap>(8 * 1024 * 1024) {
-        override fun sizeOf(key: String, value: ImageBitmap): Int = (value.width * value.height * 4).coerceAtLeast(1)
+    internal class BitmapLease(
+        val imageBitmap: ImageBitmap,
+        private val entry: RefCountedBitmap,
+    ) : AutoCloseable {
+        @Volatile private var closed = false
+        override fun close() {
+            if (!closed) {
+                closed = true
+                entry.release()
+            }
+        }
+    }
+
+    private val studioCache = object : LruCache<String, RefCountedBitmap>(16 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: RefCountedBitmap): Int = value.bitmap.allocationByteCount.coerceAtLeast(1)
+        override fun entryRemoved(evicted: Boolean, key: String, oldValue: RefCountedBitmap, newValue: RefCountedBitmap?) {
+            oldValue.release()
+        }
+    }
+
+    private val customCache = object : LruCache<String, RefCountedBitmap>(8 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: RefCountedBitmap): Int = value.bitmap.allocationByteCount.coerceAtLeast(1)
+        override fun entryRemoved(evicted: Boolean, key: String, oldValue: RefCountedBitmap, newValue: RefCountedBitmap?) {
+            oldValue.release()
+        }
     }
 
     @Volatile
@@ -99,14 +137,14 @@ object BezelRepository {
                         assetFile = obj.optString("assetFile", "${id}.webp"),
                         portraitAssetFile = obj.optString("portraitAssetFile", "${id}_portrait.webp"),
                         cutout = BezelCutoutSpec(
-                            left = obj.optDouble("cutoutLeft", 0.1719).toFloat().coerceIn(0.02f, 0.45f),
-                            top = obj.optDouble("cutoutTop", 0.0625).toFloat().coerceIn(0.0f, 0.30f),
-                            right = obj.optDouble("cutoutRight", 0.8281).toFloat().coerceIn(0.55f, 0.98f),
-                            bottom = obj.optDouble("cutoutBottom", 0.9375).toFloat().coerceIn(0.70f, 1.0f),
-                            portraitLeft = obj.optDouble("portraitCutoutLeft", 0.0593).toFloat().coerceIn(0.01f, 0.30f),
-                            portraitTop = obj.optDouble("portraitCutoutTop", 0.17).toFloat().coerceIn(0.02f, 0.45f),
-                            portraitRight = obj.optDouble("portraitCutoutRight", 0.9407).toFloat().coerceIn(0.70f, 0.99f),
-                            portraitBottom = obj.optDouble("portraitCutoutBottom", 0.4675).toFloat().coerceIn(0.35f, 0.85f),
+                            left = obj.optDouble("cutoutLeft", obj.optDouble("screenLeft", 0.1719)).toFloat().coerceIn(0.02f, 0.45f),
+                            top = obj.optDouble("cutoutTop", obj.optDouble("screenTop", 0.0625)).toFloat().coerceIn(0.0f, 0.30f),
+                            right = obj.optDouble("cutoutRight", obj.optDouble("screenRight", 0.8281)).toFloat().coerceIn(0.55f, 0.98f),
+                            bottom = obj.optDouble("cutoutBottom", obj.optDouble("screenBottom", 0.9375)).toFloat().coerceIn(0.70f, 1.0f),
+                            portraitLeft = obj.optDouble("portraitCutoutLeft", obj.optDouble("portraitScreenLeft", 0.0593)).toFloat().coerceIn(0.01f, 0.30f),
+                            portraitTop = obj.optDouble("portraitCutoutTop", obj.optDouble("portraitScreenTop", 0.17)).toFloat().coerceIn(0.02f, 0.45f),
+                            portraitRight = obj.optDouble("portraitCutoutRight", obj.optDouble("portraitScreenRight", 0.9407)).toFloat().coerceIn(0.70f, 0.99f),
+                            portraitBottom = obj.optDouble("portraitCutoutBottom", obj.optDouble("portraitScreenBottom", 0.4675)).toFloat().coerceIn(0.35f, 0.85f),
                         ),
                     )
                     map[id.lowercase()] = entry
@@ -118,25 +156,32 @@ object BezelRepository {
         }
     }
 
-    fun getCutoutSpec(context: Context, styleKey: String): BezelCutoutSpec? {
+    fun getCutoutSpec(context: Context, styleKey: String, system: ConsoleSystem? = null): BezelCutoutSpec? {
         if (styleKey.isBlank() || styleKey == "none" || styleKey == "custom") return null
-        return getManifestMap(context)[styleKey.lowercase()]?.cutout
+        val map = getManifestMap(context)
+        if (system != null) {
+            map["${system.name.lowercase()}__${styleKey.lowercase()}"]?.let { return it.cutout }
+        }
+        return map[styleKey.lowercase()]?.cutout
     }
 
-    fun loadStudioBezelBitmap(
+    internal fun acquireStudioBezelLease(
         context: Context,
         system: ConsoleSystem,
         styleKey: String,
         isPortrait: Boolean,
         maxW: Int,
         maxH: Int,
-    ): ImageBitmap? {
+    ): BitmapLease? {
         if (styleKey.isBlank() || styleKey == "none" || styleKey == "custom") return null
         val systemKey = system.name.lowercase()
-        val entry = getManifestMap(context)[styleKey.lowercase()]
-        val suffix = if (isPortrait) "_portrait.webp" else ".webp"
+        val manifest = getManifestMap(context)
+        val entry = manifest["${systemKey}__${styleKey.lowercase()}"] ?: manifest[styleKey.lowercase()]
+        val suffix = if (isPortrait) "_portrait.webp" else "_landscape.webp"
         val cacheKey = "${systemKey}_${styleKey}${suffix}_${maxW.coerceAtLeast(64)}x${maxH.coerceAtLeast(64)}"
-        studioCache.get(cacheKey)?.let { return it }
+        studioCache.get(cacheKey)?.let { existing ->
+            if (existing.tryAcquire()) return BitmapLease(existing.bitmap.asImageBitmap(), existing)
+        }
 
         val candidates = if (isPortrait) {
             listOfNotNull(
@@ -149,8 +194,10 @@ object BezelRepository {
             ).distinct()
         } else {
             listOfNotNull(
+                "bezels/${systemKey}/${styleKey}_landscape.webp",
                 "bezels/${systemKey}/${styleKey}.webp",
                 entry?.assetFile?.let { "bezels/$it" },
+                "bezels/${styleKey}_landscape.webp",
                 "bezels/${styleKey}.webp",
             ).distinct()
         }
@@ -158,6 +205,7 @@ object BezelRepository {
             val bmp = runCatching {
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 context.assets.open(rel).use { BitmapFactory.decodeStream(it, null, bounds) }
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
                 val targetMax = maxOf(maxW, maxH).coerceIn(256, 2400)
                 var sample = 1
                 while ((bounds.outWidth / sample) > targetMax || (bounds.outHeight / sample) > targetMax) {
@@ -167,15 +215,28 @@ object BezelRepository {
                     inSampleSize = sample
                     inPreferredConfig = Bitmap.Config.ARGB_8888
                 }
-                context.assets.open(rel).use { BitmapFactory.decodeStream(it, null, opts)?.asImageBitmap() }
+                context.assets.open(rel).use { BitmapFactory.decodeStream(it, null, opts) }
             }.getOrNull()
             if (bmp != null) {
-                studioCache.put(cacheKey, bmp)
-                return bmp
+                val rc = RefCountedBitmap(bmp)
+                if (rc.tryAcquire()) {
+                    studioCache.put(cacheKey, rc)
+                    return BitmapLease(bmp.asImageBitmap(), rc)
+                }
+                rc.release()
             }
         }
         return null
     }
+
+    fun loadStudioBezelBitmap(
+        context: Context,
+        system: ConsoleSystem,
+        styleKey: String,
+        isPortrait: Boolean,
+        maxW: Int,
+        maxH: Int,
+    ): ImageBitmap? = acquireStudioBezelLease(context, system, styleKey, isPortrait, maxW, maxH)?.imageBitmap
 
     suspend fun importCustomBezel(
         context: Context,
@@ -194,15 +255,18 @@ object BezelRepository {
         }.getOrNull()
     }
 
-    fun loadScaledBitmap(path: String, maxW: Int, maxH: Int): ImageBitmap? {
+    internal fun acquireScaledLease(path: String, maxW: Int, maxH: Int): BitmapLease? {
         if (path.isBlank()) return null
         val f = File(path)
         if (!f.isFile) return null
         val key = "${f.absolutePath}_${f.lastModified()}_${maxW.coerceAtLeast(64)}x${maxH.coerceAtLeast(64)}"
-        customCache.get(key)?.let { return it }
-        return runCatching {
+        customCache.get(key)?.let { existing ->
+            if (existing.tryAcquire()) return BitmapLease(existing.bitmap.asImageBitmap(), existing)
+        }
+        val bmp = runCatching {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(f.absolutePath, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
             val targetMax = maxOf(maxW, maxH).coerceIn(256, 2048)
             var sample = 1
             while ((bounds.outWidth / sample) > targetMax || (bounds.outHeight / sample) > targetMax) {
@@ -212,9 +276,19 @@ object BezelRepository {
                 inSampleSize = sample
                 inPreferredConfig = Bitmap.Config.ARGB_8888
             }
-            BitmapFactory.decodeFile(f.absolutePath, opts)?.asImageBitmap()?.also { customCache.put(key, it) }
-        }.getOrNull()
+            BitmapFactory.decodeFile(f.absolutePath, opts)
+        }.getOrNull() ?: return null
+        val rc = RefCountedBitmap(bmp)
+        if (rc.tryAcquire()) {
+            customCache.put(key, rc)
+            return BitmapLease(bmp.asImageBitmap(), rc)
+        }
+        rc.release()
+        return null
     }
+
+    fun loadScaledBitmap(path: String, maxW: Int, maxH: Int): ImageBitmap? =
+        acquireScaledLease(path, maxW, maxH)?.imageBitmap
 }
 
 internal data class BezelSystemThemeColors(

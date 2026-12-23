@@ -311,12 +311,11 @@ public static class N64OverlayRenderer
                 };
                 DrawRoundButton(canvas, r.MidX, r.MidY, r.Width * 0.46f, fill.WithAlpha(alpha), SKColor.Parse("#1F1602").WithAlpha(alpha), label, pressed, pal.GlowColor);
             }
-            else if (box.Key is StormKeyMask.Start or StormKeyMask.Power or StormKeyMask.Z or StormKeyMask.L or StormKeyMask.R)
+            else if (box.Key is StormKeyMask.Start or StormKeyMask.Z or StormKeyMask.L or StormKeyMask.R)
             {
                 SKColor fill = pressed ? pal.GlowColor : pal.StartSelectFill;
                 string label = box.Key switch
                 {
-                    StormKeyMask.Power => "PWR",
                     StormKeyMask.Z => "Z",
                     StormKeyMask.L => "L",
                     StormKeyMask.R => "R",

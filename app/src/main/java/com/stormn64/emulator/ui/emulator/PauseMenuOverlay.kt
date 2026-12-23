@@ -15,21 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -65,12 +51,14 @@ import androidx.compose.ui.unit.sp
 import com.stormn64.emulator.R
 import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.data.RaGameSession
+import com.stormn64.emulator.data.RomRepository
 import com.stormn64.emulator.model.CheatItem
 import com.stormn64.emulator.model.ConsoleSystem
 import com.stormn64.emulator.model.RomEntry
 import com.stormn64.emulator.ui.common.LocalIsTvMode
 import com.stormn64.emulator.ui.common.StormBackButtonBottomPadding
 import com.stormn64.emulator.ui.common.StormBackButtonTopPadding
+import com.stormn64.emulator.ui.common.StormHintTrigger
 import com.stormn64.emulator.ui.common.StormRequestInitialFocus
 import com.stormn64.emulator.ui.common.UnifiedBackButton
 import com.stormn64.emulator.ui.common.bouncingClickable
@@ -264,12 +252,16 @@ fun PauseMenuOverlay(
     val horizontalEdge = if (isLandscape) 16.dp else 12.dp
     val compactHeight = displayedTiles.size > 12
     val pauseOverlayProf = N64Prefs.getOverlayProfile(system)
+    val pauseUiPrefs = remember(context) { context.getSharedPreferences("storm_n64_ui_prefs", Context.MODE_PRIVATE) }
+    val pauseRomKey = remember(rom) { RomRepository.getRomStorageKey(rom) }
+    val pauseFilterOverride = pauseUiPrefs.getInt("rom_override_filter_$pauseRomKey", -1)
+    val effectivePauseFilter = if (pauseFilterOverride >= 0) pauseFilterOverride else pauseOverlayProf.shaderOverlay
     val isVulkanActive = activeBackendLabel.startsWith("Vulkan", ignoreCase = true) || cfg.graphicsBackend == 1
     val pauseRefreshHz = remember { readDisplayRefreshHz(context) }
     val pauseVideoInterlock = computeVideoInterlockState(
         cfg = cfg,
         activeSlangpPath = pauseOverlayProf.retroArchShaderPath,
-        effectiveFilter = pauseOverlayProf.shaderOverlay,
+        effectiveFilter = effectivePauseFilter,
         isVulkan = isVulkanActive,
         displayRefreshHz = pauseRefreshHz,
         fsrQualityMode = cfg.fsrQualityMode,
@@ -402,6 +394,10 @@ fun PauseMenuOverlay(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f, fill = false)) {
                             Icon(Icons.Filled.DashboardCustomize, contentDescription = null, tint = if (isExtended) colors.green else colors.text2, modifier = Modifier.size(15.dp))
                             Text(stringResource(R.string.pause_extended_menu), color = colors.text, fontFamily = SpaceGrotesk, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            StormHintTrigger(
+                                title = stringResource(R.string.pause_extended_menu),
+                                hint = stringResource(R.string.pause_customize),
+                            )
                         }
                         Switch(
                             checked = isExtended,
@@ -610,6 +606,10 @@ fun PauseMenuOverlay(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f, fill = false)) {
                             Icon(Icons.Filled.DashboardCustomize, contentDescription = null, tint = if (isExtended) colors.green else colors.text2, modifier = Modifier.size(15.dp))
                             Text(stringResource(R.string.pause_extended_menu), color = colors.text, fontFamily = SpaceGrotesk, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            StormHintTrigger(
+                                title = stringResource(R.string.pause_extended_menu),
+                                hint = stringResource(R.string.pause_customize),
+                            )
                         }
                         Switch(
                             checked = isExtended,

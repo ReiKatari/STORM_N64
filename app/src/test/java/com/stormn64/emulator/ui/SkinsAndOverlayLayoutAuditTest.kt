@@ -351,7 +351,7 @@ class SkinsAndOverlayLayoutAuditTest {
         )
         for (sys in listOf(ConsoleSystem.N64, ConsoleSystem.N64DD)) {
             val profile = N64Prefs.defaultOverlayFor(sys)
-            assertEquals("Schema version must bump to 14", 14, profile.layoutVersion)
+            assertEquals("Schema version must bump to 15", 15, profile.layoutVersion)
             for ((label, dims, d) in viewports) {
                 val (w, h) = dims
                 val playfield = PlayfieldLayoutSolver.solve(

@@ -62,7 +62,7 @@ public class N643DBootOverlay : Border
         });
         _platformText = new TextBlock
         {
-            Text = "NINTENDO ENTERTAINMENT SYSTEM",
+            Text = "NINTENDO 64",
             FontSize = 14,
             FontWeight = FontWeight.Bold,
             HorizontalAlignment = HorizontalAlignment.Center

@@ -16,18 +16,56 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.model.ConsoleSystem
+import com.stormn64.emulator.model.OverlayLayoutPreset
 import com.stormn64.emulator.model.RightStickMapping
 import com.stormn64.emulator.model.SystemOverlayProfile
 import com.stormn64.emulator.ui.emulator.skin.N64SkinId
+import com.stormn64.emulator.ui.emulator.skin.Skin3DRepository
+import com.stormn64.emulator.ui.emulator.skin.Skin3DTouchAlignmentMapper
 import ru.stormgames.n64.NativeCore
 import kotlin.math.roundToInt
+
+private fun applySkin3DRegions(
+    base: ResolvedControlRects,
+    regions: Map<String, android.graphics.RectF>,
+): ResolvedControlRects {
+    if (regions.isEmpty()) return base
+    fun centerOf(r: android.graphics.RectF): Offset = Offset(r.centerX(), r.centerY())
+    fun radiusOf(r: android.graphics.RectF, fallback: Float): Float =
+        (minOf(r.width(), r.height()) * 0.5f).coerceIn(fallback * 0.72f, fallback * 1.28f)
+
+    var out = base
+    regions["dpad"]?.let { r ->
+        out = out.copy(dpadCenter = centerOf(r), dpadRadius = radiusOf(r, out.dpadRadius))
+    }
+    regions["stick"]?.let { r ->
+        out = out.copy(analogCenter = centerOf(r), analogRadius = radiusOf(r, out.analogRadius))
+    }
+    regions["c_up"]?.let { r -> out = out.copy(cUpCenter = centerOf(r), cButtonRadius = radiusOf(r, out.cButtonRadius)) }
+    regions["c_down"]?.let { r -> out = out.copy(cDownCenter = centerOf(r)) }
+    regions["c_left"]?.let { r -> out = out.copy(cLeftCenter = centerOf(r)) }
+    regions["c_right"]?.let { r -> out = out.copy(cRightCenter = centerOf(r)) }
+    if (regions["c_up"] != null && regions["c_down"] != null && regions["c_left"] != null && regions["c_right"] != null) {
+        val cx = (out.cLeftCenter.x + out.cRightCenter.x) * 0.5f
+        val cy = (out.cUpCenter.y + out.cDownCenter.y) * 0.5f
+        out = out.copy(cButtonsCenter = Offset(cx, cy))
+    }
+    regions["a"]?.let { r -> out = out.copy(btnACenter = centerOf(r), btnARadius = radiusOf(r, out.btnARadius)) }
+    regions["b"]?.let { r -> out = out.copy(btnBCenter = centerOf(r), btnBRadius = radiusOf(r, out.btnBRadius)) }
+    regions["start"]?.let { r -> out = out.copy(startCenter = centerOf(r)) }
+    regions["l"]?.let { r -> out = out.copy(shoulderLCenter = centerOf(r)) }
+    regions["r"]?.let { r -> out = out.copy(shoulderRCenter = centerOf(r)) }
+    return out
+}
 
 @Composable
 fun VirtualGamepadOverlay(
@@ -126,8 +164,34 @@ fun VirtualGamepadOverlay(
                 safeLeftPx = safeL, safeTopPx = safeT, safeRightPx = safeR, safeBottomPx = safeB, densityPx = density.density,
             )
         }
-        val rects = remember(wPx, hPx, system, profile, safeL, safeT, safeR, safeB, density.density, effectiveLayout) {
-            computeOverlayControlRects(wPx, hPx, system, profile, safeL, safeT, safeR, safeB, density.density, effectiveLayout)
+        val skinEnabled = if (N64Prefs.isInitialized()) N64Prefs.coreConfigState.value.consoleSkinEnabled else false
+        val activeSkinKey = if (N64Prefs.isInitialized()) N64Prefs.skinStateFor(system).value else N64SkinId.NONE.key
+        val activeSkinId = N64SkinId.fromKey(activeSkinKey, system)
+        val active3dStyle = if (skinEnabled && activeSkinId != N64SkinId.NONE) {
+            Skin3DRepository.resolveStyleForSkin(activeSkinId)
+        } else {
+            null
+        }
+        val isCustomPreset = OverlayLayoutPreset.fromKey(profile.layoutPreset) == OverlayLayoutPreset.CUSTOM
+        val skinQuery = if (!isCustomPreset && active3dStyle != null) {
+            "${system.name.lowercase()}/$active3dStyle"
+        } else {
+            null
+        }
+        val rects = remember(wPx, hPx, system, profile, safeL, safeT, safeR, safeB, density.density, effectiveLayout, skinQuery) {
+            val base = computeOverlayControlRects(wPx, hPx, system, profile, safeL, safeT, safeR, safeB, density.density, effectiveLayout)
+            if (skinQuery != null) {
+                val regions = Skin3DTouchAlignmentMapper.resolveRegions(
+                    context = context,
+                    skinAssetPathOrId = skinQuery,
+                    isLandscape = wPx >= hPx,
+                    containerWidth = wPx,
+                    containerHeight = hPx,
+                )
+                applySkin3DRegions(base, regions)
+            } else {
+                base
+            }
         }
 
         val dispatcherMod = Modifier.fillMaxSize().gamepadTouchDispatcher(

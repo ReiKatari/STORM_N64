@@ -452,13 +452,16 @@ internal fun GamepadHotkeysAndDockLayer(
 
         @Composable
         fun LandscapeWingColumn(wingRect: Rect, wingWidthDp: Dp, maxHeightDp: Dp, items: List<OrderedHotkeySpec>, isDpadSide: Boolean, isLeftWing: Boolean) {
+            val rows = if (items.isEmpty()) 0 else if (items.size > 2) (items.size + 1) / 2 else 1
+            val gridH = if (rows == 0) 0.dp else symmetricBtnDp * rows + spacingDp * (rows - 1)
+            val remainingAfterGrid = maxHeightDp - gridH - (if (items.isNotEmpty()) 4.dp else 0.dp)
             Column(
                 modifier = Modifier.offset { IntOffset(wingRect.left.roundToInt(), (wingRect.top + topOffsetPx).roundToInt()) }.width(wingWidthDp).heightIn(max = maxHeightDp).clipToBounds().padding(horizontal = 4.dp),
                 horizontalAlignment = if (isLeftWing) Alignment.Start else Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (items.isNotEmpty()) LandscapeWingHotkeysGrid(items, profile, style.glow, wingHotkeyStyle, symmetricBtnDp, spacingDp, ffGestureMod, rewindGestureMod)
-                if (isDpadSide && hasPlatformControls) {
+                if (isDpadSide && hasPlatformControls && remainingAfterGrid >= 30.dp) {
                     SystemControlsToggleButton(system, ddMouseActive, style.glow, platformPopupOpen, wingHotkeyStyle, onClick = onTogglePlatformPopup, pillMode = true)
                 }
             }

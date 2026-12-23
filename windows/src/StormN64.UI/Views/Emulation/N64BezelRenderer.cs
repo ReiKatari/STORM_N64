@@ -67,19 +67,23 @@ public static class N64BezelRenderer
                     if (!item.TryGetProperty("id", out var idEl)) continue;
                     string? id = idEl.GetString()?.Trim();
                     if (string.IsNullOrEmpty(id)) continue;
-                    float ReadFloat(string prop, float def, float min, float max) =>
-                        item.TryGetProperty(prop, out var el) && el.TryGetSingle(out float v)
-                            ? Math.Clamp(v, min, max)
-                            : def;
+                    float ReadFloat(string prop, string fallback, float def, float min, float max)
+                    {
+                        if (item.TryGetProperty(prop, out var el) && el.TryGetSingle(out float v))
+                            return Math.Clamp(v, min, max);
+                        if (item.TryGetProperty(fallback, out var fel) && fel.TryGetSingle(out float fv))
+                            return Math.Clamp(fv, min, max);
+                        return def;
+                    }
                     dict[id] = new BezelCutoutSpec(
-                        Left: ReadFloat("cutoutLeft", 0.1719f, 0.02f, 0.45f),
-                        Top: ReadFloat("cutoutTop", 0.0625f, 0.0f, 0.30f),
-                        Right: ReadFloat("cutoutRight", 0.8281f, 0.55f, 0.98f),
-                        Bottom: ReadFloat("cutoutBottom", 0.9375f, 0.70f, 1.0f),
-                        PortraitLeft: ReadFloat("portraitCutoutLeft", 0.0593f, 0.01f, 0.30f),
-                        PortraitTop: ReadFloat("portraitCutoutTop", 0.17f, 0.02f, 0.45f),
-                        PortraitRight: ReadFloat("portraitCutoutRight", 0.9407f, 0.70f, 0.99f),
-                        PortraitBottom: ReadFloat("portraitCutoutBottom", 0.4675f, 0.35f, 0.85f));
+                        Left: ReadFloat("cutoutLeft", "screenLeft", 0.1719f, 0.02f, 0.45f),
+                        Top: ReadFloat("cutoutTop", "screenTop", 0.0625f, 0.0f, 0.30f),
+                        Right: ReadFloat("cutoutRight", "screenRight", 0.8281f, 0.55f, 0.98f),
+                        Bottom: ReadFloat("cutoutBottom", "screenBottom", 0.9375f, 0.70f, 1.0f),
+                        PortraitLeft: ReadFloat("portraitCutoutLeft", "portraitScreenLeft", 0.0593f, 0.01f, 0.30f),
+                        PortraitTop: ReadFloat("portraitCutoutTop", "portraitScreenTop", 0.17f, 0.02f, 0.45f),
+                        PortraitRight: ReadFloat("portraitCutoutRight", "portraitScreenRight", 0.9407f, 0.70f, 0.99f),
+                        PortraitBottom: ReadFloat("portraitCutoutBottom", "portraitScreenBottom", 0.4675f, 0.35f, 0.85f));
                 }
             }
             catch
@@ -93,13 +97,57 @@ public static class N64BezelRenderer
     {
         string key = StyleKeyFor(theme);
         if (string.IsNullOrEmpty(key)) return null;
+        string plat = PlatformKeyFor(platform);
         string baseDir = AppContext.BaseDirectory;
-        string platManifest = Path.Combine(baseDir, "assets", "bezels", PlatformKeyFor(platform), "bezel_manifest.json");
+        string platManifest = Path.Combine(baseDir, "assets", "bezels", plat, "bezel_manifest.json");
         var platMap = LoadManifestForPath(platManifest);
+        if (platMap.TryGetValue($"{plat}__{key}", out var pSpec1)) return pSpec1;
         if (platMap.TryGetValue(key, out var spec)) return spec;
         string rootManifest = Path.Combine(baseDir, "assets", "bezels", "bezel_manifest.json");
         var rootMap = LoadManifestForPath(rootManifest);
+        if (rootMap.TryGetValue($"{plat}__{key}", out var pSpec2)) return pSpec2;
         return rootMap.TryGetValue(key, out var rootSpec) ? rootSpec : null;
+    }
+
+    private static SKBitmap? DecodeCappedBitmap(string path, int maxDimension = 2048)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            using var codec = SKCodec.Create(stream);
+            if (codec == null) return SKBitmap.Decode(path);
+            var info = codec.Info;
+            if (info.Width <= 0 || info.Height <= 0) return null;
+            int maxDim = Math.Max(info.Width, info.Height);
+            if (maxDim > maxDimension)
+            {
+                var scaled = codec.GetScaledDimensions((float)maxDimension / maxDim);
+                var scaledInfo = new SKImageInfo(scaled.Width, scaled.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+                var scaledBmp = new SKBitmap(scaledInfo);
+                var res = codec.GetPixels(scaledInfo, scaledBmp.GetPixels());
+                if (res == SKCodecResult.Success || res == SKCodecResult.IncompleteInput)
+                    return scaledBmp;
+                scaledBmp.Dispose();
+            }
+            var fullInfo = new SKImageInfo(info.Width, info.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+            var fullBmp = new SKBitmap(fullInfo);
+            var fullRes = codec.GetPixels(fullInfo, fullBmp.GetPixels());
+            if (fullRes != SKCodecResult.Success && fullRes != SKCodecResult.IncompleteInput)
+            {
+                fullBmp.Dispose();
+                return SKBitmap.Decode(path);
+            }
+            if (maxDim <= maxDimension) return fullBmp;
+            int tw = Math.Max(1, (int)Math.Round(info.Width * ((double)maxDimension / maxDim)));
+            int th = Math.Max(1, (int)Math.Round(info.Height * ((double)maxDimension / maxDim)));
+            var resized = fullBmp.Resize(new SKImageInfo(tw, th, SKColorType.Bgra8888, SKAlphaType.Premul), SKSamplingOptions.Default);
+            fullBmp.Dispose();
+            return resized;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private static SKBitmap? LoadStudioWebp(StormPlatform platform, SystemBezelTheme theme, bool isPortrait)
@@ -107,7 +155,7 @@ public static class N64BezelRenderer
         string key = StyleKeyFor(theme);
         if (string.IsNullOrEmpty(key)) return null;
         string platKey = PlatformKeyFor(platform);
-        string suffix = isPortrait ? "_portrait.webp" : ".webp";
+        string suffix = isPortrait ? "_portrait.webp" : "_landscape.webp";
         string ck = $"{platKey}_{key}{suffix}";
         return s_studioBezelCache.GetOrAdd(ck, _ =>
         {
@@ -120,12 +168,13 @@ public static class N64BezelRenderer
                     Path.Combine(baseDir, "assets", "bezels", key + ".webp"),
                 ]
                 : [
+                    Path.Combine(baseDir, "assets", "bezels", platKey, key + "_landscape.webp"),
                     Path.Combine(baseDir, "assets", "bezels", platKey, key + ".webp"),
+                    Path.Combine(baseDir, "assets", "bezels", key + "_landscape.webp"),
                     Path.Combine(baseDir, "assets", "bezels", key + ".webp"),
                 ];
             string? path = candidates.FirstOrDefault(File.Exists);
-            if (path == null) return null;
-            try { return SKBitmap.Decode(path); } catch { return null; }
+            return path == null ? null : DecodeCappedBitmap(path);
         });
     }
 
@@ -192,7 +241,7 @@ public static class N64BezelRenderer
 
         if (theme == SystemBezelTheme.CustomPng && !string.IsNullOrWhiteSpace(profile.CustomBezelPath) && File.Exists(profile.CustomBezelPath))
         {
-            using var skBmp = SKBitmap.Decode(profile.CustomBezelPath);
+            using var skBmp = DecodeCappedBitmap(profile.CustomBezelPath);
             if (skBmp != null && skBmp.Width > 0 && skBmp.Height > 0)
             {
                 DrawAdaptiveCustomPng(canvas, skBmp, w, h, screenRect, dim);

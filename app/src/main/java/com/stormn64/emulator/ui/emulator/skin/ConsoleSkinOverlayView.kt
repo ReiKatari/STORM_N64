@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.IntSize
@@ -352,28 +353,31 @@ fun ConsoleSkinOverlayView(
         val hInt = constraints.maxHeight
         if (wInt <= 1 || hInt <= 1) return@BoxWithConstraints
 
-        val cachedFastBmp = remember(sys, styleKey3d, wInt, hInt) {
-            if (sys != null && styleKey3d != null) Skin3DRepository.getCachedBitmap(sys, styleKey3d, wInt, hInt) else null
-        }
-        val skinLoadResult by produceState<Pair<ImageBitmap?, Skin3DRepository.Skin3DCutout>?>(
-            initialValue = cachedFastBmp?.let { it to Skin3DRepository.Skin3DCutout() },
+        val isLandscape = wInt >= hInt
+        val skinLoadResult by produceState<Pair<Skin3DRepository.BitmapLease?, Skin3DRepository.Skin3DCutout>?>(
+            initialValue = null,
             sys,
             styleKey3d,
+            isLandscape,
             wInt,
             hInt,
         ) {
             value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 if (sys != null && styleKey3d != null) {
-                    val bmp = Skin3DRepository.loadSkin3DBitmap(context, sys, styleKey3d, wInt, hInt)
-                    val cut = Skin3DRepository.getCutout(context, sys, styleKey3d)
-                    bmp to cut
+                    val lease = Skin3DRepository.acquireSkin3DBitmapLease(context, sys, styleKey3d, wInt, hInt, isLandscape)
+                    val cut = Skin3DRepository.getCutout(context, sys, styleKey3d, isLandscape)
+                    lease to cut
                 } else {
                     null to Skin3DRepository.Skin3DCutout()
                 }
             }
         }
+        DisposableEffect(skinLoadResult?.first) {
+            val activeLease = skinLoadResult?.first
+            onDispose { activeLease?.close() }
+        }
         val loadReady = skinLoadResult != null
-        val skin3dBmp = skinLoadResult?.first
+        val skin3dBmp = skinLoadResult?.first?.imageBitmap
         val skin3dCutout = skinLoadResult?.second ?: Skin3DRepository.Skin3DCutout()
 
         var cachedBitmap by remember { mutableStateOf<ImageBitmap?>(null) }

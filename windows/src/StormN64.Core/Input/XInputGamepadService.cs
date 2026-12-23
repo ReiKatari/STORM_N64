@@ -23,7 +23,7 @@ public readonly record struct GamepadPollResult(
 /// </summary>
 public sealed unsafe class XInputGamepadService
 {
-    public int DeadzonePercent { get; set; } = 8;
+    public int DeadzonePercent { get; set; } = 15;
 
     private const ushort XINPUT_GAMEPAD_DPAD_UP = 0x0001;
     private const ushort XINPUT_GAMEPAD_DPAD_DOWN = 0x0002;

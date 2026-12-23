@@ -62,10 +62,7 @@ import ru.stormgames.n64.NativeCore
 internal fun hasSystemExtraControls(
     system: ConsoleSystem,
     ddMouseActive: Boolean = false,
-): Boolean = ddMouseActive ||
-    system == ConsoleSystem.N64DD ||
-    system == ConsoleSystem.IQUE ||
-    system == ConsoleSystem.ALECK64
+): Boolean = ddMouseActive || system == ConsoleSystem.N64DD
 
 private data class SystemToggleSpec(
     val icon: ImageVector,
