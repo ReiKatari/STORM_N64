@@ -345,21 +345,7 @@ public sealed class AuroraLocalizationService
             ["TrayExit"] = "Sair",
             ["UpdaterBothMirrorsFailed"] = "Falha ao conectar ao GitHub Releases e ao espelho STORM GAMES WORLD."
         };
-
         // 11. Hindi (hi)
-        _stringTables[AuroraLanguage.Indonesian] = new(StringComparer.Ordinal)
-        {
-            ["NavLibrary"] = "Pustaka",
-            ["NavCatalog"] = "Katalog",
-            ["NavSaves"] = "Simpanan",
-            ["NavCheats"] = "Cheat",
-            ["NavShaders"] = "Shader",
-            ["NavMultiplayer"] = "Multipemain",
-            ["NavSettings"] = "Pengaturan",
-            ["NavAchievements"] = "Pencapaian",
-            ["NavStats"] = "Statistik",
-            ["NavAbout"] = "Tentang"
-        };
 
         _stringTables[AuroraLanguage.Hindi] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -377,6 +363,25 @@ public sealed class AuroraLocalizationService
             ["TrayOpenMainWindow"] = "मुख्य विंडो खोलें",
             ["TrayExit"] = "बाहर निकलें",
             ["UpdaterBothMirrorsFailed"] = "GitHub Releases और STORM GAMES WORLD मिरर से कनेक्ट नहीं हो सका।"
+        };
+
+        // 12. Indonesian (id)
+        _stringTables[AuroraLanguage.Indonesian] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["AppTitle"] = "STORM N64",
+            ["Play"] = "Mainkan",
+            ["Pause"] = "Jeda",
+            ["Stop"] = "Berhenti",
+            ["Settings"] = "Pengaturan",
+            ["Library"] = "Pustaka",
+            ["Favorites"] = "Favorit",
+            ["Recent"] = "Baru Dimainkan",
+            ["Search"] = "Cari...",
+            ["UpdateAvailable"] = "Pembaruan tersedia",
+            ["Exit"] = "Keluar",
+            ["TrayOpenMainWindow"] = "Buka jendela utama",
+            ["TrayExit"] = "Keluar",
+            ["UpdaterBothMirrorsFailed"] = "Gagal terhubung ke GitHub Releases dan mirror STORM GAMES WORLD."
         };
     }
 }

@@ -180,7 +180,7 @@
     <string name="mp_title">Mehrspieler &amp; Link-Kabel</string>
     <string name="mp_status_disconnected">Getrennt</string>
     <string name="mp_mode_lan_link">LAN / WLAN Link-Kabel (2P-4P)</string>
-    <string name="mp_mode_dolphin">Dolphin GameCube JoyBus-Link</string>
+    <string name="mp_mode_dolphin">Dolphin JoyBus-Link</string>
     <string name="mp_mode_loopback">Lokaler Loopback-Link</string>
     <string name="mp_host_room">Raum hosten</string>
     <string name="mp_join_room">Raum beitreten</string>
@@ -230,7 +230,7 @@
     <string name="update_latest">Aktuelle Version %s installiert</string>
     <string name="update_available_fmt">Update verfügbar: %s</string>
     <string name="update_dialog_title">Update verfügbar</string>
-    <string name="update_dialog_size_mb_fmt">%.1f MB Größe</string>
+    <string name="update_dialog_size_mb_fmt">%1$.1f MB Größe</string>
     <string name="update_now">Aktualisieren</string>
     <string name="update_skip">Überspringen</string>
     <string name="update_install">Update installieren</string>
@@ -255,7 +255,7 @@
     <string name="toast_ff_on_fmt">Vorspulen x%d</string>
     <string name="toast_ff_on_label_fmt">Vorspulen %s</string>
     <string name="ff_speed_menu_title">TEMPO</string>
-    <string name="ff_speed_unlimited">MAX</string>
+    <string name="ff_speed_unlimited">MAXIMAL</string>
     <string name="ff_speed_title">Vorspul-Tempo</string>
     <string name="toast_ff_off">Normale Geschwindigkeit</string>
     <string name="toast_vulkan_fallback">Vulkan auf diesem Gerät nicht verfügbar - Wechsel zu OpenGL ES</string>
@@ -556,7 +556,7 @@
     <string name="video_interlock_banner_fsr_vulkan_fmt">Aktiv: %1$s (Vulkan CPU-Upscaling; für GPU-Shader OpenGL ES 3.2 oder .slangp wählen)</string>
     <string name="video_interlock_banner_builtin">Integrierter Filter aktiv. Für Schärfe und Presets AMD FSR 1 oder AMD FSR 3 wählen</string>
     <string name="video_interlock_locked_by_slangp">Durch aktives .slangp-Preset gesperrt</string>
-    <string name="video_interlock_locked_by_max_perf_tag">Im Leistungsprofil gesperrt</string>
+    <string name="video_interlock_locked_by_max_perf_tag">In Leistung gesperrt</string>
     <string name="video_interlock_frame_gen_locked_max_perf">Im Leistungsprofil gesperrt. Optimierungsprofil auf Ausgewogen oder Hohe Genauigkeit stellen</string>
     <string name="fsr_interlock_requires_fsr">Nur verfügbar, wenn AMD FSR 1 oder AMD FSR 3.1 ausgewählt ist</string>
     <string name="video_interlock_frame_gen_vulkan_hz_warn">Vulkan benötigt ein 90+ Hz Display; bei 60 Hz OpenGL ES 3.2 nutzen</string>
@@ -1092,7 +1092,7 @@
     <string name="cc_off">Deaktiviert (Roh-RGB)</string>
     <string name="cc_curves">Präzise Kurven (Correct Curves)</string>
     <string name="cc_modern_balanced">Modern Ausgewogen (Balanced)</string>
-    <string name="cc_modern_boost">Modern Kräftig (Modern Boost)</string>
+    <string name="cc_modern_boost">Modern Kräftig</string>
     <string name="cc_reduce_contrast">Kontrast reduzieren</string>
     <string name="cc_low_contrast">Geringer Kontrast</string>
     <string name="cc_modern_accurate">Modern Präzise (Modern Accurate)</string>
@@ -1250,7 +1250,7 @@
     <string name="ctrl_show_translate_sub">Kompakte Uebersetzen-Schaltflaeche im Spiel anzeigen (standardmaessig aus)</string>
     <string name="hw_battery">Batterie</string>
     <string name="hw_fds">64DD-Diskette</string>
-    <string name="hw_zapper">Rumble Pak</string>
+    <string name="hw_zapper">Rumble Pak (Vibration)</string>
     <string name="hw_exp_audio">Exp.-Audio</string>
     <string name="nes_overscan_crop">Overscan beschneiden</string>
     <string name="nes_overscan_crop_sub">8px-CRT-Randbereiche ausblenden</string>
@@ -1343,7 +1343,7 @@
     <string name="bios_aleck64_label">Aleck 64 BIOS (aleck64.zip)</string>
     <string name="hw_64dd">64DD-Diskette</string>
     <string name="hw_expansion_pak">Expansion Pak 8 MB</string>
-    <string name="hw_rumble_pak">Rumble Pak</string>
+    <string name="hw_rumble_pak">Rumble Pak (Vibration)</string>
     <string name="n64_rdp_plugin_title">Grafikgenauigkeitsmodus</string>
     <string name="n64_cpu_core_title">R4300i-CPU-Kern</string>
     <string name="n64_expansion_pak">8-MB-Expansion-Pak</string>

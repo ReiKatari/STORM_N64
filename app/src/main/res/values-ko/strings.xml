@@ -230,7 +230,7 @@
     <string name="update_latest">최신 버전 %s 입니다</string>
     <string name="update_available_fmt">업데이트 가능: %s</string>
     <string name="update_dialog_title">업데이트 가능</string>
-    <string name="update_dialog_size_mb_fmt">크기 %.1f MB</string>
+    <string name="update_dialog_size_mb_fmt">크기 %1$.1f MB</string>
     <string name="update_now">업데이트</string>
     <string name="update_skip">건너뛰기</string>
     <string name="update_install">업데이트 설치</string>

@@ -230,7 +230,7 @@
     <string name="update_latest">最新バージョン %s です</string>
     <string name="update_available_fmt">アップデート可能: %s</string>
     <string name="update_dialog_title">アップデート利用可能</string>
-    <string name="update_dialog_size_mb_fmt">サイズ %.1f MB</string>
+    <string name="update_dialog_size_mb_fmt">サイズ %1$.1f MB</string>
     <string name="update_now">更新</string>
     <string name="update_skip">スキップ</string>
     <string name="update_install">アップデートをインストール</string>
@@ -874,7 +874,7 @@
     <string name="mp_loopback_failed">失敗</string>
     <string name="mp_loopback_saved">ゲームを起動してポーズ -&gt; 通信からローカルループバックを有効にしてください。</string>
     <string name="mp_local_room">ローカル</string>
-    <string name="ra_ok_profile_fmt">OK - %1$s (%2$d pts)</string>
+    <string name="ra_ok_profile_fmt">接続中: %1$s (%2$d pt)</string>
     <string name="ra_synced_pending_fmt">%d 件の保留レコードを同期しました</string>
     <string name="ra_pending_count_fmt">%d 件保留中</string>
     <string name="ra_primed_badge">準備完了</string>

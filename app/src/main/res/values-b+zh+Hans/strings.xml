@@ -230,7 +230,7 @@
     <string name="update_latest">已是最新版本 %s</string>
     <string name="update_available_fmt">有可用更新: %s</string>
     <string name="update_dialog_title">发现新版本</string>
-    <string name="update_dialog_size_mb_fmt">大小 %.1f MB</string>
+    <string name="update_dialog_size_mb_fmt">大小 %1$.1f MB</string>
     <string name="update_now">更新</string>
     <string name="update_skip">跳过此版本</string>
     <string name="update_install">安装更新</string>

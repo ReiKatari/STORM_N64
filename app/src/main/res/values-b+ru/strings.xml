@@ -180,7 +180,7 @@
     <string name="mp_title">Сетевая и локальная игра</string>
     <string name="mp_status_disconnected">Отключено</string>
     <string name="mp_mode_lan_link">Кабель Link по LAN / Wi-Fi (2P-4P)</string>
-    <string name="mp_mode_dolphin">Связь с Dolphin GameCube (JoyBus)</string>
+    <string name="mp_mode_dolphin">Связь Dolphin JoyBus</string>
     <string name="mp_mode_loopback">Локальный Loopback (1 устройство)</string>
     <string name="mp_host_room">Создать комнату</string>
     <string name="mp_join_room">Подключиться</string>
@@ -230,7 +230,7 @@
     <string name="update_latest">Установлена актуальная версия %s</string>
     <string name="update_available_fmt">Доступна версия %s</string>
     <string name="update_dialog_title">Доступно обновление</string>
-    <string name="update_dialog_size_mb_fmt">%.1f МБ</string>
+    <string name="update_dialog_size_mb_fmt">%1$.1f МБ</string>
     <string name="update_now">Обновить</string>
     <string name="update_skip">Пропустить</string>
     <string name="update_install">Установить обновление</string>
@@ -556,7 +556,7 @@
     <string name="video_interlock_banner_fsr_vulkan_fmt">Активно: %1$s (Vulkan CPU-апскейл; для GPU-шейдеров выберите OpenGL ES 3.2 или .slangp)</string>
     <string name="video_interlock_banner_builtin">Встроенный фильтр активен. Для настройки резкости и пресетов выберите AMD FSR 1 или AMD FSR 3</string>
     <string name="video_interlock_locked_by_slangp">Заблокировано активным пресетом .slangp</string>
-    <string name="video_interlock_locked_by_max_perf_tag">Заблокировано в «Максимальной производительности»</string>
+    <string name="video_interlock_locked_by_max_perf_tag">Блокировка: Производительность</string>
     <string name="video_interlock_frame_gen_locked_max_perf">Заблокировано в режиме «Максимальная производительность». Переключите профиль оптимизации на «Сбалансированный» или «Максимальная точность»</string>
     <string name="fsr_interlock_requires_fsr">Доступно только при выборе фильтра AMD FSR 1 или AMD FSR 3.1</string>
     <string name="video_interlock_frame_gen_vulkan_hz_warn">На Vulkan требуется экран 90+ Гц; на 60 Гц используйте OpenGL ES 3.2</string>
@@ -1092,8 +1092,8 @@
     <string name="cc_off">Отключена (Сырой RGB)</string>
     <string name="cc_curves">Точные кривые (Correct Curves)</string>
     <string name="cc_modern_balanced">Современный баланс (Modern Balanced)</string>
-    <string name="cc_modern_boost">Современный яркий (Modern Boost)</string>
-    <string name="cc_reduce_contrast">Пониженный контраст (Reduce Contrast)</string>
+    <string name="cc_modern_boost">Современный яркий</string>
+    <string name="cc_reduce_contrast">Пониженный контраст</string>
     <string name="cc_low_contrast">Низкий контраст (Low Contrast)</string>
     <string name="cc_modern_accurate">Современный точный (Modern Accurate)</string>
     <string name="ctrl_select_console">Выбор системы для настройки</string>
@@ -1163,7 +1163,7 @@
     <string name="overlay_show_turbo">Кнопки Турбо A/B</string>
     <string name="overlay_show_turbo_sub">Показывать отдельные экранные кнопки TA и TB для автоогня</string>
     <string name="ctrl_bezel_fmt">Безел и боковые рамки %1$s</string>
-    <string name="bezel_picker_title">Безелы и рамки систем</string>
+    <string name="bezel_picker_title">Безели и рамки систем</string>
     <string name="bezel_choose_btn">Выбрать</string>
     <string name="bezel_auto_adapt_hint">Автоподстройка под горизонтальный (боковые арты) и вертикальный (верхний и нижний декор) вид</string>
     <string name="bezel_import_png">Импорт своего безела (PNG / WebP)</string>

@@ -230,7 +230,7 @@
     <string name="update_latest">Vous avez la dernière version %s</string>
     <string name="update_available_fmt">Mise à jour disponible : %s</string>
     <string name="update_dialog_title">Mise à jour disponible</string>
-    <string name="update_dialog_size_mb_fmt">%.1f Mo</string>
+    <string name="update_dialog_size_mb_fmt">%1$.1f Mo</string>
     <string name="update_now">Mettre à jour</string>
     <string name="update_skip">Ignorer</string>
     <string name="update_install">Installer la mise à jour</string>
@@ -255,7 +255,7 @@
     <string name="toast_ff_on_fmt">Avance rapide x%d</string>
     <string name="toast_ff_on_label_fmt">Avance rapide %s</string>
     <string name="ff_speed_menu_title">VITESSE</string>
-    <string name="ff_speed_unlimited">MAX</string>
+    <string name="ff_speed_unlimited">MAXI</string>
     <string name="ff_speed_title">Vitesse avance rapide</string>
     <string name="toast_ff_off">Vitesse normale</string>
     <string name="toast_vulkan_fallback">Vulkan indisponible - bascule vers OpenGL ES</string>

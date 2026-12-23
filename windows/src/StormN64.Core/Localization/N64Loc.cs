@@ -28,7 +28,7 @@ public static class N64Loc
 
 {
 
-    public const string AppVersion = "1.3.17";
+    public const string AppVersion = "1.3.18";
 
 
 
@@ -331,7 +331,7 @@ public static class N64Loc
 
             ["TabInput"] = "Управление и геймпады",
 
-            ["TabRA"] = "RetroAchievements",
+            ["TabRA"] = "Достижения RetroAchievements",
 
             ["TabThemes"] = "Основные",
 
@@ -439,7 +439,7 @@ public static class N64Loc
 
             ["UpdatePreparing"] = "Подготовка загрузки...",
 
-            ["UpdateUpToDateTitle"] = "Установлена актуальная версия",
+            ["UpdateUpToDateTitle"] = "Актуальная версия",
 
             ["UpdateUpToDateMsg"] = "Вы используете самую свежую версию STORM N64 {0} (источник: {1}).",
 
@@ -563,7 +563,7 @@ public static class N64Loc
 
             ["CatalogCancelBtn"] = "Отмена",
 
-            ["CatalogEmptyMsg"] = "Игры не найдены. Нажмите Обновить или измените фильтр.",
+            ["CatalogEmptyMsg"] = "Игры не найдены. Обновите или смените фильтр.",
 
             ["CatalogLoadingMsg"] = "Загрузка каталога STORM GAMES WORLD...",
 
@@ -903,7 +903,7 @@ public static class N64Loc
 
             ["RomFieldSize"] = "Размер:",
 
-            ["RomFieldRaHash"] = "RetroAchievements Hash:",
+            ["RomFieldRaHash"] = "Хеш RetroAchievements:",
 
             ["RomFieldSavSave"] = "Картриджное сохранение (.sav):",
 
@@ -1335,9 +1335,9 @@ public static class N64Loc
 
             ["SetColorModBal"] = "Современный баланс (Modern Balanced)",
 
-            ["SetColorModBoost"] = "Современный яркий (Modern Boost)",
+            ["SetColorModBoost"] = "Современный яркий",
 
-            ["SetColorReduce"] = "Пониженный контраст (Reduce Contrast)",
+            ["SetColorReduce"] = "Пониженный контраст",
 
             ["SetColorLow"] = "Низкий контраст (Low Contrast)",
 
@@ -1657,7 +1657,7 @@ public static class N64Loc
 
             ["RsActNone"] = "Отключено",
 
-            ["BezelSectionTitle"] = "Безелы и боковые рамки экрана (автоподстройка)",
+            ["BezelSectionTitle"] = "Безели и боковые рамки экрана (автоподстройка)",
 
             ["BezelThemeLabel"] = "Стиль безела:",
 
@@ -2063,7 +2063,7 @@ public static class N64Loc
 
             ["SetN64HwLighting"] = "Аппаратное освещение (Hardware Lighting)",
 
-            ["SetN64NativeResLabel"] = "Множитель нативного разрешения (Native Res Factor):",
+            ["SetN64NativeResLabel"] = "Множитель разрешения:",
 
             ["SetN64NativeResOff"] = "Откл.",
 
@@ -4173,7 +4173,7 @@ public static class N64Loc
 
             ["MenuResume"] = "Fortsetzen",
 
-            ["MenuPause"] = "Pause",
+            ["MenuPause"] = "Pausieren",
 
             ["MenuReset"] = "Konsole neu starten",
 
@@ -4333,7 +4333,7 @@ public static class N64Loc
 
             ["UpdatePreparing"] = "Download wird vorbereitet...",
 
-            ["UpdateUpToDateTitle"] = "Aktuelle Version installiert",
+            ["UpdateUpToDateTitle"] = "Aktuelle Version",
 
             ["UpdateUpToDateMsg"] = "Sie verwenden bereits die neueste Version STORM N64 {0} (Quelle: {1}).",
 
@@ -4457,7 +4457,7 @@ public static class N64Loc
 
             ["CatalogCancelBtn"] = "Abbrechen",
 
-            ["CatalogEmptyMsg"] = "Keine Spiele gefunden. Klicken Sie auf Aktualisieren oder ändern Sie den Filter.",
+            ["CatalogEmptyMsg"] = "Keine Spiele gefunden. Aktualisieren oder Filter ändern.",
 
             ["CatalogLoadingMsg"] = "Lade STORM GAMES WORLD Katalog...",
 
@@ -5207,7 +5207,7 @@ public static class N64Loc
 
             ["SetCpuOverclockLabel"] = "CPU-Frequenz (Übertaktung):",
 
-            ["SetFrameSkipLabel"] = "Frameskip:",
+            ["SetFrameSkipLabel"] = "Bildübersprung:",
 
             ["SetFrameSkip0"] = "Aus (0)",
 
@@ -5229,7 +5229,7 @@ public static class N64Loc
 
             ["SetColorModBal"] = "Modern Ausgewogen (Balanced)",
 
-            ["SetColorModBoost"] = "Modern Kräftig (Modern Boost)",
+            ["SetColorModBoost"] = "Modern Kräftig",
 
             ["SetColorReduce"] = "Kontrast reduzieren",
 
@@ -5334,7 +5334,7 @@ public static class N64Loc
             ["TvModePm5544"] = "Philips PM5544",
             ["TvModeEbu"] = "EBU-Farbbalken",
             ["TvModeFubk"] = "Telefunken FuBK",
-            ["TvModeIndianHead"] = "RCA Indian Head",
+            ["TvModeIndianHead"] = "RCA Testbild",
 
             ["SetSecSkins"] = "System-spezifische 3D-Skins & Overlays",
 
@@ -5825,7 +5825,7 @@ public static class N64Loc
 
             ["MpFourScoreLabel"] = "Four Score (4 Spieler):",
 
-            ["MpFourScoreAuto"] = "Auto",
+            ["MpFourScoreAuto"] = "Automatisch",
 
             ["MpFourScoreOn"] = "Aktiviert (4 Spieler)",
 
@@ -5929,13 +5929,13 @@ public static class N64Loc
 
             ["Np4LocalStarted"] = "Lokaler Mehrspieler aktiv",
 
-            ["SetSkinActiveLabel"] = "3D Console Skin:",
+            ["SetSkinActiveLabel"] = "3D-Konsolendesign:",
 
-            ["SetN64RegionLabel"] = "N64 Video Region:",
+            ["SetN64RegionLabel"] = "N64-Videoregion:",
 
             ["SetN64RdpLabel"] = "STORM CORE Grafikmodus:",
 
-            ["SetN64CpuLabel"] = "CPU Core Mode:",
+            ["SetN64CpuLabel"] = "CPU-Kernmodus:",
 
             ["SetN64ExpPak"] = "RDRAM-Speicher (Expansion Pak):",
 
@@ -5957,7 +5957,7 @@ public static class N64Loc
 
             ["SetN64HwLighting"] = "Hardware-Beleuchtung (Hardware Lighting)",
 
-            ["SetN64NativeResLabel"] = "Native-Auflösungsfaktor (Native Res Factor):",
+            ["SetN64NativeResLabel"] = "Auflösungsfaktor:",
 
             ["SetN64NativeResOff"] = "Aus",
 
@@ -5969,31 +5969,31 @@ public static class N64Loc
 
             ["SetBiosAleck64"] = "Aleck 64 BIOS (aleck64.zip):",
 
-            ["HudDdFlipBtn"] = "Flip 64DD Side",
+            ["HudDdFlipBtn"] = "64DD-Seite wenden",
 
-            ["HudDdFlipDone"] = "64DD disk side flipped",
+            ["HudDdFlipDone"] = "64DD-Diskettenseite gewechselt",
 
-            ["HudDdEjectBtn"] = "Eject / Insert 64DD",
+            ["HudDdEjectBtn"] = "64DD auswerfen / einlegen",
 
-            ["HudDdEjectDone"] = "64DD disk toggled",
+            ["HudDdEjectDone"] = "64DD-Diskette umgeschaltet",
 
-            ["SetDreamRegionLabel"] = "Dreamcast Region:",
+            ["SetDreamRegionLabel"] = "Dreamcast-Region:",
 
-            ["SetDreamCable"] = "Video Cable Mode:",
+            ["SetDreamCable"] = "Videokabel-Modus:",
 
-            ["SetDreamWidescreen"] = "16:9 Widescreen Hack",
+            ["SetDreamWidescreen"] = "16:9-Breitbild-Hack",
 
-            ["SetDreamPerPixel"] = "Per-Pixel Alpha Sorting",
+            ["SetDreamPerPixel"] = "Pixelgenaue Alpha-Sortierung",
 
-            ["SetDreamVmuPip"] = "Show Live VMU LCD Overlay",
+            ["SetDreamVmuPip"] = "Live-VMU-LCD-Overlay anzeigen",
 
-            ["SetBiosDcDir"] = "Dreamcast BIOS Folder:",
+            ["SetBiosDcDir"] = "Dreamcast-BIOS-Ordner:",
 
             ["SetBiosVmu"] = "VMU BIOS (vmu_bios.bin):",
 
-            ["HudDiscNextBtn"] = "Swap Next Disc",
+            ["HudDiscNextBtn"] = "Nächste Disc einlegen",
 
-            ["HudDiscNextDone"] = "Swapped to next disc",
+            ["HudDiscNextDone"] = "Zur nachsten Disc gewechselt",
 
             ["SettingsWindowTitle"] = "Einstellungen",
             ["SettingsRestoreDefaultsBtn"] = "Standardwerte",
@@ -6030,7 +6030,7 @@ public static class N64Loc
             ["PakPortFmt"] = "Controller Pak (Port {0}):",
             ["PakNone"] = "Keine",
             ["PakMemPak"] = "Memory Pak",
-            ["PakRumble"] = "Rumble Pak",
+            ["PakRumble"] = "Port 2 Rumble Pak",
             ["PakTransfer"] = "Transfer Pak",
             ["SkinN64Charcoal"] = "N64 Anthrazitgrau",
             ["SkinN64FuntasticGrape"] = "Funtastic Traubenviolett",
@@ -6120,7 +6120,7 @@ public static class N64Loc
 
             ["MenuResume"] = "Reprendre",
 
-            ["MenuPause"] = "Pause",
+            ["MenuPause"] = "Pause (Esc)",
 
             ["MenuReset"] = "Réinitialiser la console",
 
@@ -6428,7 +6428,7 @@ public static class N64Loc
 
             ["CatalogMetaRegion"] = "Région:",
 
-            ["CatalogMetaVersion"] = "Version:",
+            ["CatalogMetaVersion"] = "Version :",
 
             ["CatalogMetaCodeName"] = "Nom de code:",
 
@@ -6592,11 +6592,11 @@ public static class N64Loc
 
             ["StormCompilerModeBalanced"] = "Equilibre",
 
-            ["StormCompilerModePerformance"] = "Performance",
+            ["StormCompilerModePerformance"] = "Performances",
 
             ["StormCompilerModeMaximum"] = "Maximum (Rec.)",
 
-            ["StormCompilerOffLabel"] = "Off (Scalar)",
+            ["StormCompilerOffLabel"] = "Désactivé (Scalaire)",
 
             ["BentoCompilerPrefix"] = "Compilateur:",
 
@@ -6788,7 +6788,7 @@ public static class N64Loc
 
             ["HudScreenshotBtn"] = "Capture (F12)",
 
-            ["HudPauseBtn"] = "Pause (Esc)",
+            ["HudPauseBtn"] = "Pause (Échap)",
 
             ["HudExitBtn"] = "Quitter",
 
@@ -7281,7 +7281,7 @@ public static class N64Loc
             ["TvModePm5544"] = "Philips PM5544",
             ["TvModeEbu"] = "Barres EBU",
             ["TvModeFubk"] = "Telefunken FuBK",
-            ["TvModeIndianHead"] = "RCA Indian Head",
+            ["TvModeIndianHead"] = "Mire RCA Indian Head",
 
             ["SetSecSkins"] = "Habillages 3D & calques par système",
 
@@ -7876,13 +7876,13 @@ public static class N64Loc
 
             ["Np4LocalStarted"] = "Multijoueur local actif",
 
-            ["SetSkinActiveLabel"] = "3D Console Skin:",
+            ["SetSkinActiveLabel"] = "Habillage 3D console:",
 
-            ["SetN64RegionLabel"] = "N64 Video Region:",
+            ["SetN64RegionLabel"] = "Région vidéo N64:",
 
             ["SetN64RdpLabel"] = "Mode graphique STORM CORE :",
 
-            ["SetN64CpuLabel"] = "CPU Core Mode:",
+            ["SetN64CpuLabel"] = "Mode du coeur CPU:",
 
             ["SetN64ExpPak"] = "Mémoire RDRAM (Expansion Pak) :",
 
@@ -7912,35 +7912,35 @@ public static class N64Loc
 
             ["LeftHandedMode"] = "Mode gaucher",
 
-            ["SetBios64ddIpl"] = "64DD IPL BIOS (64DD_IPL.bin):",
+            ["SetBios64ddIpl"] = "BIOS IPL 64DD (64DD_IPL.bin):",
 
-            ["SetBiosAleck64"] = "Aleck 64 BIOS (aleck64.zip):",
+            ["SetBiosAleck64"] = "BIOS Aleck 64 (aleck64.zip):",
 
-            ["HudDdFlipBtn"] = "Flip 64DD Side",
+            ["HudDdFlipBtn"] = "Retourner le disque 64DD",
 
-            ["HudDdFlipDone"] = "64DD disk side flipped",
+            ["HudDdFlipDone"] = "Face du disque 64DD retournée",
 
-            ["HudDdEjectBtn"] = "Eject / Insert 64DD",
+            ["HudDdEjectBtn"] = "Éjecter / Insérer 64DD",
 
-            ["HudDdEjectDone"] = "64DD disk toggled",
+            ["HudDdEjectDone"] = "Disque 64DD basculé",
 
-            ["SetDreamRegionLabel"] = "Dreamcast Region:",
+            ["SetDreamRegionLabel"] = "Région Dreamcast:",
 
-            ["SetDreamCable"] = "Video Cable Mode:",
+            ["SetDreamCable"] = "Mode câble vidéo:",
 
-            ["SetDreamWidescreen"] = "16:9 Widescreen Hack",
+            ["SetDreamWidescreen"] = "Correctif écran large 16:9",
 
-            ["SetDreamPerPixel"] = "Per-Pixel Alpha Sorting",
+            ["SetDreamPerPixel"] = "Tri alpha par pixel",
 
-            ["SetDreamVmuPip"] = "Show Live VMU LCD Overlay",
+            ["SetDreamVmuPip"] = "Afficher la superposition LCD VMU",
 
-            ["SetBiosDcDir"] = "Dreamcast BIOS Folder:",
+            ["SetBiosDcDir"] = "Dossier BIOS Dreamcast:",
 
-            ["SetBiosVmu"] = "VMU BIOS (vmu_bios.bin):",
+            ["SetBiosVmu"] = "BIOS VMU (vmu_bios.bin):",
 
-            ["HudDiscNextBtn"] = "Swap Next Disc",
+            ["HudDiscNextBtn"] = "Changer de disque",
 
-            ["HudDiscNextDone"] = "Swapped to next disc",
+            ["HudDiscNextDone"] = "Disque suivant insere",
 
             ["SettingsWindowTitle"] = "Paramètres",
             ["SettingsRestoreDefaultsBtn"] = "Par défaut",
@@ -7977,7 +7977,7 @@ public static class N64Loc
             ["PakPortFmt"] = "Controller Pak (Port {0}) :",
             ["PakNone"] = "Aucun",
             ["PakMemPak"] = "Memory Pak",
-            ["PakRumble"] = "Rumble Pak",
+            ["PakRumble"] = "Port 2 Rumble Pak",
             ["PakTransfer"] = "Transfer Pak",
             ["SkinN64Charcoal"] = "N64 Gris anthracite",
             ["SkinN64FuntasticGrape"] = "Funtastic Violet raisin",
@@ -9228,7 +9228,7 @@ public static class N64Loc
             ["TvModePm5544"] = "Philips PM5544",
             ["TvModeEbu"] = "Barras EBU",
             ["TvModeFubk"] = "Telefunken FuBK",
-            ["TvModeIndianHead"] = "RCA Indian Head",
+            ["TvModeIndianHead"] = "Carta de ajuste RCA",
 
             ["SetSecSkins"] = "Carcasas 3D y botones por sistema",
 
@@ -9719,7 +9719,7 @@ public static class N64Loc
 
             ["MpFourScoreLabel"] = "Four Score (4 jugadores):",
 
-            ["MpFourScoreAuto"] = "Auto",
+            ["MpFourScoreAuto"] = "Automático",
 
             ["MpFourScoreOn"] = "Activado (4 jugadores)",
 
@@ -9823,13 +9823,13 @@ public static class N64Loc
 
             ["Np4LocalStarted"] = "Multijugador local activo",
 
-            ["SetSkinActiveLabel"] = "3D Console Skin:",
+            ["SetSkinActiveLabel"] = "Carcasa 3D de consola:",
 
-            ["SetN64RegionLabel"] = "N64 Video Region:",
+            ["SetN64RegionLabel"] = "Región de vídeo N64:",
 
             ["SetN64RdpLabel"] = "Modo gráfico STORM CORE:",
 
-            ["SetN64CpuLabel"] = "CPU Core Mode:",
+            ["SetN64CpuLabel"] = "Modo de núcleo CPU:",
 
             ["SetN64ExpPak"] = "Memoria RDRAM (Expansion Pak):",
 
@@ -9859,35 +9859,35 @@ public static class N64Loc
 
             ["LeftHandedMode"] = "Modo para zurdos",
 
-            ["SetBios64ddIpl"] = "64DD IPL BIOS (64DD_IPL.bin):",
+            ["SetBios64ddIpl"] = "BIOS IPL 64DD (64DD_IPL.bin):",
 
-            ["SetBiosAleck64"] = "Aleck 64 BIOS (aleck64.zip):",
+            ["SetBiosAleck64"] = "BIOS Aleck 64 (aleck64.zip):",
 
-            ["HudDdFlipBtn"] = "Flip 64DD Side",
+            ["HudDdFlipBtn"] = "Voltear cara 64DD",
 
-            ["HudDdFlipDone"] = "64DD disk side flipped",
+            ["HudDdFlipDone"] = "Cara del disco 64DD volteada",
 
-            ["HudDdEjectBtn"] = "Eject / Insert 64DD",
+            ["HudDdEjectBtn"] = "Expulsar / Insertar 64DD",
 
-            ["HudDdEjectDone"] = "64DD disk toggled",
+            ["HudDdEjectDone"] = "Disco 64DD alternado",
 
-            ["SetDreamRegionLabel"] = "Dreamcast Region:",
+            ["SetDreamRegionLabel"] = "Región Dreamcast:",
 
-            ["SetDreamCable"] = "Video Cable Mode:",
+            ["SetDreamCable"] = "Modo de cable de vídeo:",
 
-            ["SetDreamWidescreen"] = "16:9 Widescreen Hack",
+            ["SetDreamWidescreen"] = "Parche panorámico 16:9",
 
-            ["SetDreamPerPixel"] = "Per-Pixel Alpha Sorting",
+            ["SetDreamPerPixel"] = "Ordenación alfa por píxel",
 
-            ["SetDreamVmuPip"] = "Show Live VMU LCD Overlay",
+            ["SetDreamVmuPip"] = "Mostrar pantalla LCD VMU en vivo",
 
-            ["SetBiosDcDir"] = "Dreamcast BIOS Folder:",
+            ["SetBiosDcDir"] = "Carpeta BIOS Dreamcast:",
 
-            ["SetBiosVmu"] = "VMU BIOS (vmu_bios.bin):",
+            ["SetBiosVmu"] = "BIOS VMU (vmu_bios.bin):",
 
-            ["HudDiscNextBtn"] = "Swap Next Disc",
+            ["HudDiscNextBtn"] = "Cambiar al siguiente disco",
 
-            ["HudDiscNextDone"] = "Swapped to next disc",
+            ["HudDiscNextDone"] = "Cambiado al siguiente disco",
 
             ["SettingsWindowTitle"] = "Ajustes",
             ["SettingsRestoreDefaultsBtn"] = "Restablecer",
@@ -9924,7 +9924,7 @@ public static class N64Loc
             ["PakPortFmt"] = "Controller Pak (Puerto {0}):",
             ["PakNone"] = "Ninguno",
             ["PakMemPak"] = "Memory Pak",
-            ["PakRumble"] = "Rumble Pak",
+            ["PakRumble"] = "Puerto 2 Rumble Pak",
             ["PakTransfer"] = "Transfer Pak",
             ["SkinN64Charcoal"] = "N64 Gris carbón",
             ["SkinN64FuntasticGrape"] = "Funtastic Púrpura uva",
@@ -10574,7 +10574,7 @@ public static class N64Loc
 
             ["SlotEmptyWord"] = "Vuoto",
 
-            ["SlotNumberFmt"] = "Slot {0}",
+            ["SlotNumberFmt"] = "Espaço {0}",
 
             ["SlotEmptyLabel"] = "Slot vuoto",
 
@@ -11175,7 +11175,7 @@ public static class N64Loc
             ["TvModePm5544"] = "Philips PM5544",
             ["TvModeEbu"] = "Barre EBU",
             ["TvModeFubk"] = "Telefunken FuBK",
-            ["TvModeIndianHead"] = "RCA Indian Head",
+            ["TvModeIndianHead"] = "Monoscopio RCA",
 
             ["SetSecSkins"] = "Skin 3D e overlay per sistema",
 
@@ -11303,7 +11303,7 @@ public static class N64Loc
 
             ["ShaderCatPixel"] = "Pixel Art",
 
-            ["ShaderCatUpscale"] = "Upscale",
+            ["ShaderCatUpscale"] = "Upscaling",
 
             ["ShaderCatAnalog"] = "Analogici",
 
@@ -11666,7 +11666,7 @@ public static class N64Loc
 
             ["MpFourScoreLabel"] = "Four Score (4 giocatori):",
 
-            ["MpFourScoreAuto"] = "Auto",
+            ["MpFourScoreAuto"] = "Automatico",
 
             ["MpFourScoreOn"] = "Attivo (4 giocatori)",
 
@@ -11770,13 +11770,13 @@ public static class N64Loc
 
             ["Np4LocalStarted"] = "Multigiocatore locale attivo",
 
-            ["SetSkinActiveLabel"] = "3D Console Skin:",
+            ["SetSkinActiveLabel"] = "Skin 3D console:",
 
-            ["SetN64RegionLabel"] = "N64 Video Region:",
+            ["SetN64RegionLabel"] = "Regione video N64:",
 
             ["SetN64RdpLabel"] = "Modalità grafica STORM CORE:",
 
-            ["SetN64CpuLabel"] = "CPU Core Mode:",
+            ["SetN64CpuLabel"] = "Modalità core CPU:",
 
             ["SetN64ExpPak"] = "Memoria RDRAM (Expansion Pak):",
 
@@ -11806,35 +11806,35 @@ public static class N64Loc
 
             ["LeftHandedMode"] = "Modalità mancini",
 
-            ["SetBios64ddIpl"] = "64DD IPL BIOS (64DD_IPL.bin):",
+            ["SetBios64ddIpl"] = "BIOS IPL 64DD (64DD_IPL.bin):",
 
-            ["SetBiosAleck64"] = "Aleck 64 BIOS (aleck64.zip):",
+            ["SetBiosAleck64"] = "BIOS Aleck 64 (aleck64.zip):",
 
-            ["HudDdFlipBtn"] = "Flip 64DD Side",
+            ["HudDdFlipBtn"] = "Capovolgi lato 64DD",
 
-            ["HudDdFlipDone"] = "64DD disk side flipped",
+            ["HudDdFlipDone"] = "Lato disco 64DD capovolto",
 
-            ["HudDdEjectBtn"] = "Eject / Insert 64DD",
+            ["HudDdEjectBtn"] = "Espelli / Inserisci 64DD",
 
-            ["HudDdEjectDone"] = "64DD disk toggled",
+            ["HudDdEjectDone"] = "Disco 64DD commutato",
 
-            ["SetDreamRegionLabel"] = "Dreamcast Region:",
+            ["SetDreamRegionLabel"] = "Regione Dreamcast:",
 
-            ["SetDreamCable"] = "Video Cable Mode:",
+            ["SetDreamCable"] = "Modalità cavo video:",
 
-            ["SetDreamWidescreen"] = "16:9 Widescreen Hack",
+            ["SetDreamWidescreen"] = "Hack widescreen 16:9",
 
-            ["SetDreamPerPixel"] = "Per-Pixel Alpha Sorting",
+            ["SetDreamPerPixel"] = "Ordinamento alfa per pixel",
 
-            ["SetDreamVmuPip"] = "Show Live VMU LCD Overlay",
+            ["SetDreamVmuPip"] = "Mostra overlay LCD VMU dal vivo",
 
-            ["SetBiosDcDir"] = "Dreamcast BIOS Folder:",
+            ["SetBiosDcDir"] = "Cartella BIOS Dreamcast:",
 
-            ["SetBiosVmu"] = "VMU BIOS (vmu_bios.bin):",
+            ["SetBiosVmu"] = "BIOS VMU (vmu_bios.bin):",
 
-            ["HudDiscNextBtn"] = "Swap Next Disc",
+            ["HudDiscNextBtn"] = "Cambia disco successivo",
 
-            ["HudDiscNextDone"] = "Swapped to next disc",
+            ["HudDiscNextDone"] = "Passato al disco successivo",
 
             ["SettingsWindowTitle"] = "Impostazioni",
             ["SettingsRestoreDefaultsBtn"] = "Predefiniti",
@@ -11871,7 +11871,7 @@ public static class N64Loc
             ["PakPortFmt"] = "Controller Pak (Porta {0}):",
             ["PakNone"] = "Nessuno",
             ["PakMemPak"] = "Memory Pak",
-            ["PakRumble"] = "Rumble Pak",
+            ["PakRumble"] = "Porta 2 Rumble Pak",
             ["PakTransfer"] = "Transfer Pak",
             ["SkinN64Charcoal"] = "N64 Grigio antracite",
             ["SkinN64FuntasticGrape"] = "Funtastic Viola uva",
@@ -13122,7 +13122,7 @@ public static class N64Loc
             ["TvModePm5544"] = "Philips PM5544",
             ["TvModeEbu"] = "Barras EBU",
             ["TvModeFubk"] = "Telefunken FuBK",
-            ["TvModeIndianHead"] = "RCA Indian Head",
+            ["TvModeIndianHead"] = "Padrão de teste RCA",
 
             ["SetSecSkins"] = "Skins 3D e sobreposições por sistema",
 
@@ -13250,7 +13250,7 @@ public static class N64Loc
 
             ["ShaderCatPixel"] = "Pixel Art",
 
-            ["ShaderCatUpscale"] = "Upscale",
+            ["ShaderCatUpscale"] = "Upscaling",
 
             ["ShaderCatAnalog"] = "Analógicos",
 
@@ -13613,7 +13613,7 @@ public static class N64Loc
 
             ["MpFourScoreLabel"] = "Four Score (4 jogadores):",
 
-            ["MpFourScoreAuto"] = "Auto",
+            ["MpFourScoreAuto"] = "Automático",
 
             ["MpFourScoreOn"] = "Ativado (4 jogadores)",
 
@@ -13717,13 +13717,13 @@ public static class N64Loc
 
             ["Np4LocalStarted"] = "Multijogador local ativo",
 
-            ["SetSkinActiveLabel"] = "3D Console Skin:",
+            ["SetSkinActiveLabel"] = "Skin 3D do console:",
 
-            ["SetN64RegionLabel"] = "N64 Video Region:",
+            ["SetN64RegionLabel"] = "Região de vídeo N64:",
 
             ["SetN64RdpLabel"] = "Modo gráfico STORM CORE:",
 
-            ["SetN64CpuLabel"] = "CPU Core Mode:",
+            ["SetN64CpuLabel"] = "Modo do núcleo CPU:",
 
             ["SetN64ExpPak"] = "Memória RDRAM (Expansion Pak):",
 
@@ -13753,35 +13753,35 @@ public static class N64Loc
 
             ["LeftHandedMode"] = "Modo canhoto",
 
-            ["SetBios64ddIpl"] = "64DD IPL BIOS (64DD_IPL.bin):",
+            ["SetBios64ddIpl"] = "BIOS IPL 64DD (64DD_IPL.bin):",
 
-            ["SetBiosAleck64"] = "Aleck 64 BIOS (aleck64.zip):",
+            ["SetBiosAleck64"] = "BIOS Aleck 64 (aleck64.zip):",
 
-            ["HudDdFlipBtn"] = "Flip 64DD Side",
+            ["HudDdFlipBtn"] = "Virar lado do 64DD",
 
-            ["HudDdFlipDone"] = "64DD disk side flipped",
+            ["HudDdFlipDone"] = "Lado do disco 64DD alternado",
 
-            ["HudDdEjectBtn"] = "Eject / Insert 64DD",
+            ["HudDdEjectBtn"] = "Ejetar / Inserir 64DD",
 
-            ["HudDdEjectDone"] = "64DD disk toggled",
+            ["HudDdEjectDone"] = "Disco 64DD alternado",
 
-            ["SetDreamRegionLabel"] = "Dreamcast Region:",
+            ["SetDreamRegionLabel"] = "Região Dreamcast:",
 
-            ["SetDreamCable"] = "Video Cable Mode:",
+            ["SetDreamCable"] = "Modo de cabo de vídeo:",
 
-            ["SetDreamWidescreen"] = "16:9 Widescreen Hack",
+            ["SetDreamWidescreen"] = "Hack widescreen 16:9",
 
-            ["SetDreamPerPixel"] = "Per-Pixel Alpha Sorting",
+            ["SetDreamPerPixel"] = "Ordenação alfa por pixel",
 
-            ["SetDreamVmuPip"] = "Show Live VMU LCD Overlay",
+            ["SetDreamVmuPip"] = "Mostrar overlay LCD do VMU ao vivo",
 
-            ["SetBiosDcDir"] = "Dreamcast BIOS Folder:",
+            ["SetBiosDcDir"] = "Pasta BIOS Dreamcast:",
 
-            ["SetBiosVmu"] = "VMU BIOS (vmu_bios.bin):",
+            ["SetBiosVmu"] = "BIOS VMU (vmu_bios.bin):",
 
-            ["HudDiscNextBtn"] = "Swap Next Disc",
+            ["HudDiscNextBtn"] = "Trocar próximo disco",
 
-            ["HudDiscNextDone"] = "Swapped to next disc",
+            ["HudDiscNextDone"] = "Trocado para o proximo disco",
 
             ["SettingsWindowTitle"] = "Configurações",
             ["SettingsRestoreDefaultsBtn"] = "Padrões",
@@ -13818,7 +13818,7 @@ public static class N64Loc
             ["PakPortFmt"] = "Controller Pak (Porta {0}):",
             ["PakNone"] = "Nenhum",
             ["PakMemPak"] = "Memory Pak",
-            ["PakRumble"] = "Rumble Pak",
+            ["PakRumble"] = "Porta 2 Rumble Pak",
             ["PakTransfer"] = "Transfer Pak",
             ["SkinN64Charcoal"] = "N64 Cinza carvão",
             ["SkinN64FuntasticGrape"] = "Funtastic Roxo uva",
@@ -14318,7 +14318,7 @@ public static class N64Loc
 
             ["UnitFrames"] = "フレーム",
 
-            ["UnitPts"] = "pts",
+            ["UnitPts"] = "分",
 
             ["CommonError"] = "エラー",
 
@@ -14352,7 +14352,7 @@ public static class N64Loc
 
             ["UiLaunchFailedFmt"] = "{0} を起動できませんでした",
 
-            ["UiRaSummaryFmt"] = "RetroAchievements: {0} ({1}/{2} | {3} pts)",
+            ["UiRaSummaryFmt"] = "RetroAchievements: {0} ({1}/{2} | {3} pt)",
 
             ["UiUnsupportedFileFmt"] = "未対応または破損したファイル: {0}",
 
@@ -14598,7 +14598,7 @@ public static class N64Loc
 
             ["PauseBtnExitLib"] = "ライブラリへ戻る",
 
-            ["PauseHardcoreTag"] = "  |  RETROACHIEVEMENTS HARDCORE",
+            ["PauseHardcoreTag"] = "  |  RETROACHIEVEMENTS ハードコア",
 
             ["PauseSaveBtn"] = "保存",
 
@@ -15664,13 +15664,13 @@ public static class N64Loc
 
             ["Np4LocalStarted"] = "ローカルマルチプレイ有効",
 
-            ["SetSkinActiveLabel"] = "3D Console Skin:",
+            ["SetSkinActiveLabel"] = "3D コンソールスキン:",
 
-            ["SetN64RegionLabel"] = "N64 Video Region:",
+            ["SetN64RegionLabel"] = "N64 ビデオリージョン:",
 
             ["SetN64RdpLabel"] = "STORM CORE グラフィックスモード:",
 
-            ["SetN64CpuLabel"] = "CPU Core Mode:",
+            ["SetN64CpuLabel"] = "CPU コアモード:",
 
             ["SetN64ExpPak"] = "RDRAM メモリ (Expansion Pak):",
 
@@ -15678,7 +15678,7 @@ public static class N64Loc
 
             ["SetN64Ram4Mb"] = "4 MB (標準)",
 
-            ["SetN64Ram8Mb"] = "8 MB (Expansion Pak)",
+            ["SetN64Ram8Mb"] = "8 MB (メモリー拡張パック)",
 
             ["SetN64FbEmulation"] = "フレームバッファエミュレーション",
 
@@ -15704,31 +15704,31 @@ public static class N64Loc
 
             ["SetBiosAleck64"] = "Aleck 64 BIOS (aleck64.zip):",
 
-            ["HudDdFlipBtn"] = "Flip 64DD Side",
+            ["HudDdFlipBtn"] = "64DD ディスク面を反転",
 
-            ["HudDdFlipDone"] = "64DD disk side flipped",
+            ["HudDdFlipDone"] = "64DD ディスクの面を切り替えました",
 
-            ["HudDdEjectBtn"] = "Eject / Insert 64DD",
+            ["HudDdEjectBtn"] = "64DD 取り出し / 挿入",
 
-            ["HudDdEjectDone"] = "64DD disk toggled",
+            ["HudDdEjectDone"] = "64DD ディスクを切り替えました",
 
-            ["SetDreamRegionLabel"] = "Dreamcast Region:",
+            ["SetDreamRegionLabel"] = "Dreamcast リージョン:",
 
-            ["SetDreamCable"] = "Video Cable Mode:",
+            ["SetDreamCable"] = "ビデオケーブルモード:",
 
-            ["SetDreamWidescreen"] = "16:9 Widescreen Hack",
+            ["SetDreamWidescreen"] = "16:9 ワイドスクリーンハック",
 
-            ["SetDreamPerPixel"] = "Per-Pixel Alpha Sorting",
+            ["SetDreamPerPixel"] = "ピクセル単位アルファソート",
 
-            ["SetDreamVmuPip"] = "Show Live VMU LCD Overlay",
+            ["SetDreamVmuPip"] = "ライブ VMU LCD オーバーレイを表示",
 
-            ["SetBiosDcDir"] = "Dreamcast BIOS Folder:",
+            ["SetBiosDcDir"] = "Dreamcast BIOS フォルダ:",
 
             ["SetBiosVmu"] = "VMU BIOS (vmu_bios.bin):",
 
-            ["HudDiscNextBtn"] = "Swap Next Disc",
+            ["HudDiscNextBtn"] = "次のディスクへ交換",
 
-            ["HudDiscNextDone"] = "Swapped to next disc",
+            ["HudDiscNextDone"] = "次のディスクへ切り替えました",
 
             ["SettingsWindowTitle"] = "設定",
             ["SettingsRestoreDefaultsBtn"] = "既定に戻す",
@@ -15907,7 +15907,7 @@ public static class N64Loc
 
             ["TabInput"] = "输入",
 
-            ["TabRA"] = "RetroAchievements",
+            ["TabRA"] = "RetroAchievements 成就",
 
             ["TabThemes"] = "通用",
 
@@ -17140,7 +17140,7 @@ public static class N64Loc
 
             ["ShaderCatHandheld"] = "点阵 (LCD)",
 
-            ["ShaderCatCrt"] = "CRT",
+            ["ShaderCatCrt"] = "CRT 显像管",
 
             ["ShaderCatPixel"] = "像素艺术",
 
@@ -17611,13 +17611,13 @@ public static class N64Loc
 
             ["Np4LocalStarted"] = "本地多人已启用",
 
-            ["SetSkinActiveLabel"] = "3D Console Skin:",
+            ["SetSkinActiveLabel"] = "3D 主机外观:",
 
-            ["SetN64RegionLabel"] = "N64 Video Region:",
+            ["SetN64RegionLabel"] = "N64 视频制式:",
 
             ["SetN64RdpLabel"] = "STORM CORE 图形模式:",
 
-            ["SetN64CpuLabel"] = "CPU Core Mode:",
+            ["SetN64CpuLabel"] = "CPU 核心模式:",
 
             ["SetN64ExpPak"] = "RDRAM 内存 (Expansion Pak):",
 
@@ -17625,7 +17625,7 @@ public static class N64Loc
 
             ["SetN64Ram4Mb"] = "4 MB (标准)",
 
-            ["SetN64Ram8Mb"] = "8 MB (Expansion Pak)",
+            ["SetN64Ram8Mb"] = "8 MB (扩展卡)",
 
             ["SetN64FbEmulation"] = "帧缓冲模拟 (Framebuffer Emulation)",
 
@@ -17643,7 +17643,7 @@ public static class N64Loc
 
             ["SetN64NativeResOff"] = "关闭",
 
-            ["SetN64CountPerOpLabel"] = "CountPerOp:",
+            ["SetN64CountPerOpLabel"] = "CountPerOp (指令周期数):",
 
             ["LeftHandedMode"] = "左手模式",
 
@@ -17651,31 +17651,31 @@ public static class N64Loc
 
             ["SetBiosAleck64"] = "Aleck 64 BIOS (aleck64.zip):",
 
-            ["HudDdFlipBtn"] = "Flip 64DD Side",
+            ["HudDdFlipBtn"] = "翻转 64DD 磁盘面",
 
-            ["HudDdFlipDone"] = "64DD disk side flipped",
+            ["HudDdFlipDone"] = "已切换 64DD 磁盘面",
 
-            ["HudDdEjectBtn"] = "Eject / Insert 64DD",
+            ["HudDdEjectBtn"] = "弹出 / 插入 64DD",
 
-            ["HudDdEjectDone"] = "64DD disk toggled",
+            ["HudDdEjectDone"] = "已切换 64DD 磁盘",
 
-            ["SetDreamRegionLabel"] = "Dreamcast Region:",
+            ["SetDreamRegionLabel"] = "Dreamcast 区域:",
 
-            ["SetDreamCable"] = "Video Cable Mode:",
+            ["SetDreamCable"] = "视频线缆模式:",
 
-            ["SetDreamWidescreen"] = "16:9 Widescreen Hack",
+            ["SetDreamWidescreen"] = "16:9 宽屏补丁",
 
-            ["SetDreamPerPixel"] = "Per-Pixel Alpha Sorting",
+            ["SetDreamPerPixel"] = "逐像素 Alpha 排序",
 
-            ["SetDreamVmuPip"] = "Show Live VMU LCD Overlay",
+            ["SetDreamVmuPip"] = "显示实时 VMU LCD 叠加层",
 
-            ["SetBiosDcDir"] = "Dreamcast BIOS Folder:",
+            ["SetBiosDcDir"] = "Dreamcast BIOS 文件夹:",
 
             ["SetBiosVmu"] = "VMU BIOS (vmu_bios.bin):",
 
-            ["HudDiscNextBtn"] = "Swap Next Disc",
+            ["HudDiscNextBtn"] = "切换下一张光盘",
 
-            ["HudDiscNextDone"] = "Swapped to next disc",
+            ["HudDiscNextDone"] = "已切换到下一张光盘",
 
             ["SettingsWindowTitle"] = "设置",
             ["SettingsRestoreDefaultsBtn"] = "恢复默认",
@@ -19558,13 +19558,13 @@ public static class N64Loc
 
             ["Np4LocalStarted"] = "로컬 멀티플레이 활성화됨",
 
-            ["SetSkinActiveLabel"] = "3D Console Skin:",
+            ["SetSkinActiveLabel"] = "3D 콘솔 스킨:",
 
-            ["SetN64RegionLabel"] = "N64 Video Region:",
+            ["SetN64RegionLabel"] = "N64 비디오 지역:",
 
             ["SetN64RdpLabel"] = "STORM CORE 그래픽 모드:",
 
-            ["SetN64CpuLabel"] = "CPU Core Mode:",
+            ["SetN64CpuLabel"] = "CPU 코어 모드:",
 
             ["SetN64ExpPak"] = "RDRAM 메모리 (Expansion Pak):",
 
@@ -19572,7 +19572,7 @@ public static class N64Loc
 
             ["SetN64Ram4Mb"] = "4 MB (표준)",
 
-            ["SetN64Ram8Mb"] = "8 MB (Expansion Pak)",
+            ["SetN64Ram8Mb"] = "8 MB (확장 팩)",
 
             ["SetN64FbEmulation"] = "프레임버퍼 에뮬레이션",
 
@@ -19598,31 +19598,31 @@ public static class N64Loc
 
             ["SetBiosAleck64"] = "Aleck 64 BIOS (aleck64.zip):",
 
-            ["HudDdFlipBtn"] = "Flip 64DD Side",
+            ["HudDdFlipBtn"] = "64DD 디스크 면 뒤집기",
 
-            ["HudDdFlipDone"] = "64DD disk side flipped",
+            ["HudDdFlipDone"] = "64DD 디스크 면 전환됨",
 
-            ["HudDdEjectBtn"] = "Eject / Insert 64DD",
+            ["HudDdEjectBtn"] = "64DD 꺼내기 / 삽입",
 
-            ["HudDdEjectDone"] = "64DD disk toggled",
+            ["HudDdEjectDone"] = "64DD 디스크 교체됨",
 
-            ["SetDreamRegionLabel"] = "Dreamcast Region:",
+            ["SetDreamRegionLabel"] = "Dreamcast 지역:",
 
-            ["SetDreamCable"] = "Video Cable Mode:",
+            ["SetDreamCable"] = "비디오 케이블 모드:",
 
-            ["SetDreamWidescreen"] = "16:9 Widescreen Hack",
+            ["SetDreamWidescreen"] = "16:9 와이드스크린 핵",
 
-            ["SetDreamPerPixel"] = "Per-Pixel Alpha Sorting",
+            ["SetDreamPerPixel"] = "픽셀 단위 알파 정렬",
 
-            ["SetDreamVmuPip"] = "Show Live VMU LCD Overlay",
+            ["SetDreamVmuPip"] = "실시간 VMU LCD 오버레이 표시",
 
-            ["SetBiosDcDir"] = "Dreamcast BIOS Folder:",
+            ["SetBiosDcDir"] = "Dreamcast BIOS 폴더:",
 
             ["SetBiosVmu"] = "VMU BIOS (vmu_bios.bin):",
 
-            ["HudDiscNextBtn"] = "Swap Next Disc",
+            ["HudDiscNextBtn"] = "다음 디스크로 교체",
 
-            ["HudDiscNextDone"] = "Swapped to next disc",
+            ["HudDiscNextDone"] = "다음 디스크로 교체되었습니다",
 
             ["SettingsWindowTitle"] = "설정",
             ["SettingsRestoreDefaultsBtn"] = "기본값 복원",
@@ -21505,13 +21505,13 @@ public static class N64Loc
 
             ["Np4LocalStarted"] = "लोकल मल्टीप्लेयर सक्रिय है",
 
-            ["SetSkinActiveLabel"] = "3D Console Skin:",
+            ["SetSkinActiveLabel"] = "3D कंसोल स्किन:",
 
-            ["SetN64RegionLabel"] = "N64 Video Region:",
+            ["SetN64RegionLabel"] = "N64 वीडियो क्षेत्र:",
 
             ["SetN64RdpLabel"] = "STORM CORE ग्राफ़िक्स मोड:",
 
-            ["SetN64CpuLabel"] = "CPU Core Mode:",
+            ["SetN64CpuLabel"] = "CPU कोर मोड:",
 
             ["SetN64ExpPak"] = "RDRAM मेमोरी (Expansion Pak):",
 
@@ -21519,7 +21519,7 @@ public static class N64Loc
 
             ["SetN64Ram4Mb"] = "4 MB (मानक)",
 
-            ["SetN64Ram8Mb"] = "8 MB (Expansion Pak)",
+            ["SetN64Ram8Mb"] = "8 MB (एक्सपेंशन पैक)",
 
             ["SetN64FbEmulation"] = "फ्रेमबफ़र इम्यूलेशन",
 
@@ -21545,31 +21545,31 @@ public static class N64Loc
 
             ["SetBiosAleck64"] = "Aleck 64 BIOS (aleck64.zip):",
 
-            ["HudDdFlipBtn"] = "Flip 64DD Side",
+            ["HudDdFlipBtn"] = "64DD साइड पलटें",
 
-            ["HudDdFlipDone"] = "64DD disk side flipped",
+            ["HudDdFlipDone"] = "64DD डिस्क साइड बदली गई",
 
-            ["HudDdEjectBtn"] = "Eject / Insert 64DD",
+            ["HudDdEjectBtn"] = "64DD निकालें / डालें",
 
-            ["HudDdEjectDone"] = "64DD disk toggled",
+            ["HudDdEjectDone"] = "64DD डिस्क टॉगल की गई",
 
-            ["SetDreamRegionLabel"] = "Dreamcast Region:",
+            ["SetDreamRegionLabel"] = "Dreamcast क्षेत्र:",
 
-            ["SetDreamCable"] = "Video Cable Mode:",
+            ["SetDreamCable"] = "वीडियो केबल मोड:",
 
-            ["SetDreamWidescreen"] = "16:9 Widescreen Hack",
+            ["SetDreamWidescreen"] = "16:9 वाइडस्क्रीन हैक",
 
-            ["SetDreamPerPixel"] = "Per-Pixel Alpha Sorting",
+            ["SetDreamPerPixel"] = "प्रति-पिक्सेल अल्फा सॉर्टिंग",
 
-            ["SetDreamVmuPip"] = "Show Live VMU LCD Overlay",
+            ["SetDreamVmuPip"] = "लाइव VMU LCD ओवरले दिखाएं",
 
-            ["SetBiosDcDir"] = "Dreamcast BIOS Folder:",
+            ["SetBiosDcDir"] = "Dreamcast BIOS फ़ोल्डर:",
 
             ["SetBiosVmu"] = "VMU BIOS (vmu_bios.bin):",
 
-            ["HudDiscNextBtn"] = "Swap Next Disc",
+            ["HudDiscNextBtn"] = "अगली डिस्क बदलें",
 
-            ["HudDiscNextDone"] = "Swapped to next disc",
+            ["HudDiscNextDone"] = "अगली डिस्क पर स्विच किया गया",
 
             ["SettingsWindowTitle"] = "सेटिंग्स",
             ["SettingsRestoreDefaultsBtn"] = "डिफ़ॉल्ट रीस्टोर करें",
@@ -21706,55 +21706,55 @@ public static class N64Loc
 
             ["MenuCheckUpdates"] = "Periksa Pembaruan...",
 
-            ["MenuAbout"] = "About STORM N64",
+            ["MenuAbout"] = "Tentang STORM N64",
 
-            ["LaunchGame"] = "Launch Game",
+            ["LaunchGame"] = "Mulai Permainan",
 
-            ["ActionClose"] = "Close",
+            ["ActionClose"] = "Tutup",
 
-            ["ActionCancel"] = "Cancel",
+            ["ActionCancel"] = "Batal",
 
-            ["TrayReady"] = "Ready",
+            ["TrayReady"] = "Siap",
 
-            ["TrayOpenWindow"] = "Open Main Window",
+            ["TrayOpenWindow"] = "Buka jendela utama",
 
-            ["TrayContinue"] = "Resume Game",
+            ["TrayContinue"] = "Lanjutkan Game",
 
-            ["TrayPause"] = "Pause Emulation",
+            ["TrayPause"] = "Jeda emulasi",
 
-            ["TraySettings"] = "Settings",
+            ["TraySettings"] = "Pengaturan",
 
-            ["TrayExit"] = "Exit",
+            ["TrayExit"] = "Keluar",
 
-            ["SettingsSavedMsg"] = "Configuration saved",
+            ["SettingsSavedMsg"] = "Konfigurasi disimpan",
 
-            ["SearchLibraryPlaceholder"] = "Search games in library...",
+            ["SearchLibraryPlaceholder"] = "Cari game di pustaka...",
 
-            ["SearchSettingsPlaceholder"] = "Search settings...",
+            ["SearchSettingsPlaceholder"] = "Cari pengaturan...",
 
-            ["SaveSettingsBtn"] = "Save Settings",
+            ["SaveSettingsBtn"] = "Simpan Pengaturan",
 
-            ["TabCoreOpt"] = "System",
+            ["TabCoreOpt"] = "Sistem",
 
-            ["TabVideo"] = "Video",
+            ["TabVideo"] = "Video & Tampilan",
 
-            ["TabCoversBadges"] = "Library & Covers",
+            ["TabCoversBadges"] = "Pustaka & Sampul",
 
             ["TabMultiplayer"] = "Periferal (4P / Rumble Pak / 64DD)",
 
-            ["TabAudio"] = "Audio",
+            ["TabAudio"] = "Suara",
 
-            ["TabSkins"] = "3D Skins & Overlays",
+            ["TabSkins"] = "Skin 3D & Overlay",
 
-            ["TabInput"] = "Input",
+            ["TabInput"] = "Kontrol",
 
-            ["TabRA"] = "RetroAchievements",
+            ["TabRA"] = "RETROACHIEVEMENTS",
 
-            ["TabThemes"] = "General",
+            ["TabThemes"] = "Umum",
 
-            ["SecCoversTitle"] = "Cover Art Sources (Off by Default)",
+            ["SecCoversTitle"] = "Sumber Sampul (Mati secara Default)",
 
-            ["SecBadgesTitle"] = "Game Card Badges",
+            ["SecBadgesTitle"] = "Lencana Kartu Game",
 
             ["OptLibretroCovers"] = "Tampilkan sampul Libretro (indeks N64 / 64DD)",
 
@@ -21762,139 +21762,139 @@ public static class N64Loc
 
             ["OptPlatformBadge"] = "Tampilkan Lencana Platform (Nintendo 64 / 64DD / iQue / Aleck 64)",
 
-            ["OptRegionBadge"] = "Show Region Badge (USA / EUR / JPN / RUS)",
+            ["OptRegionBadge"] = "Tampilkan Lencana Wilayah (USA / EUR / JPN / RUS)",
 
             ["OptHardwareBadges"] = "Tampilkan Lencana Perangkat Keras (64DD / EXPANSION PAK / RUMBLE PAK / TRANSFER PAK)",
 
-            ["OptRaBadge"] = "Show RetroAchievements Trophy Badge",
+            ["OptRaBadge"] = "Tampilkan Lencana Trofi RetroAchievements",
 
-            ["BtnClearCoverCache"] = "Clear Cover Cache",
+            ["BtnClearCoverCache"] = "Hapus Cache Sampul",
 
-            ["BtnFetchCoversNow"] = "Fetch Missing Covers Now",
+            ["BtnFetchCoversNow"] = "Ambil Sampul yang Kurang Sekarang",
 
-            ["OptProfileTitle"] = "Performance mode",
+            ["OptProfileTitle"] = "Mode performa",
 
-            ["OptLite"] = "Lite (Old PCs / Power Saving)",
+            ["OptLite"] = "Ringan (PC Lama / Hemat Daya)",
 
-            ["OptBalanced"] = "Balanced (Recommended)",
+            ["OptBalanced"] = "Seimbang (Disarankan)",
 
-            ["OptPerformance"] = "Performance (Modern PCs)",
+            ["OptPerformance"] = "Performa (PC Modern)",
 
-            ["OptAccuracy"] = "High Accuracy (Cycle Accurate)",
+            ["OptAccuracy"] = "Akurasi Tinggi (Akurat Siklus)",
 
             ["MpSectionTitle"] = "Periferal N64 & Ko-op: 4P Controllers, Rumble Pak & 64DD",
 
-            ["MpDisconnected"] = "Disconnected",
+            ["MpDisconnected"] = "Terputus",
 
-            ["MpModeLoopback"] = "Local Loopback Link (Same PC)",
+            ["MpModeLoopback"] = "Link Loopback Lokal (PC Sama)",
 
-            ["MpBtnConnect"] = "Start / Connect",
+            ["MpBtnConnect"] = "Mulai / Hubungkan",
 
-            ["MpBtnDisconnect"] = "Disconnect",
+            ["MpBtnDisconnect"] = "Putuskan",
 
-            ["MpBtnScanLan"] = "Scan LAN / Wi-Fi Rooms",
+            ["MpBtnScanLan"] = "Pindai Ruang LAN / Wi-Fi",
 
-            ["RaCenterTitle"] = "RETROACHIEVEMENTS HUB",
+            ["RaCenterTitle"] = "PUSAT RETROACHIEVEMENTS",
 
-            ["RaTestConn"] = "Test Connection",
+            ["RaTestConn"] = "Uji Koneksi",
 
-            ["RaRefreshProfile"] = "Refresh Profile & Points",
+            ["RaRefreshProfile"] = "Segarkan Profil & Poin",
 
-            ["RaSyncQueue"] = "Sync Offline Queue",
+            ["RaSyncQueue"] = "Sinkronkan Antrean Offline",
 
-            ["RaAccountSettings"] = "Account & Login",
+            ["RaAccountSettings"] = "Akun & Masuk",
 
             ["RaOpenWeb"] = "Buka di RetroAchievements.org",
 
-            ["RaFilterAll"] = "All",
+            ["RaFilterAll"] = "Semua",
 
-            ["RaFilterUnlocked"] = "Unlocked",
+            ["RaFilterUnlocked"] = "Terbuka",
 
-            ["RaFilterLocked"] = "Locked",
+            ["RaFilterLocked"] = "Terkunci",
 
-            ["RaFilterMissable"] = "Missable",
+            ["RaFilterMissable"] = "Dapat Terlewat",
 
-            ["RaFilterLeaderboards"] = "Leaderboards",
+            ["RaFilterLeaderboards"] = "Papan Peringkat",
 
-            ["PauseBadge"] = "PAUSED",
+            ["PauseBadge"] = "DIJEDA",
 
-            ["PauseTabSlots"] = "Save Slots (10)",
+            ["PauseTabSlots"] = "Slot Simpanan (10)",
 
             ["PauseTabSkins"] = "Skin & Overlay",
 
-            ["PauseTabVideo"] = "Video & Power",
+            ["PauseTabVideo"] = "Video & Performa",
 
-            ["PauseTabAudio"] = "Audio Mixer",
+            ["PauseTabAudio"] = "Mixer Audio",
 
-            ["PauseTabLink"] = "Multiplayer / Link",
+            ["PauseTabLink"] = "Multipemain / Link",
 
-            ["PauseTabSensors"] = "Sensors & Core",
+            ["PauseTabSensors"] = "Sensor & Core",
 
-            ["PauseTabRam"] = "RAM Finder",
+            ["PauseTabRam"] = "Pencari RAM",
 
-            ["PauseExitLib"] = "Exit to Library",
+            ["PauseExitLib"] = "Keluar ke Pustaka",
 
-            ["UpdateCheckingTitle"] = "Checking for updates...",
+            ["UpdateCheckingTitle"] = "Memeriksa pembaruan...",
 
-            ["UpdateCheckingSubtitle"] = "Querying GitHub Releases API (ReiKatari/STORM_N64) and STORM GAMES WORLD mirror...",
+            ["UpdateCheckingSubtitle"] = "Memeriksa GitHub Releases API (ReiKatari/STORM_N64) dan mirror STORM GAMES WORLD...",
 
-            ["UpdateAvailableTitle"] = "Update Available",
+            ["UpdateAvailableTitle"] = "Pembaruan tersedia",
 
-            ["UpdateCurrentLabel"] = "Current",
+            ["UpdateCurrentLabel"] = "Terpasang",
 
-            ["UpdateNewLabel"] = "New",
+            ["UpdateNewLabel"] = "Versi Baru",
 
-            ["UpdateWhatsNewLabel"] = "What's new:",
+            ["UpdateWhatsNewLabel"] = "Yang baru:",
 
-            ["UpdateNowBtn"] = "Update Now",
+            ["UpdateNowBtn"] = "Perbarui sekarang",
 
-            ["UpdateRemindLaterBtn"] = "Remind Later",
+            ["UpdateRemindLaterBtn"] = "Ingatkan nanti",
 
-            ["UpdateSkipVersionBtn"] = "Skip Version",
+            ["UpdateSkipVersionBtn"] = "Lewati Versi",
 
-            ["UpdateOpenPageBtn"] = "Open Release Page",
+            ["UpdateOpenPageBtn"] = "Buka halaman rilis",
 
-            ["UpdatePreparing"] = "Preparing download...",
+            ["UpdatePreparing"] = "Mempersiapkan...",
 
-            ["UpdateUpToDateTitle"] = "Up to Date",
+            ["UpdateUpToDateTitle"] = "Versi terbaru sudah terpasang",
 
-            ["UpdateUpToDateMsg"] = "You are running the latest version STORM N64 {0} (source: {1}).",
+            ["UpdateUpToDateMsg"] = "Anda menggunakan versi terbaru STORM N64 {0} (sumber: {1}).",
 
-            ["UpdateErrorTitle"] = "Update Check Failed",
+            ["UpdateErrorTitle"] = "Kesalahan Pembaruan",
 
-            ["UpdateErrorDefault"] = "Could not retrieve update information.",
+            ["UpdateErrorDefault"] = "Tidak dapat mengambil informasi pembaruan.",
 
-            ["UpdateErrorDownload"] = "Failed to download or verify the update package.",
+            ["UpdateErrorDownload"] = "Gagal mengunduh atau memverifikasi paket pembaruan.",
 
-            ["UpdateRetryBtn"] = "Retry",
+            ["UpdateRetryBtn"] = "Coba lagi",
 
-            ["UpdateOkBtn"] = "OK",
+            ["UpdateOkBtn"] = "OKE",
 
             ["UpdateSizeMbFmt"] = "{0:F1} MB",
 
             ["UpdateSpeedMbFmt"] = "{0:F1} MB/s",
 
-            ["RomFoldersTitle"] = "ROM Folders (Game Library)",
+            ["RomFoldersTitle"] = "Folder ROM (Pustaka Game)",
 
-            ["RomFoldersDesc"] = "The built-in roms folder and standard directories are also scanned automatically.",
+            ["RomFoldersDesc"] = "Folder roms bawaan dan direktori standar juga dipindai otomatis.",
 
             ["BtnAddFolder"] = "Tambah Folder",
 
-            ["BtnRemoveFolder"] = "Remove",
+            ["BtnRemoveFolder"] = "Hapus",
 
-            ["RomFoldersEmpty"] = "No custom ROM folders added yet.",
+            ["RomFoldersEmpty"] = "Belum ada folder ROM kustom yang ditambahkan.",
 
-            ["BtnBrowse"] = "Browse",
+            ["BtnBrowse"] = "Telusuri",
 
             ["FilterFsr1"] = "AMD FSR 1 (EASU + RCAS)",
 
             ["FilterFsr3"] = "AMD FSR 3 (Temporal + RCAS)",
 
-            ["FsrQualityLabel"] = "FSR quality preset:",
+            ["FsrQualityLabel"] = "Preset kualitas FSR:",
 
-            ["FsrQuality0"] = "Native AA (100%)",
+            ["FsrQuality0"] = "AA Asli (100%)",
 
-            ["FsrQuality1"] = "Super Quality (80%)",
+            ["FsrQuality1"] = "Kualitas Super (80%)",
 
             ["FsrQuality2"] = "Kualitas (67%)",
 
@@ -21904,25 +21904,25 @@ public static class N64Loc
 
             ["FsrQuality5"] = "Ultra Performa (33%)",
 
-            ["FsrSharpnessLabel"] = "FSR RCAS sharpness:",
+            ["FsrSharpnessLabel"] = "Ketajaman FSR RCAS:",
 
-            ["Depth3dSection"] = "3D Depth, Effects and Color",
+            ["Depth3dSection"] = "Kedalaman 3D, Efek, dan Warna",
 
-            ["Depth3dModeLabel"] = "3D depth mode:",
+            ["Depth3dModeLabel"] = "Mode kedalaman 3D:",
 
-            ["Depth3dMode0"] = "Off",
+            ["Depth3dMode0"] = "Nonaktif",
 
-            ["Depth3dMode1"] = "3D parallax (window depth)",
+            ["Depth3dMode1"] = "Paralaks 3D (kedalaman jendela)",
 
-            ["Depth3dMode2"] = "Stereoscopic 3D anaglyph (red / cyan)",
+            ["Depth3dMode2"] = "3D stereoskopik anaglif (merah / sian)",
 
-            ["Depth3dMode3"] = "Stereoscopic 3D side-by-side (XR / VR glasses)",
+            ["Depth3dMode3"] = "3D stereoskopik berdampingan (kacamata XR / VR)",
 
-            ["Depth3dStrengthLabel"] = "3D depth intensity:",
+            ["Depth3dStrengthLabel"] = "Intensitas kedalaman 3D:",
 
-            ["FrameGenToggle"] = "Frame Generation (60 -> 120 FPS)",
+            ["FrameGenToggle"] = "Generasi Frame (60 -> 120 FPS)",
 
-            ["FrameGenNote"] = "Optional midpoint interpolation for 120 Hz displays (+~16.7 ms input latency). RetroAchievements Hardcore compatible.",
+            ["FrameGenNote"] = "Interpolasi titik tengah opsional untuk layar 120 Hz (+~16.7 ms latensi input). Kompatibel dengan RetroAchievements Hardcore.",
 
             ["GpuRendererLabel"] = "Renderer:",
 
@@ -21946,11 +21946,11 @@ public static class N64Loc
 
             ["CatalogSubtitle"] = "Katalog resmi gim dan terjemahan Nintendo 64 / 64DD / iQue / Aleck 64",
 
-            ["CatalogSearchPlaceholder"] = "Search games and translations in catalog...",
+            ["CatalogSearchPlaceholder"] = "Cari game dan terjemahan di katalog...",
 
-            ["CatalogRefreshBtn"] = "Refresh",
+            ["CatalogRefreshBtn"] = "Segarkan",
 
-            ["CatalogFolderLabel"] = "Download folder:",
+            ["CatalogFolderLabel"] = "Folder unduhan:",
 
             ["CatalogRegionAll"] = "Semua wilayah",
             ["CatalogSourceInstalled"] = "Terpasang",
@@ -21960,143 +21960,143 @@ public static class N64Loc
             ["HudFfSpeedTitle"] = "KECEPATAN",
             ["HudFfMaxLabel"] = "MAKS",
             ["HudRewindEmpty"] = "Tidak ada frame untuk mundur",
-            ["CatalogFilterAll"] = "All",
+            ["CatalogFilterAll"] = "Semua",
 
-            ["CatalogFilterTranslations"] = "Translations",
+            ["CatalogFilterTranslations"] = "Terjemahan",
 
-            ["CatalogFilterUpdatesFmt"] = "Updates ({0})",
+            ["CatalogFilterUpdatesFmt"] = "Pembaruan ({0})",
 
-            ["CatalogDownloadBtn"] = "Download",
+            ["CatalogDownloadBtn"] = "Unduh",
 
-            ["CatalogUpdateFmt"] = "Update ({0} -> {1})",
+            ["CatalogUpdateFmt"] = "Perbarui ({0} -> {1})",
 
-            ["CatalogUpdateBtn"] = "Update",
+            ["CatalogUpdateBtn"] = "Perbarui",
 
-            ["CatalogTranslateBtn"] = "Download Translation (RUS)",
+            ["CatalogTranslateBtn"] = "Unduh Terjemahan (RUS)",
 
-            ["CatalogInstalledBadge"] = "Installed",
+            ["CatalogInstalledBadge"] = "Terpasang",
 
-            ["CatalogUpdateTooltip"] = "All saves (.sav), save states, .raprog, cheats, and favorites are migrated automatically and the old file is removed.",
+            ["CatalogUpdateTooltip"] = "Semua simpanan (.sav), save state, .raprog, cheat, dan favorit dimigrasikan otomatis dan file lama dihapus.",
 
-            ["CatalogCancelBtn"] = "Cancel",
+            ["CatalogCancelBtn"] = "Batal",
 
-            ["CatalogEmptyMsg"] = "No games found. Click Refresh or adjust the filter.",
+            ["CatalogEmptyMsg"] = "Game tidak ditemukan. Klik Segarkan atau ubah filter.",
 
-            ["CatalogLoadingMsg"] = "Loading STORM GAMES WORLD catalog...",
+            ["CatalogLoadingMsg"] = "Memuat katalog STORM GAMES WORLD...",
 
-            ["CatalogDownloadingFmt"] = "Downloading: {0}",
+            ["CatalogDownloadingFmt"] = "Mengunduh: {0}",
 
-            ["CatalogDoneMsgFmt"] = "Completed: {0}",
+            ["CatalogDoneMsgFmt"] = "Selesai: {0}",
 
-            ["BtnUpdateFromSgw"] = "Update from STORM GAMES WORLD",
+            ["BtnUpdateFromSgw"] = "Perbarui dari STORM GAMES WORLD",
 
             ["BadgeUpdatePrefix"] = "UPD",
 
-            ["UpdateSourceLabel"] = "Download source",
+            ["UpdateSourceLabel"] = "Sumber unduhan",
 
-            ["DefaultUpdateSourceSetting"] = "Default update source:",
+            ["DefaultUpdateSourceSetting"] = "Sumber pembaruan default:",
 
-            ["AutoCheckGameUpdatesSetting"] = "Background check for game and translation updates (STORM GAMES WORLD)",
+            ["AutoCheckGameUpdatesSetting"] = "Pemeriksaan latar untuk pembaruan game dan terjemahan (STORM GAMES WORLD)",
 
-            ["SgwSaveMigrationNote"] = "Saves (.sav), save states, cheats, and favorites are migrated automatically.",
+            ["SgwSaveMigrationNote"] = "Simpanan (.sav), save state, cheat, dan favorit dimigrasikan secara otomatis.",
 
-            ["CatalogMetaTitle"] = "Game title:",
+            ["CatalogMetaTitle"] = "Judul game:",
 
-            ["CatalogMetaRegion"] = "Region:",
+            ["CatalogMetaRegion"] = "Wilayah:",
 
-            ["CatalogMetaVersion"] = "Version:",
+            ["CatalogMetaVersion"] = "Versi:",
 
-            ["CatalogMetaCodeName"] = "Code name:",
+            ["CatalogMetaCodeName"] = "Nama kode:",
 
             ["CatalogMetaTitleId"] = "Title ID:",
 
-            ["CatalogMetaTranslator"] = "Translator:",
+            ["CatalogMetaTranslator"] = "Penerjemah:",
 
-            ["CatalogMetaTranslationVersion"] = "Translation version:",
+            ["CatalogMetaTranslationVersion"] = "Versi terjemahan:",
 
-            ["CatalogMetaSize"] = "File size:",
+            ["CatalogMetaSize"] = "Ukuran file:",
 
-            ["CatalogNotesShow"] = "Show translation notes",
+            ["CatalogNotesShow"] = "Tampilkan catatan terjemahan",
 
-            ["CatalogNotesHide"] = "Hide translation notes",
+            ["CatalogNotesHide"] = "Sembunyikan catatan terjemahan",
 
-            ["CatalogHttp404Error"] = "File is missing or temporarily unavailable on server (HTTP 404)",
+            ["CatalogHttp404Error"] = "Berkas tidak ditemukan atau sementara tidak tersedia di server (HTTP 404)",
 
-            ["CatalogBannerUpdatesFmt"] = "{0} game updates available on STORM GAMES WORLD",
+            ["CatalogBannerUpdatesFmt"] = "{0} pembaruan game tersedia di STORM GAMES WORLD",
 
-            ["CatalogBannerOpenUpdates"] = "Review",
+            ["CatalogBannerOpenUpdates"] = "Buka",
 
-            ["CatalogReasonRusAvailable"] = "Russian translation available",
+            ["CatalogReasonRusAvailable"] = "Terjemahan bahasa Rusia tersedia",
 
-            ["CatalogReasonTransUpdate"] = "Translation update available",
+            ["CatalogReasonTransUpdate"] = "Pembaruan terjemahan tersedia",
 
-            ["CatalogReasonNewVersion"] = "Newer ROM version available",
+            ["CatalogReasonNewVersion"] = "Versi ROM lebih baru tersedia",
 
-            ["CatalogTransTypeTextAndTextures"] = "Text & Textures",
+            ["CatalogTransTypeTextAndTextures"] = "Teks dan Tekstur",
 
-            ["CatalogTransTypeTextOnly"] = "Text Only",
+            ["CatalogTransTypeTextOnly"] = "Teks",
 
-            ["CatalogTransTypeTextAndVoice"] = "Text & Voice",
+            ["CatalogTransTypeTextAndVoice"] = "Teks dan Suara",
 
-            ["CatalogTransTypeFull"] = "Full",
+            ["CatalogTransTypeFull"] = "Terjemahan Penuh",
 
-            ["CatalogTransTypeVoice"] = "Voice",
+            ["CatalogTransTypeVoice"] = "Suara",
 
-            ["CatalogTransTypeSubtitles"] = "Subtitles",
+            ["CatalogTransTypeSubtitles"] = "Subtitel",
 
-            ["FsrInterlockLiteBanner"] = "Lite (Old PCs) profile active - AMD FSR 3 and Frame Generation (60 -> 120 FPS) are locked",
+            ["FsrInterlockLiteBanner"] = "Profil Ringan (PC Lama) aktif - AMD FSR 3 dan Generasi Frame (60 -> 120 FPS) dikunci",
 
-            ["FsrInterlockSwitchBalancedBtn"] = "Switch to Balanced",
+            ["FsrInterlockSwitchBalancedBtn"] = "Beralih ke Seimbang",
 
-            ["FsrInterlockShaderBanner"] = "Custom shader active (.slangp: {0}) - built-in AMD FSR is disabled",
+            ["FsrInterlockShaderBanner"] = "Shader kustom aktif (.slangp: {0}) - AMD FSR bawaan dinonaktifkan",
 
             ["FsrInterlockResetShaderBtn"] = "Reset shader (.slangp)",
 
-            ["FsrInterlockActiveFsr1"] = "Active: AMD FSR 1 (SkiaSharp GPU SkSL)",
+            ["FsrInterlockActiveFsr1"] = "Aktif: AMD FSR 1 (SkiaSharp GPU SkSL)",
 
-            ["FsrInterlockActiveFsr3"] = "Active: AMD FSR 3 (SkiaSharp GPU SkSL)",
+            ["FsrInterlockActiveFsr3"] = "Aktif: AMD FSR 3 (SkiaSharp GPU SkSL)",
 
-            ["FsrInterlockFrameGenActive"] = "Frame Generation 60 -> 120 FPS",
+            ["FsrInterlockFrameGenActive"] = "Generasi Frame 60 -> 120 FPS",
 
-            ["FsrInterlockSelectFsrHint"] = "Select AMD FSR 1 or AMD FSR 3 filter to configure sharpness and quality presets",
+            ["FsrInterlockSelectFsrHint"] = "Pilih filter AMD FSR 1 atau AMD FSR 3 untuk mengatur ketajaman dan preset kualitas",
 
-            ["FsrInterlockRequiresFsrHint"] = "Available only when AMD FSR 1 or AMD FSR 3 is selected",
+            ["FsrInterlockRequiresFsrHint"] = "Hanya tersedia saat AMD FSR 1 atau AMD FSR 3 dipilih",
 
-            ["FsrInterlockControlsShaderDisabled"] = "Disabled: custom .slangp shader override is active",
+            ["FsrInterlockControlsShaderDisabled"] = "Dinonaktifkan: override shader .slangp kustom aktif",
 
-            ["FsrInterlockFrameGenLockReason"] = "Locked in Lite (Old PCs) profile. Switch to Balanced to enable 60 -> 120 FPS.",
+            ["FsrInterlockFrameGenLockReason"] = "Dikunci di profil Ringan (PC Lama). Beralih ke Seimbang untuk mengaktifkan 60 -> 120 FPS.",
 
-            ["FsrInterlockFsr3LockHint"] = "AMD FSR 3 is locked in Lite (Old PCs) profile (use Bilinear or AMD FSR 1).",
+            ["FsrInterlockFsr3LockHint"] = "AMD FSR 3 dikunci di profil Ringan (PC Lama) (gunakan Bilinear atau AMD FSR 1).",
 
-            ["FsrInterlockFsr3RejectedMsg"] = "AMD FSR 3 is unavailable in Lite (Old PCs) profile - reverted to Bilinear.",
+            ["FsrInterlockFsr3RejectedMsg"] = "AMD FSR 3 tidak tersedia di profil Ringan (PC Lama) - dikembalikan ke Bilinear.",
 
-            ["FsrInterlockLockedTag"] = "Locked",
+            ["FsrInterlockLockedTag"] = "Terkunci",
 
-            ["ModFilterAll"] = "All MODs",
+            ["ModFilterAll"] = "Semua MOD",
 
-            ["SystemLcdFilterLabel"] = "System LCD Filter:",
+            ["SystemLcdFilterLabel"] = "Filter LCD Sistem:",
 
-            ["UpscalingAlgorithmLabel"] = "Upscaling Algorithm:",
+            ["UpscalingAlgorithmLabel"] = "Algoritme Upscaling:",
 
-            ["FilterNearest"] = "None (Nearest)",
+            ["FilterNearest"] = "Tidak ada (Nearest)",
 
-            ["FilterBilinear"] = "Linear",
+            ["FilterBilinear"] = "Filter Linear",
 
             ["FilterLcdGrid"] = "LCD",
 
-            ["FilterRgbSubpixel"] = "LCD Subpixels",
+            ["FilterRgbSubpixel"] = "Subpiksel LCD",
 
             ["FilterXbrzLite"] = "xBRZ-Lite",
 
             ["FilterCrtScanlines"] = "Scanlines",
 
-            ["FilterSharpBilinear"] = "Sharp Bilinear",
+            ["FilterSharpBilinear"] = "Bilinear Tajam",
 
             ["UnitMb"] = "MB",
 
             ["UnitKb"] = "KB",
 
-            ["UnitBytes"] = "bytes",
+            ["UnitBytes"] = "byte",
 
             ["UnitMs"] = "ms",
 
@@ -22104,11 +22104,11 @@ public static class N64Loc
 
             ["UnitKhz"] = "kHz",
 
-            ["UnitFrames"] = "frames",
+            ["UnitFrames"] = "frame",
 
-            ["UnitPts"] = "pts",
+            ["UnitPts"] = "poin",
 
-            ["CommonError"] = "Error",
+            ["CommonError"] = "Kesalahan",
 
             ["SizeMbFmt"] = "{0:0.1} MB",
 
@@ -22126,577 +22126,577 @@ public static class N64Loc
 
             ["RegionWorld"] = "WW",
 
-            ["StatusReady"] = "Ready",
+            ["StatusReady"] = "SIAP",
 
             ["StatusAudioDsp"] = "48000 Hz Hermite DSP",
 
-            ["StatusCoresReady"] = "Unified STORM N64 core ready",
+            ["StatusCoresReady"] = "Core terpadu STORM N64 siap",
 
             ["StatusMetricsFmt"] = "{0} | {1:0.0} FPS | {2:0.1} ms",
 
-            ["UiConfigSaved"] = "Configuration saved",
+            ["UiConfigSaved"] = "Konfigurasi disimpan",
 
-            ["UiSelectOrDropRom"] = "Select a game from the library or drop a ROM file into the window",
+            ["UiSelectOrDropRom"] = "Pilih game dari pustaka atau letakkan file ROM ke dalam jendela",
 
-            ["UiLaunchFailedFmt"] = "Failed to launch {0}",
+            ["UiLaunchFailedFmt"] = "Gagal menjalankan {0}",
 
             ["UiRaSummaryFmt"] = "RetroAchievements: {0} ({1}/{2} | {3} pts)",
 
-            ["UiUnsupportedFileFmt"] = "Unsupported or corrupted file: {0}",
+            ["UiUnsupportedFileFmt"] = "File tidak didukung atau rusak: {0}",
 
-            ["MainCoresVersionFmt"] = "Unified STORM N64 Core | storm_n64_core version: {0}",
+            ["MainCoresVersionFmt"] = "Core Terpadu STORM N64 | versi storm_n64_core: {0}",
 
-            ["AboutOpenSourceDesc"] = "100% free open-source software (MPL-2.0): no ads, subscriptions, or telemetry.",
+            ["AboutOpenSourceDesc"] = "100% perangkat lunak sumber terbuka gratis (MPL-2.0): tanpa iklan, langganan, atau telemetri.",
 
-            ["PrivacyPolicyLink"] = "Privacy Policy",
+            ["PrivacyPolicyLink"] = "Kebijakan Privasi",
 
-            ["ThirdPartyLicensesLink"] = "Third-Party Licenses",
+            ["ThirdPartyLicensesLink"] = "Lisensi Pihak Ketiga",
 
             ["DialogRomFilterName"] = "ROM Nintendo 64 / 64DD / iQue / Aleck 64",
 
-            ["BentoHardwareHeader"] = "ACTIVE CORES & 3D SKINS",
+            ["BentoHardwareHeader"] = "CORE AKTIF & SKIN 3D",
 
-            ["BentoCoreNotLoaded"] = "Core not loaded",
+            ["BentoCoreNotLoaded"] = "Core belum dimuat",
 
-            ["BentoCoresPrefix"] = "Cores:",
+            ["BentoCoresPrefix"] = "Core:",
 
             ["SetSecStormCoreCompiler"] = "STORM CORE & STORM COMPILER",
 
             ["SetEnableStormCompiler"] = "Aktifkan STORM COMPILER (Akselerasi VR4300/RDP + Run-Ahead)",
 
-            ["SetStormCompilerModeLabel"] = "STORM COMPILER Mode:",
+            ["SetStormCompilerModeLabel"] = "Mode STORM COMPILER:",
 
-            ["StormCompilerModeBalanced"] = "Balanced",
+            ["StormCompilerModeBalanced"] = "Seimbang",
 
-            ["StormCompilerModePerformance"] = "Performance",
+            ["StormCompilerModePerformance"] = "Performa",
 
-            ["StormCompilerModeMaximum"] = "Maximum (Rec.)",
+            ["StormCompilerModeMaximum"] = "Maksimum (Disarankan)",
 
-            ["StormCompilerOffLabel"] = "Off (Scalar)",
+            ["StormCompilerOffLabel"] = "Mati (Skalar)",
 
-            ["BentoCompilerPrefix"] = "Compiler:",
+            ["BentoCompilerPrefix"] = "Kompilator:",
 
-            ["SetSecPerformanceTiming"] = "Performance, Timing & Rewind",
+            ["SetSecPerformanceTiming"] = "Performa, Pewaktuan & Putar Ulang",
 
             ["SetSecCoreBios"] = "Wilayah Konsol & Disk 64DD",
 
-            ["BentoConfigureSkinsBtn"] = "Configure 3D skins & overlays",
+            ["BentoConfigureSkinsBtn"] = "Atur skin 3D & overlay",
 
-            ["HeroViewFullCoverTip"] = "Click to view full-screen cover",
+            ["HeroViewFullCoverTip"] = "Klik untuk melihat sampul layar penuh",
 
-            ["HeroEmptyTitle"] = "Select a game from your library or drop a ROM",
+            ["HeroEmptyTitle"] = "Pilih game dari pustaka Anda atau jatuhkan ROM",
 
             ["HeroDesc"] = "Mendukung Nintendo 64, Nintendo 64DD, Nintendo iQue Player, Seta Aleck 64, skin 3D, dan patch IPS/UPS/BPS.",
 
-            ["HeroLaunchGame"] = "Launch Game",
+            ["HeroLaunchGame"] = "Mulai Permainan",
 
-            ["HeroGameDetails"] = "Game Details",
+            ["HeroGameDetails"] = "Detail Game",
 
-            ["HeroReadyBannerFmt"] = "STORM N64 {0} - Ready to launch",
+            ["HeroReadyBannerFmt"] = "STORM N64 {0} - Siap dijalankan",
 
             ["HeroSpecLine"] = "STORM CORE + STORM COMPILER | 60 FPS | 48 kHz Hermite",
 
             ["HeroDropTip"] = "Jatuhkan file .z64, .n64, .v64, .ndd, .wad, .u3, .zip, atau .7z ke jendela atau pilih folder gim.",
 
-            ["HeroMetaFmt"] = "Code: {0} | {1} | CRC32: {2}",
+            ["HeroMetaFmt"] = "Kode: {0} | {1} | CRC32: {2}",
 
-            ["HeroPlaysWithCoverFmt"] = "Launches: {0} | Click the cover to zoom full screen.",
+            ["HeroPlaysWithCoverFmt"] = "Dimainkan: {0} | Klik sampul untuk memperbesar layar penuh.",
 
-            ["HeroPlaysNoCoverFmt"] = "Launches: {0} | Open Game Details to configure cheats and saves.",
+            ["HeroPlaysNoCoverFmt"] = "Dimainkan: {0} | Buka Detail Game untuk mengatur cheat dan simpanan.",
 
             ["FilterAll"] = "Semua",
 
             ["FilterFavorites"] = "Favorit",
 
-            ["FilterWithAchievements"] = "With Achievements",
+            ["FilterWithAchievements"] = "Dengan Pencapaian",
 
-            ["ViewTable"] = "Table",
+            ["ViewTable"] = "Tabel",
 
-            ["ViewGrid"] = "Grid",
+            ["ViewGrid"] = "Kisi",
 
             ["PickRomFolderTitle"] = "Pilih folder gim Nintendo 64 / 64DD / iQue / Aleck 64",
 
-            ["FolderAddedFmt"] = "Folder added: {0}",
+            ["FolderAddedFmt"] = "Folder ditambahkan: {0}",
 
-            ["ColPlatform"] = "PLATFORM",
+            ["ColPlatform"] = "Sistem Platform",
 
-            ["ColGameTitle"] = "GAME TITLE",
+            ["ColGameTitle"] = "JUDUL GAME",
 
-            ["ColRegion"] = "REGION",
+            ["ColRegion"] = "Wilayah",
 
             ["ColCode"] = "CODE",
 
-            ["ColSize"] = "SIZE",
+            ["ColSize"] = "Ukuran",
 
-            ["ColPlays"] = "PLAYS",
+            ["ColPlays"] = "DIMAINKAN",
 
-            ["ColLastPlayed"] = "LAST PLAYED",
+            ["ColLastPlayed"] = "Terakhir dimainkan",
 
-            ["InspectorTitle"] = "CARTRIDGE INSPECTOR",
+            ["InspectorTitle"] = "INSPEKTUR KARTRID",
 
-            ["InspectorSelectGame"] = "Select a game",
+            ["InspectorSelectGame"] = "Pilih game",
 
-            ["InspectorQuickSlots"] = "QUICK SAVE SLOTS (1..4)",
+            ["InspectorQuickSlots"] = "SLOT SIMPAN CEPAT (1..4)",
 
-            ["InspectorSystemProfile"] = "SYSTEM PROFILE",
+            ["InspectorSystemProfile"] = "PROFIL SISTEM",
 
-            ["InspectorActiveCore"] = "Active core:",
+            ["InspectorActiveCore"] = "Core aktif:",
 
-            ["InspectorSkin"] = "3D skin:",
+            ["InspectorSkin"] = "Skin 3D:",
 
             ["InspectorOverlay"] = "Overlay:",
 
-            ["InspectorBtnProps"] = "Properties",
+            ["InspectorBtnProps"] = "Properti",
 
-            ["InspectorBtnCheats"] = "Cheats",
+            ["InspectorBtnCheats"] = "Cheat",
 
-            ["InspectorBtnSaves"] = "Saves",
+            ["InspectorBtnSaves"] = "Simpanan",
 
-            ["InspectorSelectInList"] = "Select a game from the list",
+            ["InspectorSelectInList"] = "Pilih game dari daftar",
 
-            ["SlotEmptyWord"] = "Empty",
+            ["SlotEmptyWord"] = "Kosong",
 
             ["SlotNumberFmt"] = "Slot {0}",
 
-            ["SlotEmptyLabel"] = "Empty slot",
+            ["SlotEmptyLabel"] = "Slot kosong",
 
-            ["CmdSearchHint"] = "Enter a command or game title...",
+            ["CmdSearchHint"] = "Masukkan perintah atau judul game...",
 
-            ["CmdEscHint"] = "ESC to close",
+            ["CmdEscHint"] = "ESC untuk menutup",
 
-            ["CmdLaunchTitle"] = "Launch selected game",
+            ["CmdLaunchTitle"] = "Luncurkan game yang dipilih",
 
             ["CmdLaunchSub"] = "Jalankan ROM Nintendo 64 / 64DD / iQue / Aleck 64 aktif sekarang",
 
-            ["CmdSkinsTitle"] = "3D skins & overlays",
+            ["CmdSkinsTitle"] = "Skin 3D & overlay",
 
             ["CmdSkinsSub"] = "70 skin 3D unik dan tombol untuk semua 7 platform N64",
 
-            ["CmdSettingsTitle"] = "Open Settings",
+            ["CmdSettingsTitle"] = "Buka Pengaturan",
 
-            ["CmdSettingsSub"] = "Unified STORM N64 core, video filters, audio mixer & input",
+            ["CmdSettingsSub"] = "Core terpadu STORM N64, filter video, mixer audio & input",
 
-            ["CmdRescanTitle"] = "Rescan game folders",
+            ["CmdRescanTitle"] = "Pindai ulang folder game",
 
             ["CmdRescanSub"] = "Cari file .z64, .n64, .v64, .ndd, .d64, .wad, .cmd, .zip, .7z",
 
-            ["CmdCheckUpdatesTitle"] = "Check for Updates",
+            ["CmdCheckUpdatesTitle"] = "Periksa Pembaruan",
 
-            ["CmdCheckUpdatesSub"] = "Dual-mirror check on GitHub & STORM GAMES WORLD",
+            ["CmdCheckUpdatesSub"] = "Pemeriksaan cermin ganda di GitHub & STORM GAMES WORLD",
 
-            ["CoverAutoLoading"] = "Loading cover from Libretro Thumbnails...",
+            ["CoverAutoLoading"] = "Memuat sampul dari Libretro Thumbnails...",
 
-            ["CoverAutoDisabled"] = "Auto cover download is disabled. Click 'Download Cover'.",
+            ["CoverAutoDisabled"] = "Unduh sampul otomatis dinonaktifkan. Klik 'Unduh Sampul'.",
 
-            ["CoverDownloadBtn"] = "Download Cover",
+            ["CoverDownloadBtn"] = "Unduh Sampul",
 
-            ["CoverRefreshBtn"] = "Refresh Cover",
+            ["CoverRefreshBtn"] = "Segarkan Sampul",
 
-            ["CoverSearching"] = "Searching cover...",
+            ["CoverSearching"] = "Mencari sampul...",
 
-            ["CoverNotFoundLibretro"] = "Cover not found in Libretro Thumbnails.",
+            ["CoverNotFoundLibretro"] = "Sampul tidak ditemukan di Libretro Thumbnails.",
 
-            ["DropImportTitle"] = "DROP FILES TO LAUNCH & IMPORT",
+            ["DropImportTitle"] = "LETAKKAN FILE UNTUK MENJALANKAN & MENGIMPOR",
 
             ["DropImportSub"] = "Mendukung .z64, .n64, .v64, .ndd, .d64, .wad, .cmd, .zip, .7z, dan folder",
 
-            ["RomDetailsTabInfo"] = "Cartridge Info",
+            ["RomDetailsTabInfo"] = "Info Kartrid",
 
-            ["RomDetailsTabSaves"] = "Saves (10 Slots)",
+            ["RomDetailsTabSaves"] = "Simpanan (10 Slot)",
 
-            ["RomFieldTitle"] = "Game Title:",
+            ["RomFieldTitle"] = "Judul Game:",
 
-            ["RomFieldFile"] = "File:",
+            ["RomFieldFile"] = "Berkas:",
 
-            ["RomFieldExtension"] = "Extension:",
+            ["RomFieldExtension"] = "Ekstensi:",
 
             ["RomFieldPlatform"] = "Platform:",
 
-            ["RomFieldHeader"] = "ROM Header:",
+            ["RomFieldHeader"] = "Header ROM:",
 
-            ["RomFieldCode"] = "Game Code:",
+            ["RomFieldCode"] = "Kode Game:",
 
-            ["RomFieldRegion"] = "Region:",
+            ["RomFieldRegion"] = "Wilayah:",
 
-            ["RomFieldSize"] = "Size:",
+            ["RomFieldSize"] = "Ukuran:",
 
-            ["RomFieldRaHash"] = "RetroAchievements Hash:",
+            ["RomFieldRaHash"] = "Hash RetroAchievements:",
 
-            ["RomFieldSavSave"] = "Battery save (.sav):",
+            ["RomFieldSavSave"] = "Simpanan baterai (.sav):",
 
-            ["RomFieldSavSize"] = ".sav size:",
+            ["RomFieldSavSize"] = "Ukuran .sav:",
 
-            ["RomSavNotCreated"] = "Not created yet",
+            ["RomSavNotCreated"] = "Belum dibuat",
 
-            ["CheatsHardcoreLocked"] = "RetroAchievements Hardcore mode active: cheats are locked.",
+            ["CheatsHardcoreLocked"] = "Mode Hardcore RetroAchievements aktif: cheat dikunci.",
 
-            ["CheatsNoneAdded"] = "No cheats added yet.",
+            ["CheatsNoneAdded"] = "Belum ada cheat yang ditambahkan.",
 
-            ["CheatNamePlaceholder"] = "Cheat Name",
+            ["CheatNamePlaceholder"] = "Nama cheat",
 
-            ["CheatCodePlaceholder"] = "Code (GameShark, ActionReplay or GameGenie)",
+            ["CheatCodePlaceholder"] = "Kode (GameShark, ActionReplay, atau GameGenie)",
 
-            ["BtnAddCheatCode"] = "Add Cheat Code",
+            ["BtnAddCheatCode"] = "Tambah Kode Cheat",
             ["BtnAddToCheatCode"] = "Tambah ke kode",
             ["FilterAllPlatforms"] = "Semua Platform",
 
-            ["BootInitCore"] = "Initializing core and 3D skin...",
+            ["BootInitCore"] = "Menginisialisasi core dan skin 3D...",
 
             ["BootCoreSkipHintFmt"] = "Core: {0} | 60 Hz | Klik untuk lewati",
 
-            ["SkinNoneUpper"] = "NO SKIN",
+            ["SkinNoneUpper"] = "TANPA SKIN",
 
-            ["SkinNoneLabel"] = "No Skin",
+            ["SkinNoneLabel"] = "Tanpa Skin",
 
-            ["HudSkinBtn"] = "3D Skin",
+            ["HudSkinBtn"] = "Skin 3D",
 
-            ["HudOverlayBtn"] = "Button Overlay",
+            ["HudOverlayBtn"] = "Overlay Tombol",
 
-            ["HudRewindBtn"] = "Rewind",
+            ["HudRewindBtn"] = "PUTAR ULANG",
 
-            ["HudFastForwardFmt"] = "Fast-Forward ({0:0.#}x)",
+            ["HudFastForwardFmt"] = "Percepat ({0:0.#}x)",
 
-            ["HudFullscreenBtn"] = "Fullscreen (F11)",
+            ["HudFullscreenBtn"] = "Layar penuh (F11)",
 
-            ["HudSaveStateBtn"] = "Save State (F5)",
+            ["HudSaveStateBtn"] = "Simpan (F5)",
 
-            ["HudLoadStateBtn"] = "Load State (F8)",
+            ["HudLoadStateBtn"] = "Muat (F8)",
 
-            ["HudScreenshotBtn"] = "Screenshot (F12)",
+            ["HudScreenshotBtn"] = "Tangkapan layar (F12)",
 
-            ["HudPauseBtn"] = "Pause (Esc)",
+            ["HudPauseBtn"] = "Jeda (Esc)",
 
-            ["HudExitBtn"] = "Exit",
+            ["HudExitBtn"] = "Keluar",
 
-            ["HudRumbleSuffix"] = " | Rumble",
+            ["HudRumbleSuffix"] = " | Getar",
 
-            ["HudRewindDone"] = "Rewound frames",
+            ["HudRewindDone"] = "Bingkai diputar ulang",
 
-            ["HudScreenshotSavedFmt"] = "Screenshot saved: {0}",
+            ["HudScreenshotSavedFmt"] = "Tangkapan layar disimpan: {0}",
 
-            ["HudScreenshotErrFmt"] = "Screenshot error: {0}",
+            ["HudScreenshotErrFmt"] = "Kesalahan tangkapan layar: {0}",
 
-            ["PauseEscResume"] = "ESC - Resume",
+            ["PauseEscResume"] = "ESC - Lanjutkan",
 
-            ["PauseBtnResume"] = "Resume",
+            ["PauseBtnResume"] = "Lanjutkan",
 
-            ["PauseBtnRewind"] = "Rewind",
+            ["PauseBtnRewind"] = "PUTAR ULANG",
 
-            ["PauseBtnReset"] = "Reset Console",
+            ["PauseBtnReset"] = "Reset Konsol",
 
-            ["PauseBtnExitLib"] = "Exit to Library",
+            ["PauseBtnExitLib"] = "Keluar ke Pustaka",
 
             ["PauseHardcoreTag"] = "  |  RETROACHIEVEMENTS HARDCORE",
 
-            ["PauseSaveBtn"] = "Save",
+            ["PauseSaveBtn"] = "Simpan",
 
-            ["PauseLoadBtn"] = "Load",
+            ["PauseLoadBtn"] = "Muat",
 
-            ["PauseActivePlatFmt"] = "Active platform: {0}",
+            ["PauseActivePlatFmt"] = "Platform aktif: {0}",
 
-            ["PausePatchesTitle"] = "ROM Patches",
+            ["PausePatchesTitle"] = "Patch ROM",
 
-            ["PauseApplyPatchBtn"] = "Apply IPS/UPS/BPS Patch...",
+            ["PauseApplyPatchBtn"] = "Terapkan Patch IPS/UPS/BPS...",
 
-            ["PausePickPatchTitle"] = "Select patch file (.ips, .ups, .bps)",
+            ["PausePickPatchTitle"] = "Pilih file patch (.ips, .ups, .bps)",
 
-            ["PauseCheatMgrBtn"] = "Cheat Manager",
+            ["PauseCheatMgrBtn"] = "Manajer Cheat",
 
-            ["RamTapNewSearch"] = "Click 'New Search' to take a RAM snapshot",
+            ["RamTapNewSearch"] = "Klik 'Pencarian Baru' untuk mengambil snapshot RAM",
 
-            ["RamBtnNewSearch"] = "New Search",
+            ["RamBtnNewSearch"] = "Pencarian Baru",
 
-            ["RamRegionLabel"] = "Memory Region:",
+            ["RamRegionLabel"] = "Wilayah Memori:",
 
-            ["RamSizeLabel"] = "Value Size:",
+            ["RamSizeLabel"] = "Ukuran Nilai:",
 
             ["Ram8Bit"] = "8-bit (1 byte)",
 
-            ["Ram16Bit"] = "16-bit (2 bytes)",
+            ["Ram16Bit"] = "16-bit (2 byte)",
 
-            ["Ram32Bit"] = "32-bit (4 bytes)",
+            ["Ram32Bit"] = "32-bit (4 byte)",
 
-            ["RamSearchValueHint"] = "Search value",
+            ["RamSearchValueHint"] = "Nilai pencarian",
 
-            ["RamWriteValueHint"] = "Write value",
+            ["RamWriteValueHint"] = "Tulis nilai",
 
-            ["RamSnapshotFmt"] = "Snapshot created: {0} addresses",
+            ["RamSnapshotFmt"] = "Snapshot dibuat: {0} alamat",
 
-            ["RamEq"] = "Equal",
+            ["RamEq"] = "Sama dengan",
 
-            ["RamGt"] = "Greater",
+            ["RamGt"] = "Lebih besar",
 
-            ["RamLt"] = "Less",
+            ["RamLt"] = "Lebih kecil",
 
-            ["RamInc"] = "Increased",
+            ["RamInc"] = "Meningkat",
 
-            ["RamDec"] = "Decreased",
+            ["RamDec"] = "Menurun",
 
-            ["RamHitRowFmt"] = "{0}  |  Current: {1} (0x{2:X})",
+            ["RamHitRowFmt"] = "{0}  |  Saat ini: {1} (0x{2:X})",
 
-            ["RamBtnWrite"] = "Write",
+            ["RamBtnWrite"] = "Tulis",
 
-            ["RamWroteFmt"] = "Wrote {0} to {1}",
+            ["RamWroteFmt"] = "Menulis {0} ke {1}",
 
-            ["RamMatchesFmt"] = "Matches found: {0}",
+            ["RamMatchesFmt"] = "Kecocokan ditemukan: {0}",
 
-            ["CoreConsoleReset"] = "Console reset",
+            ["CoreConsoleReset"] = "Konsol direset",
 
-            ["CoreSlowdownHardcoreBlocked"] = "Slowdown is disabled in RetroAchievements Hardcore mode",
+            ["CoreSlowdownHardcoreBlocked"] = "Perlambatan dinonaktifkan dalam mode RetroAchievements Hardcore",
 
-            ["CoreStepHardcoreBlocked"] = "Frame-stepping is disabled in RetroAchievements Hardcore mode",
+            ["CoreStepHardcoreBlocked"] = "Langkah per-frame dinonaktifkan di mode RetroAchievements Hardcore",
 
-            ["CorePatchHardcoreBlocked"] = "Applying soft patches mid-game is disabled in Hardcore mode",
+            ["CorePatchHardcoreBlocked"] = "Penerapan soft patch saat bermain dinonaktifkan dalam mode Hardcore",
 
-            ["CorePatchAppliedFmt"] = "Patch applied: {0}",
+            ["CorePatchAppliedFmt"] = "Patch diterapkan: {0}",
 
-            ["CoreStateSavedFmt"] = "State saved to slot {0}",
+            ["CoreStateSavedFmt"] = "State disimpan ke slot {0}",
 
-            ["CoreStateLoadedFmt"] = "State loaded from slot {0}",
+            ["CoreStateLoadedFmt"] = "State dimuat dari slot {0}",
 
-            ["CoreLoadHardcoreBlocked"] = "Save state loading is disabled in RetroAchievements Hardcore mode",
+            ["CoreLoadHardcoreBlocked"] = "Muat save state dinonaktifkan dalam mode RetroAchievements Hardcore",
 
-            ["CoreRewindHardcoreBlocked"] = "Rewind is disabled in RetroAchievements Hardcore mode",
+            ["CoreRewindHardcoreBlocked"] = "Putar ulang dinonaktifkan di mode Hardcore RetroAchievements",
 
-            ["CoreLinkTimeoutFmt"] = "Link timeout: {0}:{1}",
+            ["CoreLinkTimeoutFmt"] = "Batas waktu Link habis: {0}:{1}",
 
-            ["CoreLinkActiveFmt"] = "Link active: {0}",
+            ["CoreLinkActiveFmt"] = "Link aktif: {0}",
 
-            ["CoreLinkErrorFmt"] = "Link error ({0}): {1}",
+            ["CoreLinkErrorFmt"] = "Kesalahan Link ({0}): {1}",
 
-            ["CoreLinkDisconnected"] = "Link disconnected",
+            ["CoreLinkDisconnected"] = "Link terputus",
 
-            ["CoreRamHardcoreBlocked"] = "RAM Finder is disabled in RetroAchievements Hardcore mode",
+            ["CoreRamHardcoreBlocked"] = "RAM Finder dinonaktifkan dalam mode RetroAchievements Hardcore",
 
-            ["CoreWriteRamHardcoreBlocked"] = "Writing to memory is disabled in RetroAchievements Hardcore mode",
+            ["CoreWriteRamHardcoreBlocked"] = "Penulisan ke memori dinonaktifkan dalam mode RetroAchievements Hardcore",
 
-            ["CoreHardcoreActivated"] = "Hardcore enabled: console reset, cheats and state loading disabled",
+            ["CoreHardcoreActivated"] = "Hardcore aktif: konsol direset, cheat dan muat state dinonaktifkan",
 
-            ["CoreSwitchedCasual"] = "Switched to Casual mode (no reset)",
+            ["CoreSwitchedCasual"] = "Beralih ke mode Kasual (tanpa reset)",
 
-            ["CoreAchFallbackFmt"] = "Achievement #{0}",
+            ["CoreAchFallbackFmt"] = "Pencapaian #{0}",
 
-            ["CoreChallengeFallbackFmt"] = "Challenge #{0}",
+            ["CoreChallengeFallbackFmt"] = "Tantangan #{0}",
 
-            ["CoreLbFallbackFmt"] = "Leaderboard #{0}",
+            ["CoreLbFallbackFmt"] = "Papan Skor #{0}",
 
             ["CheatDefaultName"] = "Cheat",
 
-            ["GpuBackendAuto"] = "Auto (Vulkan -> OpenGL/ANGLE -> Software, min. OpenGL 3.0 / Vulkan 1.0)",
+            ["GpuBackendAuto"] = "Otomatis (Vulkan -> OpenGL/ANGLE -> Perangkat Lunak, min. OpenGL 3.0 / Vulkan 1.0)",
 
-            ["GpuBackendSoftware"] = "Software Skia CPU (min. OpenGL 3.0 / Vulkan 1.0 for GPU)",
+            ["GpuBackendSoftware"] = "Skia CPU Perangkat Lunak (min. OpenGL 3.0 / Vulkan 1.0 untuk GPU)",
 
             ["GpuBackendFmt"] = "{0} / Skia GPU (min. OpenGL 3.0 / Vulkan 1.0)",
 
-            ["RaUiSignInHint"] = "RetroAchievements: sign in via Settings -> RetroAchievements",
+            ["RaUiSignInHint"] = "RetroAchievements: masuk melalui Pengaturan -> RetroAchievements",
 
-            ["RaUiConnecting"] = "Connecting to retroachievements.org...",
+            ["RaUiConnecting"] = "Menghubungkan ke retroachievements.org...",
 
-            ["RaUiRefreshFailed"] = "Profile refresh failed",
+            ["RaUiRefreshFailed"] = "Gagal menyegarkan profil",
 
-            ["RaUiTestingServer"] = "Testing RetroAchievements server...",
+            ["RaUiTestingServer"] = "Menguji server RetroAchievements...",
 
-            ["RaUiSyncingQueue"] = "Syncing offline queue...",
+            ["RaUiSyncingQueue"] = "Menyinkronkan antrean luring...",
 
-            ["RaUiSyncedQueueFmt"] = "Synced: {0} | Pending: {1}",
+            ["RaUiSyncedQueueFmt"] = "Tersinkron: {0} | Tertunda: {1}",
 
-            ["RaUiLibraryGamesHeader"] = "LIBRARY GAMES - CLICK TO INSPECT ACHIEVEMENTS & LEADERBOARDS",
+            ["RaUiLibraryGamesHeader"] = "GAME PUSTAKA - KLIK UNTUK MEMERIKSA PENCAPAIAN & PAPAN PERINGKAT",
 
-            ["RaUiNoGames"] = "No games in library yet.",
+            ["RaUiNoGames"] = "Belum ada game di pustaka.",
 
-            ["RaUiPendingHash"] = "Pending hash",
+            ["RaUiPendingHash"] = "Hash tertunda",
 
-            ["RaUiInspectBtn"] = "Inspect ->",
+            ["RaUiInspectBtn"] = "Periksa ->",
 
-            ["RaUiConnectedFmt"] = "Connected: {0}",
+            ["RaUiConnectedFmt"] = "Terhubung: {0}",
 
-            ["RaUiNotConnected"] = "Not connected (Settings -> RetroAchievements)",
+            ["RaUiNotConnected"] = "Tidak terhubung (Pengaturan -> RetroAchievements)",
 
-            ["RaUiPointsSummaryFmt"] = "Hardcore: {0} pts  |  Casual: {1} pts  |  Rank: #{2}  |  Queue: {3}",
+            ["RaUiPointsSummaryFmt"] = "Hardcore: {0} poin  |  Casual: {1} poin  |  Peringkat: #{2}  |  Antrean: {3}",
 
-            ["RaUiPointsZero"] = "Points: 0 pts",
+            ["RaUiPointsZero"] = "Poin: 0 poin",
 
-            ["RaUiModeHardcoreLong"] = "Mode: Hardcore (save state load, rewind, cheats, RAM finder, overclock & slowdown disabled)",
+            ["RaUiModeHardcoreLong"] = "Mode: Hardcore (muat save state, mundur, cheat, pencari RAM, overclock & pelambatan dinonaktifkan)",
 
-            ["RaUiModeCasualLong"] = "Mode: Casual (standard)",
+            ["RaUiModeCasualLong"] = "Mode: Casual (standar)",
 
-            ["RaUiSignInFirst"] = "Sign in to RetroAchievements first in Settings.",
+            ["RaUiSignInFirst"] = "Masuk ke RetroAchievements terlebih dahulu di Pengaturan.",
 
-            ["RaUiLoadingForGameFmt"] = "Loading achievements for {0}...",
+            ["RaUiLoadingForGameFmt"] = "Memuat pencapaian untuk {0}...",
 
-            ["RaUiGameLoadedFmt"] = "{0}: {1}/{2} ({3}/{4} pts) | {5} leaderboards",
+            ["RaUiGameLoadedFmt"] = "{0}: {1}/{2} ({3}/{4} poin) | {5} papan peringkat",
 
-            ["RaUiNoSetHashFmt"] = "No official RetroAchievements set found for {0} (hash {1}).",
+            ["RaUiNoSetHashFmt"] = "Set RetroAchievements resmi tidak ditemukan untuk {0} (hash {1}).",
 
-            ["RaUiSelectedHeader"] = "SELECTED GAME ACHIEVEMENTS & LEADERBOARDS",
+            ["RaUiSelectedHeader"] = "PENCAPAIAN & PAPAN PERINGKAT GAME TERPILIH",
 
-            ["RaUiSelectAnyHint"] = "Select any game below or launch it to inspect Hardcore/Casual trophies, missable flags, and leaderboards.",
+            ["RaUiSelectAnyHint"] = "Pilih game di bawah atau luncurkan untuk memeriksa trofi Hardcore/Casual, penanda bisa terlewat, dan papan peringkat.",
 
-            ["RaUiNoLeaderboards"] = "No leaderboards available for this game.",
+            ["RaUiNoLeaderboards"] = "Tidak ada papan peringkat untuk game ini.",
 
-            ["RaUiMissableTag"] = " [MISSABLE]",
+            ["RaUiMissableTag"] = " [BISA TERLEWAT]",
 
-            ["RaUiChallengeTag"] = " [CHALLENGE ACTIVE]",
+            ["RaUiChallengeTag"] = " [TANTANGAN AKTIF]",
 
-            ["RaBadgeLocked"] = "LOCKED",
+            ["RaBadgeLocked"] = "Terkunci",
 
-            ["RaBadgeHardcore"] = "HARDCORE",
+            ["RaBadgeHardcore"] = "Mode Hardcore",
 
-            ["RaBadgeCasual"] = "CASUAL",
+            ["RaBadgeCasual"] = "Kasual",
 
             ["RaBannerHardcore"] = "RetroAchievements - Hardcore",
 
             ["RaBannerCasual"] = "RetroAchievements - Casual",
 
-            ["RaTrophyUnlockedFmt"] = "TROPHY UNLOCKED [{0}] (+{1} pts)",
+            ["RaTrophyUnlockedFmt"] = "TROFI TERBUKA [{0}] (+{1} poin)",
 
-            ["RaChallengeManyFmt"] = "Challenge Active ({0}): {1}",
+            ["RaChallengeManyFmt"] = "Tantangan Aktif ({0}): {1}",
 
-            ["RaChallengeSingleFmt"] = "Challenge Active: {0}",
+            ["RaChallengeSingleFmt"] = "Tantangan Aktif: {0}",
 
-            ["RaLbBannerFmt"] = "Leaderboard: {0}",
+            ["RaLbBannerFmt"] = "Papan Skor: {0}",
 
-            ["RaLbSubmittedFmt"] = "Leaderboard Submitted: {0} ({1})",
+            ["RaLbSubmittedFmt"] = "Papan Skor Terkirim: {0} ({1})",
 
-            ["RaLbCanceledFmt"] = "Leaderboard Canceled: {0}",
+            ["RaLbCanceledFmt"] = "Papan Skor Dibatalkan: {0}",
 
-            ["RaSvcLoggedOut"] = "Signed out of RetroAchievements.",
+            ["RaSvcLoggedOut"] = "Keluar dari RetroAchievements.",
 
-            ["RaSvcCredsReq"] = "Enter RetroAchievements username and password.",
+            ["RaSvcCredsReq"] = "Masukkan nama pengguna dan kata sandi RetroAchievements.",
 
-            ["RaSvcConnectedFmt"] = "Connected: {0} | Hardcore: {1} pts | Casual: {2} pts",
+            ["RaSvcConnectedFmt"] = "Terhubung: {0} | Hardcore: {1} poin | Kasual: {2} poin",
 
-            ["RaSvcLoginError"] = "Login failed",
+            ["RaSvcLoginError"] = "Login gagal",
 
-            ["RaSvcInvalidCreds"] = "Invalid credentials",
+            ["RaSvcInvalidCreds"] = "Kredensial tidak valid",
 
-            ["RaSvcNetErrFmt"] = "RA network error: {0}",
+            ["RaSvcNetErrFmt"] = "Kesalahan jaringan RA: {0}",
 
             ["RaSvcTestOkFmt"] = "OK ({0} ms) - {1} | Hardcore: {2} | Casual: {3}",
 
-            ["RaSvcTokenRejectedFmt"] = "Token rejected ({0} ms)",
+            ["RaSvcTokenRejectedFmt"] = "Token ditolak ({0} ms)",
 
-            ["RaSvcReachableFmt"] = "Server reachable ({0} ms) - Sign in to track trophies",
+            ["RaSvcReachableFmt"] = "Server terjangkau ({0} ms) - Masuk untuk melacak trofi",
 
-            ["RaSvcErrFmt"] = "Error: {0}",
+            ["RaSvcErrFmt"] = "Kesalahan: {0}",
 
-            ["RaSvcProfileUpdatedFmt"] = "Profile updated: {0} ({1} pts)",
+            ["RaSvcProfileUpdatedFmt"] = "Profil diperbarui: {0} ({1} poin)",
 
             ["RaSvcGameFallbackFmt"] = "Game #{0}",
 
-            ["RaSvcInsufficientData"] = "Insufficient data for RetroAchievements session.",
+            ["RaSvcInsufficientData"] = "Data tidak cukup untuk sesi RetroAchievements.",
 
-            ["RaSvcHashNotFoundFmt"] = "Game with hash {0} was not found in RetroAchievements.",
+            ["RaSvcHashNotFoundFmt"] = "Game dengan hash {0} tidak ditemukan di RetroAchievements.",
 
-            ["RaSvcRecognizedFmt"] = "Game recognized ({0}), waiting for RA server.",
+            ["RaSvcRecognizedFmt"] = "Game dikenali ({0}), menunggu server RA.",
 
-            ["RaSvcCheckErrFmt"] = "RA game check error: {0}",
+            ["RaSvcCheckErrFmt"] = "Kesalahan pemeriksaan game RA: {0}",
 
-            ["SgwMissingDownloadUrl"] = "Missing download URL",
+            ["SgwMissingDownloadUrl"] = "URL unduhan tidak ada",
 
-            ["SgwHtmlInsteadOfRom"] = "Server returned HTML instead of ROM binary",
+            ["SgwHtmlInsteadOfRom"] = "Server mengembalikan HTML alih-alih biner ROM",
 
-            ["SgwExtractingArchive"] = "Extracting archive...",
+            ["SgwExtractingArchive"] = "Mengekstrak arsip...",
 
             ["SgwArchiveNoValidRom"] = "Arsip tidak berisi ROM N64 / 64DD / iQue / Aleck 64 yang valid",
 
-            ["SgwStagedVerifyFailed"] = "Staged ROM payload verification failed",
+            ["SgwStagedVerifyFailed"] = "Verifikasi payload ROM gagal",
 
-            ["SgwUnsafeDestName"] = "Unsafe destination filename",
+            ["SgwUnsafeDestName"] = "Nama file tujuan tidak aman",
 
-            ["SgwMigratingSaves"] = "Migrating saves...",
+            ["SgwMigratingSaves"] = "Memigrasikan simpanan...",
 
-            ["SgwFinalVerifyFailed"] = "Final ROM verification failed",
+            ["SgwFinalVerifyFailed"] = "Verifikasi akhir ROM gagal",
 
-            ["SgwInspectFailed"] = "Failed to inspect downloaded ROM",
+            ["SgwInspectFailed"] = "Gagal memeriksa ROM yang diunduh",
 
-            ["SgwUnexpectedRespFmt"] = "Unexpected response type: {0}",
+            ["SgwUnexpectedRespFmt"] = "Tipe respons tidak terduga: {0}",
 
-            ["SgwDownloadingShort"] = "Downloading...",
+            ["SgwDownloadingShort"] = "Mengunduh...",
 
-            ["StudioTitle"] = "PER-SYSTEM 3D SKIN & OVERLAY STUDIO",
+            ["StudioTitle"] = "STUDIO SKIN 3D & OVERLAY PER SISTEM",
 
             ["StudioSubtitle"] = "Atur skin 3D, tata letak overlay, gaya tombol, dan shader secara terpisah untuk 7 platform N64.",
 
-            ["StudioPickSkinFmt"] = "3D SKIN SELECTION FOR {0}",
+            ["StudioPickSkinFmt"] = "PEMILIHAN SKIN 3D UNTUK {0}",
 
-            ["StudioSkinDimmingLong"] = "3D skin night dimming (reduces shell & LED brightness)",
+            ["StudioSkinDimmingLong"] = "Peredupan malam skin 3D (mengurangi kecerahan cangkang & LED)",
 
-            ["StudioOverlayProfileFmt"] = "INDEPENDENT OVERLAY & BUTTON PROFILE FOR {0}",
+            ["StudioOverlayProfileFmt"] = "PROFIL OVERLAY & TOMBOL INDEPENDEN UNTUK {0}",
 
-            ["StudioOverlayLayoutLabel"] = "Overlay layout:",
+            ["StudioOverlayLayoutLabel"] = "Tata letak overlay:",
 
-            ["StudioBtnStyleLabel"] = "Overlay button style:",
+            ["StudioBtnStyleLabel"] = "Gaya tombol overlay:",
 
-            ["StudioOverlayOpacityLabel"] = "Overlay opacity:",
+            ["StudioOverlayOpacityLabel"] = "Opasitas overlay:",
 
-            ["StudioOverlayScaleLabel"] = "Button panel scale:",
+            ["StudioOverlayScaleLabel"] = "Skala panel tombol:",
 
-            ["StudioShowButtonsChk"] = "Show interactive button panel",
+            ["StudioShowButtonsChk"] = "Tampilkan panel tombol interaktif",
 
             ["StudioShowShouldersChk"] = "Tampilkan tombol aksi platform (64DD / Mic / Koin)",
 
-            ["StudioSeparateABChk"] = "Separate A and B buttons (no overlap)",
+            ["StudioSeparateABChk"] = "Pisahkan tombol A dan B (tanpa tumpang tindih)",
 
-            ["StudioAbSpacingLabel"] = "A / B button spacing (%):",
+            ["StudioAbSpacingLabel"] = "Jarak tombol A / B (%):",
 
-            ["StudioOverlayPreviewHdr"] = "OVERLAY PREVIEW",
+            ["StudioOverlayPreviewHdr"] = "PRATINJAU OVERLAY",
 
-            ["StudioScreenShaderHdrFmt"] = "SCREEN SIZE, POSITION & RETROARCH SHADER FOR {0}",
+            ["StudioScreenShaderHdrFmt"] = "UKURAN LAYAR, POSISI & SHADER RETROARCH UNTUK {0}",
 
-            ["StudioPresetInsideSkin"] = "Inside 3D Skin",
+            ["StudioPresetInsideSkin"] = "Di Dalam Skin 3D",
 
-            ["StudioPresetMaxAspect"] = "Maximum (Aspect Fit)",
+            ["StudioPresetMaxAspect"] = "Maksimum (Sesuai Aspek)",
 
-            ["StudioPresetFullscreen"] = "Fullscreen (100%)",
+            ["StudioPresetFullscreen"] = "Layar Penuh (100%)",
 
-            ["StudioPresetPixelPerfect"] = "Pixel-Perfect",
+            ["StudioPresetPixelPerfect"] = "Sempurna Piksel",
 
-            ["StudioAutoHideSkinFs"] = "Auto-hide 3D skin in fullscreen",
+            ["StudioAutoHideSkinFs"] = "Sembunyikan otomatis skin 3D di layar penuh",
 
-            ["StudioCustomRectChk"] = "Enable custom screen size and position",
+            ["StudioCustomRectChk"] = "Aktifkan ukuran dan posisi layar kustom",
 
-            ["StudioScreenW"] = "Screen width (%):",
+            ["StudioScreenW"] = "Lebar layar (%):",
 
-            ["StudioScreenH"] = "Screen height (%):",
+            ["StudioScreenH"] = "Tinggi layar (%):",
 
-            ["StudioScreenPosX"] = "Position X (center %):",
+            ["StudioScreenPosX"] = "Posisi X (tengah %):",
 
-            ["StudioScreenPosY"] = "Position Y (center %):",
+            ["StudioScreenPosY"] = "Posisi Y (tengah %):",
 
-            ["StudioScreenRotLabel"] = "Screen rotation:",
+            ["StudioScreenRotLabel"] = "Rotasi layar:",
 
-            ["StudioDeg0"] = "0 degrees",
+            ["StudioDeg0"] = "0 derajat",
 
-            ["StudioDeg90"] = "90 degrees",
+            ["StudioDeg90"] = "90 derajat",
 
-            ["StudioDeg180"] = "180 degrees",
+            ["StudioDeg180"] = "180 derajat",
 
-            ["StudioDeg270"] = "270 degrees",
+            ["StudioDeg270"] = "270 derajat",
 
-            ["StudioShaderOffBuiltin"] = "Disabled (Built-in)",
+            ["StudioShaderOffBuiltin"] = "Dinonaktifkan (Bawaan)",
 
-            ["StudioShaderLabel"] = "RetroArch Shader (.slangp):",
+            ["StudioShaderLabel"] = "Shader RetroArch (.slangp):",
 
-            ["StudioResetGeoBtn"] = "Reset Screen Geometry",
+            ["StudioResetGeoBtn"] = "Atur Ulang Geometri Layar",
 
-            ["SetSearchNotFoundFmt"] = "No results found for '{0}'.",
+            ["SetSearchNotFoundFmt"] = "Tidak ada hasil untuk '{0}'.",
 
-            ["SetCpuCoresInfoFmt"] = "CPU Cores: {0} | 64-bit OS: {1} | Recommended: {2}",
+            ["SetCpuCoresInfoFmt"] = "Core CPU: {0} | OS 64-bit: {1} | Disarankan: {2}",
 
-            ["SetHwAuto"] = "Auto-detect",
+            ["SetHwAuto"] = "Otomatis",
 
-            ["SetSkipBios"] = "Skip BIOS intro on launch",
+            ["SetSkipBios"] = "Lewati intro BIOS saat mulai",
 
-            ["SetRewindBlocked"] = "Enable time rewind (locked in Hardcore)",
+            ["SetRewindBlocked"] = "Aktifkan putar ulang waktu (terkunci di Hardcore)",
 
-            ["SetRewindEnable"] = "Rewind",
+            ["SetRewindEnable"] = "Putar balik",
 
-            ["SetRunAheadLabel"] = "Input Run-Ahead frames:",
+            ["SetRunAheadLabel"] = "Frame Run-Ahead input:",
 
-            ["SetRewindBufLabel"] = "Rewind buffer size:",
+            ["SetRewindBufLabel"] = "Ukuran buffer putar ulang:",
 
-            ["SetFastForwardLabel"] = "Fast-Forward speed:",
+            ["SetFastForwardLabel"] = "Kecepatan percepatan:",
             ["SetRewindSpeedLabel"] = "Kecepatan mundur:",
             ["GamepadP1Label"] = "Pemain 1",
             ["GamepadP2Label"] = "Pemain 2",
@@ -22706,15 +22706,15 @@ public static class N64Loc
 
             ["SetSecBiosFiles"] = "File BIOS 64DD (opsional)",
 
-            ["SetSecVidScale"] = "Internal scale (1x..4x), upscaling & performance",
+            ["SetSecVidScale"] = "Skala internal (1x..4x), upscaling & performa",
 
-            ["SetVidInternalScale"] = "Internal resolution:",
+            ["SetVidInternalScale"] = "Resolusi internal:",
 
             ["SetScale1xLong"] = "1x asli (320x240)",
 
-            ["SetScale1xShort"] = "1x Native",
+            ["SetScale1xShort"] = "1x Asli",
 
-            ["SetUpscalerNearestDesc"] = "Nearest (Sharp pixels)",
+            ["SetUpscalerNearestDesc"] = "Nearest (Piksel tajam)",
 
             ["SetUpscalerXbrzDesc"] = "xBRZ HD (Diagonal smoothing)",
 
@@ -22726,107 +22726,107 @@ public static class N64Loc
 
             ["SetUpscalerCrtDesc"] = "CRT Scanlines HD (CRT scan HD)",
 
-            ["SetCpuOverclockHardcore"] = "CPU Overclock (Hardcore 100%):",
+            ["SetCpuOverclockHardcore"] = "Overclock CPU (Hardcore 100%):",
 
-            ["SetCpuOverclockLabel"] = "CPU frequency (Overclock):",
+            ["SetCpuOverclockLabel"] = "Frekuensi CPU (Overclock):",
 
-            ["SetFrameSkipLabel"] = "Frameskip:",
+            ["SetFrameSkipLabel"] = "Lewati frame:",
 
-            ["SetFrameSkip0"] = "Off (0)",
+            ["SetFrameSkip0"] = "Mati (0)",
 
             ["SetFrameSkip1"] = "1 frame",
 
-            ["SetFrameSkip2"] = "2 frames",
+            ["SetFrameSkip2"] = "2 frame",
 
-            ["SetFrameSkip3"] = "3 frames",
+            ["SetFrameSkip3"] = "3 frame",
 
-            ["SetFrameSkip4"] = "4 frames",
+            ["SetFrameSkip4"] = "4 frame",
 
             ["SetSecVidColor"] = "Koreksi Warna, Palet N64 & Overscan",
 
             ["SetColorModesLabel"] = "Mode koreksi warna:",
 
-            ["SetColorOff"] = "Disabled (Raw RGB)",
+            ["SetColorOff"] = "Dinonaktifkan (RGB Mentah)",
 
-            ["SetColorCurves"] = "Correct Curves",
+            ["SetColorCurves"] = "Kurva Tepat",
 
-            ["SetColorModBal"] = "Modern Balanced",
+            ["SetColorModBal"] = "Seimbang Modern",
 
-            ["SetColorModBoost"] = "Modern Boost",
+            ["SetColorModBoost"] = "Cerah Modern",
 
-            ["SetColorReduce"] = "Reduce Contrast",
+            ["SetColorReduce"] = "Kurangi Kontras",
 
-            ["SetColorLow"] = "Low Contrast",
+            ["SetColorLow"] = "Kontras Rendah",
 
-            ["SetColorModAcc"] = "Modern Accurate",
+            ["SetColorModAcc"] = "Akurat Modern",
 
             ["SetVideoFilterLabel"] = "Filter:",
 
-            ["SetAspectModeLabel"] = "Screen aspect scaling:",
+            ["SetAspectModeLabel"] = "Penskalaan aspek layar:",
 
-            ["SetAspectKeep"] = "Keep aspect ratio",
+            ["SetAspectKeep"] = "Pertahankan rasio aspek",
 
             ["SetAspectInt"] = "Integer (Pixel-Perfect)",
 
-            ["SetAspectStretch"] = "Stretch to viewport",
+            ["SetAspectStretch"] = "Regangkan ke viewport",
 
-            ["SetGhostingCheck"] = "LCD matrix ghosting:",
+            ["SetGhostingCheck"] = "Ghosting matriks LCD:",
 
-            ["SetBoot3dCheck"] = "Show STORM 3D BOOT SPLASH on game launch",
+            ["SetBoot3dCheck"] = "Tampilkan layar pembuka 3D STORM saat game dimulai",
 
-            ["SetDownloadingCovers"] = "Downloading missing covers...",
+            ["SetDownloadingCovers"] = "Mengunduh sampul yang kurang...",
 
-            ["SetCoverCacheClearedFmt"] = "Cover cache cleared ({0} files)",
+            ["SetCoverCacheClearedFmt"] = "Cache sampul dibersihkan ({0} file)",
 
             ["MpUiStatusFmt"] = "Status: {0}",
 
-            ["MpUiActiveLineFmt"] = "Mode: {0} | Players: {1} | Port: {2} | Ping: {3} ms",
+            ["MpUiActiveLineFmt"] = "Mode: {0} | Pemain: {1} | Port: {2} | Ping: {3} ms",
 
             ["MpUiBannerDesc"] = "Atur adaptor 4-pemain Four Score, Rumble Pak Port 2, sisip otomatis 64DD, dan slot koin.",
 
-            ["MpUiLinkModeLabel"] = "Link Mode:",
+            ["MpUiLinkModeLabel"] = "Mode Link:",
 
-            ["MpUiRoomNameLabel"] = "Room Name:",
+            ["MpUiRoomNameLabel"] = "Nama Ruang:",
 
             ["MpUiPortLabel"] = "Port (Data / TCP):",
 
-            ["MpUiConnectingFmt"] = "Connecting: {0}...",
+            ["MpUiConnectingFmt"] = "Menghubungkan: {0}...",
 
-            ["MpUiStartedFmt"] = "Link started: {0}",
+            ["MpUiStartedFmt"] = "Link dimulai: {0}",
 
-            ["MpUiStartHint"] = "Start a game first or verify host IP/port",
+            ["MpUiStartHint"] = "Jalankan game terlebih dahulu atau periksa IP/port host",
 
-            ["MpUiScanningLan"] = "Scanning local network (UDP 54321)...",
+            ["MpUiScanningLan"] = "Memindai jaringan lokal (UDP 54321)...",
 
-            ["MpUiFoundRoomsFmt"] = "Found {0} LAN room(s)",
+            ["MpUiFoundRoomsFmt"] = "Ditemukan {0} ruang LAN",
 
-            ["MpUiNoRooms"] = "No active LAN rooms found",
+            ["MpUiNoRooms"] = "Tidak ada ruang LAN aktif",
 
-            ["MpUiJoinArrow"] = "Join ->",
+            ["MpUiJoinArrow"] = "Gabung ->",
 
-            ["AudSecDsp"] = "48000 Hz audio DSP, high-pass filter & 6-channel mixer",
+            ["AudSecDsp"] = "DSP audio 48000 Hz, filter high-pass & mixer 6-kanal",
 
-            ["AudHpLabel"] = "High-Pass Filter:",
+            ["AudHpLabel"] = "Filter High-Pass:",
 
-            ["AudHpOff"] = "Disabled",
+            ["AudHpOff"] = "Nonaktif",
 
-            ["AudHpAcc"] = "Accurate",
+            ["AudHpAcc"] = "Akurat",
 
-            ["AudHpDc"] = "Remove DC Offset",
+            ["AudHpDc"] = "Hapus Offset DC",
 
-            ["AudInterpLabel"] = "Audio interpolation:",
+            ["AudInterpLabel"] = "Interpolasi audio:",
 
-            ["AudInterpNear"] = "Nearest",
+            ["AudInterpNear"] = "Terdekat",
 
-            ["AudInterpLin"] = "Linear",
+            ["AudInterpLin"] = "Filter Linear",
 
-            ["AudInterpHerm"] = "Cubic Hermite (High Quality)",
+            ["AudInterpHerm"] = "Cubic Hermite (Kualitas Tinggi)",
 
-            ["AudDrcLabel"] = "Dynamic Rate Control (DRC)",
+            ["AudDrcLabel"] = "Kontrol Laju Dinamis (DRC)",
 
-            ["AudMuteLabel"] = "Mute Audio",
+            ["AudMuteLabel"] = "Bisukan Audio",
 
-            ["AudMasterVolLabel"] = "Master volume:",
+            ["AudMasterVolLabel"] = "Volume utama:",
 
             ["AudCh1"] = "Kanal 1: Aliran Utama AI (PCM L/R)",
 
@@ -22840,10 +22840,10 @@ public static class N64Loc
 
             ["AudCh6"] = "Kanal 6: Reverb & Sub-Bass",
 
-            ["AudUiSoundsLabel"] = "STORM UI tactile sounds",
+            ["AudUiSoundsLabel"] = "Suara taktil UI STORM",
             ["AudStereoPanoramaTitle"] = "Panorama Stereo",
             ["AudStereoPanoramaOff"] = "Mati",
-            ["AudStereoPanoramaLevelFmt"] = "Level {0} / 12",
+            ["AudStereoPanoramaLevelFmt"] = "Tingkat {0} / 12",
             ["TvCalTitle"] = "Kalibrasi TV",
             ["TvCalDesc"] = "Derau salju putih analog CRT dan koleksi pola uji siaran TV klasik",
             ["TvCalOpenBtn"] = "Buka Layar Kalibrasi",
@@ -22859,115 +22859,115 @@ public static class N64Loc
             ["TvModeFubk"] = "Telefunken FuBK",
             ["TvModeIndianHead"] = "RCA Indian Head",
 
-            ["SetSecSkins"] = "Per-system 3D skins & overlays",
+            ["SetSecSkins"] = "Skin 3D & overlay per sistem",
 
-            ["SetSkinDimLabel"] = "3D skin night dimming",
+            ["SetSkinDimLabel"] = "Peredupan malam skin 3D",
 
-            ["SetOpenStudioBtn"] = "Open 3D Skin Studio with Live Preview",
+            ["SetOpenStudioBtn"] = "Buka Studio Skin 3D dengan Pratinjau Langsung",
 
-            ["SetSecKeyboard"] = "Keyboard bindings (click a key badge to rebind)",
+            ["SetSecKeyboard"] = "Pemetaan keyboard (klik tombol untuk mengatur ulang)",
 
-            ["KeyUpLabel"] = "D-Pad: Up",
+            ["KeyUpLabel"] = "D-Pad: Atas",
 
-            ["KeyDownLabel"] = "D-Pad: Down",
+            ["KeyDownLabel"] = "D-Pad: Bawah",
 
-            ["KeyLeftLabel"] = "D-Pad: Left",
+            ["KeyLeftLabel"] = "D-Pad: Kiri",
 
-            ["KeyRightLabel"] = "D-Pad: Right",
+            ["KeyRightLabel"] = "D-Pad: Kanan",
 
-            ["KeyALabel"] = "Button A",
+            ["KeyALabel"] = "Tombol A",
 
-            ["KeyBLabel"] = "Button B",
+            ["KeyBLabel"] = "Tombol B",
 
-            ["KeyStartLabel"] = "Start Button",
+            ["KeyStartLabel"] = "Tombol Start",
 
-            ["KeySelectLabel"] = "Select Button",
+            ["KeySelectLabel"] = "Tombol Select",
 
-            ["KeyFfLabel"] = "Fast-Forward",
+            ["KeyFfLabel"] = "Percepat",
 
-            ["KeyRewindLabel"] = "Rewind",
+            ["KeyRewindLabel"] = "Putar balik",
 
-            ["SetPressKeyWait"] = "Press any key...",
+            ["SetPressKeyWait"] = "Tekan tombol apa saja...",
 
-            ["SetSecXinput"] = "XInput gamepad & cartridge sensors",
+            ["SetSecXinput"] = "Gamepad XInput & sensor kartrid",
 
-            ["SetXinputStatusLabel"] = "XInput status:",
+            ["SetXinputStatusLabel"] = "Status XInput:",
 
-            ["SetXinputActive"] = "XInput driver active (connect Xbox / compatible controller)",
+            ["SetXinputActive"] = "Driver XInput aktif (hubungkan kontroler Xbox / kompatibel)",
 
-            ["SetXinputUnavail"] = "XInput unavailable",
+            ["SetXinputUnavail"] = "XInput tidak tersedia",
 
-            ["SetXinputRumble"] = "Forward cartridge Rumble to XInput controller",
+            ["SetXinputRumble"] = "Teruskan getaran kartrid ke kontroler XInput",
 
-            ["SetRtcSync"] = "Use PC system clock for cartridge Real-Time Clock (RTC)",
+            ["SetRtcSync"] = "Gunakan jam sistem PC untuk Real-Time Clock (RTC) kartrid",
 
-            ["SetTiltXLabel"] = "Tilt X sensor:",
+            ["SetTiltXLabel"] = "Sensor kemiringan Tilt X:",
 
             ["SetGyroZLabel"] = "Sumbu Gyro Z:",
 
-            ["SetSecRaAccount"] = "RetroAchievements Account (Status & Points)",
+            ["SetSecRaAccount"] = "Akun RetroAchievements (Status & Poin)",
 
-            ["SetRaNotLinked"] = "RetroAchievements account not connected",
+            ["SetRaNotLinked"] = "Akun RetroAchievements belum terhubung",
 
-            ["SetRaRankWord"] = "Rank:",
+            ["SetRaRankWord"] = "Peringkat:",
 
-            ["SetRaLoginDesc"] = "Enter RetroAchievements username & password to sync trophies and points",
+            ["SetRaLoginDesc"] = "Masukkan nama pengguna & kata sandi RetroAchievements untuk menyinkronkan trofi dan poin",
 
-            ["SetRaUserLabel"] = "Username:",
+            ["SetRaUserLabel"] = "Nama pengguna:",
 
-            ["SetRaPassLabel"] = "Password (not stored):",
+            ["SetRaPassLabel"] = "Kata sandi (tidak disimpan):",
 
-            ["SetRaPassHint"] = "Enter RetroAchievements password",
+            ["SetRaPassHint"] = "Masukkan kata sandi RetroAchievements",
 
-            ["SetRaBtnSignIn"] = "Sign in to RetroAchievements",
+            ["SetRaBtnSignIn"] = "Masuk ke RetroAchievements",
 
-            ["SetRaAuthorizing"] = "Authenticating at retroachievements.org...",
+            ["SetRaAuthorizing"] = "Mengautentikasi di retroachievements.org...",
 
-            ["SetRaBtnSignOut"] = "Sign Out",
+            ["SetRaBtnSignOut"] = "Keluar",
 
-            ["SetRaHardcoreLong"] = "Hardcore Mode (disables save state load, rewind, cheats, RAM Finder, overclock & slowdown)",
+            ["SetRaHardcoreLong"] = "Mode Hardcore (menonaktifkan muat state, mundur, cheat, RAM Finder, overclock & perlambatan)",
 
-            ["SetRaConfirmTitleMsg"] = "Switching from Casual to Hardcore mid-game will perform a full console reset and disable cheats, state loading, rewind, RAM Finder & overclock.",
+            ["SetRaConfirmTitleMsg"] = "Beralih dari Kasual ke Hardcore di tengah permainan akan mereset konsol sepenuhnya dan menonaktifkan cheat, muat state, mundur, RAM Finder & overclock.",
 
-            ["SetBtnConfirmRestart"] = "Confirm & Restart",
+            ["SetBtnConfirmRestart"] = "Konfirmasi & Mulai Ulang",
 
-            ["SetRaRichPres"] = "Rich Presence activity status (always on in Hardcore)",
+            ["SetRaRichPres"] = "Status aktivitas Rich Presence (selalu aktif di Hardcore)",
 
-            ["SetRaEnableChk"] = "Enable RetroAchievements",
+            ["SetRaEnableChk"] = "Aktifkan RetroAchievements",
 
-            ["SetRaEncoreChk"] = "Encore Mode (re-trigger unlocked trophies)",
+            ["SetRaEncoreChk"] = "Mode Encore (picu ulang trofi terbuka)",
 
-            ["SetRaUnofficialChk"] = "Unofficial Achievements",
+            ["SetRaUnofficialChk"] = "Pencapaian Tidak Resmi",
 
-            ["SetRaNotifPopupsChk"] = "In-Game Unlock Notifications",
+            ["SetRaNotifPopupsChk"] = "Notifikasi Terbuka Dalam Game",
 
-            ["SetRaLbEvalChk"] = "Leaderboards Evaluation (always on in Hardcore)",
+            ["SetRaLbEvalChk"] = "Evaluasi Papan Skor (selalu aktif di Hardcore)",
 
-            ["SetRaLbPopupsChk"] = "Show Leaderboard Popups (OSD)",
+            ["SetRaLbPopupsChk"] = "Tampilkan Popup Papan Skor (OSD)",
 
-            ["SetRaChallengeIndChk"] = "Progress & Challenge Indicators",
+            ["SetRaChallengeIndChk"] = "Indikator Progres & Tantangan",
 
-            ["SetSecThemes9"] = "Theme",
+            ["SetSecThemes9"] = "Tema",
 
-            ["SetSecAccents13"] = "Accent color",
+            ["SetSecAccents13"] = "Warna aksen",
 
-            ["SetAccentByTheme"] = "Theme default",
+            ["SetAccentByTheme"] = "Default tema",
 
-            ["SetSecFonts10"] = "Interface Fonts (10 presets)",
+            ["SetSecFonts10"] = "Font Antarmuka (10 preset)",
 
-            ["SetSecLangUpdater"] = "Interface Language & Auto-Update (GitHub + STORM GAMES WORLD)",
+            ["SetSecLangUpdater"] = "Bahasa Antarmuka & Pembaruan Otomatis (GitHub + STORM GAMES WORLD)",
 
-            ["SetLangLabel"] = "App language:",
+            ["SetLangLabel"] = "Bahasa aplikasi:",
 
-            ["SetAutoCheckUpdatesChk"] = "Automatic update check",
+            ["SetAutoCheckUpdatesChk"] = "Periksa pembaruan otomatis",
 
-            ["SetBtnCheckUpdatesNow"] = "Check for updates now",
+            ["SetBtnCheckUpdatesNow"] = "Periksa pembaruan sekarang",
 
-            ["SetSecAboutOpenSource"] = "About and credits",
+            ["SetSecAboutOpenSource"] = "Tentang dan kredit",
 
-            ["SetAboutMplDescFmt"] = "STORM N64 {0} - 100% free open-source software (MPL-2.0): no ads, paid subscriptions, or telemetry.",
+            ["SetAboutMplDescFmt"] = "STORM N64 {0} - Perangkat lunak sumber terbuka 100% gratis (MPL-2.0): tanpa iklan, langganan berbayar, atau telemetri.",
 
-            ["SetGithubSourceBtn"] = "Source Code on GitHub",
+            ["SetGithubSourceBtn"] = "Kode Sumber di GitHub",
 
             ["AboutCreditsBody"] = "Core emulasi & plugin: Mupen64Plus (GPL-2.0), GLideN64 (GPL-2.0), ParaLLEl-RDP (MIT), Angrylion RDP Plus (Unlicense), CXD4 LLE RSP (CC0).\nGrafik & teknologi: Duimon-Mega-Bezel (GPL-3.0), rcheevos 12.5.0 (RetroAchievements.org, MIT), AMD FidelityFX FSR (MIT), Avalonia UI (MIT), SkiaSharp (MIT), Libretro Thumbnails.",
 
@@ -22981,11 +22981,11 @@ public static class N64Loc
 
             ["ShaderCatHandheld"] = "Matriks (LCD)",
 
-            ["ShaderCatCrt"] = "CRT",
+            ["ShaderCatCrt"] = "Tabung CRT",
 
-            ["ShaderCatPixel"] = "Pixel Art",
+            ["ShaderCatPixel"] = "Seni Piksel",
 
-            ["ShaderCatUpscale"] = "Upscale",
+            ["ShaderCatUpscale"] = "Peningkatan",
 
             ["ShaderCatAnalog"] = "Analog",
 
@@ -23015,158 +23015,158 @@ public static class N64Loc
 
             ["StatsExportedFmt"] = "Statistik diekspor: {0}",
 
-            ["AboutCreditsTitle"] = "Credits & Open-Source Attributions",
+            ["AboutCreditsTitle"] = "Kredit & Atribusi Sumber Terbuka",
 
-            ["AudMuteFfLabel"] = "Mute on fast forward",
+            ["AudMuteFfLabel"] = "Bisukan saat dipercepat",
 
-            ["CheatValidationEmpty"] = "Enter both a cheat name and a cheat code.",
+            ["CheatValidationEmpty"] = "Masukkan nama cheat dan kode cheat.",
 
-            ["CmdCycleThemeSub"] = "Switch to the next of the 9 STORM THEMES",
+            ["CmdCycleThemeSub"] = "Beralih ke tema berikutnya dari 9 TEMA STORM",
 
-            ["CmdCycleThemeTitle"] = "Cycle theme",
+            ["CmdCycleThemeTitle"] = "Ganti tema",
 
-            ["CommonDisabled"] = "Disabled",
+            ["CommonDisabled"] = "Nonaktif",
 
-            ["CommonEnabled"] = "Enabled",
+            ["CommonEnabled"] = "Aktif",
 
             ["DropImportSubAll"] = "Mendukung .z64, .n64, .v64, .ndd, .d64, .wad, .cmd, .zip, .7z, dan folder",
 
-            ["HudAudioMuted"] = "Audio muted",
+            ["HudAudioMuted"] = "Audio dibisukan",
 
-            ["HudAudioUnmuted"] = "Audio unmuted",
+            ["HudAudioUnmuted"] = "Audio dinyalakan",
 
-            ["HudExitFullscreenBanner"] = "Exit Fullscreen (F11)",
+            ["HudExitFullscreenBanner"] = "Keluar Layar Penuh (F11)",
 
-            ["HudFpsOverlayOff"] = "FPS overlay hidden",
+            ["HudFpsOverlayOff"] = "Overlay FPS disembunyikan",
 
-            ["HudFpsOverlayOn"] = "FPS overlay shown",
+            ["HudFpsOverlayOn"] = "Overlay FPS aktif",
 
-            ["HudShakeBtn"] = "Shake",
+            ["HudShakeBtn"] = "Goyang",
 
-            ["HudSlotSelectedFmt"] = "Save slot {0} selected",
+            ["HudSlotSelectedFmt"] = "Slot simpanan {0} dipilih",
 
             ["HudVolumeFmt"] = "Volume: {0}%",
 
             ["KeyPowerLabel"] = "Tombol Daya",
 
-            ["SetSkinEnable3d"] = "Show 3D console shell (off by default)",
+            ["SetSkinEnable3d"] = "Tampilkan cangkang konsol 3D (mati secara default)",
 
-            ["StudioShowTurboChk"] = "Show on-screen Turbo buttons (TA / TB)",
+            ["StudioShowTurboChk"] = "Tampilkan tombol Turbo di layar (TA / TB)",
 
-            ["KeyTurboALabel"] = "Turbo A (autofire)",
+            ["KeyTurboALabel"] = "Turbo A (tembak otomatis)",
 
-            ["KeyTurboBLabel"] = "Turbo B (autofire)",
+            ["KeyTurboBLabel"] = "Turbo B (tembak otomatis)",
 
-            ["SetTurboRateLabel"] = "Turbo fire rate:",
+            ["SetTurboRateLabel"] = "Kecepatan tembak turbo:",
             ["SetAnalogDeadzoneLabel"] = "Zona mati stik analog:",
 
-            ["SetXinputXyTurbo"] = "Use gamepad X / Y buttons as Turbo A / Turbo B",
+            ["SetXinputXyTurbo"] = "Gunakan tombol gamepad X / Y sebagai Turbo A / Turbo B",
 
-            ["SetRightStickSection"] = "Right Analog Stick Mapping",
+            ["SetRightStickSection"] = "Pemetaan Stik Analog Kanan",
 
-            ["SetRsLeft"] = "Right Stick Left:",
+            ["SetRsLeft"] = "Stik Kanan Kiri:",
 
-            ["SetRsRight"] = "Right Stick Right:",
+            ["SetRsRight"] = "Stik Kanan Kanan:",
 
-            ["SetRsUp"] = "Right Stick Up:",
+            ["SetRsUp"] = "Stik Kanan Atas:",
 
-            ["SetRsDown"] = "Right Stick Down:",
+            ["SetRsDown"] = "Stik Kanan Bawah:",
 
-            ["RsActNone"] = "Disabled",
+            ["RsActNone"] = "Nonaktif",
 
-            ["BezelSectionTitle"] = "Screen Bezels & Side Art (Auto-Adapting)",
+            ["BezelSectionTitle"] = "Bezel Layar & Seni Samping (Otomatis)",
 
-            ["BezelThemeLabel"] = "Bezel style:",
+            ["BezelThemeLabel"] = "Gaya bingkai:",
 
-            ["StudioPickBezelFmt"] = "{0} Bezel (Landscape side art / Portrait banners)",
+            ["StudioPickBezelFmt"] = "Bezel {0} (seni samping lanskap / spanduk potret)",
 
-            ["BezelImportPngBtn"] = "Import PNG Bezel...",
+            ["BezelImportPngBtn"] = "Impor Bezel PNG...",
 
-            ["BezelDimmingSlider"] = "Bezel brightness:",
+            ["BezelDimmingSlider"] = "Kecerahan bezel:",
 
-            ["BezelStyleNone"] = "None",
+            ["BezelStyleNone"] = "Tidak ada",
 
             ["BezelStyleHardwareArt"] = "Seni Perangkat Keras",
 
-            ["BezelStyleCartridge"] = "Cartridge Art",
+            ["BezelStyleCartridge"] = "Seni Kartrid",
 
-            ["BezelStyleSuperBorder"] = "Studio Frame",
+            ["BezelStyleSuperBorder"] = "Bingkai Studio",
 
             ["BezelStyleCyberArcade"] = "Cyber Arcade",
 
-            ["BezelStyleMuseumDark"] = "Museum Dark",
+            ["BezelStyleMuseumDark"] = "Gelap Museum",
 
             ["BezelStyleRetroMagazine"] = "Retro 90s",
 
-            ["BezelStyleCustom"] = "Custom PNG Bezel",
+            ["BezelStyleCustom"] = "Bezel PNG Kustom",
 
-            ["StudioImportShaderBtn"] = "Import Shader (.glsl / .glslp / .slang / .slangp / .zip)...",
+            ["StudioImportShaderBtn"] = "Impor Shader (.glsl / .glslp / .slang / .slangp / .zip)...",
 
-            ["MenuCommandPalette"] = "Command Palette (Ctrl+K)",
+            ["MenuCommandPalette"] = "Palet Perintah (Ctrl+K)",
 
-            ["MenuTools"] = "Tools",
+            ["MenuTools"] = "Alat",
 
-            ["RomDetailsRaAccountRow"] = "Account:",
+            ["RomDetailsRaAccountRow"] = "Akun:",
 
-            ["RomDetailsRaLoadBtn"] = "Load Achievements",
+            ["RomDetailsRaLoadBtn"] = "Muat Pencapaian",
 
             ["RomDetailsRaModeRow"] = "Mode:",
 
-            ["RomDetailsRaNoSessionHint"] = "Click \"Load Achievements\" to view the achievement list and progress for this game.",
+            ["RomDetailsRaNoSessionHint"] = "Klik \"Muat Pencapaian\" untuk melihat daftar pencapaian dan progres untuk game ini.",
 
-            ["RomDetailsRaOpenHubBtn"] = "Open Achievements Hub",
+            ["RomDetailsRaOpenHubBtn"] = "Buka Hub Pencapaian",
 
             ["RomDetailsRaRichPresenceRow"] = "Rich Presence:",
 
-            ["RomDetailsRaSummaryFmt"] = "{0}/{1} achievements ({2}/{3} points)",
+            ["RomDetailsRaSummaryFmt"] = "{0}/{1} pencapaian ({2}/{3} poin)",
 
-            ["RomDetailsTabAchievements"] = "Achievements",
+            ["RomDetailsTabAchievements"] = "Pencapaian",
 
-            ["SetCloseToTrayChk"] = "Minimize to system tray when closing window",
+            ["SetCloseToTrayChk"] = "Perkecil ke baki sistem saat menutup jendela",
 
-            ["SetResetKeysDefaultBtn"] = "Reset Keys to Default",
+            ["SetResetKeysDefaultBtn"] = "Reset Tombol ke Default",
 
-            ["SetShowFpsOverlayChk"] = "Show FPS and frame time overlay (F3)",
+            ["SetShowFpsOverlayChk"] = "Tampilkan overlay FPS dan waktu bingkai (F3)",
 
-            ["StatusAudioMuted"] = "Audio muted",
+            ["StatusAudioMuted"] = "Audio dibisukan",
 
-            ["StatusGpuAuto"] = "GPU: Auto",
+            ["StatusGpuAuto"] = "GPU: Otomatis",
 
-            ["StatusGpuDeviceLabel"] = "Graphics device",
+            ["StatusGpuDeviceLabel"] = "Perangkat grafis",
 
-            ["ThemeSubCyberpunk"] = "Neon Night City: Yellow & Hot Pink",
+            ["ThemeSubCyberpunk"] = "Neon Kota Malam: Kuning & Merah Muda",
 
-            ["ThemeSubDark"] = "Slate Cyber & Cyan",
+            ["ThemeSubDark"] = "Batu Siber & Sian",
 
-            ["ThemeSubDay"] = "High-Contrast Light & Ocean Blue",
+            ["ThemeSubDay"] = "Terang Kontras Tinggi & Biru Samudra",
 
-            ["ThemeSubElemental"] = "Matrix Emerald & Forest Cyber",
+            ["ThemeSubElemental"] = "Zamrud Matriks & Siber Hutan",
 
-            ["ThemeSubFantasy"] = "Royal Gold & Deep Midnight Blue",
+            ["ThemeSubFantasy"] = "Emas Kerajaan & Biru Tengah Malam",
 
-            ["ThemeSubMidnight"] = "Dark Amethyst & Neon Violet",
+            ["ThemeSubMidnight"] = "Ametis Gelap & Ungu Neon",
 
-            ["ThemeSubNight"] = "Pure Black OLED & Electric Cyan",
+            ["ThemeSubNight"] = "OLED Hitam Murni & Sian Elektrik",
 
-            ["ThemeSubStorm"] = "Aurora Plasma & Electric Magenta",
+            ["ThemeSubStorm"] = "Aurora Plasma & Magenta Elektrik",
 
-            ["ThemeSubWh40k"] = "Imperial Gothic Gold & Dark Titanium",
+            ["ThemeSubWh40k"] = "Emas Gotik Imperial & Titanium Gelap",
 
-            ["UpdateSourceAsk"] = "Ask every time",
+            ["UpdateSourceAsk"] = "Tanya setiap kali",
 
-            ["ViewToggleLabel"] = "View",
+            ["ViewToggleLabel"] = "Tampilan",
 
             ["NavNetplay"] = "Periferal",
 
             ["TitleLinkIdle"] = "Link / LAN",
 
-            ["NetplayRoomsHeader"] = "DISCOVERED LAN ROOMS",
+            ["NetplayRoomsHeader"] = "RUANG LAN DITEMUKAN",
 
-            ["SetUpdateMirrorStatusFmt"] = "Current version: {0}. Mirrors: GitHub Releases API + STORM GAMES WORLD",
+            ["SetUpdateMirrorStatusFmt"] = "Versi saat ini: {0}. Mirror: GitHub Releases API + STORM GAMES WORLD",
 
-            ["RaMetricSoftcore"] = "Softcore",
+            ["RaMetricSoftcore"] = "MODE BIASA",
 
-            ["RaMetricHardcore2x"] = "Hardcore (2x pts)",
+            ["RaMetricHardcore2x"] = "Hardcore (2x poin)",
 
             ["MpTabSubtitle"] = "4P Controllers, Rumble Pak, Disk 64DD, dan Koin Arkade",
 
@@ -23176,25 +23176,25 @@ public static class N64Loc
 
             ["SetScale4xLong"] = "4x asli (1280x960)",
 
-            ["RendererApiInfoFormat"] = "Device API: Vulkan {0} (min 1.1) | OpenGL: {1} (min 3.0)",
+            ["RendererApiInfoFormat"] = "API Perangkat: Vulkan {0} (min 1.1) | OpenGL: {1} (min 3.0)",
 
-            ["RendererOpenGlDesc"] = "Maximum compatibility with older GPUs and legacy drivers (min OpenGL 3.0)",
+            ["RendererOpenGlDesc"] = "Kompatibilitas maksimal dengan GPU lama dan driver lawas (min OpenGL 3.0)",
 
-            ["RendererVulkanDesc"] = "Default high-speed low-overhead GPU pipeline with automatic OpenGL fallback (min Vulkan 1.0)",
+            ["RendererVulkanDesc"] = "Pipeline GPU cepat default dengan cadangan OpenGL otomatis (min Vulkan 1.0)",
 
-            ["OptLiteDesc"] = "Minimal RAM & CPU load: disables heavy shaders, FSR 3, and frame generation for old PCs",
+            ["OptLiteDesc"] = "Beban RAM & CPU minimal: menonaktifkan shader berat, FSR 3, dan generasi frame di PC lama",
 
-            ["OptBalancedDesc"] = "Optimal balance of 60 FPS speed, rewind buffer (16 MB), and clean LCD visuals",
+            ["OptBalancedDesc"] = "Keseimbangan optimal 60 FPS, buffer mundur (16 MB), dan tampilan LCD bersih",
 
-            ["OptPerformanceDesc"] = "Maximum throughput with 1-frame Run-Ahead and full GPU upscaling on modern PCs",
+            ["OptPerformanceDesc"] = "Respons maksimal dengan Run-Ahead 1-frame dan upscaling GPU penuh untuk PC modern",
 
-            ["OptAccuracyDesc"] = "Hermite audio interpolation and expanded 24 MB rewind buffer for maximum fidelity",
+            ["OptAccuracyDesc"] = "Interpolasi audio Hermite dan buffer mundur 24 MB untuk kesetiaan maksimal",
 
             ["StormCompilerModeBalancedDesc"] = "Eksekusi VR4300/RDP seimbang dengan frame pacing mulus tanpa artefak",
 
             ["StormCompilerModePerformanceDesc"] = "Pipeline RDP/RSP cepat untuk framerate maksimal di perangkat apa pun",
 
-            ["StormCompilerModeMaximumDesc"] = "Full STORM COMPILER pipeline: FastMem + SIMD SSE2/NEON + XOR dirty-row & idle optimization",
+            ["StormCompilerModeMaximumDesc"] = "Pipeline penuh STORM COMPILER: FastMem + SIMD SSE2/NEON + optimasi dirty-row & idle",
 
             ["StormCompilerModeAuto"] = "Otomatis (Adaptif)",
 
@@ -23208,23 +23208,23 @@ public static class N64Loc
 
             ["StormCompilerModeUltraDesc"] = "Pipeline maksimum STORM COMPILER: FastMem + SIMD SSE2 + optimasi XOR",
 
-            ["FilterNearestDesc"] = "Raw unsmoothed pixel grid without interpolation",
+            ["FilterNearestDesc"] = "Kisi piksel mentah tajam tanpa interpolasi",
 
-            ["FilterBilinearDesc"] = "Smooth hardware linear texture filtering",
+            ["FilterBilinearDesc"] = "Pemfilteran tekstur linear perangkat keras yang halus",
 
             ["FilterLcdGridDesc"] = "Matriks titik dan kisi piksel klasik",
 
-            ["FilterRgbSubpixelDesc"] = "Authentic RGB subpixel triad layout of backlit color LCDs",
+            ["FilterRgbSubpixelDesc"] = "Tata letak triad subpiksel RGB autentik layar LCD berwarna",
 
-            ["FilterXbrzLiteDesc"] = "Lightweight diagonal edge-smoothing shader for pixel art",
+            ["FilterXbrzLiteDesc"] = "Shader penghalus tepi diagonal ringan untuk pixel art",
 
-            ["FilterCrtScanlinesDesc"] = "Retro CRT horizontal scanline mask and phosphor glow",
+            ["FilterCrtScanlinesDesc"] = "Efek garis pindai horizontal CRT retro dan pendar fosfor",
 
             ["FilterSharpBilinearDesc"] = "Penskalaan bilinear tajam berbasis integer dengan blur minimal",
 
-            ["FilterFsr1Desc"] = "AMD FidelityFX Super Resolution 1 (12-tap EASU + RCAS sharpening)",
+            ["FilterFsr1Desc"] = "AMD FidelityFX Super Resolution 1 (EASU 12-tap + penajaman RCAS)",
 
-            ["FilterFsr3Desc"] = "AMD FSR 3 temporal accumulation with YCoCg variance clipping and RCAS",
+            ["FilterFsr3Desc"] = "Akumulasi temporal AMD FSR 3 dengan clipping varians YCoCg dan RCAS",
 
             ["FsrQuality0Desc"] = "Antialiasing temporal resolusi asli 100% penuh tanpa downscale",
 
@@ -23238,25 +23238,25 @@ public static class N64Loc
 
             ["FsrQuality5Desc"] = "Skala internal 33% (3.00x) untuk FPS maksimal pada perangkat ringan",
 
-            ["Depth3dMode0Desc"] = "Standard 2D image output without depth parallax",
+            ["Depth3dMode0Desc"] = "Keluaran gambar 2D standar tanpa paralaks kedalaman",
 
-            ["Depth3dMode1Desc"] = "Dynamic parallax separation of foreground and background layers",
+            ["Depth3dMode1Desc"] = "Pemisahan paralaks dinamis lapisan depan dan latar belakang",
 
-            ["Depth3dMode2Desc"] = "Red/cyan stereoscopic 3D separation for classic 3D glasses",
+            ["Depth3dMode2Desc"] = "Pemisahan 3D stereoskopik merah/sian untuk kacamata 3D klasik",
 
-            ["Depth3dMode3Desc"] = "Half side-by-side stereo pair for XR/VR headsets and AR glasses",
+            ["Depth3dMode3Desc"] = "Pasangan stereo berdampingan setengah untuk headset XR/VR dan kacamata AR",
 
             ["SetAspectKeepDesc"] = "Mempertahankan rasio aspek asli konsol tanpa distorsi",
 
-            ["SetAspectIntDesc"] = "Strict integer pixel scaling (1x, 2x, 3x...) for zero shimmer and razor-sharp pixels",
+            ["SetAspectIntDesc"] = "Penskalaan piksel integer ketat (1x, 2x, 3x...) tanpa kedip dan sangat tajam",
 
-            ["SetAspectStretchDesc"] = "Stretches the game image to fill the entire display viewport",
+            ["SetAspectStretchDesc"] = "Merentangkan gambar game untuk memenuhi seluruh viewport tampilan",
 
-            ["FilterRusTranslations"] = "Translated",
+            ["FilterRusTranslations"] = "Terjemahan",
 
-            ["AboutDiagnosticsCopyBtn"] = "Copy GPU & System Diagnostics",
+            ["AboutDiagnosticsCopyBtn"] = "Salin Diagnostik GPU & Sistem",
 
-            ["AboutDiagnosticsCopied"] = "Diagnostics copied to clipboard",
+            ["AboutDiagnosticsCopied"] = "Diagnostik disalin ke papan klip",
 
             ["SetShowTouchTitle"] = "Kontrol sentuh di layar",
 
@@ -23394,7 +23394,7 @@ public static class N64Loc
 
             ["Np4ModeLan"] = "Jaringan LAN",
 
-            ["Np4ModeInternet"] = "Internet (SGW)",
+            ["Np4ModeInternet"] = "Relai Internet (SGW)",
 
             ["Np4ModeLocalNet"] = "Terowongan Link",
 
@@ -23414,7 +23414,7 @@ public static class N64Loc
 
             ["Np4HostIpLabel"] = "IP Host",
 
-            ["Np4PortLabel"] = "Port",
+            ["Np4PortLabel"] = "Port jaringan",
 
             ["Np4BtnStartLocal"] = "Aktifkan Ko-op Lokal",
 
@@ -23452,13 +23452,13 @@ public static class N64Loc
 
             ["Np4LocalStarted"] = "Multipemain lokal aktif",
 
-            ["SetSkinActiveLabel"] = "3D Console Skin:",
+            ["SetSkinActiveLabel"] = "Skin 3D Konsol:",
 
-            ["SetN64RegionLabel"] = "N64 Video Region:",
+            ["SetN64RegionLabel"] = "Wilayah Video N64:",
 
             ["SetN64RdpLabel"] = "Mode Grafis STORM CORE:",
 
-            ["SetN64CpuLabel"] = "CPU Core Mode:",
+            ["SetN64CpuLabel"] = "Mode Core CPU:",
 
             ["SetN64ExpPak"] = "Memori RDRAM (Expansion Pak):",
 
@@ -23488,39 +23488,39 @@ public static class N64Loc
 
             ["LeftHandedMode"] = "Mode Tangan Kiri",
 
-            ["SetBios64ddIpl"] = "64DD IPL BIOS (64DD_IPL.bin):",
+            ["SetBios64ddIpl"] = "BIOS IPL 64DD (64DD_IPL.bin):",
 
-            ["SetBiosAleck64"] = "Aleck 64 BIOS (aleck64.zip):",
+            ["SetBiosAleck64"] = "BIOS Aleck 64 (aleck64.zip):",
 
-            ["HudDdFlipBtn"] = "Flip 64DD Side",
+            ["HudDdFlipBtn"] = "Balik Sisi 64DD",
 
-            ["HudDdFlipDone"] = "64DD disk side flipped",
+            ["HudDdFlipDone"] = "Sisi disk 64DD dibalik",
 
-            ["HudDdEjectBtn"] = "Eject / Insert 64DD",
+            ["HudDdEjectBtn"] = "Keluarkan / Masukkan 64DD",
 
-            ["HudDdEjectDone"] = "64DD disk toggled",
+            ["HudDdEjectDone"] = "Disk 64DD diganti",
 
-            ["SetDreamRegionLabel"] = "Dreamcast Region:",
+            ["SetDreamRegionLabel"] = "Wilayah Dreamcast:",
 
-            ["SetDreamCable"] = "Video Cable Mode:",
+            ["SetDreamCable"] = "Mode Kabel Video:",
 
-            ["SetDreamWidescreen"] = "16:9 Widescreen Hack",
+            ["SetDreamWidescreen"] = "Hack Layar Lebar 16:9",
 
-            ["SetDreamPerPixel"] = "Per-Pixel Alpha Sorting",
+            ["SetDreamPerPixel"] = "Pengurutan Alfa Per-Piksel",
 
-            ["SetDreamVmuPip"] = "Show Live VMU LCD Overlay",
+            ["SetDreamVmuPip"] = "Tampilkan Overlay LCD VMU Langsung",
 
-            ["SetBiosDcDir"] = "Dreamcast BIOS Folder:",
+            ["SetBiosDcDir"] = "Folder BIOS Dreamcast:",
 
-            ["SetBiosVmu"] = "VMU BIOS (vmu_bios.bin):",
+            ["SetBiosVmu"] = "BIOS VMU (vmu_bios.bin):",
 
-            ["HudDiscNextBtn"] = "Swap Next Disc",
+            ["HudDiscNextBtn"] = "Ganti Disk Berikutnya",
 
-            ["HudDiscNextDone"] = "Swapped to next disc",
+            ["HudDiscNextDone"] = "Beralih ke disk berikutnya",
 
             ["SettingsWindowTitle"] = "Pengaturan",
             ["SettingsRestoreDefaultsBtn"] = "Kembalikan Default",
-            ["ActionOk"] = "OK",
+            ["ActionOk"] = "OKE",
             ["RestoreDefaultsConfirmMsg"] = "Pengaturan dikembalikan ke default",
             ["ViewModeGrid"] = "Kisi",
             ["ViewModeList"] = "Daftar",
@@ -23531,7 +23531,7 @@ public static class N64Loc
             ["SortBySize"] = "Menurut Ukuran",
             ["StatusBarCustomize"] = "Telemetri Bilah Status",
             ["StatusBarShowSpeed"] = "Kecepatan (%)",
-            ["StatusBarShowFps"] = "Frame Rate (FPS)",
+            ["StatusBarShowFps"] = "Laju Frame (FPS)",
             ["StatusBarShowFrametime"] = "Waktu Frame (ms)",
             ["StatusBarShowRam"] = "Memori (MB)",
             ["StatusBarSpeedFmt"] = "{0:F0}%",
@@ -23553,7 +23553,7 @@ public static class N64Loc
             ["PakPortFmt"] = "Controller Pak (Port {0}):",
             ["PakNone"] = "Tidak Ada",
             ["PakMemPak"] = "Memory Pak",
-            ["PakRumble"] = "Rumble Pak",
+            ["PakRumble"] = "Rumble Pak Port 2",
             ["PakTransfer"] = "Transfer Pak",
             ["SkinN64Charcoal"] = "N64 Abu-abu Arang",
             ["SkinN64FuntasticGrape"] = "Funtastic Ungu Anggur",
