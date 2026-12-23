@@ -96,6 +96,7 @@ public sealed unsafe class N64EmulatorSession : IDisposable
     private float _lastRumbleP2;
     private string _activeCoreName = "STORM CORE";
     private string _activeRomKey = string.Empty;
+    private N64RomRecord? _activeRom;
     private string _activeSramPath = string.Empty;
     private bool _sramLoaded;
 
@@ -122,6 +123,9 @@ public sealed unsafe class N64EmulatorSession : IDisposable
     public StormPlatform ActivePlatform { get; private set; } = StormPlatform.None;
     public StormHwFlags ActiveHardwareFlags { get; private set; } = StormHwFlags.None;
     public string ActiveRomKey => _activeRomKey;
+    public N64RomRecord? ActiveRom => _activeRom;
+    public StormVideoFilter ResolveEffectiveVideoFilter(N64AppSettings settings) => _activeRom?.OverrideVideoFilter ?? settings.VideoFilter;
+    public N64ScaleMode ResolveEffectiveScaleMode(N64AppSettings settings) => _activeRom?.OverrideScaleMode ?? settings.ScaleMode;
     public string LoadedRaHash { get; private set; } = string.Empty;
     public string CurrentRichPresence => _currentRichPresence;
     public XInputGamepadService Gamepad => _gamepad;
@@ -180,13 +184,14 @@ public sealed unsafe class N64EmulatorSession : IDisposable
         cfg.controller_pak[3] = (int)settings.Pak4;
         cfg.widescreen_16_9 = settings.Widescreen169 ? 1 : 0;
         cfg.threaded_renderer = 0;
-        cfg.fsr_mode = settings.VideoFilter == StormVideoFilter.Fsr3 ? 2 : (settings.VideoFilter == StormVideoFilter.Fsr1 ? 1 : 0);
+        var effVideoFilter = _activeRom?.OverrideVideoFilter ?? settings.VideoFilter;
+        cfg.fsr_mode = effVideoFilter == StormVideoFilter.Fsr3 ? 2 : (effVideoFilter == StormVideoFilter.Fsr1 ? 1 : 0);
         cfg.fsr_quality = Math.Clamp(settings.FsrQualityMode, 0, 5);
         if (File.Exists(settings.Bios64ddIplPath)) cfg.SetBios64ddIplPath(settings.Bios64ddIplPath);
         if (File.Exists(settings.BiosAleck64Path)) cfg.SetBiosAleck64Path(settings.BiosAleck64Path);
         if (File.Exists(settings.DdDiskPath)) cfg.SetDdDiskPath(settings.DdDiskPath);
         cfg.color_correction_mode = (int)settings.ColorCorrectionMode;
-        cfg.video_filter = (int)settings.VideoFilter;
+        cfg.video_filter = (int)effVideoFilter;
         cfg.audio_highpass_mode = (int)settings.AudioHighpassMode;
         cfg.audio_interp_mode = (int)settings.AudioInterpMode;
         for (int i = 0; i < 6; i++)
@@ -201,7 +206,8 @@ public sealed unsafe class N64EmulatorSession : IDisposable
             string.Equals(settings.RightStickRightAction, "Rewind", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(settings.RightStickUpAction, "Rewind", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(settings.RightStickDownAction, "Rewind", StringComparison.OrdinalIgnoreCase);
-        cfg.rewind_enabled = ((settings.RewindEnabled || hasRewindHotkey) && !effHardcore) ? 1 : 0;
+        bool effRewindEnabled = _activeRom?.OverrideRewindEnabled ?? settings.RewindEnabled;
+        cfg.rewind_enabled = ((effRewindEnabled || hasRewindHotkey) && !effHardcore) ? 1 : 0;
         cfg.rewind_buffer_mb = Math.Clamp(settings.RewindBufferMb, 4, 128);
         cfg.rewind_interval = Math.Clamp(settings.RewindInterval, 1, 10);
         cfg.dynamic_rate_control = settings.DynamicRateControl ? 1 : 0;
@@ -243,9 +249,8 @@ public sealed unsafe class N64EmulatorSession : IDisposable
         _rsRightAction = string.IsNullOrWhiteSpace(settings.RightStickRightAction) ? "CRight" : settings.RightStickRightAction;
         _rsUpAction = string.IsNullOrWhiteSpace(settings.RightStickUpAction) ? "CUp" : settings.RightStickUpAction;
         _rsDownAction = string.IsNullOrWhiteSpace(settings.RightStickDownAction) ? "CDown" : settings.RightStickDownAction;
-        _fastForwardMult = effHardcore
-            ? Math.Clamp(settings.FastForwardMultiplier, 1f, 8f)
-            : Math.Clamp(settings.FastForwardMultiplier, 1f, 8f);
+        float effFastForwardMult = _activeRom?.OverrideFastForwardMultiplier ?? settings.FastForwardMultiplier;
+        _fastForwardMult = Math.Clamp(effFastForwardMult, 1f, 8f);
         _rewindSpeedMult = Math.Clamp(settings.RewindSpeedMultiplier, 0.5f, 4.0f);
         _rewindInterval = Math.Clamp(settings.RewindInterval <= 0 ? 1 : settings.RewindInterval, 1, 8);
         _swapPlayers12 = settings.SwapPlayers12;
@@ -275,6 +280,7 @@ public sealed unsafe class N64EmulatorSession : IDisposable
         string effectivePath = !string.IsNullOrWhiteSpace(overrideRomPath) ? overrideRomPath : rom.FilePath;
         if (_ctx == nint.Zero || string.IsNullOrWhiteSpace(effectivePath) || !File.Exists(effectivePath)) return false;
 
+        _activeRom = rom;
         _raService = raService;
         _hardcoreMode = raService.IsEnabled && raService.IsHardcoreMode;
         LoadedRaHash = string.Empty;
@@ -425,6 +431,7 @@ public sealed unsafe class N64EmulatorSession : IDisposable
             runner.Join(2500);
         }
         _runnerThread = null;
+        _activeRom = null;
         _aleckAuxMask = 0;
         _lastRumble = 0f;
         _gamepad.CurrentPlatform = StormPlatform.None;

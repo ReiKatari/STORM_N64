@@ -133,6 +133,8 @@ public sealed partial class N64RomLibrary
         }
     }
 
+    public void PersistCache() => SaveCache();
+
     private void SaveCache()
     {
         try

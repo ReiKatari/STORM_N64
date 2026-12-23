@@ -292,7 +292,7 @@ val DEFAULT_HOTKEY_ORDER: List<String> = listOf(
 
 @Serializable
 data class SystemOverlayProfile(
-    val layoutVersion: Int = 14,
+    val layoutVersion: Int = 15,
     val layoutPreset: String = OverlayLayoutPreset.CLASSIC_HANDHELD.key,
     val buttonStyle: String = "storm_neon",
     val customAccentColorHex: String = "",
@@ -336,7 +336,7 @@ data class SystemOverlayProfile(
     val showCButtons: Boolean = true,
     val showRightStick: Boolean = false,
     val rightStickMapping: String = RightStickMapping.C_BUTTONS.key,
-    val showTurboButtons: Boolean = false,
+    val showTurboButtons: Boolean = true,
     val portraitScreen: ScreenRectConfig = ScreenRectConfig(
         useCustom = false, screenPreset = 0, hideSkinInFullscreen = true, centerX = 0.50f, centerY = 0.30f, widthFraction = 0.94f, heightFraction = 0.43f, aspectMode = 0, rotationDeg = 0,
     ),
@@ -513,13 +513,13 @@ data class N64CoreConfig(
     val masterVolume: Float = 1.0f,
     val audioMuted: Boolean = false,
     val runAheadFrames: Int = 0,
-    val rewindEnabled: Boolean = false,
+    val rewindEnabled: Boolean = true,
     val rewindBufferMb: Int = 32,
     val rewindInterval: Int = 2,
     val rewindSpeedMultiplier: Float = 1.0f,
     val dynamicRateControl: Boolean = true,
     val drcMaxSkew: Float = 0.005f,
-    val fastForwardMultiplier: Float = 2.0f,
+    val fastForwardMultiplier: Float = 3.0f,
     val showBootSplash: Boolean = false,
     val showTranslateButton: Boolean = false,
     val showLibretroCovers: Boolean = true,
@@ -564,7 +564,7 @@ data class N64CoreConfig(
     val keepHotkeysOnGamepad: Boolean = false,
     val leftControlMode: Int = 0, // 0=D-Pad, 1=Virtual Stick, 2=Invisible Floating Stick
     val leftHandedMode: Boolean = false,
-    val analogDeadzonePercent: Int = 8,
+    val analogDeadzonePercent: Int = 15,
     val fastForwardMode: String = FastForwardMode.TOGGLE.prefValue,
     val screenViewLocked: Boolean = false,
     val audioStereoPanorama: Int = 0,

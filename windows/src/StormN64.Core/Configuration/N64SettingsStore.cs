@@ -194,11 +194,11 @@ public sealed class N64AppSettings
     public StormN64CpuCore CpuCore { get; set; } = StormN64CpuCore.Auto;
     public bool EnableExpansionPak { get; set; } = true;
     public bool FramebufferEmulation { get; set; } = true;
-    public int CopyColorToRdram { get; set; } = 0; // 0=Off, 1=Sync, 2=Async
+    public int CopyColorToRdram { get; set; } = 1; // 0=Off, 1=Sync, 2=Async
     public bool HardwareLighting { get; set; } = false;
     public int NativeResFactor { get; set; } = 0; // 0=Disabled, 1..8=1x..8x
     public int CountPerOp { get; set; } = 0; // 0=Auto, 1..3
-    public StormN64ControllerPak Pak1 { get; set; } = StormN64ControllerPak.Rumble;
+    public StormN64ControllerPak Pak1 { get; set; } = StormN64ControllerPak.MemPak;
     public StormN64ControllerPak Pak2 { get; set; } = StormN64ControllerPak.MemPak;
     public StormN64ControllerPak Pak3 { get; set; } = StormN64ControllerPak.MemPak;
     public StormN64ControllerPak Pak4 { get; set; } = StormN64ControllerPak.MemPak;
@@ -210,8 +210,8 @@ public sealed class N64AppSettings
 
     public int RunAheadFrames { get; set; } = 0;
     public bool RewindEnabled { get; set; } = true;
-    public int RewindBufferMb { get; set; } = 16;
-    public int RewindInterval { get; set; } = 1;
+    public int RewindBufferMb { get; set; } = 32;
+    public int RewindInterval { get; set; } = 2;
     public float RewindSpeedMultiplier { get; set; } = 1.0f;
     public float FastForwardMultiplier { get; set; } = 3.0f;
     public bool ShowTouchControls { get; set; } = true;
@@ -286,7 +286,7 @@ public sealed class N64AppSettings
     };
     // Peripherals, Turbo & Right Stick
     public int TurboRateHz { get; set; } = 15;
-    public int AnalogDeadzonePercent { get; set; } = 8;
+    public int AnalogDeadzonePercent { get; set; } = 15;
     public bool XInputXYAsTurbo { get; set; } = true;
     public bool SwapPlayers12 { get; set; } = false;
     public string RightStickLeftAction { get; set; } = "CLeft";
@@ -410,6 +410,10 @@ public sealed class N64RomRecord
     public string SgwVersion { get; set; } = string.Empty;
     [JsonIgnore]
     public bool SgwIsStormTeam { get; set; }
+    public StormVideoFilter? OverrideVideoFilter { get; set; }
+    public N64ScaleMode? OverrideScaleMode { get; set; }
+    public float? OverrideFastForwardMultiplier { get; set; }
+    public bool? OverrideRewindEnabled { get; set; }
     [JsonIgnore]
     public string SgwTranslator { get; set; } = string.Empty;
     [JsonIgnore]

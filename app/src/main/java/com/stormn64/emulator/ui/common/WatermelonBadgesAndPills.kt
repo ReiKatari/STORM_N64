@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.isImeVisible
@@ -137,7 +138,7 @@ fun stormTopSystemBarInsets(): WindowInsets =
         .union(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
 
 @Composable
-fun stormBottomSystemBarInsets(): WindowInsets = WindowInsets(0, 0, 0, 0)
+fun stormBottomSystemBarInsets(): WindowInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Bottom))
 
 @Composable
 fun stormHorizontalSafeInsets(): WindowInsets =

@@ -58,6 +58,7 @@ import com.stormn64.emulator.ui.common.StormFolderPickerDialog
 import com.stormn64.emulator.ui.common.StormFolderPickerLogic
 import com.stormn64.emulator.ui.common.StormPickerMode
 import com.stormn64.emulator.ui.common.WatermelonCard
+import com.stormn64.emulator.ui.common.StormHintTrigger
 import com.stormn64.emulator.ui.common.WatermelonRowSeparator
 import com.stormn64.emulator.ui.common.WatermelonSectionLabel
 import com.stormn64.emulator.ui.common.WatermelonSwitch
@@ -344,12 +345,14 @@ fun RomConfigTab(
                     title = stringResource(R.string.vid_builtin_filter),
                     value = filterSummary,
                     showDivider = false,
+                    hintText = stringResource(R.string.shader_off_desc),
                     onClick = { showVideoFilterDialog = true },
                 )
                 ConfigRow(
                     title = stringResource(R.string.vid_aspect),
                     value = aspectSummary,
                     showDivider = true,
+                    hintText = stringResource(R.string.vid_aspect_orig_desc),
                     onClick = { showAspectDialog = true },
                 )
             }
@@ -416,6 +419,7 @@ fun RomConfigTab(
                     value = stringResource(R.string.reset),
                     enabled = activeOverridesCount > 0,
                     showDivider = false,
+                    hintText = stringResource(R.string.rom_config_reset_all_confirm),
                     onClick = { showResetConfigDialog = true },
                 )
             }
@@ -504,6 +508,7 @@ internal fun ConfigRow(
     value: String,
     enabled: Boolean = true,
     showDivider: Boolean = false,
+    hintText: String? = null,
     onClick: () -> Unit,
 ) {
     val colors = watermelon
@@ -531,6 +536,10 @@ internal fun ConfigRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
+        if (!hintText.isNullOrBlank()) {
+            Spacer(Modifier.width(6.dp))
+            StormHintTrigger(title = title, hint = hintText)
+        }
         Spacer(Modifier.width(12.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,

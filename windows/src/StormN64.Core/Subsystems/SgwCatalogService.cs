@@ -214,7 +214,7 @@ public sealed class SgwCatalogService
     private static readonly Regex s_translationMarkerRegex = new(@"(?:^|[\s._\-\[\(\{+,/])(?:rus|ru|russian|rusub|перевод|русификатор|storm[\s._-]*team)(?:$|[\s._\-\]\)\}+,/])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex s_cyrillicRegex = new(@"[\u0400-\u04FF]", RegexOptions.Compiled);
     private static readonly Regex s_nonAlnumRegex = new(@"[^a-z0-9\u0400-\u04ff]+", RegexOptions.Compiled);
-    private static readonly Regex s_regionTagRegex = new(@"\[(US|EU|JP|AU|WW)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex s_regionTagRegex = new(@"\[(US|EU|JP|AU|WW|BR|BRA|KR|KOR)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex s_coverRegionParenRegex = new(@"\((USA|Europe|Japan|Australia|World)\)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex s_fullParenMetaRegex = new(
         @"\([^()]*?\s-\s((?:DMG|CGB|AGB|SGB|NTR|TWL|USG)-[A-Za-z0-9]{3,5}(?:-[A-Za-z0-9]{2,4})?)\s-\s([0-9A-Fa-f]{4,16})\)",

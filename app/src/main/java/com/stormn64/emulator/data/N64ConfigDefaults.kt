@@ -3,6 +3,7 @@ package com.stormn64.emulator.data
 import com.stormn64.emulator.model.ConsoleSystem
 import com.stormn64.emulator.model.N64CoreConfig
 import com.stormn64.emulator.model.OrientationControlsLayout
+import com.stormn64.emulator.model.OverlayLayoutPreset
 import com.stormn64.emulator.model.RightStickMapping
 import com.stormn64.emulator.model.SystemOverlayProfile
 import ru.stormgames.n64.NativeCore
@@ -18,7 +19,7 @@ internal object N64ConfigDefaults {
 
     fun defaultOverlayFor(system: ConsoleSystem): SystemOverlayProfile = when (system) {
         ConsoleSystem.N64 -> SystemOverlayProfile(
-            layoutVersion = 14,
+            layoutVersion = 15,
             buttonStyle = "n64_charcoal",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
@@ -28,11 +29,12 @@ internal object N64ConfigDefaults {
             showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
+            showTurboButtons = true,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
         ConsoleSystem.N64DD -> SystemOverlayProfile(
-            layoutVersion = 14,
+            layoutVersion = 15,
             buttonStyle = "dd_randnet",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
@@ -42,11 +44,12 @@ internal object N64ConfigDefaults {
             showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
+            showTurboButtons = true,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
         ConsoleSystem.IQUE -> SystemOverlayProfile(
-            layoutVersion = 14,
+            layoutVersion = 15,
             buttonStyle = "ique_jade",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
@@ -56,11 +59,12 @@ internal object N64ConfigDefaults {
             showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
+            showTurboButtons = true,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
         ConsoleSystem.ALECK64 -> SystemOverlayProfile(
-            layoutVersion = 14,
+            layoutVersion = 15,
             buttonStyle = "aleck64_arcade",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
@@ -70,9 +74,36 @@ internal object N64ConfigDefaults {
             showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
+            showTurboButtons = true,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
+    }
+
+    fun migrateOverlayProfile(
+        system: ConsoleSystem,
+        decoded: SystemOverlayProfile,
+    ): Pair<SystemOverlayProfile, Boolean> {
+        var current = decoded
+        var dirty = false
+        if (current.layoutVersion < 14) {
+            val isCustom = current.layoutPreset.equals(OverlayLayoutPreset.CUSTOM.key, ignoreCase = true)
+            current = current.copy(
+                layoutVersion = 14,
+                leftControlMode = current.effectiveLeftControlMode(),
+                portraitControls = if (isCustom) current.portraitControls else OrientationControlsLayout.defaultPortrait(system),
+                landscapeControls = if (isCustom) current.landscapeControls else OrientationControlsLayout.defaultLandscape(system),
+            )
+            dirty = true
+        }
+        if (current.layoutVersion < 15) {
+            current = current.copy(
+                layoutVersion = 15,
+                showTurboButtons = true,
+            )
+            dirty = true
+        }
+        return normalizeOverlayProfile(system, current) to dirty
     }
 
     fun sanitizeCoreConfig(cfg: N64CoreConfig): N64CoreConfig {

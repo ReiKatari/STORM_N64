@@ -147,6 +147,7 @@ internal fun PauseSubDialogHost(
             onDismiss = { onDismiss() },
         )
         PauseSubDialog.VIDEO -> VideoSettingsDialog(
+            rom = rom,
             system = system, isVulkanActive = isVulkanActive, liveFrameBitmap = liveFrameBitmap,
             onConfigApplied = onConfigApplied, onDismiss = { onDismiss() },
         )

@@ -1,5 +1,6 @@
 package com.stormn64.emulator.ui.emulator
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import com.stormn64.emulator.ui.emulator.skin.UnifiedSkinBezelDialog
 import androidx.compose.runtime.remember
@@ -55,7 +57,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stormn64.emulator.R
 import com.stormn64.emulator.data.N64Prefs
+import com.stormn64.emulator.data.RomRepository
 import com.stormn64.emulator.model.ConsoleSystem
+import com.stormn64.emulator.model.RomEntry
 import com.stormn64.emulator.ui.common.LocalIsTvMode
 import com.stormn64.emulator.ui.common.ShaderGalleryCategory
 import com.stormn64.emulator.ui.common.StormChoiceOption
@@ -64,6 +68,7 @@ import com.stormn64.emulator.ui.common.StormDsPreferenceCard
 import com.stormn64.emulator.ui.common.StormDsSwitch
 import com.stormn64.emulator.ui.common.StormFolderPickerDialog
 import com.stormn64.emulator.ui.common.StormFolderPickerLogic
+import com.stormn64.emulator.ui.common.StormHintTrigger
 import com.stormn64.emulator.ui.common.StormPickerMode
 import com.stormn64.emulator.ui.common.StormSettingsChoiceDialog
 import com.stormn64.emulator.ui.common.StormShaderGalleryDialog
@@ -125,6 +130,7 @@ private val DEPTH_3D_MODES = listOf(
 
 @Composable
 internal fun VideoSettingsDialog(
+    rom: RomEntry,
     system: ConsoleSystem,
     isVulkanActive: Boolean,
     liveFrameBitmap: Bitmap? = null,
@@ -135,7 +141,12 @@ internal fun VideoSettingsDialog(
     val context = LocalContext.current
     val cfg = N64Prefs.coreConfigState.value
     val overlayProf = N64Prefs.getOverlayProfile(system)
-    val activeFilter = overlayProf.shaderOverlay
+    val uiPrefs = remember(context) { context.getSharedPreferences("storm_n64_ui_prefs", Context.MODE_PRIVATE) }
+    val romKey = remember(rom) { RomRepository.getRomStorageKey(rom) }
+    var romFilterOverride by remember(romKey) { mutableIntStateOf(uiPrefs.getInt("rom_override_filter_$romKey", -1)) }
+    var romAspectOverride by remember(romKey) { mutableIntStateOf(uiPrefs.getInt("rom_override_aspect_$romKey", -1)) }
+    val activeFilter = if (romFilterOverride >= 0) romFilterOverride else overlayProf.shaderOverlay
+    val activeAspect = if (romAspectOverride >= 0) romAspectOverride else cfg.aspectMode
     val displayRefreshHz = remember { readDisplayRefreshHz(context) }
     val interlock = computeVideoInterlockState(
         cfg = cfg,
@@ -196,8 +207,9 @@ internal fun VideoSettingsDialog(
             )
             StormDsPreferenceCard(
                 title = stringResource(R.string.vid_aspect),
-                summary = aspectLabels.getOrElse(cfg.aspectMode) { aspectLabels.first() },
+                summary = aspectLabels.getOrElse(activeAspect) { aspectLabels.first() },
                 horizontalPadding = 0.dp,
+                hintText = stringResource(R.string.vid_aspect_orig_desc),
                 onClick = { activeChoice = VideoChoiceKind.ASPECT_MODE },
             )
 
@@ -225,6 +237,7 @@ internal fun VideoSettingsDialog(
                 subtitle = stringResource(R.string.n64_widescreen_169_sub),
                 checked = cfg.widescreen169,
                 useWatermelonSwitch = true,
+                hintText = stringResource(R.string.n64_widescreen_169_sub),
             ) { c ->
                 N64Prefs.updateCoreConfig { it.copy(widescreen169 = c) }
                 onConfigApplied()
@@ -281,9 +294,15 @@ internal fun VideoSettingsDialog(
                     enabled = !interlock.builtinFiltersLocked && !lockedByMaxPerf,
                     showMaxPerfLock = lockedByMaxPerf && !interlock.builtinFiltersLocked,
                 ) {
-                    N64Prefs.updateOverlayProfile(system) { it.copy(shaderOverlay = id, retroArchShaderPath = "") }
-                    N64Prefs.updateCoreConfig { it.copy(videoFilter = id) }
-                    runCatching { NativeCore.nativeSetRetroArchShader("") }
+                    if (romFilterOverride >= 0) {
+                        romFilterOverride = id
+                        uiPrefs.edit().putInt("rom_override_filter_$romKey", id).apply()
+                        N64Prefs.overlayStateFor(system).value = N64Prefs.overlayStateFor(system).value.copy(shaderOverlay = id, retroArchShaderPath = "")
+                    } else {
+                        N64Prefs.updateOverlayProfile(system) { it.copy(shaderOverlay = id, retroArchShaderPath = "") }
+                        N64Prefs.updateCoreConfig { it.copy(videoFilter = id) }
+                        runCatching { NativeCore.nativeSetRetroArchShader("") }
+                    }
                     onConfigApplied()
                 }
             }
@@ -338,6 +357,7 @@ internal fun VideoSettingsDialog(
                 subtitleColor = if (interlock.frameGenLocked) Color(0xFFF59E0B) else colors.text2,
                 checked = cfg.frameGenerationEnabled && frameGenEnabled,
                 enabled = frameGenEnabled,
+                hintText = stringResource(R.string.vid_frame_gen_sub),
             ) { c -> N64Prefs.updateCoreConfig { it.copy(frameGenerationEnabled = c) }; onConfigApplied() }
             if (interlock.showVulkanLowHzWarning) {
                 InterlockInlineHint(message = stringResource(R.string.video_interlock_frame_gen_vulkan_hz_warn), isWarning = true)
@@ -364,8 +384,17 @@ internal fun VideoSettingsDialog(
                 StormChoiceOption(stringResource(R.string.vid_aspect_int)),
                 StormChoiceOption(stringResource(R.string.vid_aspect_full)),
             ),
-            selectedIndex = cfg.aspectMode.coerceIn(0, 2),
-            onSelect = { idx -> N64Prefs.updateCoreConfig { it.copy(aspectMode = idx) }; onConfigApplied() },
+            selectedIndex = activeAspect.coerceIn(0, 2),
+            onSelect = { idx ->
+                if (romAspectOverride >= 0) {
+                    romAspectOverride = idx
+                    uiPrefs.edit().putInt("rom_override_aspect_$romKey", idx).apply()
+                    N64Prefs.coreConfigState.value = N64Prefs.coreConfigState.value.copy(aspectMode = idx)
+                } else {
+                    N64Prefs.updateCoreConfig { it.copy(aspectMode = idx) }
+                }
+                onConfigApplied()
+            },
             onDismiss = { activeChoice = VideoChoiceKind.NONE },
         )
         VideoChoiceKind.COLOR_CORRECTION -> StormSettingsChoiceDialog(
@@ -442,13 +471,18 @@ internal fun AudioMixerDialog(
         Column(modifier = Modifier.weight(1f, fill = false).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.aud_enable), color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                StormHintTrigger(
+                    title = stringResource(R.string.aud_enable),
+                    hint = stringResource(R.string.aud_cat_output),
+                )
+                Spacer(Modifier.width(6.dp))
                 StormDsSwitch(checked = !cfg.audioMuted, onCheckedChange = { enabled ->
                     val muted = !enabled
                     N64Prefs.updateCoreConfig { it.copy(audioMuted = muted) }
                     NativeCore.nativeAudioPause(muted)
                 })
             }
-            PauseAudioSlider(label = stringResource(R.string.aud_master), value = cfg.masterVolume, labelColor = colors.text, fontSizeSp = 12.5f) { nextVol ->
+            PauseAudioSlider(label = stringResource(R.string.aud_master), value = cfg.masterVolume, valueRange = 0f..2.0f, labelColor = colors.text, fontSizeSp = 12.5f) { nextVol ->
                 N64Prefs.updateCoreConfig { it.copy(masterVolume = nextVol) }; onConfigApplied()
             }
             listOf("L", "R").forEachIndexed { idx, chLabel ->
@@ -471,6 +505,7 @@ private fun PauseVideoSwitchRow(
     enabled: Boolean = true,
     subtitleColor: Color? = null,
     useWatermelonSwitch: Boolean = false,
+    hintText: String? = null,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val colors = watermelon
@@ -486,6 +521,10 @@ private fun PauseVideoSwitchRow(
         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
             Text(title, color = if (enabled || subtitle != null) colors.text else colors.text2, fontSize = 13.sp, fontWeight = if (subtitle != null) FontWeight.SemiBold else FontWeight.Normal)
             if (subtitle != null) Text(subtitle, color = subtitleColor ?: colors.text2, fontSize = 10.5.sp)
+        }
+        if (!hintText.isNullOrBlank()) {
+            StormHintTrigger(title = title, hint = hintText)
+            Spacer(Modifier.width(6.dp))
         }
         if (useWatermelonSwitch) WatermelonSwitch(checked = checked, onCheckedChange = onCheckedChange)
         else StormDsSwitch(checked = checked, enabled = enabled, onCheckedChange = onCheckedChange)
@@ -531,12 +570,12 @@ private fun PauseVideoFilterRow(title: String, selected: Boolean, enabled: Boole
 }
 
 @Composable
-private fun PauseAudioSlider(label: String, value: Float, labelColor: Color, fontSizeSp: Float, onValueChangeFinished: (Float) -> Unit) {
+private fun PauseAudioSlider(label: String, value: Float, valueRange: ClosedFloatingPointRange<Float> = 0f..1.5f, labelColor: Color, fontSizeSp: Float, onValueChangeFinished: (Float) -> Unit) {
     val colors = watermelon
     var sliderVal by remember(value) { mutableFloatStateOf(value) }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, color = labelColor, fontSize = fontSizeSp.sp)
         Text("${(sliderVal * 100).roundToInt()}%", color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp)
     }
-    Slider(value = sliderVal, onValueChange = { sliderVal = it }, onValueChangeFinished = { onValueChangeFinished(sliderVal) }, valueRange = 0f..1.5f, colors = SliderDefaults.colors(thumbColor = colors.green, activeTrackColor = colors.green))
+    Slider(value = sliderVal, onValueChange = { sliderVal = it }, onValueChangeFinished = { onValueChangeFinished(sliderVal) }, valueRange = valueRange, colors = SliderDefaults.colors(thumbColor = colors.green, activeTrackColor = colors.green))
 }

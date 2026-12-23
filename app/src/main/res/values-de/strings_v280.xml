@@ -228,7 +228,7 @@
     <string name="active_virtual_port">Touch-Steuerung Port</string>
     <string name="virtual_port_1p">1P</string>
     <string name="virtual_port_2p">2P</string>
-    <string name="aleck_2p_start">Aleck 64: 2P Start</string>
+    <string name="aleck_2p_start">Aleck 64: 2P-Start</string>
     <string name="overlay_left_mode_arcade_lever">8-Wege-Arcade-Hebel</string>
     <string name="overlay_left_mode_arcade_floating">Unsichtbarer schwebender Stick</string>
     <string name="overlay_arcade_stick_toggle">Arcade-Hebel / Schwebender Stick</string>

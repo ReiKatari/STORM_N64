@@ -71,6 +71,7 @@ internal fun SettingsCoreBiosSection(
         title = stringResource(R.string.enable_storm_compiler),
         summary = stringResource(R.string.enable_storm_compiler_summary),
         checked = cfg.enableStormCompiler,
+        hintText = stringResource(R.string.enable_storm_compiler_summary),
         onCheckedChange = { enabled ->
             onUpdateConfig { cur ->
                 val nextMode = if (enabled) {
@@ -186,6 +187,7 @@ internal fun SettingsCoreBiosSection(
         title = stringResource(R.string.n64_fb_emulation),
         summary = stringResource(R.string.n64_fb_emulation_sub),
         checked = cfg.enableFbEmulation,
+        hintText = stringResource(R.string.n64_fb_emulation_sub),
         onCheckedChange = { c -> onUpdateConfig { it.copy(enableFbEmulation = c) } },
     )
     StormDsSwitchPreferenceCard(
@@ -193,6 +195,7 @@ internal fun SettingsCoreBiosSection(
         summary = stringResource(R.string.n64_copy_color_rdram_sub),
         checked = cfg.copyColorToRdram != 0,
         enabled = cfg.enableFbEmulation,
+        hintText = stringResource(R.string.n64_copy_color_rdram_sub),
         onCheckedChange = { c -> onUpdateConfig { it.copy(copyColorToRdram = if (c) 1 else 0) } },
     )
     StormDsSwitchPreferenceCard(

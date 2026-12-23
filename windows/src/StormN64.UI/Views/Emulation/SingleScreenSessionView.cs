@@ -846,7 +846,7 @@ public class SingleScreenSessionView : Grid
     {
         var emu = StormN64UiState.Instance.Emulator;
         var settings = StormN64UiState.Instance.Settings;
-        var effectiveFilter = settings.VideoFilter;
+        var effectiveFilter = emu.ResolveEffectiveVideoFilter(settings);
 
         var plat = emu.ActivePlatform == StormPlatform.None ? StormPlatform.N64 : emu.ActivePlatform;
         var activeProf = settings.GetOverlayProfileForPlatform(plat);

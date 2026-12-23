@@ -214,6 +214,7 @@ internal fun SettingsVideoSection(
     StormDsPreferenceCard(
         title = stringResource(R.string.vid_aspect),
         summary = aspectLabel,
+        hintText = stringResource(R.string.vid_aspect_orig_desc),
         onClick = { onOpenChoice(SettingsChoiceKind.ASPECT_MODE) },
     )
 
@@ -242,6 +243,7 @@ internal fun SettingsVideoSection(
     StormDsPreferenceCard(
         title = stringResource(R.string.vid_shaders_and_filters),
         summary = activeUnifiedLabel,
+        hintText = stringResource(R.string.shader_off_desc),
         onClick = { onOpenChoice(SettingsChoiceKind.SHADER_PRESET) },
     )
     StormPlatformDropdown(
@@ -324,6 +326,7 @@ internal fun SettingsVideoSection(
         ),
         checked = cfg.frameGenerationEnabled && frameGenEnabled,
         enabled = frameGenEnabled,
+        hintText = stringResource(R.string.vid_frame_gen_sub),
         onCheckedChange = { c -> onUpdateConfig { it.copy(frameGenerationEnabled = c) } },
     )
     if (interlock.showVulkanLowHzWarning) {
@@ -377,6 +380,7 @@ internal fun SettingsVideoSection(
         title = stringResource(R.string.n64_widescreen_169),
         summary = stringResource(R.string.n64_widescreen_169_sub),
         checked = cfg.widescreen169,
+        hintText = stringResource(R.string.n64_widescreen_169_sub),
         onCheckedChange = { c -> onUpdateConfig { it.copy(widescreen169 = c) } },
     )
     

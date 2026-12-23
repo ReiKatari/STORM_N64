@@ -1,5 +1,4 @@
 package com.stormn64.emulator.ui.emulator
-
 import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -46,6 +45,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.stormn64.emulator.R
 import com.stormn64.emulator.data.BoxArtRepository
 import com.stormn64.emulator.data.N64Prefs
+import com.stormn64.emulator.data.RomRepository
 import com.stormn64.emulator.data.ShaderRepository
 import com.stormn64.emulator.model.ConsoleSystem
 import com.stormn64.emulator.model.GamepadAxisBinding
@@ -81,7 +81,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import ru.stormgames.n64.NativeCore
 import kotlin.math.roundToInt
-
 class EmulatorActivity : AppCompatActivity(), SensorEventListener {
     companion object {
         const val EXTRA_ROM_JSON = "extra_rom_json"
@@ -108,6 +107,8 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
     private val surfaceMountReadyState = mutableStateOf(false)
     private var activeFocusManager: FocusManager? = null
     private var prevGameplayRightMouseDown = false
+    private var savedGlobalOverlayFilter: Int? = null
+    private var savedGlobalAspectMode: Int? = null
 
     private val tvInputDispatcher = StormTvInputDispatcher(
         focusManagerProvider = { activeFocusManager },
@@ -235,7 +236,6 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         AppThemeManager.applyEdgeToEdgeTheme(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         AppThemeManager.applyImmersiveFullscreen(this)
-
         val rom = intent.getStringExtra(EXTRA_ROM_JSON)
             ?.let { runCatching { json.decodeFromString<RomEntry>(it) }.getOrNull() }
             ?: run {
@@ -243,10 +243,23 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 finish()
                 return
             }
-
         controller = EmulatorController(this, activityScope, EmulatorActivityPlatformHelper::resolveCompilerMode).apply {
             romEntry = rom
             activeSystem = rom.consoleSystem
+        }
+        val romKey = RomRepository.getRomStorageKey(rom)
+        val uiPrefs = getSharedPreferences("storm_n64_ui_prefs", MODE_PRIVATE)
+        val romFilterOverride = uiPrefs.getInt("rom_override_filter_$romKey", -1)
+        val romAspectOverride = uiPrefs.getInt("rom_override_aspect_$romKey", -1)
+        if (romFilterOverride >= 0) {
+            val ovState = N64Prefs.overlayStateFor(rom.consoleSystem)
+            savedGlobalOverlayFilter = ovState.value.shaderOverlay
+            ovState.value = ovState.value.copy(shaderOverlay = romFilterOverride)
+        }
+        if (romAspectOverride >= 0) {
+            val cfgCur = N64Prefs.coreConfigState.value
+            savedGlobalAspectMode = cfgCur.aspectMode
+            N64Prefs.coreConfigState.value = cfgCur.copy(aspectMode = romAspectOverride.coerceIn(0, 2))
         }
         netplayBridge = EmulatorNetplayBridge()
         surfaceHost = EmulatorSurfaceHost(this, activityScope, controller)
@@ -256,12 +269,10 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
             GamepadAxisBinding.isAxis(it)
         }
         controller.attachSubsystems(this, surfaceHost, inputBridge, saveManager, netplayBridge, raBridge)
-
         inputBridge.registerDeviceListener()
         inputBridge.rebuildFastInputCache()
         surfaceHost.initBackend()
         surfaceMountReadyState.value = surfaceHost.useVulkanState.value
-
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -270,7 +281,6 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 }
             },
         )
-
         setContent {
             ProvideStormTvMode {
                 EmulatorScreenContent(rom)
@@ -295,7 +305,6 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
             val overlayProfile = N64Prefs.overlayStateFor(activeSystem).value
             val coreCfg = N64Prefs.coreConfigState.value
             val baseSkinEnabled = coreCfg.consoleSkinEnabled
-
             LaunchedEffect(overlayProfile.retroArchShaderPath) {
                 val playable = ShaderRepository.resolvePlayableSlangpPath(this@EmulatorActivity, overlayProfile.retroArchShaderPath)
                 NativeCore.nativeSetRetroArchShader(playable)
@@ -306,7 +315,6 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 surfaceHost.requestVideoRender()
             }
             LaunchedEffect(coreCfg.turboRateHz) { controller.turboRateHz = coreCfg.turboRateHz.coerceIn(5, 30) }
-
             BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Color.Black)) {
                 val density = LocalDensity.current
                 val wPx = with(density) { maxWidth.toPx() }.roundToInt().coerceAtLeast(1)
@@ -325,7 +333,6 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                     if (overlayProfile.bezelStyle == effectiveBezelStyle) overlayProfile else overlayProfile.copy(bezelStyle = effectiveBezelStyle)
                 }
                 val activeScreenCfg = if (isLandscape) effectiveOverlayProfile.landscapeScreen else effectiveOverlayProfile.portraitScreen
-
                 LaunchedEffect(activeScreenCfg.rotationDeg) {
                     surfaceHost.activeRotationDeg = activeScreenCfg.rotationDeg
                     NativeCore.nativeGlesSetRotation(activeScreenCfg.rotationDeg)
@@ -599,6 +606,16 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         val h = if (::controller.isInitialized) controller.activeHandle() else 0L
         if (::netplayBridge.isInitialized) netplayBridge.dispose(h)
         if (::controller.isInitialized) controller.onDestroy()
+        if (isFinishing) {
+            val sys = if (::controller.isInitialized) controller.activeSystem else ConsoleSystem.N64
+            savedGlobalOverlayFilter?.let { globalFilter ->
+                val ovState = N64Prefs.overlayStateFor(sys)
+                ovState.value = ovState.value.copy(shaderOverlay = globalFilter)
+            }
+            savedGlobalAspectMode?.let { globalAspect ->
+                N64Prefs.coreConfigState.value = N64Prefs.coreConfigState.value.copy(aspectMode = globalAspect)
+            }
+        }
         activityScope.cancel()
         super.onDestroy()
     }

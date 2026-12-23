@@ -49,6 +49,9 @@ import com.stormn64.emulator.data.RomRepository
 import com.stormn64.emulator.model.RomEntry
 import com.stormn64.emulator.ui.common.StormDialogImmersiveEffect
 import com.stormn64.emulator.ui.common.WatermelonRowSeparator
+import com.stormn64.emulator.ui.common.stormBottomSystemBarPadding
+import com.stormn64.emulator.ui.common.stormHorizontalSafePadding
+import com.stormn64.emulator.ui.common.stormTopSystemBarPadding
 import com.stormn64.emulator.ui.theme.Manrope
 import com.stormn64.emulator.ui.theme.SpaceGrotesk
 import com.stormn64.emulator.ui.theme.WatermelonMono
@@ -136,6 +139,9 @@ internal fun RomTechnicalInfoDialog(
             color = colors.surface,
             elevation = 22.dp,
             modifier = Modifier
+                .stormTopSystemBarPadding()
+                .stormHorizontalSafePadding()
+                .stormBottomSystemBarPadding()
                 .padding(16.dp)
                 .widthIn(max = 400.dp)
                 .fillMaxWidth(),

@@ -297,6 +297,14 @@ internal object EmulatorCoreConfigSync {
         val tpakRom = saveManager.resolvePathOrMaterializeSync(cfg.transferPakGbRomPath, "tpak", "cart.gb")
         val tpakSave = saveManager.resolvePathOrMaterializeSync(cfg.transferPakGbSavePath, "tpak", "cart.sav")
         runCatching { NativeCore.nativeSetTransferPakRom(h, 0, tpakRom, tpakSave) }
+        runCatching {
+            if (tpakRom.isNullOrBlank() || cfg.pak1 != NativeCore.PAK_TRANSFER) {
+                NativeCore.nativeSetPlayerPak(h, 0, cfg.pak1)
+            }
+            NativeCore.nativeSetPlayerPak(h, 1, cfg.pak2)
+            NativeCore.nativeSetPlayerPak(h, 2, cfg.pak3)
+            NativeCore.nativeSetPlayerPak(h, 3, cfg.pak4)
+        }
 
         val mouseEnabled = cfg.ddMouseEnabled && activeSystem == ConsoleSystem.N64DD
         runCatching { NativeCore.nativeSetMouseState(h, 0, 0, 0, false, false, mouseEnabled) }

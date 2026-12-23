@@ -28,10 +28,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.AlertDialog
 import androidx.compose.material.Icon
 import androidx.compose.material.Slider
 import androidx.compose.material.SliderDefaults
 import androidx.compose.material.Text
+import androidx.compose.material.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
@@ -307,6 +309,7 @@ fun StormDsPreferenceCard(
     horizontalPadding: Dp = 16.dp,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    hintText: String? = null,
 ) {
     val colors = watermelon
     val shape = RoundedCornerShape(13.dp)
@@ -371,6 +374,10 @@ fun StormDsPreferenceCard(
                     )
                 }
             }
+            if (!hintText.isNullOrBlank()) {
+                Spacer(Modifier.width(8.dp))
+                StormHintTrigger(title = title, hint = hintText)
+            }
             if (trailing != null) {
                 Spacer(Modifier.width(10.dp))
                 trailing()
@@ -388,6 +395,7 @@ fun StormDsSwitchPreferenceCard(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     horizontalPadding: Dp = 16.dp,
+    hintText: String? = null,
 ) {
     StormDsPreferenceCard(
         title = title,
@@ -396,6 +404,7 @@ fun StormDsSwitchPreferenceCard(
         enabled = enabled,
         horizontalPadding = horizontalPadding,
         onClick = { onCheckedChange(!checked) },
+        hintText = hintText,
         trailing = {
             StormDsSwitch(
                 checked = checked,
@@ -419,6 +428,7 @@ fun StormDsSeekBarPreferenceCard(
     enabled: Boolean = true,
     horizontalPadding: Dp = 16.dp,
     summary: String? = null,
+    hintText: String? = null,
 ) {
     val colors = watermelon
     var showDialog by remember { mutableStateOf(false) }
@@ -477,6 +487,10 @@ fun StormDsSeekBarPreferenceCard(
                             fontWeight = FontWeight.Medium,
                         )
                     }
+                }
+                if (!hintText.isNullOrBlank()) {
+                    Spacer(Modifier.width(8.dp))
+                    StormHintTrigger(title = title, hint = hintText)
                 }
             }
 

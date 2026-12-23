@@ -57,7 +57,9 @@ import com.stormn64.emulator.model.RomViewMode
 import com.stormn64.emulator.sgw.SgwInstalledMeta
 import com.stormn64.emulator.sgw.SgwUpdateCandidate
 import com.stormn64.emulator.ui.common.LocalIsTvMode
-import com.stormn64.emulator.ui.common.stormAllSystemBarsPadding
+import com.stormn64.emulator.ui.common.stormBottomSystemBarPadding
+import com.stormn64.emulator.ui.common.stormHorizontalSafePadding
+import com.stormn64.emulator.ui.common.stormTopSystemBarPadding
 import com.stormn64.emulator.ui.common.tvOverscanPadding
 import com.stormn64.emulator.ui.emulator.MultiplayerDialog
 import com.stormn64.emulator.ui.romdetails.FullScreenCoverDialog
@@ -180,7 +182,7 @@ fun RomBrowserScreen(
             isDarkTheme = colors.isDark,
         )
         Surface(color = if (tvBgActive) Color.Transparent else colors.bg, modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().stormAllSystemBarsPadding().tvOverscanPadding(isTv).stormBlockFocusCycle(focusCycle)) {
+        Column(modifier = Modifier.fillMaxSize().stormTopSystemBarPadding().stormHorizontalSafePadding().stormBottomSystemBarPadding().tvOverscanPadding(isTv).stormBlockFocusCycle(focusCycle)) {
             Box(modifier = Modifier.fillMaxWidth().focusRequester(focusCycle.blocks[0]).onFocusChanged { if (it.hasFocus) focusCycle.syncActiveBlock(0) }.focusGroup()) {
             WatermelonLibraryHeader(
                 searchOpen = searchOpen,

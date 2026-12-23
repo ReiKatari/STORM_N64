@@ -392,18 +392,11 @@ object N64Prefs {
         if (!raw.isNullOrBlank()) {
             val decoded = runCatching { json.decodeFromString<SystemOverlayProfile>(raw) }.getOrNull()
             if (decoded != null) {
-                if (decoded.layoutVersion < 14) {
-                    val isCustom = decoded.layoutPreset.equals(OverlayLayoutPreset.CUSTOM.key, ignoreCase = true)
-                    val migrated = decoded.copy(
-                        layoutVersion = 14,
-                        leftControlMode = decoded.effectiveLeftControlMode(),
-                        portraitControls = if (isCustom) decoded.portraitControls else OrientationControlsLayout.defaultPortrait(system),
-                        landscapeControls = if (isCustom) decoded.landscapeControls else OrientationControlsLayout.defaultLandscape(system),
-                    )
+                val (migrated, dirty) = N64ConfigDefaults.migrateOverlayProfile(system, decoded)
+                if (dirty) {
                     prefs.edit().putString(overlayPrefKey(system), json.encodeToString(migrated)).apply()
-                    return N64ConfigDefaults.normalizeOverlayProfile(system, migrated)
                 }
-                return N64ConfigDefaults.normalizeOverlayProfile(system, decoded)
+                return migrated
             }
         }
         return defaultOverlayFor(system)
