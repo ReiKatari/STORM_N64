@@ -351,7 +351,8 @@ class SkinsAndOverlayLayoutAuditTest {
         )
         for (sys in listOf(ConsoleSystem.N64, ConsoleSystem.N64DD)) {
             val profile = N64Prefs.defaultOverlayFor(sys)
-            assertEquals("Schema version must bump to 15", 15, profile.layoutVersion)
+            assertEquals("Schema version must bump to 16", 16, profile.layoutVersion)
+            assertFalse("Non-native turbo buttons must default off", profile.showTurboButtons)
             for ((label, dims, d) in viewports) {
                 val (w, h) = dims
                 val playfield = PlayfieldLayoutSolver.solve(

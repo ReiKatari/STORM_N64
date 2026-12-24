@@ -423,7 +423,7 @@ internal fun GamepadHotkeysAndDockLayer(
         val lwDp = with(density) { lw.width.toDp() }
         val rwDp = with(density) { rw.width.toDp() }
         val topOffsetPx = with(density) { 4.dp.toPx() }
-        val gap8Px = with(density) { 8.dp.toPx() }
+        val gap8Px = with(density) { 12.dp.toPx() }
         val leftControlsTopPx = computeLeftWingControlsTopPx(profile, meta, rects) ?: lw.bottom
         val rightControlsTopPx = computeRightWingControlsTopPx(profile, meta, rects) ?: rw.bottom
         val minWingClearancePx = with(density) { 48.dp.toPx() }
@@ -437,7 +437,7 @@ internal fun GamepadHotkeysAndDockLayer(
         val leftHotkeys = if (swapped) abWingHotkeys else dpadWingHotkeys
         val rightHotkeys = if (swapped) dpadWingHotkeys else abWingHotkeys
         val wingHotkeyStyle = profile.hotkeyStyle
-        val spacingDp = 5.dp
+        val spacingDp = 6.dp
         val sharedWingW = minOf((lwDp - 8.dp).coerceAtLeast(32.dp), (rwDp - 8.dp).coerceAtLeast(32.dp))
         val dpadWingReservedDp = if (hasPlatformControls) 34.dp else 0.dp
         val leftReservedDp = if (swapped) 0.dp else dpadWingReservedDp
@@ -447,8 +447,8 @@ internal fun GamepadHotkeysAndDockLayer(
         val maxCols = if (leftHotkeys.size >= 2 || rightHotkeys.size >= 2) 2 else 1
         val desiredBtnDp = (46.dp * hotkeyScale).coerceIn(38.dp, 54.dp)
         val fitW = ((sharedWingW - spacingDp * (maxCols - 1)) / maxCols.toFloat()).coerceAtLeast(36.dp)
-        val fitH = ((sharedGridMaxH - spacingDp * (maxRows - 1)) / maxRows.toFloat()).coerceAtLeast(36.dp)
-        val symmetricBtnDp = minOf(desiredBtnDp, fitW, fitH).coerceIn(36.dp, 54.dp)
+        val fitH = ((sharedGridMaxH - spacingDp * (maxRows - 1)) / maxRows.toFloat()).coerceAtLeast(34.dp)
+        val symmetricBtnDp = minOf(desiredBtnDp, fitW, fitH).coerceIn(34.dp, 54.dp)
 
         @Composable
         fun LandscapeWingColumn(wingRect: Rect, wingWidthDp: Dp, maxHeightDp: Dp, items: List<OrderedHotkeySpec>, isDpadSide: Boolean, isLeftWing: Boolean) {

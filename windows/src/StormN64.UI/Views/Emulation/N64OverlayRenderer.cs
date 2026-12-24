@@ -161,7 +161,7 @@ public static class N64OverlayRenderer
         DrawBezelOverlay(canvas, screenRect, profile.OverlayLayout, pal, alpha);
 
         // 2. Interactive / Live Status Button Deck
-        if (profile.ShowControlsDeck)
+        if (profile.ShowControlsDeck && !hideControlsDeck)
         {
             var hitboxes = ComputeHitboxes(w, h, profile, platform);
             DrawButtonDeck(canvas, w, h, profile, pal, hitboxes, pressedMask, alpha, platform, pressedTurboMask);

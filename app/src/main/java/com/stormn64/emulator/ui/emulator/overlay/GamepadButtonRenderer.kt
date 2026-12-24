@@ -508,7 +508,7 @@ internal fun PillButton(
             if (overrideIcon != null) {
                 Icon(overrideIcon, contentDescription = label, tint = textColor, modifier = Modifier.size(with(density) { (minOf(widthPx, heightPx) * 0.65f).toDp() }))
             } else {
-                Text(label, color = textColor, fontFamily = WatermelonMono, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp, textAlign = TextAlign.Center, maxLines = 1)
+                Text(label, color = textColor, fontFamily = SpaceGrotesk, fontSize = remember(heightPx) { (heightPx / density.density * 0.40f).coerceIn(9.5f, 11.5f).sp }, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.4.sp, textAlign = TextAlign.Center, maxLines = 1, softWrap = false)
             }
         }
     }
