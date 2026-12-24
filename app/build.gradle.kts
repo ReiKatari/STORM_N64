@@ -69,8 +69,8 @@ android {
         applicationId = "com.stormn64.emulator"
         minSdk = 26
         targetSdk = 36
-        versionCode = 148
-        versionName = "1.3.18"
+        versionCode = 149
+        versionName = "1.3.19"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {

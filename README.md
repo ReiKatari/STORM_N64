@@ -10,7 +10,7 @@
 
 > Бесплатный кроссплатформенный эмулятор Nintendo 64, Nintendo 64DD, iQue Player и Aleck 64 для Android и Windows x64 с GLideN64, Angrylion RDP Plus, ParaLLEl-RDP и FSR 3.1.
 
-**Версия:** `1.3.18` | **GitHub:** [ReiKatari/STORM_N64](https://github.com/ReiKatari/STORM_N64) | **Релизы:** [GitHub Releases](https://github.com/ReiKatari/STORM_N64/releases/tag/1.3.18) | **STORM GAMES WORLD:** [Страница каталога](https://stormgamesworld.ru/programs?repo=STORM_N64) | **Конфиденциальность:** [PRIVACY_POLICY.md](PRIVACY_POLICY.md) | **Лицензии:** [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+**Версия:** `1.3.19` | **GitHub:** [ReiKatari/STORM_N64](https://github.com/ReiKatari/STORM_N64) | **Релизы:** [GitHub Releases](https://github.com/ReiKatari/STORM_N64/releases/tag/1.3.19) | **STORM GAMES WORLD:** [Страница каталога](https://stormgamesworld.ru/programs?repo=STORM_N64) | **Конфиденциальность:** [PRIVACY_POLICY.md](PRIVACY_POLICY.md) | **Лицензии:** [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
 
 ## О проекте
 
@@ -36,13 +36,13 @@
 | **Nintendo 64DD** | `.ndd`, `.z64` | Дисковое расширение; опциональный IPL ROM в `bios/` |
 | **iQue Player / Aleck 64** | `.z64`, `.zip` | Расширенная совместимость библиотеки N64 |
 
-### Пакеты релиза `1.3.18`
+### Пакеты релиза `1.3.19`
 
 | Платформа | Файл | Описание |
 | --- | --- | --- |
-| Android (arm64-v8a, armeabi-v7a, x86_64) | `STORM_N64_1.3.18.apk` | Подписанный установочный APK (Android 8.0+, API 26+) |
-| Windows x64 (Установщик) | `STORM_N64_1.3.18_Setup.exe` | Подписанный установщик Windows 10/11 (x64) |
-| Windows x64 (Portable) | `STORM_N64_1.3.18_Windows.zip` | Портативный архив с нативным ядром DLL |
+| Android (arm64-v8a, armeabi-v7a, x86_64) | `STORM_N64_1.3.19.apk` | Подписанный установочный APK (Android 8.0+, API 26+) |
+| Windows x64 (Установщик) | `STORM_N64_1.3.19_Setup.exe` | Подписанный установщик Windows 10/11 (x64) |
+| Windows x64 (Portable) | `STORM_N64_1.3.19_Windows.zip` | Портативный архив с нативным ядром DLL |
 
 ## Ключевые возможности
 
@@ -58,7 +58,7 @@
 
 ### Быстрый старт (Android и Windows)
 
-1. Установите `STORM_N64_1.3.18.apk` (Android 8.0+) или `STORM_N64_1.3.18_Setup.exe` / распакуйте `STORM_N64_1.3.18_Windows.zip` (Windows 10/11 x64).
+1. Установите `STORM_N64_1.3.19.apk` (Android 8.0+) или `STORM_N64_1.3.19_Setup.exe` / распакуйте `STORM_N64_1.3.19_Windows.zip` (Windows 10/11 x64).
 2. При первом запуске на Android разрешите доступ к хранилищу, чтобы приложение создало каталог `/storage/emulated/0/STORM N64/` (при отказе автоматически используется защищенное хранилище приложения).
 3. Укажите папку с играми `.z64`, `.n64`, `.v64`, `.ndd`, `.zip` или `.7z` (либо поместите файлы в `/storage/emulated/0/STORM N64/roms/`).
 4. Запустите игру из библиотеки, настройте шейдеры, 3D-скин или безел и используйте слоты быстрого сохранения.

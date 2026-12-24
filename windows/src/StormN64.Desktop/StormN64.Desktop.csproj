@@ -8,9 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>STORM N64</AssemblyName>
     <RootNamespace>StormN64.Desktop</RootNamespace>
-    <Version>1.3.18</Version>
-    <AssemblyVersion>1.3.18.0</AssemblyVersion>
-    <FileVersion>1.3.18.0</FileVersion>
+    <Version>1.3.19</Version>
+    <AssemblyVersion>1.3.19.0</AssemblyVersion>
+    <FileVersion>1.3.19.0</FileVersion>
     <Company>STORM TEAM</Company>
     <Product>STORM N64</Product>
     <Description>STORM N64 - Nintendo 64, Nintendo 64DD, Nintendo iQue Player and Seta Aleck 64 Emulator</Description>
