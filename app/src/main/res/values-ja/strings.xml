@@ -722,7 +722,7 @@
     <string name="v870_rom_header_sav_status">セーブ状態</string>
     <string name="v870_rom_header_saves_label">セーブ</string>
     <string name="v870_rom_header_view_cover">カバーを表示</string>
-    <string name="rom_filter_mods_all">すべてのMOD</string>
+    <string name="rom_filter_mods_all">すべてのモッド</string>
     <string name="rom_filter_mod_empty">選択したMODフィルターに一致するゲームが見つかりません。</string>
     <string name="update_dialog_update_now">更新</string>
     <string name="update_dialog_preparing">ダウンロードを準備中...</string>

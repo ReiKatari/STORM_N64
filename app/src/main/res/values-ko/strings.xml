@@ -722,7 +722,7 @@
     <string name="v870_rom_header_sav_status">저장 상태</string>
     <string name="v870_rom_header_saves_label">세이브</string>
     <string name="v870_rom_header_view_cover">커버 보기</string>
-    <string name="rom_filter_mods_all">모든 MOD</string>
+    <string name="rom_filter_mods_all">모든 모드</string>
     <string name="rom_filter_mod_empty">선택한 MOD 필터와 일치하는 게임이 없습니다.</string>
     <string name="update_dialog_update_now">업데이트</string>
     <string name="update_dialog_preparing">다운로드 준비 중...</string>

@@ -722,7 +722,7 @@
     <string name="v870_rom_header_sav_status">ESTADO .SAV</string>
     <string name="v870_rom_header_saves_label">Guardados</string>
     <string name="v870_rom_header_view_cover">Ver carátula</string>
-    <string name="rom_filter_mods_all">Todos los MOD</string>
+    <string name="rom_filter_mods_all">Todos los mods</string>
     <string name="rom_filter_mod_empty">No se encontraron juegos con el filtro MOD seleccionado.</string>
     <string name="update_dialog_update_now">Actualizar</string>
     <string name="update_dialog_preparing">Preparando descarga...</string>

@@ -28,7 +28,7 @@ public static class N64Loc
 
 {
 
-    public const string AppVersion = "1.3.18";
+    public const string AppVersion = "1.3.19";
 
 
 
@@ -655,7 +655,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "Заблокировано",
 
-            ["ModFilterAll"] = "Все MOD",
+            ["ModFilterAll"] = "Все моды",
 
             ["SystemLcdFilterLabel"] = "LCD-фильтр системы:",
 
@@ -2107,7 +2107,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "Настройки сброшены к значениям по умолчанию",
             ["ViewModeGrid"] = "Сетка",
             ["ViewModeList"] = "Список",
-            ["PlatformAllOption"] = "Платформа: Все",
+            ["PlatformAllOption"] = "Все платформы",
             ["SortByTitle"] = "По названию",
             ["SortByRecent"] = "Недавно играли",
             ["SortByMostPlayed"] = "Часто запускаемые",
@@ -2602,7 +2602,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "Locked",
 
-            ["ModFilterAll"] = "All MODs",
+            ["ModFilterAll"] = "All Mods",
 
             ["SystemLcdFilterLabel"] = "System LCD Filter:",
 
@@ -4054,7 +4054,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "Settings restored to defaults",
             ["ViewModeGrid"] = "Grid",
             ["ViewModeList"] = "List",
-            ["PlatformAllOption"] = "Platform: All",
+            ["PlatformAllOption"] = "All Platforms",
             ["SortByTitle"] = "By Title",
             ["SortByRecent"] = "Recently Played",
             ["SortByMostPlayed"] = "Most Played",
@@ -4549,7 +4549,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "Gesperrt",
 
-            ["ModFilterAll"] = "Alle MODs",
+            ["ModFilterAll"] = "Alle Mods",
 
             ["SystemLcdFilterLabel"] = "System-LCD-Filter:",
 
@@ -6001,7 +6001,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "Standardeinstellungen wiederhergestellt",
             ["ViewModeGrid"] = "Raster",
             ["ViewModeList"] = "Liste",
-            ["PlatformAllOption"] = "Plattform: Alle",
+            ["PlatformAllOption"] = "Alle Plattformen",
             ["SortByTitle"] = "Nach Titel",
             ["SortByRecent"] = "Zuletzt gespielt",
             ["SortByMostPlayed"] = "Am häufigsten",
@@ -6496,7 +6496,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "Verrouillé",
 
-            ["ModFilterAll"] = "Tous les MOD",
+            ["ModFilterAll"] = "Tous les mods",
 
             ["SystemLcdFilterLabel"] = "Filtre LCD système :",
 
@@ -7948,7 +7948,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "Paramètres par défaut restaurés",
             ["ViewModeGrid"] = "Grille",
             ["ViewModeList"] = "Liste",
-            ["PlatformAllOption"] = "Plateforme : Toutes",
+            ["PlatformAllOption"] = "Toutes les plateformes",
             ["SortByTitle"] = "Par titre",
             ["SortByRecent"] = "Joués récemment",
             ["SortByMostPlayed"] = "Plus joués",
@@ -8443,7 +8443,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "Bloqueado",
 
-            ["ModFilterAll"] = "Todos los MOD",
+            ["ModFilterAll"] = "Todos los mods",
 
             ["SystemLcdFilterLabel"] = "Filtro LCD del sistema:",
 
@@ -9895,7 +9895,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "Ajustes restablecidos por defecto",
             ["ViewModeGrid"] = "Cuadrícula",
             ["ViewModeList"] = "Lista",
-            ["PlatformAllOption"] = "Plataforma: Todas",
+            ["PlatformAllOption"] = "Todas las plataformas",
             ["SortByTitle"] = "Por título",
             ["SortByRecent"] = "Jugados recientemente",
             ["SortByMostPlayed"] = "Más jugados",
@@ -10390,7 +10390,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "Bloccato",
 
-            ["ModFilterAll"] = "Tutti i MOD",
+            ["ModFilterAll"] = "Tutti i mod",
 
             ["SystemLcdFilterLabel"] = "Filtro LCD di sistema:",
 
@@ -11842,7 +11842,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "Impostazioni predefinite ripristinate",
             ["ViewModeGrid"] = "Griglia",
             ["ViewModeList"] = "Elenco",
-            ["PlatformAllOption"] = "Piattaforma: Tutte",
+            ["PlatformAllOption"] = "Tutte le piattaforme",
             ["SortByTitle"] = "Per titolo",
             ["SortByRecent"] = "Giocati di recente",
             ["SortByMostPlayed"] = "Più giocati",
@@ -12337,7 +12337,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "Bloqueado",
 
-            ["ModFilterAll"] = "Todos os MODs",
+            ["ModFilterAll"] = "Todos os mods",
 
             ["SystemLcdFilterLabel"] = "Filtro LCD do sistema:",
 
@@ -13789,7 +13789,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "Configurações padrão restauradas",
             ["ViewModeGrid"] = "Grade",
             ["ViewModeList"] = "Lista",
-            ["PlatformAllOption"] = "Plataforma: Todas",
+            ["PlatformAllOption"] = "Todas as plataformas",
             ["SortByTitle"] = "Por título",
             ["SortByRecent"] = "Jogados recentemente",
             ["SortByMostPlayed"] = "Mais jogados",
@@ -14284,7 +14284,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "ロック",
 
-            ["ModFilterAll"] = "すべてのMOD",
+            ["ModFilterAll"] = "すべてのモッド",
 
             ["SystemLcdFilterLabel"] = "システムLCDフィルター:",
 
@@ -15736,7 +15736,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "設定を初期値に戻しました",
             ["ViewModeGrid"] = "グリッド",
             ["ViewModeList"] = "リスト",
-            ["PlatformAllOption"] = "機種: すべて",
+            ["PlatformAllOption"] = "すべてのプラットフォーム",
             ["SortByTitle"] = "タイトル順",
             ["SortByRecent"] = "最近プレイ",
             ["SortByMostPlayed"] = "プレイ回数順",
@@ -16231,7 +16231,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "已锁定",
 
-            ["ModFilterAll"] = "全部 MOD",
+            ["ModFilterAll"] = "全部模组",
 
             ["SystemLcdFilterLabel"] = "系统 LCD 滤镜:",
 
@@ -17683,7 +17683,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "已恢复默认设置",
             ["ViewModeGrid"] = "网格",
             ["ViewModeList"] = "列表",
-            ["PlatformAllOption"] = "平台: 全部",
+            ["PlatformAllOption"] = "全部平台",
             ["SortByTitle"] = "按标题",
             ["SortByRecent"] = "最近游玩",
             ["SortByMostPlayed"] = "最常游玩",
@@ -18178,7 +18178,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "잠김",
 
-            ["ModFilterAll"] = "모든 MOD",
+            ["ModFilterAll"] = "모든 모드",
 
             ["SystemLcdFilterLabel"] = "시스템 LCD 필터:",
 
@@ -19630,7 +19630,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "기본 설정으로 복원되었습니다",
             ["ViewModeGrid"] = "그리드",
             ["ViewModeList"] = "목록",
-            ["PlatformAllOption"] = "플랫폼: 전체",
+            ["PlatformAllOption"] = "모든 플랫폼",
             ["SortByTitle"] = "제목순",
             ["SortByRecent"] = "최근 플레이",
             ["SortByMostPlayed"] = "최다 플레이",
@@ -20125,7 +20125,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "लॉक",
 
-            ["ModFilterAll"] = "सभी MOD",
+            ["ModFilterAll"] = "सभी मॉड",
 
             ["SystemLcdFilterLabel"] = "सिस्टम LCD फ़िल्टर:",
 
@@ -21577,7 +21577,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "सेटिंग्स डिफ़ॉल्ट पर रीस्टोर की गईं",
             ["ViewModeGrid"] = "ग्रिड",
             ["ViewModeList"] = "सूची",
-            ["PlatformAllOption"] = "प्लेटफ़ॉर्म: सभी",
+            ["PlatformAllOption"] = "सभी प्लेटफ़ॉर्म",
             ["SortByTitle"] = "शीर्षक से",
             ["SortByRecent"] = "हाल ही में खेले गए",
             ["SortByMostPlayed"] = "सबसे अधिक खेले गए",
@@ -22072,7 +22072,7 @@ public static class N64Loc
 
             ["FsrInterlockLockedTag"] = "Terkunci",
 
-            ["ModFilterAll"] = "Semua MOD",
+            ["ModFilterAll"] = "Semua Mod",
 
             ["SystemLcdFilterLabel"] = "Filter LCD Sistem:",
 
@@ -23524,7 +23524,7 @@ public static class N64Loc
             ["RestoreDefaultsConfirmMsg"] = "Pengaturan dikembalikan ke default",
             ["ViewModeGrid"] = "Kisi",
             ["ViewModeList"] = "Daftar",
-            ["PlatformAllOption"] = "Platform: Semua",
+            ["PlatformAllOption"] = "Semua Platform",
             ["SortByTitle"] = "Menurut Judul",
             ["SortByRecent"] = "Baru Dimainkan",
             ["SortByMostPlayed"] = "Paling Sering",

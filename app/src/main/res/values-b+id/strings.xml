@@ -722,7 +722,7 @@
     <string name="v870_rom_header_sav_status">STATUS .SAV</string>
     <string name="v870_rom_header_saves_label">Simpanan</string>
     <string name="v870_rom_header_view_cover">Lihat Sampul</string>
-    <string name="rom_filter_mods_all">Semua MOD</string>
+    <string name="rom_filter_mods_all">Semua Mod</string>
     <string name="rom_filter_mod_empty">Tidak ada game yang cocok dengan filter MOD yang dipilih.</string>
     <string name="update_dialog_update_now">Perbarui</string>
     <string name="update_dialog_preparing">Menyiapkan unduhan...</string>

@@ -722,7 +722,7 @@
     <string name="v870_rom_header_sav_status">सेव स्थिति</string>
     <string name="v870_rom_header_saves_label">सेव</string>
     <string name="v870_rom_header_view_cover">कवर देखें</string>
-    <string name="rom_filter_mods_all">सभी MOD</string>
+    <string name="rom_filter_mods_all">सभी मॉड</string>
     <string name="rom_filter_mod_empty">चयनित MOD फ़िल्टर से कोई गेम मेल नहीं खाता।</string>
     <string name="update_dialog_update_now">अपडेट करें</string>
     <string name="update_dialog_preparing">डाउनलोड की तैयारी...</string>
