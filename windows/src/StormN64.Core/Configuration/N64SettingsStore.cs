@@ -132,7 +132,7 @@ public sealed class SystemOverlayProfile
     public bool ShowPlatformActions { get; set; } = true;
     public bool SeparateABButtons { get; set; } = false;
     public int AbSpacingPercent { get; set; } = 128;
-    public bool ShowTurboButtons { get; set; } = true;
+    public bool ShowTurboButtons { get; set; } = false;
     public SystemBezelTheme BezelTheme { get; set; } = SystemBezelTheme.None;
     public string CustomBezelPath { get; set; } = string.Empty;
     public int BezelDimmingPercent { get; set; } = 100;

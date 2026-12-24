@@ -19,7 +19,7 @@ internal object N64ConfigDefaults {
 
     fun defaultOverlayFor(system: ConsoleSystem): SystemOverlayProfile = when (system) {
         ConsoleSystem.N64 -> SystemOverlayProfile(
-            layoutVersion = 15,
+            layoutVersion = 16,
             buttonStyle = "n64_charcoal",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
@@ -29,12 +29,12 @@ internal object N64ConfigDefaults {
             showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
-            showTurboButtons = true,
+            showTurboButtons = false,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
         ConsoleSystem.N64DD -> SystemOverlayProfile(
-            layoutVersion = 15,
+            layoutVersion = 16,
             buttonStyle = "dd_randnet",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
@@ -44,12 +44,12 @@ internal object N64ConfigDefaults {
             showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
-            showTurboButtons = true,
+            showTurboButtons = false,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
         ConsoleSystem.IQUE -> SystemOverlayProfile(
-            layoutVersion = 15,
+            layoutVersion = 16,
             buttonStyle = "ique_jade",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
@@ -59,12 +59,12 @@ internal object N64ConfigDefaults {
             showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
-            showTurboButtons = true,
+            showTurboButtons = false,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
         ConsoleSystem.ALECK64 -> SystemOverlayProfile(
-            layoutVersion = 15,
+            layoutVersion = 16,
             buttonStyle = "aleck64_arcade",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             useAnalogStick = true,
@@ -74,7 +74,7 @@ internal object N64ConfigDefaults {
             showRightStick = false,
             rightStickMapping = RightStickMapping.C_BUTTONS.key,
             showPlatformActions = true,
-            showTurboButtons = true,
+            showTurboButtons = false,
             portraitControls = OrientationControlsLayout.defaultPortrait(system),
             landscapeControls = OrientationControlsLayout.defaultLandscape(system),
         )
@@ -96,10 +96,10 @@ internal object N64ConfigDefaults {
             )
             dirty = true
         }
-        if (current.layoutVersion < 15) {
+        if (current.layoutVersion < 16) {
             current = current.copy(
-                layoutVersion = 15,
-                showTurboButtons = true,
+                layoutVersion = 16,
+                showTurboButtons = false,
             )
             dirty = true
         }
