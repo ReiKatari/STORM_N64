@@ -4,33 +4,31 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <ApplicationIcon>..\..\assets\AppIcon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>StormInstaller</AssemblyName>
+    <AssemblyName>STORM_N64_1.3.20_Setup</AssemblyName>
     <AssemblyTitle>STORM N64</AssemblyTitle>
     <Title>STORM N64</Title>
     <RootNamespace>StormN64.Installer</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.3.13</Version>
-    <AssemblyVersion>1.3.13.0</AssemblyVersion>
-    <FileVersion>1.3.13.0</FileVersion>
+    <Version>1.3.20</Version>
+    <AssemblyVersion>1.3.20.0</AssemblyVersion>
+    <FileVersion>1.3.20.0</FileVersion>
     <Product>STORM N64</Product>
     <Company>STORM TEAM</Company>
     <Copyright>Copyright (c) 2026 STORM TEAM. All rights reserved.</Copyright>
-    <Description>STORM N64 - Nintendo 64, Nintendo 64DD, Nintendo iQue Player and Seta Aleck 64 Emulator</Description>
+    <Description>STORM N64</Description>
     <NoWarn>$(NoWarn);WFO1000;SYSLIB0057</NoWarn>
+    <StormCertFile Condition="'$(STORM_CERT_FILE)' != ''">$(STORM_CERT_FILE)</StormCertFile>
+    <StormCertFile Condition="'$(StormCertFile)' == '' and Exists('F:\STORM ALL PROJECTS\.storm-secrets\STORM_SERTIFICATE.cer')">F:\STORM ALL PROJECTS\.storm-secrets\STORM_SERTIFICATE.cer</StormCertFile>
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="..\..\Files\STORM_N64_$(Version)_Windows.zip" Link="Payload.zip" Condition="Exists('..\..\Files\STORM_N64_$(Version)_Windows.zip')" />
-    <EmbeddedResource Include="..\..\releases\STORM_N64_$(Version)_Windows.zip" Link="Payload.zip" Condition="!Exists('..\..\Files\STORM_N64_$(Version)_Windows.zip') and Exists('..\..\releases\STORM_N64_$(Version)_Windows.zip')" />
-    <EmbeddedResource Include="Payload\Payload.zip" Link="Payload.zip" Condition="!Exists('..\..\Files\STORM_N64_$(Version)_Windows.zip') and !Exists('..\..\releases\STORM_N64_$(Version)_Windows.zip') and Exists('Payload\Payload.zip')" />
-    <EmbeddedResource Include="..\..\assets\AppIcon.ico" Link="app.ico" />
-    <EmbeddedResource Include="$(STORM_CERT_PATH)" Link="STORM_CERTIFICATE.cer" Condition="'$(STORM_CERT_PATH)' != '' and Exists('$(STORM_CERT_PATH)')" />
-    <EmbeddedResource Include="STORM_Certificate.cer" Link="STORM_CERTIFICATE.cer" Condition="('$(STORM_CERT_PATH)' == '' or !Exists('$(STORM_CERT_PATH)')) and Exists('STORM_Certificate.cer')" />
-    <EmbeddedResource Include="..\..\Files\STORM_Certificate.cer" Link="STORM_CERTIFICATE.cer" Condition="('$(STORM_CERT_PATH)' == '' or !Exists('$(STORM_CERT_PATH)')) and !Exists('STORM_Certificate.cer') and Exists('..\..\Files\STORM_Certificate.cer')" />
+    <EmbeddedResource Include="Payload.zip" Condition="Exists('Payload.zip')" />
+    <EmbeddedResource Include="..\..\assets\AppIcon.ico" Link="app.ico" Condition="Exists('..\..\assets\AppIcon.ico')" />
+    <EmbeddedResource Include="..\..\assets\icon.png" Link="app_icon.png" Condition="Exists('..\..\assets\icon.png')" />
+    <EmbeddedResource Include="$(StormCertFile)" Link="STORM_SERTIFICATE.cer" Condition="'$(StormCertFile)' != '' and Exists('$(StormCertFile)')" />
   </ItemGroup>
 
 </Project>

@@ -116,7 +116,10 @@ internal class EmulatorSurfaceHost(
             shaderSource = runCatching {
                 activity.assets.open("storm_n64_post.glsl").bufferedReader().use { it.readText() }
             }.getOrDefault("")
-            val playable = ShaderRepository.resolvePlayableSlangpPath(activity, initOverlay.retroArchShaderPath)
+            val playable = ShaderRepository.resolvePlayableSlangpPath(
+                activity,
+                controller.romOverrides.effectiveShaderPath(initOverlay.retroArchShaderPath),
+            )
             NativeCore.nativeSetRetroArchShader(playable)
             requestVideoRender()
         }
@@ -161,14 +164,11 @@ internal class EmulatorSurfaceHost(
         val cfg = N64Prefs.coreConfigState.value
         val ov = N64Prefs.getOverlayProfile(sys)
         val isLandscape = cw > ch
+        val romOv = controller.romOverrides
         val activeScreen = if (isLandscape) ov.landscapeScreen else ov.portraitScreen
-        val effectiveSkinEnabled = if (cfg.autoSkinBezelOrientation) !isLandscape else cfg.consoleSkinEnabled
-        val effectiveBezelStyle = if (cfg.autoSkinBezelOrientation) {
-            if (isLandscape) ov.bezelStyle.takeIf { it.isNotBlank() && !it.equals("none", ignoreCase = true) } ?: "hardware_art" else "none"
-        } else {
-            ov.bezelStyle
-        }
-        val skinId = if (effectiveSkinEnabled) N64SkinId.fromKey(N64Prefs.getSkinKey(sys), sys) else N64SkinId.NONE
+        val effectiveSkinEnabled = romOv.effectiveSkinEnabled(cfg.consoleSkinEnabled, cfg.autoSkinBezelOrientation, isLandscape)
+        val effectiveBezelStyle = romOv.effectiveBezelStyle(ov.bezelStyle, cfg.autoSkinBezelOrientation, isLandscape)
+        val skinId = if (effectiveSkinEnabled) N64SkinId.fromKey(romOv.effectiveSkinKey(N64Prefs.getSkinKey(sys)), sys) else N64SkinId.NONE
         val cutout = if (skinId == N64SkinId.NONE && SystemBezelStyle.fromKey(effectiveBezelStyle) != SystemBezelStyle.NONE) {
             BezelRepository.getCutoutSpec(activity, effectiveBezelStyle)?.let {
                 BezelCutoutSpec(it.left, it.top, it.right, it.bottom, it.portraitLeft, it.portraitTop, it.portraitRight, it.portraitBottom)
@@ -180,7 +180,7 @@ internal class EmulatorSurfaceHost(
             nativeW = videoWidthState.intValue,
             nativeH = videoHeightState.intValue,
             skinId = skinId,
-            aspectMode = cfg.aspectMode,
+            aspectMode = romOv.effectiveAspect(cfg.aspectMode),
             customScreen = activeScreen,
             safeLeftPx = safeLeftPx,
             safeTopPx = safeTopPx,
@@ -249,9 +249,10 @@ internal class EmulatorSurfaceHost(
         val h = controller.activeHandle()
         if (h == 0L) return
         val cfg = N64Prefs.coreConfigState.value
-        val displayMode = N64Prefs.getOverlayProfile(controller.activeSystem).shaderOverlay
+        val romOv = controller.romOverrides
+        val displayMode = romOv.effectiveFilter(N64Prefs.getOverlayProfile(controller.activeSystem).shaderOverlay)
         val ccStrength = if (cfg.colorCorrectionMode == NativeCore.CC_DISABLED) 0f else 1f
-        val intScale = cfg.aspectMode == 1
+        val intScale = romOv.effectiveAspect(cfg.aspectMode) == 1
         var rendered = true
         vkLock.withLock {
             if (vulkanReady.get() && !controller.isDestroying.get()) {
@@ -309,7 +310,8 @@ internal class EmulatorSurfaceHost(
     fun syncPostProcessConfig() {
         val cfg = N64Prefs.coreConfigState.value
         val overlayProf = N64Prefs.getOverlayProfile(controller.activeSystem)
-        val fsrMode = when (overlayProf.shaderOverlay) {
+        val effFilter = controller.romOverrides.effectiveFilter(overlayProf.shaderOverlay)
+        val fsrMode = when (effFilter) {
             NativeCore.FILTER_FSR1 -> 1
             NativeCore.FILTER_FSR3 -> 2
             else -> 0
@@ -364,7 +366,7 @@ internal class EmulatorSurfaceHost(
         }
         val playableResumeShader = ShaderRepository.resolvePlayableSlangpPath(
             activity,
-            N64Prefs.getOverlayProfile(controller.activeSystem).retroArchShaderPath,
+            controller.romOverrides.effectiveShaderPath(N64Prefs.getOverlayProfile(controller.activeSystem).retroArchShaderPath),
         )
         NativeCore.nativeSetRetroArchShader(playableResumeShader)
     }
@@ -466,7 +468,7 @@ internal class EmulatorSurfaceHost(
                 glesInitialized = NativeCore.nativeGlesInit(src)
                 val playable = ShaderRepository.resolvePlayableSlangpPath(
                     activity,
-                    N64Prefs.getOverlayProfile(controller.activeSystem).retroArchShaderPath,
+                    controller.romOverrides.effectiveShaderPath(N64Prefs.getOverlayProfile(controller.activeSystem).retroArchShaderPath),
                 )
                 NativeCore.nativeSetRetroArchShader(playable)
                 syncPostProcessConfig()
@@ -486,6 +488,7 @@ internal class EmulatorSurfaceHost(
                 val h = controller.activeHandle()
                 if (h == 0L) return
                 val cfg = N64Prefs.coreConfigState.value
+                val romOv = controller.romOverrides
                 val overlayProf = N64Prefs.getOverlayProfile(controller.activeSystem)
                 val ccStrength = if (cfg.colorCorrectionMode == NativeCore.CC_DISABLED) 0f else 1f
                 if (controller.coreLock.tryLock(8L, TimeUnit.MILLISECONDS)) {
@@ -494,7 +497,7 @@ internal class EmulatorSurfaceHost(
                         if (cur != 0L) {
                             NativeCore.nativeGlesRender(
                                 cur, glVpX, glVpY, glVpW, glVpH,
-                                overlayProf.shaderOverlay, 0f, ccStrength, false, cfg.aspectMode == 1,
+                                romOv.effectiveFilter(overlayProf.shaderOverlay), 0f, ccStrength, false, romOv.effectiveAspect(cfg.aspectMode) == 1,
                             )
                         }
                     } finally {
@@ -532,7 +535,7 @@ internal class EmulatorSurfaceHost(
                     activeBackendLabelState.value = "Vulkan"
                     val playable = ShaderRepository.resolvePlayableSlangpPath(
                         activity,
-                        N64Prefs.getOverlayProfile(controller.activeSystem).retroArchShaderPath,
+                        controller.romOverrides.effectiveShaderPath(N64Prefs.getOverlayProfile(controller.activeSystem).retroArchShaderPath),
                     )
                     NativeCore.nativeSetRetroArchShader(playable)
                     syncPostProcessConfig()

@@ -177,6 +177,7 @@ internal object EmulatorCoreConfigSync {
         onTurboRateChanged: (Int) -> Unit,
         onCoreNameUpdated: (String) -> Unit,
         onHandleReset: () -> Unit,
+        romOverrides: RuntimeRomOverrides = RuntimeRomOverrides(),
     ): BootLoadOutcome {
         applyCoreConfigLocked(
             h = h,
@@ -189,6 +190,7 @@ internal object EmulatorCoreConfigSync {
             compilerModeResolver = compilerModeResolver,
             onTurboRateChanged = onTurboRateChanged,
             onCoreNameUpdated = onCoreNameUpdated,
+            romOverrides = romOverrides,
         )
         val rc = NativeCore.nativeLoadRomFile(h, cachedRom.absolutePath)
         if (rc != 0) {
@@ -207,12 +209,12 @@ internal object EmulatorCoreConfigSync {
             RetroAchievementsClient.currentCoreName = resolvedCore
         }
         NativeCore.setHardcoreMode(h, raActiveHardcore)
-        if (raActiveHardcore) NativeCore.nativeCheatsClear(h)
+        if (raActiveHardcore || !romOverrides.effectiveCheatsEnabled()) NativeCore.nativeCheatsClear(h)
         else applyCheatsLocked(h, N64Prefs.getCheatsForRom(RomRepository.getRomStorageKey(rom)))
         NativeCore.nativeAudioStart(h)
         val cfg = N64Prefs.coreConfigState.value
-        runCatching { NativeCore.nativeSetAudioLatencyMs(h, cfg.audioLatencyMs.coerceIn(6, 250)) }
-        runCatching { NativeCore.nativeSetAudioStereoPanorama(h, cfg.audioStereoPanorama.coerceIn(0, 12)) }
+        runCatching { NativeCore.nativeSetAudioLatencyMs(h, romOverrides.effectiveAudioLatencyMs(cfg.audioLatencyMs)) }
+        runCatching { NativeCore.nativeSetAudioStereoPanorama(h, romOverrides.effectiveStereoPanorama(cfg.audioStereoPanorama)) }
         runCatching { NativeCore.nativeSetAudioBufferLevel(h, 0.5f) }
         if (cfg.audioMuted) NativeCore.nativeAudioPause(true)
         return BootLoadOutcome(0, newW, newH, resolvedCore)
@@ -229,6 +231,7 @@ internal object EmulatorCoreConfigSync {
         compilerModeResolver: (N64CoreConfig) -> Int,
         onTurboRateChanged: (Int) -> Unit,
         onCoreNameUpdated: (String) -> Unit,
+        romOverrides: RuntimeRomOverrides = RuntimeRomOverrides(),
     ) {
         val cfg = N64Prefs.coreConfigState.value
         onTurboRateChanged(cfg.turboRateHz.coerceIn(5, 30))
@@ -237,9 +240,10 @@ internal object EmulatorCoreConfigSync {
         val effRewind = if (isHardcore) false else (cfg.rewindEnabled || N64Prefs.getKeyCodeForAction(PhysicalAction.REWIND) != 0)
         val is32BitRuntime = !runCatching { Process.is64Bit() }.getOrDefault(true)
         val effRewindMb = if (is32BitRuntime) cfg.rewindBufferMb.coerceIn(1, 16) else cfg.rewindBufferMb
-        val effScale = if (isThermalThrottled) 1 else cfg.resolutionScale.coerceIn(1, 4)
-        val effFilter = N64Prefs.overlayStateFor(activeSystem).value.shaderOverlay
-        val effCompilerMode = compilerModeResolver(cfg)
+        val effScale = romOverrides.effectiveResolutionScale(cfg.resolutionScale, isThermalThrottled)
+        val effFilter = romOverrides.effectiveFilter(N64Prefs.overlayStateFor(activeSystem).value.shaderOverlay)
+        val effRdpPlugin = romOverrides.effectiveRdpPlugin(cfg.rdpPlugin)
+        val (effEnableCompiler, effCompilerMode) = romOverrides.effectiveCompiler(cfg, compilerModeResolver)
 
         val resolvedDdDisk = cfg.ddDiskPath.takeIf { it.isNotBlank() }?.let {
             saveManager.resolvePathOrMaterializeSync(it, "n64dd_disks", "disk.ndd")
@@ -257,7 +261,7 @@ internal object EmulatorCoreConfigSync {
             h,
             effCompilerMode,
             cfg.regionMode,
-            cfg.rdpPlugin,
+            effRdpPlugin,
             cfg.cpuCore,
             effScale,
             cfg.enableExpansionPak,
@@ -289,10 +293,10 @@ internal object EmulatorCoreConfigSync {
         // N64-015: resolutionScale is handled exclusively by RDP in nativeSetConfig; never double-upscale on CPU
         NativeCore.nativeSetPerformance(h, if (isHardcore) 100 else cfg.cpuOverclockPct, cfg.frameSkip)
         NativeCore.nativeSetOptimizationProfile(h, opt)
-        NativeCore.nativeSetCompilerConfig(h, cfg.enableStormCompiler, effCompilerMode)
+        NativeCore.nativeSetCompilerConfig(h, effEnableCompiler, effCompilerMode)
         runCatching { NativeCore.nativeSetEmulationThreadTuning(opt != NativeCore.OPT_LITE, true) }
-        runCatching { NativeCore.nativeSetAudioLatencyMs(h, cfg.audioLatencyMs.coerceIn(6, 250)) }
-        runCatching { NativeCore.nativeSetAudioStereoPanorama(h, cfg.audioStereoPanorama.coerceIn(0, 12)) }
+        runCatching { NativeCore.nativeSetAudioLatencyMs(h, romOverrides.effectiveAudioLatencyMs(cfg.audioLatencyMs)) }
+        runCatching { NativeCore.nativeSetAudioStereoPanorama(h, romOverrides.effectiveStereoPanorama(cfg.audioStereoPanorama)) }
 
         val tpakRom = saveManager.resolvePathOrMaterializeSync(cfg.transferPakGbRomPath, "tpak", "cart.gb")
         val tpakSave = saveManager.resolvePathOrMaterializeSync(cfg.transferPakGbSavePath, "tpak", "cart.sav")

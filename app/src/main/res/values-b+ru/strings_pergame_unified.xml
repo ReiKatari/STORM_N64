@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pg_section_core_compiler">Ядро и компилятор</string>
+    <string name="pg_core_engine_title">Движок ядра</string>
+    <string name="pg_core_auto">Авто (Рекомендуется)</string>
+    <string name="pg_core_fast">Производительный режим</string>
+    <string name="pg_core_balanced">Сбалансированный режим</string>
+    <string name="pg_core_accurate">Высокоточный режим</string>
+    <string name="pg_shader_override_title">Пресет шейдера</string>
+    <string name="pg_resolution_override_title">Внутреннее разрешение</string>
+    <string name="pg_bezel_override_title">Безель для игры</string>
+    <string name="pg_bezel_picker_shortcut">Открыть галерею безелей</string>
+    <string name="pg_skin_override_title">3D-скин для игры</string>
+    <string name="pg_skin_picker_shortcut">Открыть галерею 3D-скинов</string>
+    <string name="pg_section_controls">Управление и оверлей</string>
+    <string name="pg_overlay_layout_title">Раскладка оверлея</string>
+    <string name="pg_dpad_style_title">Режим крестовины / стика</string>
+    <string name="pg_dpad_cross">Крестовина</string>
+    <string name="pg_dpad_stick">Виртуальный стик</string>
+    <string name="pg_dpad_floating">Плавающий стик</string>
+    <string name="pg_section_cheats">Читы</string>
+    <string name="pg_cheats_enabled_title">Включить читы для этой игры</string>
+    <string name="pg_cheats_enabled_sub">Применять активные чит-коды только при запуске этой игры</string>
+    <string name="pg_cheats_manage_title">Управление чит-кодами</string>
+    <string name="pg_reset_to_global">Сбросить к общим</string>
+</resources>

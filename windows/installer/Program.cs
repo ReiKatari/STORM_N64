@@ -13,1728 +13,1520 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace StormN64.Installer;
-
-public sealed class VolumetricButton : Button
+namespace StormN64.Installer
 {
-    public Color PrimaryColor { get; set; } = Color.FromArgb(139, 92, 246);
-    public Color SecondaryColor { get; set; } = Color.FromArgb(6, 182, 212);
-    public bool IsPrimary { get; set; } = false;
-    private bool _hover = false;
-    private bool _pressed = false;
-
-    public VolumetricButton()
+    public sealed class VolumetricButton : Button
     {
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
-        FlatStyle = FlatStyle.Flat;
-        FlatAppearance.BorderSize = 0;
-        UseMnemonic = false;
-        Cursor = Cursors.Hand;
-    }
+        public Color PrimaryColor { get; set; } = Color.FromArgb(139, 92, 246);
+        public Color SecondaryColor { get; set; } = Color.FromArgb(6, 182, 212);
+        public bool IsPrimary { get; set; } = false;
+        public bool IsDayTheme { get; set; } = false;
+        private bool _hover = false;
+        private bool _pressed = false;
 
-    protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
-    protected override void OnMouseLeave(EventArgs e) { _hover = false; _pressed = false; Invalidate(); base.OnMouseLeave(e); }
-    protected override void OnMouseDown(MouseEventArgs mevent) { _pressed = true; Invalidate(); base.OnMouseDown(mevent); }
-    protected override void OnMouseUp(MouseEventArgs mevent) { _pressed = false; Invalidate(); base.OnMouseUp(mevent); }
-
-    protected override void OnPaint(PaintEventArgs pevent)
-    {
-        var g = pevent.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(Parent?.BackColor ?? Color.FromArgb(13, 11, 24));
-
-        int offset = _pressed ? 2 : (_hover ? -1 : 0);
-        Rectangle rect = new Rectangle(1, 2 + Math.Max(0, offset), Width - 3, Height - 5);
-        using var path = InstallerForm.GetRoundedRectPath(rect, 9);
-
-        // 3D Bottom Bevel Shadow
-        if (!_pressed)
+        public VolumetricButton()
         {
-            Rectangle shadowRect = new Rectangle(1, 4, Width - 3, Height - 5);
-            using var shadowPath = InstallerForm.GetRoundedRectPath(shadowRect, 9);
-            using var shadowBrush = new SolidBrush(Color.FromArgb(140, 0, 0, 0));
-            g.FillPath(shadowBrush, shadowPath);
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
+            FlatStyle = FlatStyle.Flat;
+            FlatAppearance.BorderSize = 0;
+            UseMnemonic = false;
+            Cursor = Cursors.Hand;
         }
 
-        // 3D Surface Gradient
-        Color c1 = IsPrimary ? PrimaryColor : Color.FromArgb(_hover ? 46 : 38, _hover ? 38 : 28, _hover ? 82 : 62);
-        Color c2 = IsPrimary ? SecondaryColor : Color.FromArgb(23, 19, 43);
-        using (var grad = new LinearGradientBrush(rect, c1, c2, 135f))
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; _pressed = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnMouseDown(MouseEventArgs mevent) { _pressed = true; Invalidate(); base.OnMouseDown(mevent); }
+        protected override void OnMouseUp(MouseEventArgs mevent) { _pressed = false; Invalidate(); base.OnMouseUp(mevent); }
+
+        protected override void OnPaint(PaintEventArgs pevent)
         {
-            g.FillPath(grad, path);
-        }
+            var g = pevent.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Parent?.BackColor ?? (IsDayTheme ? Color.FromArgb(241, 245, 249) : Color.FromArgb(13, 11, 24)));
 
-        // Top Specular Highlight
-        using (var topPen = new Pen(Color.FromArgb(_hover ? 140 : 90, 255, 255, 255), 1.2f))
-        {
-            g.DrawPath(topPen, path);
-        }
+            int offset = _pressed ? 2 : (_hover ? -1 : 0);
+            Rectangle rect = new Rectangle(1, 2 + Math.Max(0, offset), Width - 3, Height - 5);
+            using var path = InstallerForm.GetRoundedRectPath(rect, 9);
 
-        TextRenderer.DrawText(g, Text, Font, rect, ForeColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-    }
-}
-
-public sealed class InstallerForm : Form
-{
-    private const string AppDisplayName = "STORM N64";
-    private static readonly string AppVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.3.13";
-    private const string AppFolderName = "STORM N64";
-    private const string ExeName = "STORM N64.exe";
-    private const string IcoName = "app.ico";
-
-    private Panel headerPanel = null!;
-    private Panel bodyPanel = null!;
-    private Panel bottomPanel = null!;
-    private Label lblTitle = null!;
-    private Label lblSubtitle = null!;
-    private Label lblConsoles = null!;
-    private Label lblModeTitle = null!;
-    private RadioButton rbStandard = null!;
-    private RadioButton rbPortable = null!;
-    private Label lblPathTitle = null!;
-    private TextBox txtInstallPath = null!;
-    private VolumetricButton btnBrowse = null!;
-    private Label lblDropHint = null!;
-    private Label lblOptionsTitle = null!;
-
-    private CheckBox chkDesktop = null!;
-    private CheckBox chkStartMenu = null!;
-    private CheckBox chkFirewall = null!;
-    private CheckBox chkInstallCert = null!;
-    private CheckBox chkRunAfter = null!;
-
-    private ComboBox cmbLang = null!;
-    private ComboBox cmbTheme = null!;
-    private ComboBox cmbAccent = null!;
-
-    private ProgressBar progressBar = null!;
-    private Label lblStatus = null!;
-    private VolumetricButton btnCancel = null!;
-    private VolumetricButton btnInstall = null!;
-
-    private bool isInstalling = false;
-    private Color currentAccent = Color.FromArgb(139, 92, 246);
-    private string currentLang = DetectDefaultLanguageCode();
-    private static int DetectDefaultLanguageIndex()
-    {
-        try
-        {
-            string uiLang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
-            if (string.IsNullOrEmpty(uiLang))
-                uiLang = CultureInfo.InstalledUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
-
-            return uiLang switch
+            if (!_pressed)
             {
-                "ru" or "uk" or "be" or "kk" => 0,
-                "en" => 1,
-                "de" => 2,
-                "fr" => 3,
-                "zh" => 4,
-                "ko" => 5,
-                "ja" => 6,
-                "es" => 7,
-                "it" => 8,
-                "pt" => 9,
-                "hi" => 10,
-            "id" => 11,
-                _ => 1 // default fallback -> "en"
-            };
-        }
-        catch
-        {
-            return 1;
-        }
-    }
-
-    private static string DetectDefaultLanguageCode()
-    {
-        string[] langs = { "ru", "en", "de", "fr", "zh", "ko", "ja", "es", "it", "pt", "hi", "id" };
-        int idx = DetectDefaultLanguageIndex();
-        return langs[Math.Clamp(idx, 0, langs.Length - 1)];
-    }
-
-    private int currentInstallStep = -1;
-    private string lastErrorMessage = "";
-
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern bool DeleteFileW(string lpFileName);
-
-    [DllImport("dwmapi.dll", PreserveSig = true)]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-
-    [DllImport("shell32.dll")]
-    private static extern void DragAcceptFiles(IntPtr hwnd, bool fAccept);
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    private static extern uint DragQueryFile(IntPtr hDrop, uint iFile, System.Text.StringBuilder? lpszFile, int cch);
-
-    [DllImport("shell32.dll")]
-    private static extern void DragFinish(IntPtr hDrop);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool ChangeWindowMessageFilterEx(IntPtr hWnd, uint message, uint action, IntPtr pChangeFilterStruct);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool ChangeWindowMessageFilter(uint message, uint action);
-
-    [DllImport("shell32.dll")]
-    private static extern void SHChangeNotify(int wEventId, int uFlags, IntPtr dwItem1, IntPtr dwItem2);
-
-    private const uint MSGFLT_ALLOW = 1;
-    private const uint WM_DROPFILES = 0x0233;
-    private const uint WM_COPYDATA = 0x004A;
-    private const uint WM_COPYGLOBALDATA = 0x0049;
-    private const int SHCNE_ASSOCCHANGED = 0x08000000;
-    private const int SHCNF_IDLIST = 0x0000;
-
-    private static readonly Dictionary<string, string[]> L10n = new()
-    {
-        ["ru"] = new[] {
-            $"Мастер установки • Версия {AppVersion}",
-            "Режим установки:",
-            $"📦 Стандартная установка в C:\\Program Files\\{AppFolderName}",
-            "⚡ Портативный режим (Portable Mode - папка data/ и .portable, без реестра)",
-            "Папка назначения (поддерживается Drag-and-Drop папки из Проводника):",
-            "📂 Обзор...",
-            "✨ Перетащите любую папку из Проводника Windows прямо в это окно (UAC UIPI активен)",
-            "Параметры интеграции (уникальные семантические иконки):",
-            $"🖥️  Создать ярлык на Рабочем столе ({AppDisplayName}.lnk)",
-            "📌  Добавить в меню «Пуск» и список приложений Windows",
-            "🛡️  Добавить в исключения Брандмауэра Windows (входящие и исходящие)",
-            "🔐  Установить единый сертификат доверия STORM SERTIFICATE (SIGNATURE)",
-            $"⚡  Запустить {AppDisplayName} сразу после завершения установки",
-            "✖ Отмена",
-            "⚡ Установить",
-            $"Остановка запущенных процессов {AppDisplayName}...",
-            "Регистрация единого сертификата STORM SERTIFICATE (SIGNATURE)...",
-            $"Распаковка файлов {AppDisplayName} {AppVersion}...",
-            "Создание ярлыков и регистрация в Windows...",
-            "Настройка правил Брандмауэра Windows (входящие и исходящие)...",
-            $"✨ {AppDisplayName} {AppVersion} успешно установлен!",
-            "✓ Готово",
-            "Закрыть",
-            "✗ Ошибка установки: ",
-            "Установщик STORM",
-            "Заблокирован небезопасный путь записи архива: ",
-            "Фиолетовый (#8B5CF6)",
-            "Циан (#06B6D4)",
-            "Электрик синий (#3B82F6)",
-            "Королевский индиго (#6366F1)",
-            "Бирюзовая мята (#14B8A6)",
-            "Изумрудный зелёный (#10B981)",
-            "Неоновый лайм (#84CC16)",
-            "Янтарное золото (#F59E0B)",
-            "Солнечный оранжевый (#F97316)",
-            "Алый красный (#EF4444)",
-            "Нежно-розовый (#F43F5E)",
-            "Маджента фуксия (#EC4899)",
-            "Платиновое серебро (#E2E8F0)",
-            "Nintendo 64 / 64DD / iQue / Aleck 64"
-        },
-        ["id"] = new[] {
-            $"Panduan Instalasi - Versi {AppVersion}",
-            "Mode Instalasi:",
-            $"Instalasi standar ke C:\\Program Files\\{AppFolderName}",
-            "Mode portabel (membuat .portable dan folder data/, tanpa menulis ke registri)",
-            "Folder tujuan (seret dan lepas folder dari Explorer didukung):",
-            "Telusuri...",
-            "Seret dan lepas folder dari Windows Explorer langsung ke jendela ini",
-            "Opsi integrasi sistem:",
-            $"Buat pintasan di Desktop ({AppDisplayName}.lnk)",
-            "Tambahkan ke Menu Start Windows dan daftar aplikasi",
-            "Tambahkan pengecualian Windows Firewall (masuk dan keluar)",
-            "Instal sertifikat kepercayaan terpadu STORM SERTIFICATE (SIGNATURE)",
-            $"Jalankan {AppDisplayName} segera setelah instalasi selesai",
-            "Batal",
-            "Instal",
-            $"Menghentikan proses {AppDisplayName} yang berjalan...",
-            "Mendaftarkan sertifikat terpadu STORM SERTIFICATE (SIGNATURE)...",
-            $"Mengekstrak file {AppDisplayName} {AppVersion}...",
-            "Membuat pintasan dan mendaftarkan di Windows...",
-            "Mengonfigurasi aturan Windows Firewall (masuk dan keluar)...",
-            $"{AppDisplayName} {AppVersion} berhasil diinstal!",
-            "Selesai",
-            "Tutup",
-            "Kesalahan instalasi: ",
-            "STORM INSTALLER",
-            "Jalur arsip tidak aman diblokir: ",
-            "Ungu (#8B5CF6)",
-            "Sian (#06B6D4)",
-            "Biru Elektrik (#3B82F6)",
-            "Indigo Kerajaan (#6366F1)",
-            "Mint Kebiruan (#14B8A6)",
-            "Hijau Zamrud (#10B981)",
-            "Lime Neon (#84CC16)",
-            "Emas Amber (#F59E0B)",
-            "Oranye Surya (#F97316)",
-            "Merah Krimson (#EF4444)",
-            "Merah Muda Mawar (#F43F5E)",
-            "Magenta Fuchsia (#EC4899)",
-            "Perak Platinum (#E2E8F0)",
-            "Nintendo 64 / 64DD / iQue / Aleck 64"
-        },
-        ["en"] = new[] {
-            $"Setup Wizard • Version {AppVersion}",
-            "Installation Mode:",
-            $"📦 Standard installation to C:\\Program Files\\{AppFolderName}",
-            "⚡ Portable mode (creates .portable and data/ folder, zero registry writes)",
-            "Destination folder (Drag-and-Drop folder from Explorer supported):",
-            "📂 Browse...",
-            "✨ Drag and drop any folder from Windows Explorer directly into this window (UAC UIPI enabled)",
-            "System integration options:",
-            $"🖥️  Create Desktop shortcut ({AppDisplayName}.lnk)",
-            "📌  Add to Windows Start Menu and installed apps",
-            "🛡️  Add Windows Firewall inbound and outbound exceptions",
-            "🔐  Install unified trust certificate STORM SERTIFICATE (SIGNATURE)",
-            $"⚡  Launch {AppDisplayName} immediately after installation",
-            "✖ Cancel",
-            "⚡ Install",
-            $"Stopping running {AppDisplayName} processes...",
-            "Registering unified certificate STORM SERTIFICATE (SIGNATURE)...",
-            $"Extracting {AppDisplayName} {AppVersion} files...",
-            "Creating shortcuts and registering in Windows...",
-            "Configuring Windows Firewall rules (inbound and outbound)...",
-            $"✨ {AppDisplayName} {AppVersion} installed successfully!",
-            "✓ Done",
-            "Close",
-            "✗ Installation error: ",
-            "STORM INSTALLER",
-            "Unsafe archive entry path blocked: ",
-            "Violet (#8B5CF6)",
-            "Cyan (#06B6D4)",
-            "Electric Blue (#3B82F6)",
-            "Royal Indigo (#6366F1)",
-            "Teal Mint (#14B8A6)",
-            "Emerald Green (#10B981)",
-            "Neon Lime (#84CC16)",
-            "Amber Gold (#F59E0B)",
-            "Solar Orange (#F97316)",
-            "Crimson Red (#EF4444)",
-            "Rose Pink (#F43F5E)",
-            "Magenta Fuchsia (#EC4899)",
-            "Platinum Silver (#E2E8F0)",
-            "Nintendo 64 / 64DD / iQue / Aleck 64"
-        },
-        ["de"] = new[] {
-            $"Installationsassistent • Version {AppVersion}",
-            "Installationsmodus:",
-            $"📦 Standardinstallation in C:\\Program Files\\{AppFolderName}",
-            "⚡ Portabler Modus (.portable und data/-Ordner, ohne Registry)",
-            "Zielordner (Drag-and-Drop aus dem Explorer unterstützt):",
-            "📂 Durchsuchen...",
-            "✨ Ziehen Sie einen beliebigen Ordner per Drag-and-Drop in dieses Fenster",
-            "Integrationsoptionen:",
-            $"🖥️  Desktop-Verknüpfung erstellen ({AppDisplayName}.lnk)",
-            "📌  Im Startmenü und in der App-Liste registrieren",
-            "🛡️  Windows-Firewall-Ausnahmen hinzufügen (Ein- und Ausgehend)",
-            "🔐  Einheitliches Zertifikat STORM SERTIFICATE (SIGNATURE) installieren",
-            $"⚡  {AppDisplayName} sofort nach der Installation starten",
-            "✖ Abbrechen",
-            "⚡ Installieren",
-            $"Laufende Prozesse von {AppDisplayName} werden beendet...",
-            "Einheitliches Zertifikat STORM SERTIFICATE (SIGNATURE) wird registriert...",
-            $"Dateien von {AppDisplayName} {AppVersion} werden entpackt...",
-            "Verknüpfungen werden erstellt und in Windows registriert...",
-            "Windows-Firewall-Regeln werden konfiguriert...",
-            $"✨ {AppDisplayName} {AppVersion} wurde erfolgreich installiert!",
-            "✓ Fertig",
-            "Schließen",
-            "✗ Installationsfehler: ",
-            "STORM INSTALLATIONSPROGRAMM",
-            "Unsicherer Archivpfad blockiert: ",
-            "Violett (#8B5CF6)",
-            "Cyan (#06B6D4)",
-            "Elektroblau (#3B82F6)",
-            "Königsindigo (#6366F1)",
-            "Türkis-Minze (#14B8A6)",
-            "Smaragdgrün (#10B981)",
-            "Neon-Limette (#84CC16)",
-            "Bernsteingold (#F59E0B)",
-            "Sonnenorange (#F97316)",
-            "Karmesinrot (#EF4444)",
-            "Rosarot (#F43F5E)",
-            "Magenta-Fuchsie (#EC4899)",
-            "Platinsilber (#E2E8F0)",
-            "Nintendo 64 / 64DD / iQue / Aleck 64"
-        },
-        ["fr"] = new[] {
-            $"Assistant d'installation • Version {AppVersion}",
-            "Mode d'installation :",
-            $"📦 Installation standard dans C:\\Program Files\\{AppFolderName}",
-            "⚡ Mode portable (dossier data/ et .portable, sans registre)",
-            "Dossier de destination (glisser-déposer pris en charge) :",
-            "📂 Parcourir...",
-            "✨ Glissez et déposez un dossier depuis l'Explorateur Windows dans cette fenêtre",
-            "Options d'intégration :",
-            $"🖥️  Créer un raccourci sur le Bureau ({AppDisplayName}.lnk)",
-            "📌  Ajouter au menu Démarrer de Windows",
-            "🛡️  Ajouter aux exceptions du Pare-feu Windows (entrant et sortant)",
-            "🔐  Installer le certificat unifié STORM SERTIFICATE (SIGNATURE)",
-            $"⚡  Lancer {AppDisplayName} immédiatement après l'installation",
-            "✖ Annuler",
-            "⚡ Installer",
-            $"Arrêt des processus {AppDisplayName} en cours...",
-            "Enregistrement du certificat unifié STORM SERTIFICATE (SIGNATURE)...",
-            $"Extraction des fichiers de {AppDisplayName} {AppVersion}...",
-            "Création des raccourcis et enregistrement dans Windows...",
-            "Configuration des règles du Pare-feu Windows...",
-            $"✨ {AppDisplayName} {AppVersion} installé avec succès !",
-            "✓ Terminé",
-            "Fermer",
-            "✗ Erreur d'installation : ",
-            "PROGRAMME D'INSTALLATION STORM",
-            "Chemin d'archive non sécurisé bloqué : ",
-            "Violet (#8B5CF6)",
-            "Cyan (#06B6D4)",
-            "Bleu électrique (#3B82F6)",
-            "Indigo royal (#6366F1)",
-            "Menthe sarcelle (#14B8A6)",
-            "Vert émeraude (#10B981)",
-            "Citron vert néon (#84CC16)",
-            "Or ambré (#F59E0B)",
-            "Orange solaire (#F97316)",
-            "Rouge cramoisi (#EF4444)",
-            "Rose pétale (#F43F5E)",
-            "Fuchsia magenta (#EC4899)",
-            "Argent platine (#E2E8F0)",
-            "Nintendo 64 / 64DD / iQue / Aleck 64"
-        },
-        ["zh"] = new[] {
-            $"安装向导 • 版本 {AppVersion}",
-            "安装模式：",
-            $"📦 标准安装至 C:\\Program Files\\{AppFolderName}",
-            "⚡ 便携模式 (Portable Mode - 创建 .portable 与 data/ 目录，不写注册表)",
-            "目标文件夹（支持从资源管理器直接拖放文件夹）：",
-            "📂 浏览...",
-            "✨ 支持将任意文件夹直接拖入此窗口（已启用 UAC UIPI 穿透）",
-            "系统集成选项：",
-            $"🖥️  创建桌面快捷方式 ({AppDisplayName}.lnk)",
-            "📌  添加到 Windows“开始”菜单与应用列表",
-            "🛡️  添加 Windows 防火墙入站与出站例外规则",
-            "🔐  安装统一信任证书 STORM SERTIFICATE (SIGNATURE)",
-            $"⚡  安装完成后立即启动 {AppDisplayName}",
-            "✖ 取消",
-            "⚡ 安装",
-            $"正在停止运行中的 {AppDisplayName} 进程...",
-            "正在注册统一数字证书 STORM SERTIFICATE (SIGNATURE)...",
-            $"正在解压 {AppDisplayName} {AppVersion} 文件...",
-            "正在创建快捷方式并注册到 Windows...",
-            "正在配置 Windows 防火墙入站和出站规则...",
-            $"✨ {AppDisplayName} {AppVersion} 安装成功！",
-            "✓ 完成",
-            "关闭",
-            "✗ 安装错误：",
-            "STORM 安装程序",
-            "已拦截不安全的压缩包路径: ",
-            "紫罗兰 (#8B5CF6)",
-            "青色 (#06B6D4)",
-            "电光蓝 (#3B82F6)",
-            "皇家靛蓝 (#6366F1)",
-            "青薄荷 (#14B8A6)",
-            "祖母绿 (#10B981)",
-            "霓虹青柠 (#84CC16)",
-            "琥珀金 (#F59E0B)",
-            "烈阳橙 (#F97316)",
-            "绯红 (#EF4444)",
-            "玫瑰粉 (#F43F5E)",
-            "洋红品红 (#EC4899)",
-            "铂金银 (#E2E8F0)",
-            "支持 N64 / 64DD / iQue / Aleck 64"
-        },
-        ["ko"] = new[] {
-            $"설치 마법사 • 버전 {AppVersion}",
-            "설치 모드:",
-            $"📦 표준 설치 (C:\\Program Files\\{AppFolderName})",
-            "⚡ 포터블 모드 (.portable 및 data/ 폴더 생성, 레지스트리 미사용)",
-            "설치 경로 (탐색기 폴더 드래그 앤 드롭 지원):",
-            "📂 찾아보기...",
-            "✨ Windows 탐색기에서 폴더를 이 창으로 직접 드래그하세요 (UAC UIPI 우회 적용)",
-            "시스템 통합 옵션:",
-            $"🖥️  바탕화면 바로가기 생성 ({AppDisplayName}.lnk)",
-            "📌  Windows 시작 메뉴 및 앱 목록에 등록",
-            "🛡️  Windows 방화벽 인바운드 및 아웃바운드 예외 추가",
-            "🔐  통합 인증서 STORM SERTIFICATE (SIGNATURE) 설치",
-            $"⚡  설치 완료 후 즉시 {AppDisplayName} 실행",
-            "✖ 취소",
-            "⚡ 설치",
-            $"실행 중인 {AppDisplayName} 프로세스 종료 중...",
-            "통합 인증서 STORM SERTIFICATE (SIGNATURE) 등록 중...",
-            $"{AppDisplayName} {AppVersion} 파일 압축 해제 중...",
-            "바로가기 생성 및 Windows 레지스트리 등록 중...",
-            "Windows 방화벽 규칙 설정 중...",
-            $"✨ {AppDisplayName} {AppVersion} 설치가 완료되었습니다!",
-            "✓ 완료",
-            "닫기",
-            "✗ 설치 오류: ",
-            "STORM 설치 프로그램",
-            "안전하지 않은 압축 파일 경로가 차단됨: ",
-            "바이올렛 (#8B5CF6)",
-            "시안 (#06B6D4)",
-            "일렉트릭 블루 (#3B82F6)",
-            "로열 인디고 (#6366F1)",
-            "틸 민트 (#14B8A6)",
-            "에메랄드 그린 (#10B981)",
-            "네온 라임 (#84CC16)",
-            "앰버 골드 (#F59E0B)",
-            "솔라 오렌지 (#F97316)",
-            "크림슨 레드 (#EF4444)",
-            "로즈 핑크 (#F43F5E)",
-            "마젠타 퓨시아 (#EC4899)",
-            "플래티넘 실버 (#E2E8F0)",
-            "N64 / 64DD / iQue / Aleck 64 지원"
-        },
-        ["ja"] = new[] {
-            $"セットアップウィザード • バージョン {AppVersion}",
-            "インストールモード:",
-            $"📦 標準インストール (C:\\Program Files\\{AppFolderName})",
-            "⚡ ポータブルモード (.portable と data/ を作成 - レジストリ不使用)",
-            "インストール先フォルダ (エクスプローラーからのドラッグ＆ドロップ対応):",
-            "📂 参照...",
-            "✨ フォルダをこのウィンドウにドロップしてパスを変更できます (UAC UIPI 対応)",
-            "統合オプション:",
-            $"🖥️  デスクトップにショートカットを作成 ({AppDisplayName}.lnk)",
-            "📌  スタートメニューとアプリ一覧に登録",
-            "🛡️  Windows ファイアウォールの受信および送信ルールを追加",
-            "🔐  統一証明書 STORM SERTIFICATE (SIGNATURE) をインストール",
-            $"⚡  インストール完了後にすぐ {AppDisplayName} を起動",
-            "✖ キャンセル",
-            "⚡ インストール",
-            $"実行中の {AppDisplayName} プロセスを終了しています...",
-            "統一証明書 STORM SERTIFICATE (SIGNATURE) を登録しています...",
-            $"{AppDisplayName} {AppVersion} のファイルを展開しています...",
-            "ショートカットを作成し Windows に登録しています...",
-            "Windows ファイアウォールのルールを設定しています...",
-            $"✨ {AppDisplayName} {AppVersion} のインストールが完了しました！",
-            "✓ 完了",
-            "閉じる",
-            "✗ インストールエラー: ",
-            "STORM インストーラー",
-            "安全でないアーカイブパスをブロックしました: ",
-            "バイオレット (#8B5CF6)",
-            "シアン (#06B6D4)",
-            "エレクトリックブルー (#3B82F6)",
-            "ロイヤルインディゴ (#6366F1)",
-            "ティールミント (#14B8A6)",
-            "エメラルドグリーン (#10B981)",
-            "ネオンライム (#84CC16)",
-            "アンバーゴールド (#F59E0B)",
-            "ソーラーオレンジ (#F97316)",
-            "クリムゾンレッド (#EF4444)",
-            "ローズピンク (#F43F5E)",
-            "マゼンタフクシア (#EC4899)",
-            "プラチナシルバー (#E2E8F0)",
-            "N64 / 64DD / iQue / Aleck 64 対応"
-        },
-        ["es"] = new[] {
-            $"Asistente de instalación • Versión {AppVersion}",
-            "Modo de instalación:",
-            $"📦 Instalación estándar en C:\\Program Files\\{AppFolderName}",
-            "⚡ Modo portátil (crea .portable y data/, sin registro)",
-            "Carpeta de destino (soporta arrastrar y soltar carpeta):",
-            "📂 Examinar...",
-            "✨ Arrastre cualquier carpeta del Explorador de Windows a esta ventana",
-            "Opciones de integración:",
-            $"🖥️  Crear acceso directo en el Escritorio ({AppDisplayName}.lnk)",
-            "📌  Añadir al menú Inicio de Windows",
-            "🛡️  Añadir excepciones al Firewall de Windows (entrada y salida)",
-            "🔐  Instalar certificado unificado STORM SERTIFICATE (SIGNATURE)",
-            $"⚡  Iniciar {AppDisplayName} inmediatamente al finalizar",
-            "✖ Cancelar",
-            "⚡ Instalar",
-            $"Deteniendo procesos activos de {AppDisplayName}...",
-            "Registrando certificado unificado STORM SERTIFICATE (SIGNATURE)...",
-            $"Extrayendo archivos de {AppDisplayName} {AppVersion}...",
-            "Creando accesos directos y registrando en Windows...",
-            "Configurando reglas del Firewall de Windows...",
-            $"✨ ¡{AppDisplayName} {AppVersion} instalado correctamente!",
-            "✓ Listo",
-            "Cerrar",
-            "✗ Error de instalación: ",
-            "INSTALADOR STORM",
-            "Ruta de archivo insegura bloqueada: ",
-            "Violeta (#8B5CF6)",
-            "Cian (#06B6D4)",
-            "Azul eléctrico (#3B82F6)",
-            "Índigo real (#6366F1)",
-            "Menta turquesa (#14B8A6)",
-            "Verde esmeralda (#10B981)",
-            "Lima neón (#84CC16)",
-            "Oro ámbar (#F59E0B)",
-            "Naranja solar (#F97316)",
-            "Rojo carmesí (#EF4444)",
-            "Rosa vivo (#F43F5E)",
-            "Magenta fucsia (#EC4899)",
-            "Plata platino (#E2E8F0)",
-            "Nintendo 64 / 64DD / iQue / Aleck 64"
-        },
-        ["it"] = new[] {
-            $"Procedura d'installazione • Versione {AppVersion}",
-            "Modalità d'installazione:",
-            $"📦 Installazione standard in C:\\Program Files\\{AppFolderName}",
-            "⚡ Modalità portatile (crea .portable e data/, senza registro)",
-            "Cartella di destinazione (Drag-and-Drop supportato):",
-            "📂 Sfoglia...",
-            "✨ Trascina qualsiasi cartella da Esplora file in questa finestra",
-            "Opzioni d'integrazione:",
-            $"🖥️  Crea collegamento sul Desktop ({AppDisplayName}.lnk)",
-            "📌  Aggiungi al menu Start di Windows",
-            "🛡️  Aggiungi eccezioni a Windows Firewall (entrata e uscita)",
-            "🔐  Installa certificato unificato STORM SERTIFICATE (SIGNATURE)",
-            $"⚡  Avvia {AppDisplayName} subito dopo l'installazione",
-            "✖ Annulla",
-            "⚡ Installa",
-            $"Arresto dei processi {AppDisplayName} in esecuzione...",
-            "Registrazione del certificato unificato STORM SERTIFICATE (SIGNATURE)...",
-            $"Estrazione dei file di {AppDisplayName} {AppVersion}...",
-            "Creazione dei collegamenti e registrazione in Windows...",
-            "Configurazione delle regole di Windows Firewall...",
-            $"✨ {AppDisplayName} {AppVersion} installato correttamente!",
-            "✓ Fatto",
-            "Chiudi",
-            "✗ Errore d'installazione: ",
-            "INSTALLER STORM",
-            "Percorso archivio non sicuro bloccato: ",
-            "Viola (#8B5CF6)",
-            "Ciano (#06B6D4)",
-            "Blu elettrico (#3B82F6)",
-            "Indaco reale (#6366F1)",
-            "Menta verde acqua (#14B8A6)",
-            "Verde smeraldo (#10B981)",
-            "Lime neon (#84CC16)",
-            "Oro ambra (#F59E0B)",
-            "Arancione solare (#F97316)",
-            "Rosso cremisi (#EF4444)",
-            "Rosa acceso (#F43F5E)",
-            "Magenta fucsia (#EC4899)",
-            "Argento platino (#E2E8F0)",
-            "Nintendo 64 / 64DD / iQue / Aleck 64"
-        },
-        ["pt"] = new[] {
-            $"Assistente de instalação • Versão {AppVersion}",
-            "Modo de instalação:",
-            $"📦 Instalação padrão em C:\\Program Files\\{AppFolderName}",
-            "⚡ Modo portátil (cria .portable e pasta data/, sem registro)",
-            "Pasta de destino (suporta arrastar e soltar):",
-            "📂 Procurar...",
-            "✨ Arraste qualquer pasta do Windows Explorer diretamente para esta janela",
-            "Opções de integração:",
-            $"🖥️  Criar atalho na Área de Trabalho ({AppDisplayName}.lnk)",
-            "📌  Adicionar ao menu Iniciar do Windows",
-            "🛡️  Adicionar exceções no Firewall do Windows (entrada e saída)",
-            "🔐  Instalar certificado unificado STORM SERTIFICATE (SIGNATURE)",
-            $"⚡  Iniciar {AppDisplayName} imediatamente após a instalação",
-            "✖ Cancelar",
-            "⚡ Instalar",
-            $"Encerrando processos ativos do {AppDisplayName}...",
-            "Registrando certificado unificado STORM SERTIFICATE (SIGNATURE)...",
-            $"Extraindo arquivos do {AppDisplayName} {AppVersion}...",
-            "Criando atalhos e registrando no Windows...",
-            "Configurando regras do Firewall do Windows...",
-            $"✨ {AppDisplayName} {AppVersion} instalado com sucesso!",
-            "✓ Concluído",
-            "Fechar",
-            "✗ Erro na instalação: ",
-            "INSTALADOR STORM",
-            "Caminho inseguro no arquivo bloqueado: ",
-            "Violeta (#8B5CF6)",
-            "Ciano (#06B6D4)",
-            "Azul elétrico (#3B82F6)",
-            "Índigo real (#6366F1)",
-            "Menta turquesa (#14B8A6)",
-            "Verde esmeralda (#10B981)",
-            "Lima neon (#84CC16)",
-            "Ouro âmbar (#F59E0B)",
-            "Laranja solar (#F97316)",
-            "Vermelho carmesim (#EF4444)",
-            "Rosa choque (#F43F5E)",
-            "Magenta fúcsia (#EC4899)",
-            "Prata platina (#E2E8F0)",
-            "Nintendo 64 / 64DD / iQue / Aleck 64"
-        },
-        ["hi"] = new[] {
-            $"इंस्टॉलेशन विज़ार्ड • संस्करण {AppVersion}",
-            "इंस्टॉलेशन मोड:",
-            $"📦 मानक इंस्टॉलेशन (C:\\Program Files\\{AppFolderName})",
-            "⚡ पोर्टेबल मोड (.portable और data/ फ़ोल्डर, बिना रजिस्ट्री)",
-            "गंतव्य फ़ोल्डर (फ़ोल्डर ड्रैग-एंड-ड्रॉप समर्थित):",
-            "📂 ब्राउज़ करें...",
-            "✨ विंडोज़ एक्सप्लोरर से किसी भी फ़ोल्डर को सीधे इस विंडो में ड्रॉप करें",
-            "एकीकरण विकल्प:",
-            $"🖥️  डेस्कटॉप शॉर्टकट बनाएँ ({AppDisplayName}.lnk)",
-            "📌  स्टार्ट मेनू और ऐप सूची में जोड़ें",
-            "🛡️  Windows फ़ायरवॉल इनबाउंड और आउटबाउंड अपवाद जोड़ें",
-            "🔐  एकीकृत प्रमाणपत्र STORM SERTIFICATE (SIGNATURE) इंस्टॉल करें",
-            $"⚡  इंस्टॉलेशन के तुरंत बाद {AppDisplayName} चलाएँ",
-            "✖ रद्द करें",
-            "⚡ इंस्टॉल",
-            $"चल रही {AppDisplayName} प्रक्रियाएँ बंद की जा रही हैं...",
-            "एकीकृत प्रमाणपत्र STORM SERTIFICATE (SIGNATURE) पंजीकृत किया जा रहा है...",
-            $"{AppDisplayName} {AppVersion} फ़ाइलें निकाली जा रही हैं...",
-            "शॉर्टकट बनाए जा रहे हैं और Windows में पंजीकरण हो रहा है...",
-            "Windows फ़ायरवॉल नियम कॉन्फ़िगर किए जा रहे हैं...",
-            $"✨ {AppDisplayName} {AppVersion} सफलतापूर्वक इंस्टॉल हो गया!",
-            "✓ पूर्ण",
-            "बंद करें",
-            "✗ इंस्टॉलेशन त्रुटि: ",
-            "STORM इंस्टॉलर",
-            "असुरक्षित संग्रह पथ अवरुद्ध: ",
-            "वायलेट (#8B5CF6)",
-            "सियान (#06B6D4)",
-            "इलेक्ट्रिक ब्लू (#3B82F6)",
-            "रॉयल इंडिगो (#6366F1)",
-            "टील मिंट (#14B8A6)",
-            "एमराल्ड ग्रीन (#10B981)",
-            "नियॉन लाइम (#84CC16)",
-            "एम्बर गोल्ड (#F59E0B)",
-            "सोलर ऑरेंज (#F97316)",
-            "क्रिमसन रेड (#EF4444)",
-            "रोज़ पिंक (#F43F5E)",
-            "मैजेंटा फ्यूशिया (#EC4899)",
-            "प्लैटिनम सिल्वर (#E2E8F0)",
-            "Nintendo 64 / 64DD / iQue / Aleck 64"
-        }
-    };
-
-    private string T(int index)
-    {
-        if (L10n.TryGetValue(currentLang, out var arr) && index >= 0 && index < arr.Length)
-            return arr[index];
-        if (L10n.TryGetValue("en", out var enArr) && index >= 0 && index < enArr.Length)
-            return enArr[index];
-        if (L10n.TryGetValue("ru", out var ruArr) && index >= 0 && index < ruArr.Length)
-            return ruArr[index];
-        return string.Empty;
-    }
-
-    public InstallerForm()
-    {
-        try
-        {
-            var selfPath = Environment.ProcessPath;
-            if (!string.IsNullOrEmpty(selfPath))
-                DeleteFileW(selfPath + ":Zone.Identifier");
-        }
-        catch { }
-        this.KeyPreview = true;
-        this.KeyDown += (s, e) =>
-        {
-            if (e.KeyCode == Keys.Escape && !isInstalling)
-                this.Close();
-        };
-        LoadEmbeddedIcon();
-        InitializeComponent();
-        DetectAndApplyDefaultLanguage();
-        this.DoubleBuffered = true;
-        EnableDoubleBuffering(headerPanel);
-        EnableDoubleBuffering(bodyPanel);
-        EnableDoubleBuffering(bottomPanel);
-    }
-
-    private static void EnableDoubleBuffering(Control? c)
-    {
-        if (c == null) return;
-        try
-        {
-            typeof(Control).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(c, true, null);
-        }
-        catch { }
-    }
-
-    protected override void OnFormClosed(FormClosedEventArgs e)
-    {
-        try { _headerLogoBitmap?.Dispose(); _headerLogoBitmap = null; } catch { }
-        base.OnFormClosed(e);
-    }
-
-    protected override void OnHandleCreated(EventArgs e)
-    {
-        base.OnHandleCreated(e);
-        try
-        {
-            int dark = 1;
-            DwmSetWindowAttribute(this.Handle, 20, ref dark, sizeof(int));
-
-            DragAcceptFiles(this.Handle, true);
-            ChangeWindowMessageFilterEx(this.Handle, WM_DROPFILES, MSGFLT_ALLOW, IntPtr.Zero);
-            ChangeWindowMessageFilterEx(this.Handle, WM_COPYDATA, MSGFLT_ALLOW, IntPtr.Zero);
-            ChangeWindowMessageFilterEx(this.Handle, WM_COPYGLOBALDATA, MSGFLT_ALLOW, IntPtr.Zero);
-            ChangeWindowMessageFilter(WM_DROPFILES, MSGFLT_ALLOW);
-            ChangeWindowMessageFilter(WM_COPYDATA, MSGFLT_ALLOW);
-            ChangeWindowMessageFilter(WM_COPYGLOBALDATA, MSGFLT_ALLOW);
-        }
-        catch { }
-    }
-
-    protected override void WndProc(ref Message m)
-    {
-        if (m.Msg == (int)WM_DROPFILES)
-        {
-            IntPtr hDrop = m.WParam;
-            uint count = DragQueryFile(hDrop, 0xFFFFFFFF, null, 0);
-            if (count > 0)
-            {
-                var sb = new System.Text.StringBuilder(1024);
-                DragQueryFile(hDrop, 0, sb, sb.Capacity);
-                string dropped = sb.ToString();
-                if (Directory.Exists(dropped))
-                {
-                    txtInstallPath.Text = Path.Combine(dropped, AppFolderName);
-                }
-                else if (File.Exists(dropped))
-                {
-                    string? dir = Path.GetDirectoryName(dropped);
-                    if (!string.IsNullOrEmpty(dir))
-                        txtInstallPath.Text = Path.Combine(dir, AppFolderName);
-                }
+                Rectangle shadowRect = new Rectangle(1, 4, Width - 3, Height - 5);
+                using var shadowPath = InstallerForm.GetRoundedRectPath(shadowRect, 9);
+                using var shadowBrush = new SolidBrush(IsDayTheme ? Color.FromArgb(32, 15, 23, 42) : Color.FromArgb(140, 0, 0, 0));
+                g.FillPath(shadowBrush, shadowPath);
             }
-            DragFinish(hDrop);
-            return;
-        }
-        base.WndProc(ref m);
-    }
 
-    private void LoadEmbeddedIcon()
-    {
-        try
-        {
-            var asm = Assembly.GetExecutingAssembly();
-            foreach (var name in asm.GetManifestResourceNames())
+            Color c1;
+            Color c2;
+            Color textFg;
+            Color borderCol;
+            if (IsPrimary)
             {
-                if (name.EndsWith("app.ico", StringComparison.OrdinalIgnoreCase) ||
-                    name.EndsWith("AppIcon.ico", StringComparison.OrdinalIgnoreCase) ||
-                    name.EndsWith("storm_n64.ico", StringComparison.OrdinalIgnoreCase) || name.EndsWith("AppIcon.ico", StringComparison.OrdinalIgnoreCase))
-                {
-                    using var s = asm.GetManifestResourceStream(name);
-                    if (s != null)
-                    {
-                        this.Icon = new Icon(s);
-                        return;
-                    }
-                }
+                c1 = PrimaryColor;
+                c2 = Color.FromArgb(
+                    Math.Max(0, (int)(PrimaryColor.R * 0.78)),
+                    Math.Max(0, (int)(PrimaryColor.G * 0.78)),
+                    Math.Max(0, (int)(PrimaryColor.B * 0.85)));
+                double lum = 0.299 * PrimaryColor.R + 0.587 * PrimaryColor.G + 0.114 * PrimaryColor.B;
+                textFg = lum > 175 ? Color.FromArgb(15, 23, 42) : Color.White;
+                borderCol = Color.FromArgb(_hover ? 175 : 105, 255, 255, 255);
             }
-            if (this.Icon == null && !string.IsNullOrEmpty(Application.ExecutablePath) && File.Exists(Application.ExecutablePath))
+            else if (IsDayTheme)
             {
-                this.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                c1 = _hover ? Color.FromArgb(241, 245, 249) : Color.White;
+                c2 = _hover ? Color.FromArgb(226, 232, 240) : Color.FromArgb(238, 242, 249);
+                textFg = Color.FromArgb(15, 23, 42);
+                borderCol = _hover ? PrimaryColor : Color.FromArgb(148, 163, 184);
             }
+            else
+            {
+                c1 = Color.FromArgb(_hover ? 52 : 38, _hover ? 42 : 31, _hover ? 90 : 68);
+                c2 = Color.FromArgb(23, 19, 43);
+                textFg = ForeColor;
+                borderCol = Color.FromArgb(_hover ? 140 : 88, 255, 255, 255);
+            }
+
+            using (var grad = new LinearGradientBrush(rect, c1, c2, 135f))
+            {
+                g.FillPath(grad, path);
+            }
+            using (var topPen = new Pen(borderCol, 1.2f))
+            {
+                g.DrawPath(topPen, path);
+            }
+
+            var flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
+            if (RightToLeft == RightToLeft.Yes) flags |= TextFormatFlags.RightToLeft;
+            TextRenderer.DrawText(g, Text, Font, rect, Enabled ? textFg : Color.FromArgb(148, 163, 184), flags);
         }
-        catch { }
     }
 
-    private void InitializeComponent()
+    public sealed class StormCheckBox : CheckBox
     {
-        // 1. FORM SETUP
-        this.ClientSize = new Size(840, 580);
-        this.FormBorderStyle = FormBorderStyle.FixedDialog;
-        this.MaximizeBox = false;
-        this.StartPosition = FormStartPosition.CenterScreen;
-        this.Text = $"{AppDisplayName} - STORM INSTALLER";
-        this.BackColor = Color.FromArgb(13, 11, 24);
-        this.Font = new Font("Segoe UI", 9f, FontStyle.Regular);
+        public Color AccentColor { get; set; } = Color.FromArgb(139, 92, 246);
+        public bool IsDayTheme { get; set; } = false;
+        private bool _hover = false;
 
-        // 2. HEADER PANEL (Location = 0, 0, Size = 840, 92)
-        headerPanel = new Panel
+        public StormCheckBox()
         {
-            Location = new Point(0, 0),
-            Size = new Size(840, 92),
-            BackColor = Color.FromArgb(20, 16, 38)
-        };
-        headerPanel.Paint += HeaderPanel_Paint;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
+            AutoSize = false;
+            Height = 23;
+            Width = 780;
+            UseMnemonic = false;
+            Cursor = Cursors.Hand;
+        }
 
-        lblTitle = new Label
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnCheckedChanged(EventArgs e) { Invalidate(); base.OnCheckedChanged(e); }
+
+        protected override void OnPaint(PaintEventArgs pevent)
         {
-            Text = AppDisplayName,
-            Font = new Font("Segoe UI", 15.5f, FontStyle.Bold),
-            ForeColor = Color.White,
-            Location = new Point(88, 18),
-            AutoSize = true,
-            UseMnemonic = false
-        };
-        headerPanel.Controls.Add(lblTitle);
+            var g = pevent.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Parent?.BackColor ?? (IsDayTheme ? Color.FromArgb(241, 245, 249) : Color.FromArgb(13, 11, 24)));
 
-        lblSubtitle = new Label
-        {
-            Text = $"Мастер установки • Версия {AppVersion}",
-            Font = new Font("Segoe UI", 9.2f, FontStyle.Regular),
-            ForeColor = currentAccent,
-            Location = new Point(90, 44),
-            AutoSize = true,
-            UseMnemonic = false
-        };
-        headerPanel.Controls.Add(lblSubtitle);
+            int boxSize = 16;
+            int by = (Height - boxSize) / 2;
+            bool rtl = RightToLeft == RightToLeft.Yes;
+            var boxRect = rtl ? new Rectangle(Width - boxSize - 2, by, boxSize, boxSize) : new Rectangle(1, by, boxSize, boxSize);
+            using var boxPath = InstallerForm.GetRoundedRectPath(boxRect, 3);
 
-        lblConsoles = new Label
-        {
-            Text = "Nintendo 64 / 64DD / iQue / Aleck 64",
-            Font = new Font("Segoe UI", 8.0f, FontStyle.Regular),
-            ForeColor = Color.FromArgb(165, 180, 203),
-            Location = new Point(90, 66),
-            Size = new Size(406, 17),
-            AutoSize = false,
-            AutoEllipsis = true,
-            UseMnemonic = false
-        };
-        headerPanel.Controls.Add(lblConsoles);
+            // Solid accent square with zero checkmarks (STORM Law)
+            if (Checked)
+            {
+                using var fill = new SolidBrush(AccentColor);
+                g.FillPath(fill, boxPath);
+                using var topPen = new Pen(Color.FromArgb(95, 255, 255, 255), 1f);
+                g.DrawPath(topPen, boxPath);
+            }
+            else
+            {
+                Color bg = IsDayTheme ? Color.White : Color.FromArgb(24, 20, 44);
+                Color border = _hover ? AccentColor : (IsDayTheme ? Color.FromArgb(100, 116, 139) : Color.FromArgb(148, 136, 188));
+                using var fill = new SolidBrush(bg);
+                g.FillPath(fill, boxPath);
+                using var pen = new Pen(border, 1.5f);
+                g.DrawPath(pen, boxPath);
+            }
 
-        // Dropdowns shifted right to X=504 per standard (>170px clearance)
-        cmbLang = new ComboBox
-        {
-            Location = new Point(504, 16),
-            Size = new Size(150, 24),
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            BackColor = Color.FromArgb(28, 24, 48),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat
-        };
-        cmbLang.Items.AddRange(new object[] {
-            "Русский (ru)", "English (en)", "Deutsch (de)", "Français (fr)",
-            "简体中文 (zh)", "한국어 (ko)", "日本語 (ja)", "Español (es)",
-            "Italiano (it)", "Português (pt)", "हिन्दी (hi)", "Bahasa Indonesia (id)"
-        });
-        cmbLang.SelectedIndex = 0;
-        cmbLang.SelectedIndexChanged += (s, e) => ChangeLanguageByIndex(cmbLang.SelectedIndex);
-        headerPanel.Controls.Add(cmbLang);
-
-        cmbTheme = new ComboBox
-        {
-            Location = new Point(662, 16),
-            Size = new Size(156, 24),
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            BackColor = Color.FromArgb(28, 24, 48),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat
-        };
-        cmbTheme.Items.AddRange(new object[] {
-            "MIDNIGHT", "NIGHT", "DARK", "DAY",
-            "FANTASY", "CYBERPUNK", "WARHAMMER 40K", "ELEMENTAL", "STORM"
-        });
-        cmbTheme.SelectedIndex = 0;
-        cmbTheme.SelectedIndexChanged += (s, e) => ApplyTheme(cmbTheme.SelectedItem?.ToString() ?? "MIDNIGHT");
-        headerPanel.Controls.Add(cmbTheme);
-
-        cmbAccent = new ComboBox
-        {
-            Location = new Point(504, 46),
-            Size = new Size(314, 24),
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            BackColor = Color.FromArgb(28, 24, 48),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat
-        };
-        cmbAccent.Items.AddRange(new object[] {
-            "Violet (#8B5CF6)", "Cyan (#06B6D4)", "Electric Blue (#3B82F6)", "Royal Indigo (#6366F1)",
-            "Teal Mint (#14B8A6)", "Emerald Green (#10B981)", "Neon Lime (#84CC16)", "Amber Gold (#F59E0B)",
-            "Solar Orange (#F97316)", "Crimson Red (#EF4444)", "Rose Pink (#F43F5E)", "Magenta Fuchsia (#EC4899)",
-            "Platinum Silver (#E2E8F0)"
-        });
-        cmbAccent.SelectedIndex = 0;
-        cmbAccent.SelectedIndexChanged += (s, e) => { if (cmbAccent.SelectedIndex >= 0) ApplyAccent(cmbAccent.SelectedIndex); };
-        headerPanel.Controls.Add(cmbAccent);
-
-        this.Controls.Add(headerPanel);
-
-        // 3. BODY PANEL (Location = 22, 102, Size = 796, 400)
-        bodyPanel = new Panel
-        {
-            Location = new Point(22, 102),
-            Size = new Size(796, 400),
-            BackColor = Color.Transparent
-        };
-
-        lblModeTitle = new Label
-        {
-            Text = "Режим установки:",
-            Font = new Font("Segoe UI", 9.8f, FontStyle.Bold),
-            ForeColor = Color.FromArgb(226, 232, 240),
-            Location = new Point(0, 2),
-            UseMnemonic = false,
-            AutoSize = true
-        };
-        bodyPanel.Controls.Add(lblModeTitle);
-
-        rbStandard = new RadioButton
-        {
-            Text = $"📦 Стандартная установка в C:\\Program Files\\{AppFolderName}",
-            Checked = true,
-            Location = new Point(8, 26),
-            AutoSize = true,
-            UseMnemonic = false,
-            ForeColor = Color.White
-        };
-        rbStandard.CheckedChanged += Mode_CheckedChanged;
-        bodyPanel.Controls.Add(rbStandard);
-
-        rbPortable = new RadioButton
-        {
-            Text = "⚡ Портативный режим (Portable Mode - папка data/ и .portable, без реестра)",
-            Location = new Point(8, 50),
-            AutoSize = true,
-            UseMnemonic = false,
-            ForeColor = Color.FromArgb(203, 213, 225)
-        };
-        rbPortable.CheckedChanged += Mode_CheckedChanged;
-        bodyPanel.Controls.Add(rbPortable);
-
-        lblPathTitle = new Label
-        {
-            Text = "Папка назначения (поддерживается Drag-and-Drop папки из Проводника):",
-            Font = new Font("Segoe UI", 9.8f, FontStyle.Bold),
-            ForeColor = Color.FromArgb(226, 232, 240),
-            Location = new Point(0, 80),
-            UseMnemonic = false,
-            AutoSize = true
-        };
-        bodyPanel.Controls.Add(lblPathTitle);
-
-        txtInstallPath = new TextBox
-        {
-            Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppFolderName),
-            Location = new Point(4, 105),
-            Size = new Size(656, 26),
-            BackColor = Color.FromArgb(24, 20, 44),
-            ForeColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle
-        };
-        bodyPanel.Controls.Add(txtInstallPath);
-
-        btnBrowse = new VolumetricButton
-        {
-            Text = "📂 Обзор...",
-            Location = new Point(668, 103),
-            Size = new Size(124, 30),
-            ForeColor = Color.White
-        };
-        btnBrowse.Click += BtnBrowse_Click;
-        bodyPanel.Controls.Add(btnBrowse);
-
-        lblDropHint = new Label
-        {
-            Text = "✨ Перетащите любую папку из Проводника Windows прямо в это окно (UAC UIPI активен)",
-            Font = new Font("Segoe UI", 8.6f, FontStyle.Italic),
-            ForeColor = Color.FromArgb(56, 189, 248),
-            Location = new Point(4, 136),
-            UseMnemonic = false,
-            AutoSize = true
-        };
-        bodyPanel.Controls.Add(lblDropHint);
-
-        lblOptionsTitle = new Label
-        {
-            Text = "Параметры интеграции (уникальные семантические иконки):",
-            Font = new Font("Segoe UI", 9.8f, FontStyle.Bold),
-            ForeColor = Color.FromArgb(226, 232, 240),
-            Location = new Point(0, 164),
-            UseMnemonic = false,
-            AutoSize = true
-        };
-        bodyPanel.Controls.Add(lblOptionsTitle);
-
-        chkDesktop = new CheckBox
-        {
-            Text = $"🖥️  Создать ярлык на Рабочем столе ({AppDisplayName}.lnk)",
-            Checked = true,
-            Location = new Point(8, 190),
-            UseMnemonic = false,
-            AutoSize = true,
-            ForeColor = Color.White
-        };
-        bodyPanel.Controls.Add(chkDesktop);
-
-        chkStartMenu = new CheckBox
-        {
-            Text = "📌  Добавить в меню «Пуск» и список приложений Windows",
-            Checked = true,
-            Location = new Point(8, 217),
-            UseMnemonic = false,
-            AutoSize = true,
-            ForeColor = Color.White
-        };
-        bodyPanel.Controls.Add(chkStartMenu);
-
-        chkFirewall = new CheckBox
-        {
-            Text = "🛡️  Добавить в исключения Брандмауэра Windows (входящие и исходящие)",
-            Checked = true,
-            Location = new Point(8, 244),
-            UseMnemonic = false,
-            AutoSize = true,
-            ForeColor = Color.FromArgb(56, 189, 248)
-        };
-        bodyPanel.Controls.Add(chkFirewall);
-
-        chkInstallCert = new CheckBox
-        {
-            Text = "🔐  Установить единый сертификат доверия STORM SERTIFICATE (SIGNATURE)",
-            Checked = true,
-            Location = new Point(8, 271),
-            UseMnemonic = false,
-            AutoSize = true,
-            ForeColor = Color.FromArgb(52, 211, 153)
-        };
-        bodyPanel.Controls.Add(chkInstallCert);
-
-        chkRunAfter = new CheckBox
-        {
-            Text = $"⚡  Запустить {AppDisplayName} сразу после завершения установки",
-            Checked = true,
-            Location = new Point(8, 298),
-            UseMnemonic = false,
-            AutoSize = true,
-            ForeColor = Color.FromArgb(250, 204, 21)
-        };
-        bodyPanel.Controls.Add(chkRunAfter);
-
-        // Индикатор установки внутри bodyPanel per standard
-        progressBar = new ProgressBar
-        {
-            Location = new Point(4, 336),
-            Size = new Size(788, 14),
-            Style = ProgressBarStyle.Continuous,
-            Value = 0,
-            Visible = false
-        };
-        bodyPanel.Controls.Add(progressBar);
-
-        lblStatus = new Label
-        {
-            Text = "",
-            Location = new Point(4, 355),
-            Size = new Size(788, 22),
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-            ForeColor = Color.FromArgb(52, 211, 153),
-            UseMnemonic = false,
-            Visible = false
-        };
-        bodyPanel.Controls.Add(lblStatus);
-
-        this.Controls.Add(bodyPanel);
-
-        // 4. BOTTOM PANEL (Dock = Bottom, Height = 64)
-        bottomPanel = new Panel
-        {
-            Dock = DockStyle.Bottom,
-            Height = 64,
-            BackColor = Color.FromArgb(20, 16, 38),
-            Padding = new Padding(22, 12, 22, 12)
-        };
-
-        btnCancel = new VolumetricButton
-        {
-            Text = "✖ Отмена",
-            Size = new Size(130, 38),
-            Location = new Point(516, 13),
-            ForeColor = Color.White
-        };
-        btnCancel.Click += (s, e) => this.Close();
-        bottomPanel.Controls.Add(btnCancel);
-
-        btnInstall = new VolumetricButton
-        {
-            Text = "⚡ Установить",
-            Size = new Size(160, 38),
-            Location = new Point(658, 13),
-            IsPrimary = true,
-            PrimaryColor = currentAccent,
-            SecondaryColor = Color.FromArgb(6, 182, 212),
-            ForeColor = Color.White
-        };
-        btnInstall.Click += BtnInstall_Click;
-        bottomPanel.Controls.Add(btnInstall);
-
-        this.Controls.Add(bottomPanel);
+            var textRect = rtl
+                ? new Rectangle(2, 0, Math.Max(10, Width - boxSize - 12), Height)
+                : new Rectangle(boxSize + 10, 0, Math.Max(10, Width - boxSize - 12), Height);
+            var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | (rtl ? (TextFormatFlags.Right | TextFormatFlags.RightToLeft) : TextFormatFlags.Left);
+            TextRenderer.DrawText(g, Text, Font, textRect, ForeColor, flags);
+        }
     }
 
-    private Bitmap? _headerLogoBitmap;
+    internal sealed record LangPack(
+        string Code,
+        string Endonym,
+        bool Rtl,
+        string Subtitle,
+        string ModeTitle,
+        string ModeStandard,
+        string ModePortable,
+        string PathTitle,
+        string Browse,
+        string DropHint,
+        string OptionsTitle,
+        string OptDesktop,
+        string OptStartMenu,
+        string OptFirewall,
+        string OptCert,
+        string OptRunAfter,
+        string Cancel,
+        string CloseBtn,
+        string Install,
+        string DoneBtn,
+        string StepStop,
+        string StepCert,
+        string StepExtract,
+        string StepIntegrate,
+        string StepFirewall,
+        string StepDone,
+        string ErrPrefix,
+        string UninstDone,
+        string UninstTitle);
 
-    private void HeaderPanel_Paint(object? sender, PaintEventArgs e)
+    public sealed class InstallerForm : Form
     {
-        var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        private const string AppDisplayName = "STORM N64";
+        private const string AppVersion = "1.3.20";
+        private const string AppFolderName = "STORM N64";
+        private const string ExeName = "STORM N64.exe";
+        private const string UninstallExeName = "Uninstall.exe";
+        private const string UninstallSubKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\STORM N64";
 
-        // Draw authentic 3D logo icon
-        Rectangle iconRect = new Rectangle(24, 16, 56, 56);
-        if (_headerLogoBitmap == null && this.Icon != null)
+        private static readonly LangPack[] Languages = BuildLanguages();
+
+        private Panel headerPanel = null!;
+        private Panel bodyPanel = null!;
+        private Panel bottomPanel = null!;
+        private Label lblTitle = null!;
+        private Label lblSubtitle = null!;
+        private Label lblModeTitle = null!;
+        private RadioButton rbStandard = null!;
+        private RadioButton rbPortable = null!;
+        private Label lblPathTitle = null!;
+        private TextBox txtInstallPath = null!;
+        private VolumetricButton btnBrowse = null!;
+        private Label lblDropHint = null!;
+        private Label lblOptionsTitle = null!;
+
+        private StormCheckBox chkDesktop = null!;
+        private StormCheckBox chkStartMenu = null!;
+        private StormCheckBox chkFirewall = null!;
+        private StormCheckBox chkInstallCert = null!;
+        private StormCheckBox chkRunAfter = null!;
+
+        private ComboBox cmbLang = null!;
+        private ComboBox cmbTheme = null!;
+        private ComboBox cmbAccent = null!;
+
+        private ProgressBar progressBar = null!;
+        private Label lblStatus = null!;
+        private VolumetricButton btnCancel = null!;
+        private VolumetricButton btnInstall = null!;
+
+        private Bitmap? _headerLogoBitmap;
+        private bool isInstalling = false;
+        private bool isCompleted = false;
+        private bool isDayTheme = false;
+        private Color currentAccent = Color.FromArgb(139, 92, 246);
+        private LangPack currentPack = Languages[1]; // en fallback
+        private string? detectedInstallLocation;
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern int SetCurrentProcessExplicitAppUserModelID(string appID);
+
+        [DllImport("dwmapi.dll", PreserveSig = true)]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+        [DllImport("shell32.dll")]
+        private static extern void DragAcceptFiles(IntPtr hwnd, bool fAccept);
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern uint DragQueryFile(IntPtr hDrop, uint iFile, System.Text.StringBuilder? lpszFile, int cch);
+
+        [DllImport("shell32.dll")]
+        private static extern void DragFinish(IntPtr hDrop);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool ChangeWindowMessageFilterEx(IntPtr hWnd, uint message, uint action, IntPtr pChangeFilterStruct);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool ChangeWindowMessageFilter(uint message, uint action);
+
+        [DllImport("shell32.dll")]
+        private static extern void SHChangeNotify(int wEventId, int uFlags, IntPtr dwItem1, IntPtr dwItem2);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool DeleteFileW(string name);
+
+        private const uint MSGFLT_ALLOW = 1;
+        private const uint WM_DROPFILES = 0x0233;
+        private const uint WM_COPYDATA = 0x004A;
+        private const uint WM_COPYGLOBALDATA = 0x0049;
+        private const int SHCNE_ASSOCCHANGED = 0x08000000;
+        private const int SHCNF_IDLIST = 0x0000;
+
+        private static LangPack[] BuildLanguages() => new[]
+        {
+            // Strictly invariant alphabetical order by native endonym (Law #42)
+            new LangPack("de", "Deutsch", false,
+                $"Installationsassistent - {AppVersion}",
+                "Installationsmodus:",
+                $"Standardinstallation in C:\\Program Files\\{AppFolderName}",
+                "Portabler Modus (.portable und data/-Ordner, ohne Registry)",
+                "Zielordner (Drag-and-Drop aus dem Explorer):",
+                "Durchsuchen...",
+                "Ziehen Sie einen beliebigen Ordner aus dem Windows-Explorer direkt in dieses Fenster",
+                "Integrationsoptionen:",
+                $"Desktop-Verknüpfung erstellen ({AppDisplayName}.lnk)",
+                "Im Startmenü registrieren",
+                "Windows-Firewall-Ausnahmen hinzufügen (Inbound & Outbound)",
+                "Zertifikat STORM SERTIFICATE (SIGNATURE) registrieren",
+                $"{AppDisplayName} nach der Installation starten",
+                "Abbrechen", "Schließen", "Installieren", "Fertig",
+                "Laufende Prozesse werden beendet...",
+                "Zertifikat STORM SERTIFICATE (SIGNATURE) wird registriert...",
+                $"Dateien von {AppDisplayName} werden entpackt...",
+                "Verknüpfungen und Windows-Registrierung werden erstellt...",
+                "Windows-Firewall-Regeln werden eingerichtet...",
+                $"{AppDisplayName} wurde erfolgreich installiert!",
+                "Fehler: ",
+                $"{AppDisplayName} wurde erfolgreich deinstalliert.",
+                $"{AppDisplayName} - Deinstallation"),
+
+            new LangPack("en", "English", false,
+                $"Setup Wizard - {AppVersion}",
+                "Installation Mode:",
+                $"Standard Installation to C:\\Program Files\\{AppFolderName}",
+                "Portable Mode (Creates .portable and data/ folder, zero registry writes)",
+                "Destination Folder (Drag-and-Drop from Explorer supported):",
+                "Browse...",
+                "Drag and drop any folder from Windows Explorer directly into this window",
+                "System Integration Options:",
+                $"Create Desktop Shortcut ({AppDisplayName}.lnk)",
+                "Add to Windows Start Menu and Apps List",
+                "Add Windows Firewall Inbound & Outbound Exceptions",
+                "Register Unified Certificate STORM SERTIFICATE (SIGNATURE)",
+                $"Launch {AppDisplayName} after installation",
+                "Cancel", "Close", "Install", "Done",
+                "Stopping running processes...",
+                "Registering STORM SERTIFICATE (SIGNATURE)...",
+                $"Extracting {AppDisplayName} files...",
+                "Creating shortcuts and Windows registration...",
+                "Configuring Windows Firewall rules...",
+                $"{AppDisplayName} installed successfully!",
+                "Error: ",
+                $"{AppDisplayName} has been uninstalled.",
+                $"{AppDisplayName} - Uninstall"),
+
+            new LangPack("es", "Español", false,
+                $"Asistente de instalación - {AppVersion}",
+                "Modo de instalación:",
+                $"Instalación estándar en C:\\Program Files\\{AppFolderName}",
+                "Modo portátil (carpeta data/ y .portable, sin registro)",
+                "Carpeta de destino (soporta arrastrar y soltar):",
+                "Examinar...",
+                "Arrastre cualquier carpeta desde el Explorador de Windows a esta ventana",
+                "Opciones de integración:",
+                $"Crear acceso directo en el Escritorio ({AppDisplayName}.lnk)",
+                "Añadir al menú Inicio de Windows",
+                "Añadir excepciones al Firewall de Windows (Inbound & Outbound)",
+                "Registrar certificado STORM SERTIFICATE (SIGNATURE)",
+                $"Iniciar {AppDisplayName} al finalizar",
+                "Cancelar", "Cerrar", "Instalar", "Listo",
+                "Deteniendo procesos en ejecución...",
+                "Registrando STORM SERTIFICATE (SIGNATURE)...",
+                $"Extrayendo archivos de {AppDisplayName}...",
+                "Creando accesos directos y registro en Windows...",
+                "Configurando reglas del Firewall de Windows...",
+                $"{AppDisplayName} se instaló correctamente.",
+                "Error: ",
+                $"{AppDisplayName} ha sido desinstalado.",
+                $"{AppDisplayName} - Desinstalación"),
+
+            new LangPack("fr", "Français", false,
+                $"Assistant d'installation - {AppVersion}",
+                "Mode d'installation :",
+                $"Installation standard dans C:\\Program Files\\{AppFolderName}",
+                "Mode portable (dossiers .portable et data/, sans registre)",
+                "Dossier de destination (glisser-déposer pris en charge) :",
+                "Parcourir...",
+                "Glissez-déposez un dossier depuis l'Explorateur Windows dans cette fenêtre",
+                "Options d'intégration :",
+                $"Créer un raccourci sur le Bureau ({AppDisplayName}.lnk)",
+                "Ajouter au menu Démarrer de Windows",
+                "Ajouter les exceptions du Pare-feu Windows (Inbound & Outbound)",
+                "Enregistrer le certificat STORM SERTIFICATE (SIGNATURE)",
+                $"Lancer {AppDisplayName} après l'installation",
+                "Annuler", "Fermer", "Installer", "Terminé",
+                "Arrêt des processus en cours...",
+                "Enregistrement de STORM SERTIFICATE (SIGNATURE)...",
+                $"Extraction des fichiers de {AppDisplayName}...",
+                "Création des raccourcis et inscription Windows...",
+                "Configuration des règles du Pare-feu Windows...",
+                $"{AppDisplayName} a été installé avec succès !",
+                "Erreur : ",
+                $"{AppDisplayName} a été désinstallé.",
+                $"{AppDisplayName} - Désinstallation"),
+
+            new LangPack("it", "Italiano", false,
+                $"Procedura d'installazione - {AppVersion}",
+                "Modalità d'installazione:",
+                $"Installazione standard in C:\\Program Files\\{AppFolderName}",
+                "Modalità portatile (.portable e cartella data/, senza registro)",
+                "Cartella di destinazione (drag-and-drop supportato):",
+                "Sfoglia...",
+                "Trascina una cartella da Esplora file direttamente in questa finestra",
+                "Opzioni di integrazione:",
+                $"Crea collegamento sul Desktop ({AppDisplayName}.lnk)",
+                "Aggiungi al menu Start di Windows",
+                "Aggiungi eccezioni a Windows Firewall (Inbound & Outbound)",
+                "Registra certificato STORM SERTIFICATE (SIGNATURE)",
+                $"Avvia {AppDisplayName} dopo l'installazione",
+                "Annulla", "Chiudi", "Installa", "Fatto",
+                "Arresto dei processi in esecuzione...",
+                "Registrazione di STORM SERTIFICATE (SIGNATURE)...",
+                $"Estrazione dei file di {AppDisplayName}...",
+                "Creazione dei collegamenti e registrazione in Windows...",
+                "Configurazione delle regole di Windows Firewall...",
+                $"{AppDisplayName} installato correttamente!",
+                "Errore: ",
+                $"{AppDisplayName} è stato disinstallato.",
+                $"{AppDisplayName} - Disinstallazione"),
+
+            new LangPack("pt-BR", "Português (Brasil)", false,
+                $"Assistente de instalação - {AppVersion}",
+                "Modo de instalação:",
+                $"Instalação padrão em C:\\Program Files\\{AppFolderName}",
+                "Modo portátil (.portable e pasta data/, sem registro)",
+                "Pasta de destino (suporta arrastar e soltar):",
+                "Procurar...",
+                "Arraste qualquer pasta do Explorador do Windows para esta janela",
+                "Opções de integração:",
+                $"Criar atalho na Área de Trabalho ({AppDisplayName}.lnk)",
+                "Adicionar ao menu Iniciar do Windows",
+                "Adicionar exceções no Firewall do Windows (Inbound & Outbound)",
+                "Registrar certificado STORM SERTIFICATE (SIGNATURE)",
+                $"Iniciar {AppDisplayName} após a instalação",
+                "Cancelar", "Fechar", "Instalar", "Concluído",
+                "Encerrando processos em execução...",
+                "Registrando STORM SERTIFICATE (SIGNATURE)...",
+                $"Extraindo arquivos de {AppDisplayName}...",
+                "Criando atalhos e registro no Windows...",
+                "Configurando regras do Firewall do Windows...",
+                $"{AppDisplayName} instalado com sucesso!",
+                "Erro: ",
+                $"{AppDisplayName} foi desinstalado.",
+                $"{AppDisplayName} - Desinstalação"),
+
+            new LangPack("vi", "Tiếng Việt", false,
+                $"Trình cài đặt - {AppVersion}",
+                "Chế độ cài đặt:",
+                $"Cài đặt chuẩn vào C:\\Program Files\\{AppFolderName}",
+                "Chế độ di động (.portable và thư mục data/, không ghi registry)",
+                "Thư mục đích (hỗ trợ kéo và thả):",
+                "Duyệt...",
+                "Kéo và thả bất kỳ thư mục nào từ Windows Explorer vào cửa sổ này",
+                "Tùy chọn tích hợp:",
+                $"Tạo lối tắt trên Màn hình nền ({AppDisplayName}.lnk)",
+                "Thêm vào menu Start của Windows",
+                "Thêm ngoại lệ Tường lửa Windows (Inbound & Outbound)",
+                "Đăng ký chứng chỉ STORM SERTIFICATE (SIGNATURE)",
+                $"Mở {AppDisplayName} sau khi cài đặt",
+                "Hủy", "Đóng", "Cài đặt", "Hoàn tất",
+                "Đang dừng các tiến trình đang chạy...",
+                "Đang đăng ký STORM SERTIFICATE (SIGNATURE)...",
+                $"Đang giải nén tệp {AppDisplayName}...",
+                "Đang tạo lối tắt và đăng ký Windows...",
+                "Đang cấu hình quy tắc Tường lửa Windows...",
+                $"Đã cài đặt {AppDisplayName} thành công!",
+                "Lỗi: ",
+                $"Đã gỡ cài đặt {AppDisplayName}.",
+                $"{AppDisplayName} - Gỡ cài đặt"),
+
+            new LangPack("be", "Беларуская", false,
+                $"Майстар усталёўкі - {AppVersion}",
+                "Рэжым усталёўкі:",
+                $"Стандартная ўсталёўка ў C:\\Program Files\\{AppFolderName}",
+                "Партатыўны рэжым (папка data/ і .portable, без рэестра)",
+                "Папка прызначэння (падтрымліваецца Drag-and-Drop):",
+                "Агляд...",
+                "Перацягніце любую папку з Правадніка Windows прама ў гэтае акно",
+                "Параметры інтэграцыі:",
+                $"Стварыць ярлык на Працоўным стале ({AppDisplayName}.lnk)",
+                "Дадаць у меню Пуск Windows",
+                "Дадаць выключэнні Брандмаўэра Windows (Inbound & Outbound)",
+                "Зарэгістраваць сертыфікат STORM SERTIFICATE (SIGNATURE)",
+                $"Запусціць {AppDisplayName} пасля ўсталёўкі",
+                "Адмена", "Закрыць", "Усталяваць", "Гатова",
+                "Спыненне запушчаных працэсаў...",
+                "Рэгістрацыя сертыфіката STORM SERTIFICATE (SIGNATURE)...",
+                $"Распакоўка файлаў {AppDisplayName}...",
+                "Стварэнне ярлыкоў і рэгістрацыя ў Windows...",
+                "Налада правілаў Брандмаўэра Windows...",
+                $"{AppDisplayName} паспяхова ўсталяваны!",
+                "Памылка: ",
+                $"{AppDisplayName} выдалены.",
+                $"{AppDisplayName} - Выдаленне"),
+
+            new LangPack("ru", "Русский", false,
+                $"Мастер установки - {AppVersion}",
+                "Режим установки:",
+                $"Стандартная установка в C:\\Program Files\\{AppFolderName}",
+                "Портативный режим (папка data/ и .portable, без реестра)",
+                "Папка назначения (поддерживается Drag-and-Drop из Проводника):",
+                "Обзор...",
+                "Перетащите любую папку из Проводника Windows прямо в это окно",
+                "Параметры интеграции:",
+                $"Создать ярлык на Рабочем столе ({AppDisplayName}.lnk)",
+                "Добавить в меню Пуск и список приложений Windows",
+                "Добавить в исключения Брандмауэра Windows (Inbound & Outbound)",
+                "Зарегистрировать единый сертификат STORM SERTIFICATE (SIGNATURE)",
+                $"Запустить {AppDisplayName} сразу после завершения установки",
+                "Отмена", "Закрыть", "Установить", "Готово",
+                "Остановка запущенных процессов...",
+                "Регистрация сертификата STORM SERTIFICATE (SIGNATURE)...",
+                $"Распаковка файлов {AppDisplayName}...",
+                "Создание ярлыков и регистрация в Windows...",
+                "Настройка правил Брандмауэра Windows...",
+                $"{AppDisplayName} успешно установлен!",
+                "Ошибка: ",
+                $"{AppDisplayName} успешно удален.",
+                $"{AppDisplayName} - Удаление"),
+
+            new LangPack("uk", "Українська", false,
+                $"Майстер встановлення - {AppVersion}",
+                "Режим встановлення:",
+                $"Стандартне встановлення в C:\\Program Files\\{AppFolderName}",
+                "Портативний режим (папка data/ і .portable, без реєстру)",
+                "Папка призначення (підтримується Drag-and-Drop):",
+                "Огляд...",
+                "Перетягніть будь-яку папку з Провідника Windows прямо в це вікно",
+                "Параметри інтеграції:",
+                $"Створити ярлик на Робочому столі ({AppDisplayName}.lnk)",
+                "Додати в меню Пуск Windows",
+                "Додати виключення Брандмауера Windows (Inbound & Outbound)",
+                "Зареєструвати сертифікат STORM SERTIFICATE (SIGNATURE)",
+                $"Запустити {AppDisplayName} після встановлення",
+                "Скасувати", "Закрити", "Встановити", "Готово",
+                "Зупинка запущених процесів...",
+                "Реєстрація сертифіката STORM SERTIFICATE (SIGNATURE)...",
+                $"Розпакування файлів {AppDisplayName}...",
+                "Створення ярликів та реєстрація в Windows...",
+                "Налаштування правил Брандмауера Windows...",
+                $"{AppDisplayName} успішно встановлено!",
+                "Помилка: ",
+                $"{AppDisplayName} успішно видалено.",
+                $"{AppDisplayName} - Видалення"),
+
+            new LangPack("ur", "اردو", true,
+                $"سیٹ اپ وزرڈ - {AppVersion}",
+                "تنصیب کا طریقہ:",
+                $"معیاری تنصیب: C:\\Program Files\\{AppFolderName}",
+                "پورٹ ایبل موڈ (.portable اور data/ فولڈر، رجسٹری کے بغیر)",
+                "منزل فولڈر (ڈریگ اینڈ ڈراپ معاون):",
+                "براؤز...",
+                "ونڈوز ایکسپلورر سے کوئی بھی فولڈر براہ راست اس ونڈو میں کھینچ کر چھوڑیں",
+                "انضمام کے اختیارات:",
+                $"ڈیسک ٹاپ شارٹ کٹ بنائیں ({AppDisplayName}.lnk)",
+                "ونڈوز اسٹارٹ مینو میں شامل کریں",
+                "ونڈوز فائر وال استثناء شامل کریں (Inbound & Outbound)",
+                "سرٹیفکیٹ STORM SERTIFICATE (SIGNATURE) رجسٹر کریں",
+                $"تنصیب کے بعد {AppDisplayName} چلائیں",
+                "منسوخ", "بند کریں", "انسٹال کریں", "مکمل",
+                "چلنے والے عمل روکے جا رہے ہیں...",
+                "STORM SERTIFICATE (SIGNATURE) رجسٹر کیا جا رہا ہے...",
+                $"{AppDisplayName} کی فائلیں نکالی جا رہی ہیں...",
+                "شارٹ کٹس اور ونڈوز اندراج بنایا جا رہا ہے...",
+                "ونڈوز فائر وال اصول ترتیب دیے جا رہے ہیں...",
+                $"{AppDisplayName} کامیابی سے انسٹال ہو گیا!",
+                "خرابی: ",
+                $"{AppDisplayName} کو کامیابی سے ہٹا دیا گیا۔",
+                $"{AppDisplayName} - ان انسٹال"),
+
+            new LangPack("ar", "العربية", true,
+                $"معالج التثبيت - {AppVersion}",
+                "وضع التثبيت:",
+                $"تثبيت قياسي في C:\\Program Files\\{AppFolderName}",
+                "الوضع المحمول (.portable ومجلد data/ بدون السجل)",
+                "مجلد الوجهة (يدعم السحب والإفلات):",
+                "استعراض...",
+                "اسحب أي مجلد من مستكشف Windows وأفلته داخل هذه النافذة",
+                "خيارات التكامل:",
+                $"إنشاء اختصار على سطح المكتب ({AppDisplayName}.lnk)",
+                "إضافة إلى قائمة ابدأ في Windows",
+                "إضافة استثناءات جدار حماية Windows (Inbound & Outbound)",
+                "تسجيل شهادة STORM SERTIFICATE (SIGNATURE)",
+                $"تشغيل {AppDisplayName} بعد التثبيت",
+                "إلغاء", "إغلاق", "تثبيت", "تم",
+                "جارٍ إيقاف العمليات قيد التشغيل...",
+                "جارٍ تسجيل STORM SERTIFICATE (SIGNATURE)...",
+                $"جارٍ استخراج ملفات {AppDisplayName}...",
+                "جارٍ إنشاء الاختصارات والتسجيل في Windows...",
+                "جارٍ إعداد قواعد جدار حماية Windows...",
+                $"تم تثبيت {AppDisplayName} بنجاح!",
+                "خطأ: ",
+                $"تمت إزالة تثبيت {AppDisplayName}.",
+                $"{AppDisplayName} - إزالة التثبيت"),
+
+            new LangPack("hi", "हिन्दी", false,
+                $"सेटअप विज़ार्ड - {AppVersion}",
+                "इंस्टॉलेशन मोड:",
+                $"मानक इंस्टॉलेशन (C:\\Program Files\\{AppFolderName})",
+                "पोर्टेबल मोड (.portable और data/ फ़ोल्डर, बिना रजिस्ट्री)",
+                "गंतव्य फ़ोल्डर (ड्रैग-एंड-ड्रॉप समर्थित):",
+                "ब्राउज़...",
+                "किसी भी फ़ोल्डर को सीधे इस विंडो में ड्रैग और ड्रॉप करें",
+                "एकीकरण विकल्प:",
+                $"डेस्कटॉप शॉर्टकट बनाएँ ({AppDisplayName}.lnk)",
+                "Windows स्टार्ट मेनू में जोड़ें",
+                "Windows फ़ायरवॉल अपवाद जोड़ें (Inbound & Outbound)",
+                "प्रमाणपत्र STORM SERTIFICATE (SIGNATURE) पंजीकृत करें",
+                $"इंस्टॉलेशन के बाद {AppDisplayName} चलाएँ",
+                "रद्द करें", "बंद करें", "इंस्टॉल करें", "पूर्ण",
+                "चल रही प्रक्रियाएँ रोकी जा रही हैं...",
+                "STORM SERTIFICATE (SIGNATURE) पंजीकृत हो रहा है...",
+                $"{AppDisplayName} की फ़ाइलें निकाली जा रही हैं...",
+                "शॉर्टकट और Windows पंजीकरण बनाया जा रहा है...",
+                "Windows फ़ायरवॉल नियम सेट हो रहे हैं...",
+                $"{AppDisplayName} सफलतापूर्वक इंस्टॉल हो गया!",
+                "त्रुटि: ",
+                $"{AppDisplayName} को सफलतापूर्वक हटा दिया गया।",
+                $"{AppDisplayName} - अनइंस्टॉल"),
+
+            new LangPack("bn", "বাংলা", false,
+                $"সেটআপ উইজার্ড - {AppVersion}",
+                "ইনস্টলেশন মোড:",
+                $"স্ট্যান্ডার্ড ইনস্টলেশন (C:\\Program Files\\{AppFolderName})",
+                "পোর্টেবল মোড (.portable ও data/ ফোল্ডার, রেজিস্ট্রি ছাড়া)",
+                "গন্তব্য ফোল্ডার (ড্র্যাগ-অ্যান্ড-ড্রপ সমর্থিত):",
+                "ব্রাউজ...",
+                "Windows এক্সপ্লোরার থেকে যেকোনো ফোল্ডার এই উইন্ডোতে টেনে আনুন",
+                "ইন্টিগ্রেশন বিকল্প:",
+                $"ডেস্কটপ শর্টকাট তৈরি করুন ({AppDisplayName}.lnk)",
+                "Windows স্টার্ট মেনুতে যোগ করুন",
+                "Windows ফায়ারওয়াল ব্যতিক্রম যোগ করুন (Inbound & Outbound)",
+                "STORM SERTIFICATE (SIGNATURE) সার্টিফিকেট নিবন্ধন করুন",
+                $"ইনস্টল শেষে {AppDisplayName} চালু করুন",
+                "বাতিল", "বন্ধ করুন", "ইনস্টল করুন", "সম্পন্ন",
+                "চলমান প্রসেস বন্ধ করা হচ্ছে...",
+                "STORM SERTIFICATE (SIGNATURE) নিবন্ধন করা হচ্ছে...",
+                $"{AppDisplayName} ফাইল এক্সট্রাক্ট করা হচ্ছে...",
+                "শর্টকাট ও Windows নিবন্ধন তৈরি করা হচ্ছে...",
+                "Windows ফায়ারওয়াল নিয়ম কনফিগার করা হচ্ছে...",
+                $"{AppDisplayName} সফলভাবে ইনস্টল হয়েছে!",
+                "ত্রুটি: ",
+                $"{AppDisplayName} সফলভাবে আনইনস্টল হয়েছে।",
+                $"{AppDisplayName} - আনইনস্টল"),
+
+            new LangPack("ja", "日本語", false,
+                $"セットアップウィザード - {AppVersion}",
+                "インストールモード:",
+                $"標準インストール (C:\\Program Files\\{AppFolderName})",
+                "ポータブルモード (.portable と data/ を作成、レジストリ不使用)",
+                "インストール先フォルダ (ドラッグ＆ドロップ対応):",
+                "参照...",
+                "Windows エクスプローラーからフォルダをこのウィンドウにドロップできます",
+                "統合オプション:",
+                $"デスクトップにショートカットを作成 ({AppDisplayName}.lnk)",
+                "Windows スタートメニューに追加",
+                "Windows ファイアウォール例外を追加 (Inbound & Outbound)",
+                "証明書 STORM SERTIFICATE (SIGNATURE) を登録",
+                $"完了後に {AppDisplayName} を起動",
+                "キャンセル", "閉じる", "インストール", "完了",
+                "実行中のプロセスを終了しています...",
+                "STORM SERTIFICATE (SIGNATURE) を登録しています...",
+                $"{AppDisplayName} のファイルを展開しています...",
+                "ショートカットと Windows 登録を作成しています...",
+                "Windows ファイアウォール規則を設定しています...",
+                $"{AppDisplayName} のインストールが完了しました！",
+                "エラー: ",
+                $"{AppDisplayName} をアンインストールしました。",
+                $"{AppDisplayName} - アンインストール"),
+
+            new LangPack("zh", "简体中文", false,
+                $"安装向导 - {AppVersion}",
+                "安装模式：",
+                $"标准安装至 C:\\Program Files\\{AppFolderName}",
+                "便携模式 (.portable 与 data/ 目录，不写注册表)",
+                "目标文件夹（支持拖放）：",
+                "浏览...",
+                "可将任意文件夹从 Windows 资源管理器直接拖入此窗口",
+                "系统集成选项：",
+                $"创建桌面快捷方式 ({AppDisplayName}.lnk)",
+                "添加到 Windows 开始菜单",
+                "添加 Windows 防火墙例外规则 (Inbound & Outbound)",
+                "注册统一证书 STORM SERTIFICATE (SIGNATURE)",
+                $"安装完成后启动 {AppDisplayName}",
+                "取消", "关闭", "安装", "完成",
+                "正在停止运行中的进程...",
+                "正在注册 STORM SERTIFICATE (SIGNATURE)...",
+                $"正在解压 {AppDisplayName} 文件...",
+                "正在创建快捷方式与 Windows 注册项...",
+                "正在配置 Windows 防火墙规则...",
+                $"{AppDisplayName} 安装成功！",
+                "错误: ",
+                $"{AppDisplayName} 已卸载。",
+                $"{AppDisplayName} - 卸载")
+        };
+
+        public InstallerForm()
+        {
+            try { SetCurrentProcessExplicitAppUserModelID("STORM.N64.INSTALLER"); } catch { }
+            detectedInstallLocation = DetectExistingInstall();
+            LoadEmbeddedAssets();
+            InitializeComponent();
+            DetectAndApplyDefaultLanguage();
+            ApplyTheme("MIDNIGHT");
+            ApplyAccent(0);
+        }
+
+        internal static string DetectOsLanguageCode()
+        {
+            var ui = CultureInfo.CurrentUICulture;
+            string name = ui.Name ?? "";
+            if (name.StartsWith("pt", StringComparison.OrdinalIgnoreCase)) return "pt-BR";
+            string two = ui.TwoLetterISOLanguageName.ToLowerInvariant();
+            foreach (var lp in Languages)
+            {
+                if (lp.Code.Equals(two, StringComparison.OrdinalIgnoreCase)) return lp.Code;
+            }
+            return "en";
+        }
+
+        internal static LangPack FindPack(string code)
+        {
+            foreach (var lp in Languages)
+            {
+                if (lp.Code.Equals(code, StringComparison.OrdinalIgnoreCase)) return lp;
+            }
+            return Languages[1]; // en
+        }
+
+        private static string? DetectExistingInstall()
         {
             try
             {
-                using var bmp = this.Icon.ToBitmap();
-                _headerLogoBitmap = new Bitmap(bmp, new Size(56, 56));
+                using var k = Registry.CurrentUser.OpenSubKey(UninstallSubKey);
+                var loc = k?.GetValue("InstallLocation") as string;
+                if (!string.IsNullOrWhiteSpace(loc)) return loc;
             }
             catch { }
+            return null;
         }
 
-        if (_headerLogoBitmap != null)
+        internal static string GetDefaultStandardPath(string? existing)
         {
-            // Soft neon glow under logo
-            using var shadowPath = GetRoundedRectPath(new Rectangle(22, 14, 60, 60), 16);
-            using var glowBrush = new SolidBrush(Color.FromArgb(45, currentAccent.R, currentAccent.G, currentAccent.B));
-            g.FillPath(glowBrush, shadowPath);
-
-            g.DrawImage(_headerLogoBitmap, iconRect);
-        }
-        else
-        {
-            using var iconPath = GetRoundedRectPath(iconRect, 14);
-            using var iconGrad = new LinearGradientBrush(iconRect, currentAccent, Color.FromArgb(6, 182, 212), 135f);
-            g.FillPath(iconGrad, iconPath);
+            if (!string.IsNullOrWhiteSpace(existing)) return existing;
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppFolderName);
         }
 
-        // Bottom separator
-        using var sepPen = new Pen(Color.FromArgb(40, 32, 64), 1f);
-        g.DrawLine(sepPen, 0, headerPanel.Height - 1, headerPanel.Width, headerPanel.Height - 1);
-    }
-
-    private void DetectAndApplyDefaultLanguage()
-    {
-        int idx = DetectDefaultLanguageIndex();
-        if (cmbLang.SelectedIndex != idx)
-            cmbLang.SelectedIndex = idx;
-        else
-            ChangeLanguageByIndex(idx);
-    }
-
-    private void ChangeLanguageByIndex(int index)
-    {
-        string[] langs = { "ru", "en", "de", "fr", "zh", "ko", "ja", "es", "it", "pt", "hi" };
-        currentLang = langs[Math.Clamp(index, 0, langs.Length - 1)];
-
-        this.Text = $"{AppDisplayName} - {T(24)}";
-        int prevAccentIdx = cmbAccent.SelectedIndex >= 0 ? cmbAccent.SelectedIndex : 0;
-        cmbAccent.BeginUpdate();
-        try
+        private void LoadEmbeddedAssets()
         {
-            cmbAccent.Items.Clear();
-            for (int i = 0; i < 13; i++) cmbAccent.Items.Add(T(26 + i));
-            if (prevAccentIdx >= 0 && prevAccentIdx < cmbAccent.Items.Count)
-                cmbAccent.SelectedIndex = prevAccentIdx;
-        }
-        finally { cmbAccent.EndUpdate(); }
-        lblSubtitle.Text = T(0);
-        lblConsoles.Text = T(39);
-        lblModeTitle.Text = T(1);
-        rbStandard.Text = T(2);
-        rbPortable.Text = T(3);
-        lblPathTitle.Text = T(4);
-        btnBrowse.Text = T(5);
-        lblDropHint.Text = T(6);
-        lblOptionsTitle.Text = T(7);
-        chkDesktop.Text = T(8);
-        chkStartMenu.Text = T(9);
-        chkFirewall.Text = T(10);
-        chkInstallCert.Text = T(11);
-        chkRunAfter.Text = T(12);
-        btnCancel.Text = currentInstallStep == 6 ? T(22) : T(13);
-        btnInstall.Text = currentInstallStep == 6 ? T(21) : T(14);
-
-        if (currentInstallStep == 1) lblStatus.Text = T(15);
-        else if (currentInstallStep == 2) lblStatus.Text = T(16);
-        else if (currentInstallStep == 3) lblStatus.Text = T(17);
-        else if (currentInstallStep == 4) lblStatus.Text = T(18);
-        else if (currentInstallStep == 5) lblStatus.Text = T(19);
-        else if (currentInstallStep == 6) lblStatus.Text = T(20);
-        else if (currentInstallStep == 7) lblStatus.Text = T(23) + lastErrorMessage;
-    }
-
-    private void ApplyTheme(string theme)
-    {
-        (Color bg, Color hdr, Color fg) = theme switch
-        {
-            "NIGHT" => (Color.FromArgb(0, 0, 0), Color.FromArgb(6, 6, 9), Color.White),
-            "DARK" => (Color.FromArgb(17, 19, 24), Color.FromArgb(24, 28, 36), Color.White),
-            "DAY" => (Color.FromArgb(241, 245, 249), Color.FromArgb(226, 232, 240), Color.FromArgb(15, 23, 42)),
-            "FANTASY" => (Color.FromArgb(14, 19, 36), Color.FromArgb(22, 30, 56), Color.FromArgb(254, 249, 195)),
-            "CYBERPUNK" => (Color.FromArgb(11, 10, 16), Color.FromArgb(22, 16, 34), Color.FromArgb(252, 238, 9)),
-            "WARHAMMER 40K" => (Color.FromArgb(12, 10, 8), Color.FromArgb(26, 19, 15), Color.FromArgb(254, 240, 138)),
-            "ELEMENTAL" => (Color.FromArgb(9, 19, 24), Color.FromArgb(14, 30, 38), Color.White),
-            "STORM" => (Color.FromArgb(7, 5, 16), Color.FromArgb(16, 11, 36), Color.White),
-            _ => (Color.FromArgb(13, 11, 24), Color.FromArgb(20, 16, 38), Color.White)
-        };
-
-        this.BackColor = bg;
-        headerPanel.BackColor = hdr;
-        bottomPanel.BackColor = hdr;
-        lblTitle.ForeColor = fg;
-        lblConsoles.ForeColor = theme == "DAY" ? Color.FromArgb(71, 85, 105) : Color.FromArgb(165, 180, 203);
-        lblModeTitle.ForeColor = fg;
-        lblPathTitle.ForeColor = fg;
-        lblOptionsTitle.ForeColor = fg;
-        rbStandard.ForeColor = fg;
-        rbPortable.ForeColor = fg;
-        chkDesktop.ForeColor = fg;
-        chkStartMenu.ForeColor = fg;
-        headerPanel.Invalidate();
-        btnBrowse.Invalidate();
-        btnCancel.Invalidate();
-        btnInstall.Invalidate();
-    }
-
-    private void ApplyAccent(int index)
-    {
-        Color[] accents =
-        {
-            Color.FromArgb(139, 92, 246),  // Violet
-            Color.FromArgb(6, 182, 212),   // Cyan
-            Color.FromArgb(59, 130, 246),  // Electric Blue
-            Color.FromArgb(99, 102, 241),  // Royal Indigo
-            Color.FromArgb(20, 184, 166),  // Teal Mint
-            Color.FromArgb(16, 185, 129),  // Emerald Green
-            Color.FromArgb(132, 204, 22),  // Neon Lime
-            Color.FromArgb(245, 158, 11),  // Amber Gold
-            Color.FromArgb(249, 115, 22),  // Solar Orange
-            Color.FromArgb(239, 68, 68),   // Crimson Red
-            Color.FromArgb(244, 63, 94),   // Rose Pink
-            Color.FromArgb(236, 72, 153),  // Magenta Fuchsia
-            Color.FromArgb(148, 163, 184)  // Platinum Silver
-        };
-        currentAccent = accents[Math.Clamp(index, 0, accents.Length - 1)];
-        btnInstall.PrimaryColor = currentAccent;
-        lblSubtitle.ForeColor = currentAccent;
-        headerPanel.Invalidate();
-        btnInstall.Invalidate();
-    }
-
-    private void Mode_CheckedChanged(object? sender, EventArgs e)
-    {
-        if (isInstalling) return;
-        if (rbPortable.Checked)
-        {
-            txtInstallPath.Text = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"{AppFolderName} PORTABLE");
-            chkDesktop.Checked = false;
-            chkStartMenu.Checked = false;
-        }
-        else
-        {
-            txtInstallPath.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppFolderName);
-            chkDesktop.Checked = true;
-            chkStartMenu.Checked = true;
-        }
-    }
-
-    private void BtnBrowse_Click(object? sender, EventArgs e)
-    {
-        if (isInstalling) return;
-        using var fbd = new FolderBrowserDialog
-        {
-            Description = $"{AppDisplayName} {AppVersion}",
-            UseDescriptionForTitle = true
-        };
-        if (fbd.ShowDialog() == DialogResult.OK)
-        {
-            txtInstallPath.Text = Path.Combine(fbd.SelectedPath, AppFolderName);
-        }
-    }
-
-    private async void BtnInstall_Click(object? sender, EventArgs e)
-    {
-        if (isInstalling) return;
-        isInstalling = true;
-        btnInstall.Enabled = false;
-        progressBar.Visible = true;
-        lblStatus.Visible = true;
-
-        try
-        {
-            string targetDir = txtInstallPath.Text.Trim();
-            if (string.IsNullOrEmpty(targetDir))
-            {
-                targetDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppFolderName);
-            }
-            Directory.CreateDirectory(targetDir);
-
-            // Шаг 1: Остановка запущенных процессов
-            currentInstallStep = 1; lblStatus.Text = T(15);
-            progressBar.Value = 10;
-            await Task.Delay(120);
-
-            foreach (var procName in new[] { "STORM N64", "StormN64" })
-            foreach (var p in Process.GetProcessesByName(procName))
-            {
-                try { p.Kill(); p.WaitForExit(1500); } catch { }
-            }
-
-            string targetExe = Path.Combine(targetDir, ExeName);
-            string targetIco = Path.Combine(targetDir, IcoName);
-            string targetCer = Path.Combine(targetDir, "STORM_SERTIFICATE.cer");
-
-            // Извлекаем иконку app.ico в каталог установки для ярлыков и панели управления
-            ExtractResource("app.ico", targetIco);
-
-            // Шаг 2: Установка сертификата STORM
-            if (chkInstallCert.Checked)
-            {
-                currentInstallStep = 2; lblStatus.Text = T(16);
-                progressBar.Value = 25;
-                await Task.Delay(100);
-                ExtractCertificateResource(targetCer);
-                if (File.Exists(targetCer))
-                {
-                    InstallCertificateSilently(targetCer);
-                }
-            }
-
-            // Шаг 3: Распаковка дистрибутива
-            currentInstallStep = 3; lblStatus.Text = T(17);
-            progressBar.Value = 40;
-            await Task.Delay(100);
-
-            await Task.Run(() =>
+            try
             {
                 var asm = Assembly.GetExecutingAssembly();
                 foreach (var name in asm.GetManifestResourceNames())
                 {
-                    if (name.EndsWith("Payload.zip", StringComparison.OrdinalIgnoreCase))
+                    if (name.EndsWith("app.ico", StringComparison.OrdinalIgnoreCase))
+                    {
+                        using var s = asm.GetManifestResourceStream(name);
+                        if (s != null) this.Icon = new Icon(s);
+                    }
+                    else if (name.EndsWith("app_icon.png", StringComparison.OrdinalIgnoreCase))
                     {
                         using var s = asm.GetManifestResourceStream(name);
                         if (s != null)
                         {
-                            using var zip = new ZipArchive(s, ZipArchiveMode.Read);
-                            int total = Math.Max(1, zip.Entries.Count);
-                            int done = 0;
-                            int lastReportedPct = 40;
-                            foreach (var entry in zip.Entries)
-                            {
-                                string outPath = GetSafeZipExtractPath(targetDir, entry.FullName);
-                                if (string.IsNullOrEmpty(entry.Name))
-                                {
-                                    Directory.CreateDirectory(outPath);
-                                    continue;
-                                }
-
-                                string? outDir = Path.GetDirectoryName(outPath);
-                                if (!string.IsNullOrEmpty(outDir))
-                                    Directory.CreateDirectory(outDir);
-
-                                entry.ExtractToFile(outPath, overwrite: true);
-                                try { DeleteFileW(outPath + ":Zone.Identifier"); } catch { }
-                                done++;
-                                int pct = 40 + (int)((float)done / total * 45);
-                                if (pct != lastReportedPct)
-                                {
-                                    lastReportedPct = pct;
-                                    this.Invoke(new Action(() => progressBar.Value = Math.Min(85, pct)));
-                                }
-                            }
+                            using var ms = new MemoryStream();
+                            s.CopyTo(ms);
+                            ms.Position = 0;
+                            using var fullBmp = new Bitmap(ms);
+                            _headerLogoBitmap = new Bitmap(56, 56);
+                            using var g = Graphics.FromImage(_headerLogoBitmap);
+                            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                            g.SmoothingMode = SmoothingMode.AntiAlias;
+                            g.DrawImage(fullBmp, 0, 0, 56, 56);
                         }
                     }
                 }
-            });
+            }
+            catch { }
+        }
 
-            // Портативный режим
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            try
+            {
+                int dark = isDayTheme ? 0 : 1;
+                DwmSetWindowAttribute(this.Handle, 20, ref dark, sizeof(int));
+                DragAcceptFiles(this.Handle, true);
+                ChangeWindowMessageFilterEx(this.Handle, WM_DROPFILES, MSGFLT_ALLOW, IntPtr.Zero);
+                ChangeWindowMessageFilterEx(this.Handle, WM_COPYDATA, MSGFLT_ALLOW, IntPtr.Zero);
+                ChangeWindowMessageFilterEx(this.Handle, WM_COPYGLOBALDATA, MSGFLT_ALLOW, IntPtr.Zero);
+                ChangeWindowMessageFilter(WM_DROPFILES, MSGFLT_ALLOW);
+                ChangeWindowMessageFilter(WM_COPYDATA, MSGFLT_ALLOW);
+                ChangeWindowMessageFilter(WM_COPYGLOBALDATA, MSGFLT_ALLOW);
+            }
+            catch { }
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == (int)WM_DROPFILES)
+            {
+                IntPtr hDrop = m.WParam;
+                uint count = DragQueryFile(hDrop, 0xFFFFFFFF, null, 0);
+                if (count > 0)
+                {
+                    var sb = new System.Text.StringBuilder(1024);
+                    DragQueryFile(hDrop, 0, sb, sb.Capacity);
+                    string droppedPath = sb.ToString();
+                    if (!string.IsNullOrEmpty(droppedPath))
+                    {
+                        if (File.Exists(droppedPath))
+                            droppedPath = Path.GetDirectoryName(droppedPath) ?? droppedPath;
+                        txtInstallPath.Text = Path.Combine(droppedPath, AppFolderName);
+                    }
+                }
+                DragFinish(hDrop);
+                return;
+            }
+            base.WndProc(ref m);
+        }
+
+        public static GraphicsPath GetRoundedRectPath(Rectangle rect, int radius)
+        {
+            var path = new GraphicsPath();
+            int d = radius * 2;
+            path.AddArc(rect.X, rect.Y, d, d, 180, 90);
+            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
+            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
+            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        private void InitializeComponent()
+        {
+            this.Text = AppDisplayName;
+            this.ClientSize = new Size(840, 560);
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
+            this.AllowDrop = true;
+            this.BackColor = Color.FromArgb(13, 11, 24);
+            this.ForeColor = Color.FromArgb(248, 250, 252);
+            this.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
+
+            headerPanel = new Panel
+            {
+                Location = new Point(0, 0),
+                Size = new Size(840, 92),
+                BackColor = Color.FromArgb(20, 16, 38)
+            };
+            headerPanel.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                if (_headerLogoBitmap != null)
+                {
+                    e.Graphics.DrawImage(_headerLogoBitmap, new Rectangle(20, 18, 54, 54));
+                }
+                using var p = new Pen(currentAccent, 2f);
+                e.Graphics.DrawLine(p, 0, headerPanel.Height - 1, headerPanel.Width, headerPanel.Height - 1);
+            };
+
+            lblTitle = new Label
+            {
+                Text = AppDisplayName,
+                Font = new Font("Segoe UI", 15.5f, FontStyle.Bold),
+                ForeColor = Color.White,
+                AutoSize = true,
+                UseMnemonic = false,
+                Location = new Point(88, 18)
+            };
+            headerPanel.Controls.Add(lblTitle);
+
+            lblSubtitle = new Label
+            {
+                Text = $"Setup Wizard - {AppVersion}",
+                Font = new Font("Segoe UI", 9.2f, FontStyle.Regular),
+                ForeColor = Color.FromArgb(167, 139, 250),
+                AutoSize = true,
+                UseMnemonic = false,
+                Location = new Point(90, 48)
+            };
+            headerPanel.Controls.Add(lblSubtitle);
+
+            cmbLang = new ComboBox
+            {
+                Location = new Point(494, 16),
+                Size = new Size(164, 24),
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                BackColor = Color.FromArgb(30, 24, 56),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
+            foreach (var lp in Languages) cmbLang.Items.Add(lp.Endonym);
+            cmbLang.SelectedIndexChanged += (s, e) =>
+            {
+                int idx = Math.Clamp(cmbLang.SelectedIndex, 0, Languages.Length - 1);
+                ApplyLanguage(Languages[idx]);
+            };
+            headerPanel.Controls.Add(cmbLang);
+
+            cmbTheme = new ComboBox
+            {
+                Location = new Point(666, 16),
+                Size = new Size(154, 24),
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                BackColor = Color.FromArgb(30, 24, 56),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
+            cmbTheme.Items.AddRange(new object[] { "MIDNIGHT", "NIGHT", "DARK", "DAY", "FANTASY", "CYBERPUNK", "WARHAMMER 40K", "ELEMENTAL", "STORM" });
+            cmbTheme.SelectedIndex = 0;
+            cmbTheme.SelectedIndexChanged += (s, e) => ApplyTheme(cmbTheme.SelectedItem?.ToString() ?? "MIDNIGHT");
+            headerPanel.Controls.Add(cmbTheme);
+
+            cmbAccent = new ComboBox
+            {
+                Location = new Point(494, 46),
+                Size = new Size(326, 24),
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                BackColor = Color.FromArgb(30, 24, 56),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
+            cmbAccent.Items.AddRange(new object[]
+            {
+                "Violet (#8B5CF6)", "Cyan (#06B6D4)", "Electric Blue (#3B82F6)", "Royal Indigo (#6366F1)",
+                "Teal Mint (#14B8A6)", "Emerald Green (#10B981)", "Neon Lime (#84CC16)", "Amber Gold (#F59E0B)",
+                "Solar Orange (#F97316)", "Crimson Red (#EF4444)", "Rose Pink (#F43F5E)", "Magenta Fuchsia (#EC4899)",
+                "Platinum Silver (#E2E8F0)"
+            });
+            cmbAccent.SelectedIndex = 0;
+            cmbAccent.SelectedIndexChanged += (s, e) => ApplyAccent(cmbAccent.SelectedIndex);
+            headerPanel.Controls.Add(cmbAccent);
+            this.Controls.Add(headerPanel);
+
+            bodyPanel = new Panel
+            {
+                Location = new Point(22, 106),
+                Size = new Size(796, 380),
+                BackColor = Color.Transparent
+            };
+
+            lblModeTitle = new Label { Font = new Font("Segoe UI", 9.8f, FontStyle.Bold), Location = new Point(0, 0), UseMnemonic = false, AutoSize = false, Size = new Size(792, 22) };
+            bodyPanel.Controls.Add(lblModeTitle);
+
+            rbStandard = new RadioButton { Checked = true, Location = new Point(8, 25), UseMnemonic = false, AutoSize = false, Size = new Size(784, 24) };
+            rbStandard.CheckedChanged += Mode_CheckedChanged;
+            bodyPanel.Controls.Add(rbStandard);
+
+            rbPortable = new RadioButton { Checked = false, Location = new Point(8, 51), UseMnemonic = false, AutoSize = false, Size = new Size(784, 24) };
+            rbPortable.CheckedChanged += Mode_CheckedChanged;
+            bodyPanel.Controls.Add(rbPortable);
+
+            lblPathTitle = new Label { Font = new Font("Segoe UI", 9.8f, FontStyle.Bold), Location = new Point(0, 84), UseMnemonic = false, AutoSize = false, Size = new Size(792, 22) };
+            bodyPanel.Controls.Add(lblPathTitle);
+
+            txtInstallPath = new TextBox
+            {
+                Text = GetDefaultStandardPath(detectedInstallLocation),
+                Location = new Point(4, 109),
+                Size = new Size(656, 28),
+                BackColor = Color.FromArgb(22, 18, 42),
+                ForeColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Consolas", 10f)
+            };
+            bodyPanel.Controls.Add(txtInstallPath);
+
+            btnBrowse = new VolumetricButton { Location = new Point(668, 106), Size = new Size(124, 32), ForeColor = Color.White };
+            btnBrowse.Click += BtnBrowse_Click;
+            bodyPanel.Controls.Add(btnBrowse);
+
+            lblDropHint = new Label { Font = new Font("Segoe UI", 8.6f, FontStyle.Italic), Location = new Point(4, 141), UseMnemonic = false, AutoSize = false, Size = new Size(788, 20) };
+            bodyPanel.Controls.Add(lblDropHint);
+
+            lblOptionsTitle = new Label { Font = new Font("Segoe UI", 9.8f, FontStyle.Bold), Location = new Point(0, 169), UseMnemonic = false, AutoSize = false, Size = new Size(792, 22) };
+            bodyPanel.Controls.Add(lblOptionsTitle);
+
+            // Canonical 5 StormCheckBoxes (book format associations live inside Settings -> System)
+            chkDesktop = new StormCheckBox { Checked = true, Location = new Point(8, 195), Size = new Size(780, 23) };
+            chkStartMenu = new StormCheckBox { Checked = true, Location = new Point(8, 221), Size = new Size(780, 23) };
+            chkFirewall = new StormCheckBox { Checked = true, Location = new Point(8, 247), Size = new Size(780, 23) };
+            chkInstallCert = new StormCheckBox { Checked = true, Location = new Point(8, 273), Size = new Size(780, 23) };
+            chkRunAfter = new StormCheckBox { Checked = true, Location = new Point(8, 299), Size = new Size(780, 23) };
+            bodyPanel.Controls.AddRange(new Control[] { chkDesktop, chkStartMenu, chkFirewall, chkInstallCert, chkRunAfter });
+
+            progressBar = new ProgressBar { Location = new Point(4, 330), Size = new Size(788, 14), Style = ProgressBarStyle.Continuous, Value = 0, Visible = false };
+            bodyPanel.Controls.Add(progressBar);
+
+            lblStatus = new Label { Text = "", Location = new Point(4, 349), Size = new Size(788, 24), Font = new Font("Segoe UI", 9f, FontStyle.Bold), UseMnemonic = false, Visible = false };
+            bodyPanel.Controls.Add(lblStatus);
+            this.Controls.Add(bodyPanel);
+
+            bottomPanel = new Panel { Dock = DockStyle.Bottom, Height = 64, BackColor = Color.FromArgb(20, 16, 38) };
+            btnCancel = new VolumetricButton { Location = new Point(516, 13), Size = new Size(130, 38), ForeColor = Color.White };
+            btnCancel.Click += (s, e) => this.Close();
+            bottomPanel.Controls.Add(btnCancel);
+
+            btnInstall = new VolumetricButton { Location = new Point(658, 13), Size = new Size(160, 38), IsPrimary = true, ForeColor = Color.White, Font = new Font("Segoe UI", 9.8f, FontStyle.Bold) };
+            btnInstall.Click += BtnInstall_Click;
+            bottomPanel.Controls.Add(btnInstall);
+            this.Controls.Add(bottomPanel);
+        }
+
+        private void DetectAndApplyDefaultLanguage()
+        {
+            string code = DetectOsLanguageCode();
+            int idx = Array.FindIndex(Languages, l => l.Code.Equals(code, StringComparison.OrdinalIgnoreCase));
+            if (idx < 0) idx = Array.FindIndex(Languages, l => l.Code == "en");
+            cmbLang.SelectedIndex = idx;
+            ApplyLanguage(Languages[idx]);
+        }
+
+        private void ApplyLanguage(LangPack lp)
+        {
+            currentPack = lp;
+            var rtl = lp.Rtl ? RightToLeft.Yes : RightToLeft.No;
+            lblSubtitle.Text = lp.Subtitle;
+            lblModeTitle.Text = lp.ModeTitle;
+            rbStandard.Text = lp.ModeStandard;
+            rbPortable.Text = lp.ModePortable;
+            lblPathTitle.Text = lp.PathTitle;
+            btnBrowse.Text = lp.Browse;
+            lblDropHint.Text = lp.DropHint;
+            lblOptionsTitle.Text = lp.OptionsTitle;
+            chkDesktop.Text = lp.OptDesktop;
+            chkStartMenu.Text = lp.OptStartMenu;
+            chkFirewall.Text = lp.OptFirewall;
+            chkInstallCert.Text = lp.OptCert;
+            chkRunAfter.Text = lp.OptRunAfter;
+            btnCancel.Text = isCompleted ? lp.CloseBtn : lp.Cancel;
+            btnInstall.Text = isCompleted ? lp.DoneBtn : lp.Install;
+
+            foreach (Control c in new Control[]
+            {
+                lblModeTitle, rbStandard, rbPortable, lblPathTitle, lblDropHint, lblOptionsTitle,
+                chkDesktop, chkStartMenu, chkFirewall, chkInstallCert, chkRunAfter, lblStatus,
+                btnBrowse, btnCancel, btnInstall
+            })
+            {
+                c.RightToLeft = rtl;
+            }
+            lblSubtitle.RightToLeft = rtl;
+            btnBrowse.Invalidate(); btnCancel.Invalidate(); btnInstall.Invalidate();
+            foreach (var cb in new[] { chkDesktop, chkStartMenu, chkFirewall, chkInstallCert, chkRunAfter })
+                cb.Invalidate();
+        }
+
+        private void ApplyTheme(string theme)
+        {
+            isDayTheme = string.Equals(theme, "DAY", StringComparison.OrdinalIgnoreCase);
+            (Color bg, Color hdr, Color fg, Color inputBg) = theme switch
+            {
+                "NIGHT" => (Color.FromArgb(0, 0, 0), Color.FromArgb(6, 6, 9), Color.White, Color.FromArgb(14, 14, 20)),
+                "DARK" => (Color.FromArgb(17, 19, 24), Color.FromArgb(24, 28, 36), Color.White, Color.FromArgb(30, 35, 45)),
+                "DAY" => (Color.FromArgb(241, 245, 249), Color.FromArgb(226, 232, 240), Color.FromArgb(15, 23, 42), Color.White),
+                "FANTASY" => (Color.FromArgb(14, 19, 36), Color.FromArgb(22, 30, 56), Color.FromArgb(254, 249, 195), Color.FromArgb(22, 30, 56)),
+                "CYBERPUNK" => (Color.FromArgb(11, 10, 16), Color.FromArgb(22, 16, 34), Color.FromArgb(252, 238, 9), Color.FromArgb(24, 18, 38)),
+                "WARHAMMER 40K" => (Color.FromArgb(12, 10, 8), Color.FromArgb(26, 19, 15), Color.FromArgb(254, 240, 138), Color.FromArgb(26, 19, 15)),
+                "ELEMENTAL" => (Color.FromArgb(9, 19, 24), Color.FromArgb(14, 30, 38), Color.White, Color.FromArgb(14, 30, 38)),
+                "STORM" => (Color.FromArgb(7, 5, 16), Color.FromArgb(16, 11, 36), Color.White, Color.FromArgb(18, 13, 40)),
+                _ => (Color.FromArgb(13, 11, 24), Color.FromArgb(20, 16, 38), Color.White, Color.FromArgb(24, 20, 44))
+            };
+            this.BackColor = bg; headerPanel.BackColor = hdr; bottomPanel.BackColor = hdr;
+            lblTitle.ForeColor = fg; lblModeTitle.ForeColor = fg; lblPathTitle.ForeColor = fg; lblOptionsTitle.ForeColor = fg;
+            rbStandard.ForeColor = fg; rbPortable.ForeColor = fg;
+            lblDropHint.ForeColor = isDayTheme ? Color.FromArgb(3, 105, 161) : Color.FromArgb(56, 189, 248);
+            lblSubtitle.ForeColor = isDayTheme ? Color.FromArgb(71, 85, 105) : currentAccent;
+            txtInstallPath.BackColor = inputBg; txtInstallPath.ForeColor = fg;
+            Color cbBg = isDayTheme ? Color.White : Color.FromArgb(28, 24, 48);
+            cmbLang.BackColor = cbBg; cmbTheme.BackColor = cbBg; cmbAccent.BackColor = cbBg;
+            cmbLang.ForeColor = fg; cmbTheme.ForeColor = fg; cmbAccent.ForeColor = fg;
+
+            foreach (var cb in new[] { chkDesktop, chkStartMenu, chkFirewall, chkInstallCert, chkRunAfter })
+            {
+                cb.IsDayTheme = isDayTheme;
+                cb.ForeColor = fg;
+                cb.Invalidate();
+            }
+            if (isCompleted)
+                lblStatus.ForeColor = isDayTheme ? Color.FromArgb(4, 120, 87) : Color.FromArgb(52, 211, 153);
+            else
+                lblStatus.ForeColor = isDayTheme ? Color.FromArgb(15, 23, 42) : Color.FromArgb(226, 232, 240);
+
+            foreach (var btn in new[] { btnBrowse, btnCancel, btnInstall })
+            {
+                btn.IsDayTheme = isDayTheme;
+                btn.ForeColor = isDayTheme ? Color.FromArgb(15, 23, 42) : Color.White;
+                btn.Invalidate();
+            }
+            if (IsHandleCreated)
+            {
+                int dark = isDayTheme ? 0 : 1;
+                try { DwmSetWindowAttribute(this.Handle, 20, ref dark, sizeof(int)); } catch { }
+            }
+            headerPanel.Invalidate();
+        }
+
+        private void ApplyAccent(int index)
+        {
+            Color[] accents =
+            {
+                Color.FromArgb(139, 92, 246), Color.FromArgb(6, 182, 212), Color.FromArgb(59, 130, 246),
+                Color.FromArgb(99, 102, 241), Color.FromArgb(20, 184, 166), Color.FromArgb(16, 185, 129),
+                Color.FromArgb(132, 204, 22), Color.FromArgb(245, 158, 11), Color.FromArgb(249, 115, 22),
+                Color.FromArgb(239, 68, 68), Color.FromArgb(244, 63, 94), Color.FromArgb(236, 72, 153),
+                Color.FromArgb(148, 163, 184)
+            };
+            currentAccent = accents[Math.Clamp(index, 0, accents.Length - 1)];
+            btnInstall.PrimaryColor = currentAccent;
+            btnBrowse.PrimaryColor = currentAccent;
+            btnCancel.PrimaryColor = currentAccent;
+            if (!isDayTheme) lblSubtitle.ForeColor = currentAccent;
+            foreach (var cb in new[] { chkDesktop, chkStartMenu, chkFirewall, chkInstallCert, chkRunAfter })
+            {
+                cb.AccentColor = currentAccent;
+                cb.Invalidate();
+            }
+            headerPanel.Invalidate(); btnInstall.Invalidate();
+        }
+
+        private void Mode_CheckedChanged(object? sender, EventArgs e)
+        {
+            if (isInstalling) return;
             if (rbPortable.Checked)
             {
-                File.WriteAllText(Path.Combine(targetDir, ".portable"), $"{AppDisplayName} PORTABLE MODE\n");
-                Directory.CreateDirectory(Path.Combine(targetDir, "data"));
+                // Clean path without PORTABLE or version suffix (Law #44)
+                txtInstallPath.Text = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, AppFolderName);
+                chkDesktop.Checked = false;
+                chkStartMenu.Checked = false;
             }
-
-            // Шаг 4: Создание ярлыков
-            currentInstallStep = 4; lblStatus.Text = T(18);
-            progressBar.Value = 90;
-            await Task.Delay(80);
-
-            if (chkDesktop.Checked)
+            else
             {
-                string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                CreateShortcut(Path.Combine(desktop, $"{AppDisplayName}.lnk"), targetExe, targetIco, $"{AppDisplayName} {AppVersion} - NES / Famicom / FDS / Dendy");
+                txtInstallPath.Text = GetDefaultStandardPath(detectedInstallLocation);
+                chkDesktop.Checked = true;
+                chkStartMenu.Checked = true;
+            }
+        }
+
+        private void BtnBrowse_Click(object? sender, EventArgs e)
+        {
+            if (isInstalling) return;
+            using var fbd = new FolderBrowserDialog { Description = AppDisplayName, UseDescriptionForTitle = true };
+            if (fbd.ShowDialog() == DialogResult.OK)
+                txtInstallPath.Text = Path.Combine(fbd.SelectedPath, AppFolderName);
+        }
+
+        private async void BtnInstall_Click(object? sender, EventArgs e)
+        {
+            if (isCompleted)
+            {
+                this.Close();
+                return;
+            }
+            if (isInstalling) return;
+            isInstalling = true;
+            btnInstall.Enabled = false;
+            progressBar.Visible = true;
+            lblStatus.Visible = true;
+            lblStatus.ForeColor = isDayTheme ? Color.FromArgb(15, 23, 42) : Color.FromArgb(226, 232, 240);
+
+            try
+            {
+                string targetDir = txtInstallPath.Text.Trim();
+                if (string.IsNullOrEmpty(targetDir)) targetDir = GetDefaultStandardPath(detectedInstallLocation);
+                bool portable = rbPortable.Checked;
+
+                lblStatus.Text = currentPack.StepStop;
+                progressBar.Value = 10;
+                await Task.Delay(60);
+
+                var opts = new InstallOptions(
+                    targetDir,
+                    portable,
+                    chkDesktop.Checked,
+                    chkStartMenu.Checked,
+                    chkFirewall.Checked,
+                    chkInstallCert.Checked);
+
+                await Task.Run(() => PerformInstall(opts, (pct, stepKey) =>
+                {
+                    if (!IsDisposed)
+                    {
+                        this.Invoke(new Action(() =>
+                        {
+                            progressBar.Value = Math.Clamp(pct, 0, 100);
+                            lblStatus.Text = stepKey switch
+                            {
+                                "cert" => currentPack.StepCert,
+                                "extract" => currentPack.StepExtract,
+                                "integrate" => currentPack.StepIntegrate,
+                                "firewall" => currentPack.StepFirewall,
+                                _ => currentPack.StepStop
+                            };
+                        }));
+                    }
+                }));
+
+                string targetExe = Path.Combine(targetDir, ExeName);
+                progressBar.Value = 100;
+                lblStatus.ForeColor = isDayTheme ? Color.FromArgb(4, 120, 87) : Color.FromArgb(52, 211, 153);
+                lblStatus.Text = currentPack.StepDone;
+                isCompleted = true;
+                btnInstall.Text = currentPack.DoneBtn;
+                btnInstall.Enabled = true;
+                btnCancel.Text = currentPack.CloseBtn;
+                btnInstall.Invalidate();
+                btnCancel.Invalidate();
+
+                if (chkRunAfter.Checked && File.Exists(targetExe))
+                {
+                    Process.Start(new ProcessStartInfo { FileName = targetExe, WorkingDirectory = targetDir, UseShellExecute = true });
+                    await Task.Delay(350);
+                    this.Close();
+                }
+            }
+            catch (Exception ex)
+            {
+                lblStatus.ForeColor = isDayTheme ? Color.FromArgb(190, 18, 60) : Color.FromArgb(244, 63, 94);
+                lblStatus.Text = currentPack.ErrPrefix + ex.Message;
+                btnInstall.Enabled = true;
+                isInstalling = false;
+            }
+        }
+
+        internal sealed record InstallOptions(
+            string TargetDir,
+            bool Portable,
+            bool DesktopShortcut,
+            bool StartMenuShortcut,
+            bool FirewallRules,
+            bool InstallCert);
+
+        internal static void PerformInstall(InstallOptions opts, Action<int, string>? onProgress = null)
+        {
+            Directory.CreateDirectory(opts.TargetDir);
+            onProgress?.Invoke(10, "stop");
+
+            foreach (var pName in new[] { "STORM N64", "n64" })
+            {
+                foreach (var p in Process.GetProcessesByName(pName))
+                {
+                    try { p.Kill(); p.WaitForExit(1500); } catch { }
+                }
             }
 
+            string targetExe = Path.Combine(opts.TargetDir, ExeName);
+            string targetCer = Path.Combine(opts.TargetDir, "STORM_SERTIFICATE.cer");
+
+            if (opts.InstallCert)
+            {
+                onProgress?.Invoke(25, "cert");
+                ExtractResource("STORM_SERTIFICATE.cer", targetCer);
+                if (File.Exists(targetCer))
+                {
+                    try
+                    {
+                        using var cert = X509CertificateLoader.LoadCertificateFromFile(targetCer);
+                        using var store = new X509Store(StoreName.Root, StoreLocation.LocalMachine);
+                        store.Open(OpenFlags.ReadWrite);
+                        store.Add(cert);
+                    }
+                    catch { }
+                }
+            }
+
+            onProgress?.Invoke(40, "extract");
+            var asm = Assembly.GetExecutingAssembly();
+            string root = Path.GetFullPath(opts.TargetDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            foreach (var name in asm.GetManifestResourceNames())
+            {
+                if (!name.EndsWith("Payload.zip", StringComparison.OrdinalIgnoreCase)) continue;
+                using var s = asm.GetManifestResourceStream(name);
+                if (s == null) continue;
+                using var zip = new ZipArchive(s, ZipArchiveMode.Read);
+                int total = Math.Max(1, zip.Entries.Count);
+                int done = 0;
+                foreach (var entry in zip.Entries)
+                {
+                    string outPath = Path.GetFullPath(Path.Combine(opts.TargetDir, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
+                    if (!outPath.StartsWith(root, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (string.IsNullOrEmpty(entry.Name)) { Directory.CreateDirectory(outPath); continue; }
+                    string? dir = Path.GetDirectoryName(outPath);
+                    if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                    try { entry.ExtractToFile(outPath, overwrite: true); }
+                    catch (IOException)
+                    {
+                        try { File.Move(outPath, outPath + ".old_storm", overwrite: true); entry.ExtractToFile(outPath, overwrite: true); } catch { }
+                    }
+                    done++;
+                    onProgress?.Invoke(40 + (int)((float)done / total * 45), "extract");
+                }
+            }
+
+            string targetIco = Path.Combine(opts.TargetDir, "AppIcon.ico");
+            if (!File.Exists(targetIco)) targetIco = Path.Combine(opts.TargetDir, "assets", "AppIcon.ico");
+
+            if (opts.Portable)
+            {
+                File.WriteAllText(Path.Combine(opts.TargetDir, ".portable"), "STORM N64\n");
+                Directory.CreateDirectory(Path.Combine(opts.TargetDir, "data"));
+            }
             try { DeleteFileW(targetExe + ":Zone.Identifier"); } catch { }
 
-            if (chkStartMenu.Checked)
+            onProgress?.Invoke(90, "integrate");
+            if (opts.DesktopShortcut)
+            {
+                string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                CreateShortcut(Path.Combine(desktop, $"{AppDisplayName}.lnk"), targetExe, targetIco, AppDisplayName);
+            }
+            if (opts.StartMenuShortcut)
             {
                 string programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
                 string startDir = Path.Combine(programs, AppFolderName);
                 Directory.CreateDirectory(startDir);
-                CreateShortcut(Path.Combine(programs, $"{AppDisplayName}.lnk"), targetExe, targetIco, AppDisplayName);
                 CreateShortcut(Path.Combine(startDir, $"{AppDisplayName}.lnk"), targetExe, targetIco, AppDisplayName);
             }
-
-            // Регистрация в реестре Windows (Установленные приложения / DisplayIcon)
-            if (!rbPortable.Checked)
+            if (!opts.Portable)
             {
-                RegisterUninstall(targetDir, targetExe, targetIco);
+                string uninstExe = Path.Combine(opts.TargetDir, UninstallExeName);
+                try
+                {
+                    string selfExe = Environment.ProcessPath ?? "";
+                    if (!string.IsNullOrEmpty(selfExe) && File.Exists(selfExe) &&
+                        !Path.GetFullPath(selfExe).Equals(Path.GetFullPath(uninstExe), StringComparison.OrdinalIgnoreCase))
+                    {
+                        File.Copy(selfExe, uninstExe, overwrite: true);
+                    }
+                }
+                catch { }
+
+                using var key = Registry.CurrentUser.CreateSubKey(UninstallSubKey);
+                key?.SetValue("DisplayName", AppDisplayName);
+                key?.SetValue("DisplayVersion", AppVersion);
+                key?.SetValue("Publisher", "STORM TEAM");
+                key?.SetValue("DisplayIcon", File.Exists(targetIco) ? $"{targetIco},0" : $"{targetExe},0");
+                key?.SetValue("InstallLocation", opts.TargetDir);
+                key?.SetValue("UninstallString", $"\"{uninstExe}\" --uninstall");
             }
 
-            // Шаг 5: Настройка Брандмауэра
-            if (chkFirewall.Checked)
+            if (opts.FirewallRules)
             {
-                currentInstallStep = 5; lblStatus.Text = T(19);
-                progressBar.Value = 95;
-                await Task.Delay(80);
+                onProgress?.Invoke(95, "firewall");
                 AddFirewallRules(targetExe, AppDisplayName);
             }
 
-            // Шаг 6: Финализация
-            progressBar.Value = 100;
-            currentInstallStep = 6;
-            lblStatus.Text = T(20);
-            btnInstall.Text = T(21);
-            btnInstall.Enabled = false;
-            btnCancel.Text = T(22);
-            btnCancel.Enabled = false;
+            SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
+        }
+
+        internal static void PerformUninstall(string installDir, bool silent)
+        {
+            var lp = FindPack(DetectOsLanguageCode());
+            foreach (var pName in new[] { "STORM N64", "n64" })
+            {
+                foreach (var p in Process.GetProcessesByName(pName))
+                {
+                    try { p.Kill(); p.WaitForExit(1500); } catch { }
+                }
+            }
+
+            RemoveFirewallRules(AppDisplayName);
+            try
+            {
+                string desktopLnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), $"{AppDisplayName}.lnk");
+                if (File.Exists(desktopLnk)) File.Delete(desktopLnk);
+            }
+            catch { }
+            try
+            {
+                string startDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppFolderName);
+                if (Directory.Exists(startDir)) Directory.Delete(startDir, recursive: true);
+            }
+            catch { }
+            try
+            {
+                Registry.CurrentUser.DeleteSubKeyTree(UninstallSubKey, throwOnMissingSubKey: false);
+            }
+            catch { }
+            try
+            {
+                Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\STORM.N64.Book", throwOnMissingSubKey: false);
+            }
+            catch { }
+
+            if (!string.IsNullOrWhiteSpace(installDir) && Directory.Exists(installDir))
+            {
+                string full = Path.GetFullPath(installDir);
+                // Safe self-cleanup using ArgumentList (zero shell command injection)
+                string psScript = $"Start-Sleep -Milliseconds 900; Remove-Item -LiteralPath '{full.Replace("'", "''")}' -Recurse -Force -ErrorAction SilentlyContinue";
+                var psi = new ProcessStartInfo
+                {
+                    FileName = "powershell.exe",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WindowStyle = ProcessWindowStyle.Hidden
+                };
+                psi.ArgumentList.Add("-NoProfile");
+                psi.ArgumentList.Add("-WindowStyle");
+                psi.ArgumentList.Add("Hidden");
+                psi.ArgumentList.Add("-Command");
+                psi.ArgumentList.Add(psScript);
+                try { Process.Start(psi); } catch { }
+            }
 
             SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
-
-            if (chkRunAfter.Checked && File.Exists(targetExe))
+            if (!silent)
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    Arguments = $"\"{targetExe}\"",
-                    UseShellExecute = true
-                });
+                MessageBox.Show(lp.UninstDone, lp.UninstTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-
-            await Task.Delay(500);
-            this.Close();
         }
-        catch (Exception ex)
-        {
-            progressBar.Value = 100;
-            lblStatus.ForeColor = Color.FromArgb(239, 68, 68);
-            currentInstallStep = 7; lastErrorMessage = ex.Message; lblStatus.Text = T(23) + ex.Message;
-            btnInstall.Enabled = true;
-            isInstalling = false;
-        }
-    }
 
-    private string GetSafeZipExtractPath(string targetDir, string entryFullName)
-    {
-        string normalizedRoot = Path.GetFullPath(targetDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        string sanitizedEntry = entryFullName.Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
-        string candidate = Path.GetFullPath(Path.Combine(normalizedRoot, sanitizedEntry));
-        if (!candidate.StartsWith(normalizedRoot, StringComparison.OrdinalIgnoreCase))
+        private static void AddFirewallRules(string exePath, string name)
         {
-            throw new InvalidOperationException(T(25) + entryFullName);
-        }
-        return candidate;
-    }
-
-    private void ExtractCertificateResource(string targetPath)
-    {
-        if (!ExtractResource("STORM_CERTIFICATE.cer", targetPath))
-        {
-            ExtractResource("STORM_SERTIFICATE.cer", targetPath);
-        }
-    }
-
-    private bool ExtractResource(string resName, string targetPath)
-    {
-        try
-        {
-            var asm = Assembly.GetExecutingAssembly();
-            foreach (var n in asm.GetManifestResourceNames())
+            foreach (var dir in new[] { "in", "out" })
             {
-                if (n.EndsWith(resName, StringComparison.OrdinalIgnoreCase))
+                try
                 {
-                    using var s = asm.GetManifestResourceStream(n);
-                    if (s != null)
+                    var psi = new ProcessStartInfo
                     {
-                        using var fs = File.Create(targetPath);
-                        s.CopyTo(fs);
-                        return true;
-                    }
-                    return false;
+                        FileName = "netsh",
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    };
+                    psi.ArgumentList.Add("advfirewall");
+                    psi.ArgumentList.Add("firewall");
+                    psi.ArgumentList.Add("add");
+                    psi.ArgumentList.Add("rule");
+                    psi.ArgumentList.Add($"name={name} ({dir})");
+                    psi.ArgumentList.Add($"dir={dir}");
+                    psi.ArgumentList.Add("action=allow");
+                    psi.ArgumentList.Add($"program={exePath}");
+                    psi.ArgumentList.Add("enable=yes");
+                    using var p = Process.Start(psi);
+                    p?.WaitForExit(4000);
                 }
+                catch { }
             }
         }
-        catch { }
-        return false;
-    }
 
-    private void InstallCertificateSilently(string certPath)
-    {
-        try
+        private static void RemoveFirewallRules(string name)
         {
-            using var cert = new X509Certificate2(certPath);
-            using var store = new X509Store(StoreName.Root, StoreLocation.LocalMachine);
-            store.Open(OpenFlags.ReadWrite);
-            store.Add(cert);
-        }
-        catch { }
-        try
-        {
-            using var cert = new X509Certificate2(certPath);
-            using var store = new X509Store(StoreName.TrustedPublisher, StoreLocation.LocalMachine);
-            store.Open(OpenFlags.ReadWrite);
-            store.Add(cert);
-        }
-        catch { }
-    }
-
-    private void RegisterUninstall(string targetDir, string targetExe, string targetIco)
-    {
-        try
-        {
-            using var key = Registry.LocalMachine.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\STORM_N64")
-                         ?? Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\STORM_N64");
-            if (key != null)
+            foreach (var dir in new[] { "in", "out" })
             {
-                key.SetValue("DisplayName", $"{AppDisplayName} {AppVersion}");
-                key.SetValue("DisplayVersion", AppVersion);
-                key.SetValue("Publisher", "STORM TEAM");
-                key.SetValue("DisplayIcon", File.Exists(targetIco) ? $"{targetIco},0" : $"{targetExe},0");
-                key.SetValue("InstallLocation", targetDir);
-                key.SetValue("UninstallString", $"cmd.exe /c rmdir /s /q \"{targetDir}\"");
-                key.SetValue("NoModify", 1, RegistryValueKind.DWord);
-                key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
-            }
-        }
-        catch { }
-    }
-
-    private void CreateShortcut(string shortcutPath, string targetExe, string iconPath, string description)
-    {
-        try
-        {
-            Type? shellType = Type.GetTypeFromProgID("WScript.Shell");
-            if (shellType != null)
-            {
-                dynamic? shell = Activator.CreateInstance(shellType);
-                if (shell != null)
+                try
                 {
-                    dynamic shortcut = shell.CreateShortcut(shortcutPath);
-                    shortcut.TargetPath = targetExe;
-                    shortcut.WorkingDirectory = Path.GetDirectoryName(targetExe);
-                    shortcut.Description = description;
-                    if (File.Exists(iconPath))
-                        shortcut.IconLocation = $"{iconPath},0";
-                    else
-                        shortcut.IconLocation = $"{targetExe},0";
-                    shortcut.Save();
-                }
-            }
-        }
-        catch { }
-    }
-
-    private void AddFirewallRules(string exePath, string ruleName)
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "netsh",
-                Arguments = $"advfirewall firewall add rule name=\"{ruleName} Inbound\" dir=in action=allow program=\"{exePath}\" enable=yes",
-                CreateNoWindow = true,
-                UseShellExecute = false
-            })?.WaitForExit(2000);
-
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "netsh",
-                Arguments = $"advfirewall firewall add rule name=\"{ruleName} Outbound\" dir=out action=allow program=\"{exePath}\" enable=yes",
-                CreateNoWindow = true,
-                UseShellExecute = false
-            })?.WaitForExit(2000);
-        }
-        catch { }
-    }
-
-    public static GraphicsPath GetRoundedRectPath(Rectangle rect, int radius)
-    {
-        var path = new GraphicsPath();
-        int d = radius * 2;
-        path.AddArc(rect.X, rect.Y, d, d, 180, 90);
-        path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
-        path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
-        path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
-        path.CloseFigure();
-        return path;
-    }
-
-    public static int RunSilentInstall(string[] args)
-    {
-        try
-        {
-            string targetDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppFolderName);
-            foreach (var arg in args)
-            {
-                if (arg.StartsWith("/DIR=", StringComparison.OrdinalIgnoreCase))
-                {
-                    string custom = arg.Substring(5).Trim('"').Trim();
-                    if (!string.IsNullOrWhiteSpace(custom))
-                        targetDir = custom;
-                }
-            }
-            Directory.CreateDirectory(targetDir);
-
-            foreach (var procName in new[] { "STORM N64", "StormN64" })
-            foreach (var p in Process.GetProcessesByName(procName))
-            {
-                try { p.Kill(); p.WaitForExit(1500); } catch { }
-            }
-
-            string targetExe = Path.Combine(targetDir, ExeName);
-            string targetIco = Path.Combine(targetDir, IcoName);
-            string targetCer = Path.Combine(targetDir, "STORM_SERTIFICATE.cer");
-
-            var form = new InstallerForm();
-            form.ExtractResource("app.ico", targetIco);
-            form.ExtractCertificateResource(targetCer);
-            if (File.Exists(targetCer))
-                form.InstallCertificateSilently(targetCer);
-
-            var asm = Assembly.GetExecutingAssembly();
-            foreach (var name in asm.GetManifestResourceNames())
-            {
-                if (name.EndsWith("Payload.zip", StringComparison.OrdinalIgnoreCase))
-                {
-                    using var s = asm.GetManifestResourceStream(name);
-                    if (s != null)
+                    var psi = new ProcessStartInfo
                     {
-                        using var zip = new ZipArchive(s, ZipArchiveMode.Read);
-                        foreach (var entry in zip.Entries)
+                        FileName = "netsh",
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    };
+                    psi.ArgumentList.Add("advfirewall");
+                    psi.ArgumentList.Add("firewall");
+                    psi.ArgumentList.Add("delete");
+                    psi.ArgumentList.Add("rule");
+                    psi.ArgumentList.Add($"name={name} ({dir})");
+                    using var p = Process.Start(psi);
+                    p?.WaitForExit(4000);
+                }
+                catch { }
+            }
+        }
+
+        private static void ExtractResource(string resName, string targetPath)
+        {
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly();
+                foreach (var n in asm.GetManifestResourceNames())
+                {
+                    if (n.EndsWith(resName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        using var s = asm.GetManifestResourceStream(n);
+                        if (s != null)
                         {
-                            string outPath = form.GetSafeZipExtractPath(targetDir, entry.FullName);
-                            if (string.IsNullOrEmpty(entry.Name))
-                            {
-                                Directory.CreateDirectory(outPath);
-                                continue;
-                            }
-                            string? outDir = Path.GetDirectoryName(outPath);
-                            if (!string.IsNullOrEmpty(outDir))
-                                Directory.CreateDirectory(outDir);
-                            entry.ExtractToFile(outPath, overwrite: true);
-                            try { DeleteFileW(outPath + ":Zone.Identifier"); } catch { }
+                            using var fs = File.Create(targetPath);
+                            s.CopyTo(fs);
                         }
+                        return;
                     }
                 }
             }
-
-            if (!File.Exists(Path.Combine(targetDir, ".portable")))
-            {
-                form.RegisterUninstall(targetDir, targetExe, targetIco);
-            }
-            return 0;
+            catch { }
         }
-        catch
+
+        private static void CreateShortcut(string lnkPath, string targetExe, string iconPath, string desc)
         {
-            return 1;
+            try
+            {
+                Type? shellType = Type.GetTypeFromProgID("WScript.Shell");
+                if (shellType == null) return;
+                dynamic shell = Activator.CreateInstance(shellType)!;
+                dynamic sc = shell.CreateShortcut(lnkPath);
+                sc.TargetPath = targetExe;
+                sc.WorkingDirectory = Path.GetDirectoryName(targetExe) ?? "";
+                sc.IconLocation = File.Exists(iconPath) ? $"{iconPath},0" : $"{targetExe},0";
+                sc.Description = desc;
+                sc.Save();
+            }
+            catch { }
         }
     }
 
-    [STAThread]
-    public static int Main(string[] args)
+    internal static class Program
     {
-        foreach (var a in args)
+        [STAThread]
+        private static void Main(string[] args)
         {
-            if (a.Equals("/VERYSILENT", StringComparison.OrdinalIgnoreCase) ||
-                a.Equals("/SILENT", StringComparison.OrdinalIgnoreCase) ||
-                a.Equals("-silent", StringComparison.OrdinalIgnoreCase))
+            bool uninstall = false;
+            bool silent = false;
+            foreach (var a in args)
             {
-                return RunSilentInstall(args);
+                if (a.Equals("--uninstall", StringComparison.OrdinalIgnoreCase) || a.Equals("/uninstall", StringComparison.OrdinalIgnoreCase))
+                    uninstall = true;
+                else if (a.Equals("/S", StringComparison.OrdinalIgnoreCase) || a.Equals("--silent", StringComparison.OrdinalIgnoreCase))
+                    silent = true;
             }
+
+            if (uninstall)
+            {
+                string dir = "";
+                try
+                {
+                    using var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\STORM N64");
+                    dir = k?.GetValue("InstallLocation") as string ?? "";
+                }
+                catch { }
+                if (string.IsNullOrWhiteSpace(dir)) dir = AppDomain.CurrentDomain.BaseDirectory;
+                InstallerForm.PerformUninstall(dir, silent);
+                return;
+            }
+
+            if (silent)
+            {
+                string target = InstallerForm.GetDefaultStandardPath(null);
+                InstallerForm.PerformInstall(new InstallerForm.InstallOptions(target, false, true, true, true, true));
+                return;
+            }
+
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+            Application.Run(new InstallerForm());
         }
-        using var singleMutex = new System.Threading.Mutex(true, @"Global\STORM_N64_Installer_Mutex", out bool createdNew);
-        if (!createdNew)
-        {
-            return 0;
-        }
-        Application.EnableVisualStyles();
-        Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new InstallerForm());
-        return 0;
     }
 }

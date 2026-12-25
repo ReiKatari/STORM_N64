@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pg_section_core_compiler">कोर और कंपाइलर</string>
+    <string name="pg_core_engine_title">कोर इंजन</string>
+    <string name="pg_core_auto">स्वचालित (अनुशंसित)</string>
+    <string name="pg_core_fast">प्रदर्शन मोड</string>
+    <string name="pg_core_balanced">संतुलित मोड</string>
+    <string name="pg_core_accurate">उच्च सटीकता मोड</string>
+    <string name="pg_shader_override_title">शेडर प्रीसेट</string>
+    <string name="pg_resolution_override_title">आंतरिक रिज़ॉल्यूशन</string>
+    <string name="pg_bezel_override_title">इस गेम के लिए बॉर्डर</string>
+    <string name="pg_bezel_picker_shortcut">बॉर्डर गैलरी खोलें</string>
+    <string name="pg_skin_override_title">इस गेम के लिए 3D स्किन</string>
+    <string name="pg_skin_picker_shortcut">3D स्किन गैलरी खोलें</string>
+    <string name="pg_section_controls">नियंत्रण और ओवरले</string>
+    <string name="pg_overlay_layout_title">ओवरले लेआउट</string>
+    <string name="pg_dpad_style_title">डी-पैड / स्टिक मोड</string>
+    <string name="pg_dpad_cross">क्रॉस (डी-पैड)</string>
+    <string name="pg_dpad_stick">वर्चुअल स्टिक</string>
+    <string name="pg_dpad_floating">फ़्लोटिंग स्टिक</string>
+    <string name="pg_section_cheats">चीट्स</string>
+    <string name="pg_cheats_enabled_title">इस गेम के लिए चीट्स सक्षम करें</string>
+    <string name="pg_cheats_enabled_sub">केवल इस गेम को चलाते समय सक्रिय चीट कोड लागू करें</string>
+    <string name="pg_cheats_manage_title">चीट कोड प्रबंधित करें</string>
+    <string name="pg_reset_to_global">ग्लोबल पर रीसेट करें</string>
+</resources>

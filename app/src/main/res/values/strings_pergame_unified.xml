@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pg_section_core_compiler">Core and Compiler</string>
+    <string name="pg_core_engine_title">Core engine</string>
+    <string name="pg_core_auto">Auto (Recommended)</string>
+    <string name="pg_core_fast">Performance mode</string>
+    <string name="pg_core_balanced">Balanced mode</string>
+    <string name="pg_core_accurate">High-accuracy mode</string>
+    <string name="pg_shader_override_title">Shader preset</string>
+    <string name="pg_resolution_override_title">Internal resolution</string>
+    <string name="pg_bezel_override_title">Per-game bezel</string>
+    <string name="pg_bezel_picker_shortcut">Open bezel gallery</string>
+    <string name="pg_skin_override_title">Per-game 3D skin</string>
+    <string name="pg_skin_picker_shortcut">Open 3D skin gallery</string>
+    <string name="pg_section_controls">Controls and Overlay</string>
+    <string name="pg_overlay_layout_title">Overlay layout</string>
+    <string name="pg_dpad_style_title">D-Pad / Stick mode</string>
+    <string name="pg_dpad_cross">Cross (D-Pad)</string>
+    <string name="pg_dpad_stick">Virtual Stick</string>
+    <string name="pg_dpad_floating">Floating Stick</string>
+    <string name="pg_section_cheats">Cheats</string>
+    <string name="pg_cheats_enabled_title">Enable cheats for this game</string>
+    <string name="pg_cheats_enabled_sub">Apply active cheat codes only when launching this title</string>
+    <string name="pg_cheats_manage_title">Manage cheat codes</string>
+    <string name="pg_reset_to_global">Reset to Global</string>
+</resources>

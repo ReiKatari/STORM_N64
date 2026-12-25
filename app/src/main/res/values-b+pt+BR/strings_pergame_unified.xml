@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pg_section_core_compiler">Núcleo e compilador</string>
+    <string name="pg_core_engine_title">Motor do núcleo</string>
+    <string name="pg_core_auto">Auto (Recomendado)</string>
+    <string name="pg_core_fast">Modo desempenho</string>
+    <string name="pg_core_balanced">Modo equilibrado</string>
+    <string name="pg_core_accurate">Modo alta precisão</string>
+    <string name="pg_shader_override_title">Predefinição de shader</string>
+    <string name="pg_resolution_override_title">Resolução interna</string>
+    <string name="pg_bezel_override_title">Moldura para este jogo</string>
+    <string name="pg_bezel_picker_shortcut">Abrir galeria de molduras</string>
+    <string name="pg_skin_override_title">Visual 3D para este jogo</string>
+    <string name="pg_skin_picker_shortcut">Abrir galeria de visuais 3D</string>
+    <string name="pg_section_controls">Controles e sobreposição</string>
+    <string name="pg_overlay_layout_title">Layout da sobreposição</string>
+    <string name="pg_dpad_style_title">Modo direcional / analógico</string>
+    <string name="pg_dpad_cross">Direcional em cruz</string>
+    <string name="pg_dpad_stick">Analógico virtual</string>
+    <string name="pg_dpad_floating">Analógico flutuante</string>
+    <string name="pg_section_cheats">Trapaças</string>
+    <string name="pg_cheats_enabled_title">Ativar trapaças neste jogo</string>
+    <string name="pg_cheats_enabled_sub">Aplicar códigos ativos apenas ao iniciar este jogo</string>
+    <string name="pg_cheats_manage_title">Gerenciar códigos de trapaça</string>
+    <string name="pg_reset_to_global">Redefinir para global</string>
+</resources>

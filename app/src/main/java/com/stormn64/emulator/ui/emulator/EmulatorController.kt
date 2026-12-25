@@ -51,6 +51,12 @@ internal class EmulatorController(
     @Volatile var nativeHandle: Long = 0L
     var romEntry: RomEntry? = null
     var activeSystem: ConsoleSystem = ConsoleSystem.N64
+    @Volatile var romOverrides: RuntimeRomOverrides = RuntimeRomOverrides()
+    val romOverridesState = mutableStateOf(RuntimeRomOverrides())
+    fun refreshRomOverrides(rom: RomEntry? = romEntry) {
+        val loaded = RuntimeRomOverrides.load(activity, rom)
+        romOverrides = loaded; romOverridesState.value = loaded
+    }
 
     val isDestroying = AtomicBoolean(false)
     val isRunning = AtomicBoolean(false)
@@ -162,6 +168,7 @@ internal class EmulatorController(
 
     fun bootNativeCore(rom: RomEntry) {
         romEntry = rom; activeSystem = rom.consoleSystem; isBootCompleted.set(false)
+        refreshRomOverrides(rom)
         raBridge.seedBootHardcoreState()
         activityScope.launch(Dispatchers.IO) {
             if (isDestroying.get()) return@launch
@@ -204,6 +211,7 @@ internal class EmulatorController(
                     onTurboRateChanged = { turboRateHz = it },
                     onCoreNameUpdated = { activeCoreLabelState.value = it },
                     onHandleReset = { nativeHandle = 0L },
+                    romOverrides = romOverrides,
                 )
             }
             if (outcome.loadedRc != 0 || isDestroying.get()) {
@@ -480,6 +488,7 @@ internal class EmulatorController(
 
     fun applyCoreConfig() {
         val rom = romEntry ?: return
+        refreshRomOverrides(rom)
         coreLock.withLock {
             val h = activeHandle()
             if (h != 0L) applyCoreConfigLocked(h, rom)
@@ -493,25 +502,22 @@ internal class EmulatorController(
         EmulatorCoreConfigSync.applyCoreConfigLocked(
             h, activeSystem, rom, raBridge.raHardcoreActive.get(), isThermalThrottled.get(),
             saveManager, surfaceHost, compilerModeResolver, { turboRateHz = it }, { lbl -> EmulatorCoreConfigSync.postMain { activeCoreLabelState.value = lbl } },
+            romOverrides,
         )
 
     fun applyCheats(cheats: List<CheatItem>) {
         if (raBridge.raHardcoreActive.get()) {
-            coreLock.withLock {
-                val h = activeHandle()
-                if (h != 0L) NativeCore.nativeCheatsClear(h)
-            }
+            coreLock.withLock { activeHandle().takeIf { it != 0L }?.let { NativeCore.nativeCheatsClear(it) } }
             showToast(activity.getString(R.string.ra_hardcore_blocked_cheats))
             return
         }
-        coreLock.withLock {
-            val h = activeHandle()
-            if (h != 0L) applyCheatsLocked(h, cheats)
-        }
+        coreLock.withLock { activeHandle().takeIf { it != 0L }?.let { applyCheatsLocked(it, cheats) } }
     }
 
-    fun applyCheatsLocked(h: Long, cheats: List<CheatItem>) =
-        EmulatorCoreConfigSync.applyCheatsLocked(h, cheats)
+    fun applyCheatsLocked(h: Long, cheats: List<CheatItem>) {
+        if (!romOverrides.effectiveCheatsEnabled()) NativeCore.nativeCheatsClear(h)
+        else EmulatorCoreConfigSync.applyCheatsLocked(h, cheats)
+    }
 
     fun performRewindStep() {
         if (raBridge.raHardcoreActive.get()) { showToast(activity.getString(R.string.ra_hardcore_blocked_rewind)); return }
@@ -606,6 +612,7 @@ internal class EmulatorController(
 
     fun onResume() {
         isActivityResumed = true
+        refreshRomOverrides()
         inputBridge.rebuildFastInputCache()
         surfaceHost.onResume()
         motionAndThermal.registerThermal()

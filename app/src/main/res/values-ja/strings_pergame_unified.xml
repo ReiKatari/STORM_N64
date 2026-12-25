@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pg_section_core_compiler">コアとコンパイラ</string>
+    <string name="pg_core_engine_title">コアエンジン</string>
+    <string name="pg_core_auto">自動 (推奨)</string>
+    <string name="pg_core_fast">パフォーマンスモード</string>
+    <string name="pg_core_balanced">バランスモード</string>
+    <string name="pg_core_accurate">高精度モード</string>
+    <string name="pg_shader_override_title">シェーダープリセット</string>
+    <string name="pg_resolution_override_title">内部解像度</string>
+    <string name="pg_bezel_override_title">ゲーム別ベゼル</string>
+    <string name="pg_bezel_picker_shortcut">ベゼルギャラリーを開く</string>
+    <string name="pg_skin_override_title">ゲーム別3Dスキン</string>
+    <string name="pg_skin_picker_shortcut">3Dスキンギャラリーを開く</string>
+    <string name="pg_section_controls">操作とオーバーレイ</string>
+    <string name="pg_overlay_layout_title">オーバーレイ配置</string>
+    <string name="pg_dpad_style_title">十字キー / スティック方式</string>
+    <string name="pg_dpad_cross">十字キー</string>
+    <string name="pg_dpad_stick">仮想スティック</string>
+    <string name="pg_dpad_floating">フローティングスティック</string>
+    <string name="pg_section_cheats">チート</string>
+    <string name="pg_cheats_enabled_title">このゲームのチートを有効化</string>
+    <string name="pg_cheats_enabled_sub">このタイトル起動時のみ有効なチートを適用します</string>
+    <string name="pg_cheats_manage_title">チートコード管理</string>
+    <string name="pg_reset_to_global">グローバル設定に戻す</string>
+</resources>

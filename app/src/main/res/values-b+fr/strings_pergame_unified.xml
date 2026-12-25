@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pg_section_core_compiler">Cœur et compilateur</string>
+    <string name="pg_core_engine_title">Moteur du cœur</string>
+    <string name="pg_core_auto">Auto (Recommandé)</string>
+    <string name="pg_core_fast">Mode performance</string>
+    <string name="pg_core_balanced">Mode équilibré</string>
+    <string name="pg_core_accurate">Mode haute précision</string>
+    <string name="pg_shader_override_title">Préréglage de nuanceur</string>
+    <string name="pg_resolution_override_title">Résolution interne</string>
+    <string name="pg_bezel_override_title">Bordure pour ce jeu</string>
+    <string name="pg_bezel_picker_shortcut">Ouvrir la galerie de bordures</string>
+    <string name="pg_skin_override_title">Habillage 3D pour ce jeu</string>
+    <string name="pg_skin_picker_shortcut">Ouvrir la galerie d\'habillages 3D</string>
+    <string name="pg_section_controls">Commandes et superposition</string>
+    <string name="pg_overlay_layout_title">Disposition de superposition</string>
+    <string name="pg_dpad_style_title">Mode croix / stick</string>
+    <string name="pg_dpad_cross">Croix directionnelle</string>
+    <string name="pg_dpad_stick">Stick virtuel</string>
+    <string name="pg_dpad_floating">Stick flottant</string>
+    <string name="pg_section_cheats">Codes de triche</string>
+    <string name="pg_cheats_enabled_title">Activer les codes pour ce jeu</string>
+    <string name="pg_cheats_enabled_sub">Appliquer les codes actifs uniquement pour ce titre</string>
+    <string name="pg_cheats_manage_title">Gérer les codes de triche</string>
+    <string name="pg_reset_to_global">Réinitialiser aux réglages globaux</string>
+</resources>

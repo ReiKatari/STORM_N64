@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pg_section_core_compiler">核心与编译器</string>
+    <string name="pg_core_engine_title">核心引擎</string>
+    <string name="pg_core_auto">自动 (推荐)</string>
+    <string name="pg_core_fast">性能模式</string>
+    <string name="pg_core_balanced">平衡模式</string>
+    <string name="pg_core_accurate">高精度模式</string>
+    <string name="pg_shader_override_title">着色器预设</string>
+    <string name="pg_resolution_override_title">内部分辨率</string>
+    <string name="pg_bezel_override_title">此游戏边框</string>
+    <string name="pg_bezel_picker_shortcut">打开边框图库</string>
+    <string name="pg_skin_override_title">此游戏3D外观</string>
+    <string name="pg_skin_picker_shortcut">打开3D外观图库</string>
+    <string name="pg_section_controls">控制与叠加层</string>
+    <string name="pg_overlay_layout_title">叠加层布局</string>
+    <string name="pg_dpad_style_title">十字键 / 摇杆模式</string>
+    <string name="pg_dpad_cross">十字键</string>
+    <string name="pg_dpad_stick">虚拟摇杆</string>
+    <string name="pg_dpad_floating">浮动摇杆</string>
+    <string name="pg_section_cheats">金手指</string>
+    <string name="pg_cheats_enabled_title">为此游戏启用金手指</string>
+    <string name="pg_cheats_enabled_sub">仅在启动此游戏时应用已启用的金手指代码</string>
+    <string name="pg_cheats_manage_title">管理金手指代码</string>
+    <string name="pg_reset_to_global">重置为全局设置</string>
+</resources>

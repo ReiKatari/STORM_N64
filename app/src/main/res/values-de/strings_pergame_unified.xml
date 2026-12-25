@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pg_section_core_compiler">Kern und Compiler</string>
+    <string name="pg_core_engine_title">Kern-Engine</string>
+    <string name="pg_core_auto">Auto (Empfohlen)</string>
+    <string name="pg_core_fast">Leistungsmodus</string>
+    <string name="pg_core_balanced">Ausgewogener Modus</string>
+    <string name="pg_core_accurate">Hochpräzisionsmodus</string>
+    <string name="pg_shader_override_title">Shader-Voreinstellung</string>
+    <string name="pg_resolution_override_title">Interne Auflösung</string>
+    <string name="pg_bezel_override_title">Rahmen für dieses Spiel</string>
+    <string name="pg_bezel_picker_shortcut">Rahmengalerie öffnen</string>
+    <string name="pg_skin_override_title">3D-Skin für dieses Spiel</string>
+    <string name="pg_skin_picker_shortcut">3D-Skin-Galerie öffnen</string>
+    <string name="pg_section_controls">Steuerung und Overlay</string>
+    <string name="pg_overlay_layout_title">Overlay-Layout</string>
+    <string name="pg_dpad_style_title">Steuerkreuz-/Stick-Modus</string>
+    <string name="pg_dpad_cross">Steuerkreuz</string>
+    <string name="pg_dpad_stick">Virtueller Stick</string>
+    <string name="pg_dpad_floating">Schwebender Stick</string>
+    <string name="pg_section_cheats">Cheats</string>
+    <string name="pg_cheats_enabled_title">Cheats für dieses Spiel aktivieren</string>
+    <string name="pg_cheats_enabled_sub">Aktive Cheats nur beim Start dieses Spiels anwenden</string>
+    <string name="pg_cheats_manage_title">Cheat-Codes verwalten</string>
+    <string name="pg_reset_to_global">Auf Global zurücksetzen</string>
+</resources>

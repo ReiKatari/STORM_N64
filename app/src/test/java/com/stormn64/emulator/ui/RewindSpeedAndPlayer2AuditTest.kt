@@ -250,12 +250,12 @@ class RewindSpeedAndPlayer2AuditTest {
         val coreCpp = File(root, "core/src/storm_n64_core.cpp").readText(Charsets.UTF_8)
         assertTrue("Native core must transmit sticks & isolate remote_keys", coreCpp.contains("remote_keys[rslot]"))
 
-        val winStore = File(root, "windows/src/StormN64.Core/Configuration/N64SettingsStore.cs").readText(Charsets.UTF_8)
-        assertTrue(winStore.contains("public bool HideTouchOnGamepad { get; set; } = true;"))
-        assertTrue(winStore.contains("public int AnalogDeadzonePercent { get; set; } = 15;"))
-
-        val winSessionView = File(root, "windows/src/StormN64.UI/Views/Emulation/SingleScreenSessionView.cs").readText(Charsets.UTF_8)
-        assertTrue("Windows session view must honor HideTouchOnGamepad", winSessionView.contains("settings.HideTouchOnGamepad"))
+        val winModels = File(root, "windows/src/models.rs").readText(Charsets.UTF_8)
+        assertTrue(winModels.contains("rewind_enabled: true") && winModels.contains("rewind_buffer_mb: 32"))
+        val winInput = File(root, "windows/src/input.rs").readText(Charsets.UTF_8)
+        assertTrue(winInput.contains("pub fn poll_all_ports") && winInput.contains("HKEY_A"))
+        val winCoreAbi = File(root, "windows/src/core_abi.rs").readText(Charsets.UTF_8)
+        assertTrue(winCoreAbi.contains("rewind_step") && winCoreAbi.contains("set_rewind_active"))
     }
 
     private fun dockBarHasArcadeToggle(root: File): Boolean {

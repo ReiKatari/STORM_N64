@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pg_section_core_compiler">Inti dan kompilator</string>
+    <string name="pg_core_engine_title">Mesin inti</string>
+    <string name="pg_core_auto">Otomatis (Disarankan)</string>
+    <string name="pg_core_fast">Mode performa</string>
+    <string name="pg_core_balanced">Mode seimbang</string>
+    <string name="pg_core_accurate">Mode akurasi tinggi</string>
+    <string name="pg_shader_override_title">Preset shader</string>
+    <string name="pg_resolution_override_title">Resolusi internal</string>
+    <string name="pg_bezel_override_title">Bingkai khusus gim</string>
+    <string name="pg_bezel_picker_shortcut">Buka galeri bingkai</string>
+    <string name="pg_skin_override_title">Skin 3D khusus gim</string>
+    <string name="pg_skin_picker_shortcut">Buka galeri skin 3D</string>
+    <string name="pg_section_controls">Kontrol dan hamparan</string>
+    <string name="pg_overlay_layout_title">Tata letak hamparan</string>
+    <string name="pg_dpad_style_title">Mode D-Pad / stik</string>
+    <string name="pg_dpad_cross">Tombol silang</string>
+    <string name="pg_dpad_stick">Stik virtual</string>
+    <string name="pg_dpad_floating">Stik mengambang</string>
+    <string name="pg_section_cheats">Cheat</string>
+    <string name="pg_cheats_enabled_title">Aktifkan cheat untuk gim ini</string>
+    <string name="pg_cheats_enabled_sub">Terapkan kode aktif hanya saat menjalankan gim ini</string>
+    <string name="pg_cheats_manage_title">Kelola kode cheat</string>
+    <string name="pg_reset_to_global">Atur ulang ke global</string>
+</resources>

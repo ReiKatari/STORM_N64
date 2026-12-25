@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pg_section_core_compiler">Núcleo y compilador</string>
+    <string name="pg_core_engine_title">Motor del núcleo</string>
+    <string name="pg_core_auto">Auto (Recomendado)</string>
+    <string name="pg_core_fast">Modo rendimiento</string>
+    <string name="pg_core_balanced">Modo equilibrado</string>
+    <string name="pg_core_accurate">Modo alta precisión</string>
+    <string name="pg_shader_override_title">Preajuste de sombreador</string>
+    <string name="pg_resolution_override_title">Resolución interna</string>
+    <string name="pg_bezel_override_title">Marco para este juego</string>
+    <string name="pg_bezel_picker_shortcut">Abrir galería de marcos</string>
+    <string name="pg_skin_override_title">Diseño 3D para este juego</string>
+    <string name="pg_skin_picker_shortcut">Abrir galería de diseños 3D</string>
+    <string name="pg_section_controls">Controles y superposición</string>
+    <string name="pg_overlay_layout_title">Disposición de superposición</string>
+    <string name="pg_dpad_style_title">Modo de cruceta / palanca</string>
+    <string name="pg_dpad_cross">Cruceta clásica</string>
+    <string name="pg_dpad_stick">Palanca virtual</string>
+    <string name="pg_dpad_floating">Palanca flotante</string>
+    <string name="pg_section_cheats">Trucos</string>
+    <string name="pg_cheats_enabled_title">Activar trucos en este juego</string>
+    <string name="pg_cheats_enabled_sub">Aplica códigos activos solo al iniciar este título</string>
+    <string name="pg_cheats_manage_title">Gestionar códigos de trucos</string>
+    <string name="pg_reset_to_global">Restablecer a global</string>
+</resources>

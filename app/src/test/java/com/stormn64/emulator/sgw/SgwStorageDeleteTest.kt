@@ -57,8 +57,6 @@ class SgwStorageDeleteTest {
     fun sgwPlatformIconResolutionAndAssetsExistOnAndroidAndWindows() {
         val root = resolveRepoRoot()
         val androidDir = File(root, "app/src/main/res/drawable-nodpi")
-        val winDir = File(root, "windows/src/StormN64.UI/Assets/Icons/Dropdowns")
-
         val expected = mapOf(
             SgwStoreTab.ALL to (R.drawable.ic_plat_all to "ic_plat_all.png"),
             SgwStoreTab.N64 to (R.drawable.ic_plat_n64 to "ic_plat_n64.png"),
@@ -71,14 +69,16 @@ class SgwStorageDeleteTest {
             val (expectedRes, fileName) = pair
             assertEquals("Unexpected icon res for $tab", expectedRes, sgwStoreTabIconRes(tab))
             assertTrue("Missing Android icon $fileName", File(androidDir, fileName).isFile)
-            assertTrue("Missing Windows icon $fileName", File(winDir, fileName).isFile)
         }
         assertNull(sgwStoreTabIconRes(SgwStoreTab.UPDATES))
 
-        val catalogWin = File(root, "windows/src/StormN64.UI/Views/Sections/CatalogView.cs").readText(Charsets.UTF_8)
-        assertTrue(catalogWin.contains("StormDropdownIcons.Load(") || catalogWin.contains("StormDropdownIcons.ItemTemplate"))
-        listOf("ic_plat_all.png", "ic_plat_n64.png", "ic_plat_n64dd.png", "ic_plat_ique.png", "ic_plat_aleck64.png")
-            .forEach { icon -> assertTrue("CatalogView.cs missing $icon", catalogWin.contains(icon)) }
+        assertTrue("Missing Windows icon.png", File(root, "windows/assets/icon.png").isFile)
+        val winSpec = File(root, "windows/src/spec.rs").readText(Charsets.UTF_8)
+        listOf("Nintendo 64", "Nintendo 64DD", "Aleck 64").forEach { p ->
+            assertTrue("Windows spec.rs missing platform $p", winSpec.contains(p))
+        }
+        val winAppJs = File(root, "windows/ui/app.js").readText(Charsets.UTF_8)
+        assertTrue(winAppJs.contains("paintSgwView") && winAppJs.contains("sgwPlatform") && winAppJs.contains("/api/sgw/catalog"))
     }
 
     @Test
@@ -109,11 +109,12 @@ class SgwStorageDeleteTest {
         }
 
         val root = resolveRepoRoot()
-        val cardCs = File(root, "windows/src/StormN64.UI/Views/Bento/BentoRomCard.cs").readText(Charsets.UTF_8)
-        val tableCs = File(root, "windows/src/StormN64.UI/Views/Bento/CollectorTableView.cs").readText(Charsets.UTF_8)
-        assertTrue(cardCs.contains("new ContextMenu()"))
-        assertTrue(cardCs.contains("!rom.IsCloudSgw"))
-        assertTrue(tableCs.contains("BentoRomCard.ShowRomContextMenu"))
+        val appJs = File(root, "windows/ui/app.js").readText(Charsets.UTF_8)
+        val webRs = File(root, "windows/src/web.rs").readText(Charsets.UTF_8)
+        val libRs = File(root, "windows/src/library.rs").readText(Charsets.UTF_8)
+        assertTrue(appJs.contains("/api/library/remove") && appJs.contains("ctx_remove"))
+        assertTrue(webRs.contains("/api/library/remove"))
+        assertTrue(libRs.contains("pub fn remove_by_id"))
     }
 
     @Test
@@ -153,10 +154,10 @@ class SgwStorageDeleteTest {
         assertFalse(RomRepository.belongsToUnreachableFolder("file:///storage/emulated/0/N64/Banjo.z64", unreachableFile))
 
         val root = resolveRepoRoot()
-        val libCs = File(root, "windows/src/StormN64.Core/Library/N64RomLibrary.cs").readText(Charsets.UTF_8)
-        assertTrue(libCs.contains("EnumerationOptions"))
-        assertTrue(libCs.contains("FileAttributes.System | FileAttributes.Hidden"))
-        assertTrue(libCs.contains("IsPathUnderAnyDirectory"))
+        val libRs = File(root, "windows/src/library.rs").readText(Charsets.UTF_8)
+        assertTrue(libRs.contains("follow_links(false)"))
+        assertTrue(libRs.contains("r.missing = !Path::new(&r.path).exists()"))
+        assertTrue(libRs.contains("safe_canonicalize_file"))
     }
 
     @Test

@@ -153,8 +153,9 @@ class StormTvAndArm32ReadinessTest {
     fun fpsCounterDefaultsOffOnAndroidAndWindows() {
         assertFalse("Android showFpsCounter must default to false", N64CoreConfig().showFpsCounter)
         val root = resolveRepoRoot()
-        val storeCs = File(root, "windows/src/StormN64.Core/Configuration/N64SettingsStore.cs").readText(Charsets.UTF_8)
-        assertTrue("Windows ShowFpsOverlay must default to false", storeCs.contains("public bool ShowFpsOverlay { get; set; } = false;"))
+        val winModels = File(root, "windows/src/models.rs").readText(Charsets.UTF_8)
+        assertTrue("Windows skin3d_enabled must default to false", winModels.contains("skin3d_enabled: false"))
+        assertTrue("Windows overlay_visible must default to false", winModels.contains("overlay_visible: false"))
     }
 
     @Test

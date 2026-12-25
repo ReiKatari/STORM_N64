@@ -29,7 +29,7 @@ class Rules25To27EngineeringTest {
     private fun resolveRepoRoot(): File {
         var cur: File? = File(".").canonicalFile
         while (cur != null) {
-            if (File(cur, "app/build.gradle.kts").isFile && File(cur, "windows/src/StormN64.Core/Localization/N64Loc.cs").isFile) {
+            if (File(cur, "app/build.gradle.kts").isFile && File(cur, "windows/Cargo.toml").isFile) {
                 return cur
             }
             cur = cur.parentFile
@@ -59,11 +59,8 @@ class Rules25To27EngineeringTest {
                 "Missing Android drawable $fileName",
                 File(root, "app/src/main/res/drawable-nodpi/$fileName").isFile,
             )
-            assertTrue(
-                "Missing Windows dropdown icon $fileName",
-                File(root, "windows/src/StormN64.UI/Assets/Icons/Dropdowns/$fileName").isFile,
-            )
         }
+        assertTrue("Missing Windows icon.png", File(root, "windows/assets/icon.png").isFile)
 
         assertEquals(R.drawable.ic_reg_all, sgwRegionIconRes(null))
         assertEquals(R.drawable.ic_reg_all, sgwRegionIconRes("ALL"))
@@ -84,11 +81,10 @@ class Rules25To27EngineeringTest {
         assertEquals(R.drawable.ic_src_other_team, sgwSourceIconRes(SgwSourceSelection.Team("Shedevr")))
         assertEquals(R.drawable.ic_src_storm_team, sgwSourceIconRes(SgwSourceSelection.Team("STORM TEAM")))
 
-        val winCatalog = File(root, "windows/src/StormN64.UI/Views/Sections/CatalogView.cs").readText(Charsets.UTF_8)
-        assertTrue(winCatalog.contains("_sourceDropdown"))
-        assertTrue(winCatalog.contains("_regionDropdown"))
-        assertTrue(winCatalog.contains("StormDropdownIcons.ResolveSgwSourceIcon"))
-        assertTrue(winCatalog.contains("StormDropdownIcons.ResolveSgwRegionIcon"))
+        val winAppJs = File(root, "windows/ui/app.js").readText(Charsets.UTF_8)
+        assertTrue(winAppJs.contains("sgwPlatform") && winAppJs.contains("sgwLang") && winAppJs.contains("sgwSort"))
+        val winSgwRs = File(root, "windows/src/sgw.rs").readText(Charsets.UTF_8)
+        assertTrue(winSgwRs.contains("fetch_platforms") && winSgwRs.contains("fetch_games"))
     }
 
     @Test

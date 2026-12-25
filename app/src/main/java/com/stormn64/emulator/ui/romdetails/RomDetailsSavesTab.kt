@@ -293,11 +293,8 @@ internal fun RomConfigDialogs(
             onConfirm = {
                 onSetCoreOverride(-1)
                 if (rom.softPatchUri.isNotBlank()) onClearSoftPatch()
+                StormPerGamePrefs.clearAll(romUiPrefs, romKey)
                 onResetAllOverrides()
-                romUiPrefs.edit()
-                    .remove("rom_override_filter_$romKey")
-                    .remove("rom_override_aspect_$romKey")
-                    .apply()
                 onDismissResetConfig()
             },
             title = stringResource(R.string.rom_config_reset_all),
