@@ -153,7 +153,7 @@ static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) 
         return set_val(ctx->optimization_profile >= STORM_OPT_BALANCED ? "True" : "False");
     }
     if (std::strcmp(k, "mupen64plus-BilinearMode") == 0) {
-        return set_val(ctx->optimization_profile == STORM_OPT_HIGH_ACCURACY ? "3point" : "standard");
+        return set_val(ctx->optimization_profile >= STORM_OPT_BALANCED ? "3point" : "standard");
     }
     if (std::strcmp(k, "mupen64plus-alt-map") == 0) {
         // N64 standard layout: D-Pad = D-Pad, LStick = Analog, RStick = C-buttons, L=L, R=R, Z=L2, A=B, B=Y

@@ -38,10 +38,10 @@ class StormN64OverhaulRegressionTest {
     fun n64_buildGradleProGuardManifestAndBaselineProfileContracts() {
         val repoRoot = resolveRepoRoot()
         val gradle = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradle.contains("versionName = \"1.3.20\""))
-        assertTrue(gradle.contains("versionCode = 150"))
+        assertTrue(gradle.contains("versionName = \"1.3.21\""))
+        assertTrue(gradle.contains("versionCode = 151"))
         val cargoTxt = File(repoRoot, "windows/Cargo.toml").readText(Charsets.UTF_8)
-        assertTrue(cargoTxt.contains("version = \"1.3.20\""))
+        assertTrue(cargoTxt.contains("version = \"1.3.21\""))
         assertTrue(gradle.contains("useLegacyPackaging = false"))
         assertTrue(gradle.contains("abortOnError = true"))
         assertTrue(gradle.contains("checkReleaseBuilds = true"))

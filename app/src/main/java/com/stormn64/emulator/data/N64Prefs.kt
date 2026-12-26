@@ -214,10 +214,12 @@ object N64Prefs {
                         configDirty = true
                     }
                     if (configDirty) {
-                        val sanitized = sanitizeCoreConfig(current)
-                        coreConfigState.value = sanitized
-                        _coreConfigFlow.value = sanitized
-                        edit.putString("core_config_json", json.encodeToString(sanitized))
+                        val computed = sanitizeCoreConfig(current)
+                        val latest = coreConfigState.value
+                        val merged = computed.copy(customVulkanDriverPath = latest.customVulkanDriverPath)
+                        coreConfigState.value = merged
+                        _coreConfigFlow.value = merged
+                        edit.putString("core_config_json", json.encodeToString(merged))
                         prefsDirty = true
                     }
                     if (prefsDirty) {
@@ -364,7 +366,7 @@ object N64Prefs {
                 .putString("core_config_json", json.encodeToString(next))
                 .putBoolean("sgw_direct_play_enabled", next.sgwDirectPlayEnabled)
                 .putBoolean("auto_skin_bezel_orientation", next.autoSkinBezelOrientation)
-                .apply()
+                .commit()
         }
     }
 

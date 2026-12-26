@@ -575,9 +575,8 @@ int AudioDsp::read_frames(int16_t* dst_interleaved, int max_frames) {
             r = target;
             read_pos_.store(r, std::memory_order_release);
         }
-        last_out_l_ = 0;
-        last_out_r_ = 0;
-        gain_ = 0.0f;
+        // Keep previous sample for smooth ramp instead of snapping to 0 (avoids overrun pop/click).
+        gain_ = std::min(gain_, 0.25f);
     }
 
     const bool rw = rewind_active_.load(std::memory_order_acquire);

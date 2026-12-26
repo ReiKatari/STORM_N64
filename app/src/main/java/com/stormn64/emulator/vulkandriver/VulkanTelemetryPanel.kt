@@ -54,12 +54,12 @@ internal fun GpuTelemetryHeader(
 ) {
     val colors = watermelon
     val tel = profile.telemetry
-    val isCustomActive = activeDriverPath.isNotBlank()
-    val activeCustom = activeDriverPath.takeIf { it.isNotBlank() }?.let { path ->
+    val isCustomActive = activeDriverPath.isNotBlank() && java.io.File(activeDriverPath).isFile
+    val activeCustom = activeDriverPath.takeIf { isCustomActive }?.let { path ->
         VulkanDriverMetaHelper.findInstalledDriverByPath(path, installedDrivers)
     }
     val activeLabel = activeCustom?.formattedDetailedLabel()
-        ?: activeDriverPath.takeIf { it.isNotBlank() }?.let { File(it).name }
+        ?: activeDriverPath.takeIf { isCustomActive }?.let { File(it).name }
         ?: stringResource(R.string.vk_mgr_system_title)
 
     val vkVerText = if (tel.vulkanSupported) {

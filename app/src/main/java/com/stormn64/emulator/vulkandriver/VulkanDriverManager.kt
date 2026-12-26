@@ -49,7 +49,7 @@ object VulkanDriverManager {
             .build()
     }
 
-    private data class DriverMetadata(
+    internal data class DriverMetadata(
         val name: String? = null,
         val description: String? = null,
         val author: String? = null,
@@ -103,7 +103,7 @@ object VulkanDriverManager {
         return removed
     }
 
-    private fun driversRoot(context: Context): File =
+    internal fun driversRoot(context: Context): File =
         File(context.filesDir, "vulkan_drivers").apply { mkdirs() }
 
     private fun isKnownNonZipFileName(displayName: String?): Boolean {
@@ -426,6 +426,7 @@ object VulkanDriverManager {
 
             val nextList = existingDrivers.filterNot { it.id == finalId } + installedDriver
             N64Prefs.saveInstalledVulkanDrivers(nextList)
+            VulkanDriverSafeProbe.clearDriverState(context, installedDriver.soPath)
             N64Prefs.updateCoreConfig { it.copy(customVulkanDriverPath = installedDriver.soPath) }
             return installedDriver
         } catch (de: DriverException) {
@@ -489,7 +490,7 @@ object VulkanDriverManager {
         }
 
         if (preferMaliPanvk) {
-            val panvkPreferred = listOf("libvulkan_panfrost.so", "vulkan.panfrost.so", "vulkan.panvk.so", "libvulkan_mali.so")
+            val panvkPreferred = listOf("libvulkan_malisx2.so", "vulkan.malisx2.so", "libvulkan_panfrost.so", "vulkan.panfrost.so", "vulkan.panvk.so", "libvulkan_mali.so")
             panvkPreferred.forEach { name ->
                 val matches = soFiles.filter { it.name.equals(name, ignoreCase = true) }
                 if (matches.size == 1) return matches.first()
@@ -555,7 +556,7 @@ object VulkanDriverManager {
         }
     }
 
-    private fun readDriverMetadata(root: File): DriverMetadata {
+    internal fun readDriverMetadata(root: File): DriverMetadata {
         val m = VulkanDriverMetaHelper.readMetadata(root)
         return DriverMetadata(m.name, m.description, m.author, m.packageVersion, m.vendor, m.driverVersion, m.minApi, m.libraryName)
     }
@@ -592,4 +593,8 @@ object VulkanDriverManager {
             }
         }.getOrNull()
     }
+
+    fun syncInstalledDriversFromDisk(context: Context): List<InstalledVulkanDriver> =
+        VulkanDriverDiskSync.syncInstalledDriversFromDisk(context)
+
 }

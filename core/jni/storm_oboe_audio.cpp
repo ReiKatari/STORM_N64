@@ -137,7 +137,8 @@ public:
                 last_xrun_count_ = xruns;
                 const int32_t cap = std::max<int32_t>(burst * 2, stream->getBufferCapacityInFrames());
                 const int32_t clamped = std::clamp<int32_t>(target, burst * 2, cap);
-                stream->setBufferSizeInFrames(clamped);
+                // Defer Binder/AAudio setBufferSizeInFrames off the RT audio callback thread.
+                pending_buffer_frames_.store(clamped, std::memory_order_release);
                 last_buffer_frames_ = clamped;
             }
         }
@@ -258,6 +259,11 @@ private:
     storm::audio::StormOboeUnderrunGuard underrun_guard_{};
     int last_xrun_count_ = 0;
     int last_buffer_frames_ = 0;
+    std::atomic<int32_t> pending_buffer_frames_{0};
+    void apply_pending_buffer_size_non_rt() {
+        const int32_t req = pending_buffer_frames_.exchange(0, std::memory_order_acq_rel);
+        if (req > 0 && stream_) { stream_->setBufferSizeInFrames(req); }
+    }
     std::atomic<bool> running_{false};
     std::atomic<bool> paused_{false};
     int16_t last_out_l_ = 0;

@@ -139,7 +139,7 @@ internal fun SettingsVideoSection(
     }
     StormDsPreferenceCard(
         title = vkGpuName.ifBlank { stringResource(R.string.vid_gpu_info_title) },
-        summary = "$glesSummary \u2022 $vkSummary",
+        summary = listOf(glesSummary, vkSummary, gfxTelemetry.driverInfo.takeIf { it.isNotBlank() }).filterNotNull().joinToString(" \u2022 "),
     )
     StormDsPreferenceCard(
         title = stringResource(R.string.vid_scale),
@@ -158,7 +158,8 @@ internal fun SettingsVideoSection(
         val activeDriverObj = cfg.customVulkanDriverPath.takeIf { it.isNotBlank() }?.let { path ->
             VulkanDriverMetaHelper.findInstalledDriverByPath(path, installedDrivers)
         }
-        val activeDriverSub = if (cfg.customVulkanDriverPath.isBlank()) {
+        val hasValidCustomDriver = cfg.customVulkanDriverPath.isNotBlank() && File(cfg.customVulkanDriverPath).isFile
+        val activeDriverSub = if (!hasValidCustomDriver) {
             stringResource(R.string.vid_driver_active_system)
         } else {
             val name = activeDriverObj?.formattedDetailedLabel() ?: File(cfg.customVulkanDriverPath).name
@@ -168,7 +169,7 @@ internal fun SettingsVideoSection(
             title = stringResource(R.string.vk_mgr_title),
             summary = activeDriverSub,
             onClick = onOpenVulkanDriverSheet,
-            trailing = if (cfg.customVulkanDriverPath.isNotBlank()) {
+            trailing = if (hasValidCustomDriver) {
                 {
                     val resetSrc = remember { MutableInteractionSource() }
                     Box(

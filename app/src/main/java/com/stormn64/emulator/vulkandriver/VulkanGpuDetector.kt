@@ -27,6 +27,7 @@ internal object VulkanGpuDetector {
         val gpuName = parts.getOrNull(0)?.trim().orEmpty()
         val devApi = parts.getOrNull(1)?.trim().orEmpty()
         val instApi = parts.getOrNull(2)?.trim().orEmpty()
+        val driverInfo = parts.getOrNull(3)?.trim().orEmpty()
         val vkSupported = gpuName.isNotBlank() || devApi.isNotBlank()
 
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
@@ -45,6 +46,7 @@ internal object VulkanGpuDetector {
             gpuName = gpuName,
             vulkanDeviceApi = devApi,
             vulkanInstanceApi = instApi,
+            driverInfo = driverInfo,
             glesVersion = glesVer,
         )
     }
@@ -74,6 +76,11 @@ internal object VulkanGpuDetector {
         File("/dev/mali0").exists() || File("/sys/class/misc/mali0").exists()
 
     private fun detectPanfrostKernel(): Boolean = runCatching {
+        if (File("/dev/panfrost").exists() || File("/dev/panthor").exists() ||
+            File("/sys/module/panfrost").exists() || File("/sys/module/panthor").exists()
+        ) {
+            return@runCatching true
+        }
         val dri = File("/sys/class/drm")
         if (!dri.isDirectory) return@runCatching false
         dri.listFiles().orEmpty().any { card ->
@@ -280,7 +287,7 @@ internal object VulkanGpuDetector {
         }
 
         val maliArch = if (vendorFamily == GpuVendorFamily.ARM_MALI) {
-            val classified = classifyMaliArchFamily("${telemetry.gpuName} $sysfs")
+            val classified = classifyMaliArchFamily("${telemetry.gpuName} $sysfs $soc $hardware")
             if (classified != MaliArchFamily.NON_MALI) classified else MaliArchFamily.UNKNOWN_MALI
         } else {
             MaliArchFamily.NON_MALI
@@ -293,7 +300,7 @@ internal object VulkanGpuDetector {
         val turnipCapable = adrenoSub != AdrenoSubFamily.NON_ADRENO &&
             adrenoSub != AdrenoSubFamily.ADRENO_LEGACY_OR_UNKNOWN
 
-        val supportsCustom = isArm64Android9Plus && (turnipCapable || malisx2Supported)
+        val supportsCustom = isArm64Android9Plus
         val blockReason = when {
             !isArm64Android9Plus -> StormN64Application.appString(R.string.vk_req_arm64)
             !supportsCustom && vendorFamily == GpuVendorFamily.ARM_MALI ->
@@ -322,6 +329,10 @@ internal object VulkanGpuDetector {
             if (telemetry.vulkanInstanceApi.isNotBlank()) {
                 if (isNotEmpty()) append(" | ")
                 append(StormN64Application.appString(R.string.vk_instance_api_fmt, telemetry.vulkanInstanceApi))
+            }
+            if (telemetry.driverInfo.isNotBlank()) {
+                if (isNotEmpty()) append(" | ")
+                append(telemetry.driverInfo)
             }
         }
 

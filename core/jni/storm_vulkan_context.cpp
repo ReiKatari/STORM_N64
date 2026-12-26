@@ -4,6 +4,22 @@
 #include <dlfcn.h>
 #include <algorithm>
 
+
+namespace {
+std::mutex& g_last_vk_drv_mu() { static std::mutex m; return m; }
+std::string& g_last_vk_drv_str() { static std::string s; return s; }
+void g_last_vk_driver_info_set(const std::string& v) {
+    std::lock_guard<std::mutex> lk(g_last_vk_drv_mu());
+    g_last_vk_drv_str() = v;
+}
+} // namespace
+namespace storm {
+std::string vk_last_driver_info() {
+    std::lock_guard<std::mutex> lk(g_last_vk_drv_mu());
+    return g_last_vk_drv_str();
+}
+} // namespace storm
+
 namespace storm {
 namespace vk_detail {
 
@@ -73,6 +89,22 @@ bool VulkanRenderer::probe_info(std::string& out_device_name,
             }
             VkPhysicalDeviceProperties props{};
             tmp.getPhysicalDeviceProperties(chosen, &props);
+            std::string drv_str;
+            if (tmp.getPhysicalDeviceProperties2 && props.apiVersion >= VK_API_VERSION_1_1) {
+                VkPhysicalDeviceDriverProperties drv_props{};
+                drv_props.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES;
+                VkPhysicalDeviceProperties2 props2{};
+                props2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+                props2.pNext = &drv_props;
+                tmp.getPhysicalDeviceProperties2(chosen, &props2);
+                std::string dname(drv_props.driverName);
+                std::string dinfo(drv_props.driverInfo);
+                if (!dname.empty() && !dinfo.empty()) drv_str = dname + " " + dinfo;
+                else if (!dname.empty()) drv_str = dname;
+                else if (!dinfo.empty()) drv_str = dinfo;
+            }
+            driver_info_ = drv_str;
+            g_last_vk_driver_info_set(drv_str);
             device_name_ = props.deviceName;
             device_api_ver_ = format_vk_version(props.apiVersion);
             instance_api_ver_ = inst_ver_str;

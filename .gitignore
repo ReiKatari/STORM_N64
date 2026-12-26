@@ -54,3 +54,6 @@ windows/src/*/obj/
 windows/src/*/publish/
 windows/installer/bin/
 windows/installer/obj/
+# STORM unified ignores
+dist/
+windows/target/

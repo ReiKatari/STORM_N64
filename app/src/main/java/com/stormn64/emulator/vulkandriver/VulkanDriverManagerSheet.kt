@@ -156,6 +156,7 @@ fun VulkanDriverManagerSheet(
     }
     LaunchedEffect(Unit) {
         repoGroups = withContext(Dispatchers.IO) {
+            VulkanDriverManager.syncInstalledDriversFromDisk(context)
             VulkanDriverRepository.getCachedAllRepositories(context)
         }
         syncRepos(force = false)
@@ -497,8 +498,8 @@ fun VulkanDriverManagerSheet(
                                     installedDrivers = installedDrivers,
                                     activeDriverPath = activeDriverPath,
                                     isBusy = dl != null || isImportingLocal,
-                                    onSelectSystem = { scope.launch { VulkanDriverManager.setSystemDriverAsync() } },
-                                    onSelectDriver = { drv -> scope.launch { VulkanDriverManager.selectDriverAsync(drv) } },
+                                    onSelectSystem = { VulkanDriverSafeProbe.clearDriverState(context); scope.launch { VulkanDriverManager.setSystemDriverAsync() } },
+                                    onSelectDriver = { drv -> VulkanDriverSafeProbe.clearDriverState(context, drv.soPath); scope.launch { VulkanDriverManager.selectDriverAsync(drv) } },
                                     onDeleteDriver = { pendingDelete = it },
                                     onInstallStorm = { installStormQuick() },
                                     onImportZip = { launchZipPicker() },
@@ -516,7 +517,7 @@ fun VulkanDriverManagerSheet(
                                     isBusy = dl != null || isImportingLocal,
                                     onSearchQueryChange = { searchQuery = it },
                                     onCategorySelect = { selectedCategory = it },
-                                    onSelectDriver = { drv -> scope.launch { VulkanDriverManager.selectDriverAsync(drv) } },
+                                    onSelectDriver = { drv -> VulkanDriverSafeProbe.clearDriverState(context, drv.soPath); scope.launch { VulkanDriverManager.selectDriverAsync(drv) } },
                                     onInstallAsset = { repo, rel, asset -> requestInstallAsset(repo, rel, asset) },
                                     onImportZip = { launchZipPicker() },
                                 )
@@ -527,9 +528,9 @@ fun VulkanDriverManagerSheet(
                                     activeDriverPath = activeDriverPath,
                                     isBusy = dl != null || isImportingLocal,
                                     isSyncing = isSyncingRepos,
-                                    onSelectSystem = { scope.launch { VulkanDriverManager.setSystemDriverAsync() } },
+                                    onSelectSystem = { VulkanDriverSafeProbe.clearDriverState(context); scope.launch { VulkanDriverManager.setSystemDriverAsync() } },
                                     onInstallStorm = { installStormQuick() },
-                                    onSelectDriver = { drv -> scope.launch { VulkanDriverManager.selectDriverAsync(drv) } },
+                                    onSelectDriver = { drv -> VulkanDriverSafeProbe.clearDriverState(context, drv.soPath); scope.launch { VulkanDriverManager.selectDriverAsync(drv) } },
                                     onInstallAsset = { repo, rel, asset -> requestInstallAsset(repo, rel, asset) },
                                     onImportZip = { launchZipPicker() },
                                 )

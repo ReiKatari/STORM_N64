@@ -15,7 +15,7 @@ namespace storm {
 static bool is_adpf_safe_device() {
     // Android 13 (API 33) vendor PowerHAL on Rockchip/Amlogic/Allwinner TV boxes
     // (e.g. H96 MAX V58 / RK3588) can stall or crash after ~1000 ADPF binder reports.
-    if (android_get_device_api_level() < 34) return false;
+    if (android_get_device_api_level() < 31) return false;
     char prop[PROP_VALUE_MAX] = {};
     const char* keys[] = { "ro.board.platform", "ro.hardware", "ro.soc.manufacturer" };
     for (const char* k : keys) {

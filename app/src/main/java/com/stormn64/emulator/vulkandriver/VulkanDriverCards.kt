@@ -1,5 +1,7 @@
 package com.stormn64.emulator.vulkandriver
 
+import java.io.File
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
@@ -70,7 +72,7 @@ internal fun InstalledDriversTabContent(
     onClearCache: () -> Unit,
 ) {
     val colors = watermelon
-    val isSystemActive = activeDriverPath.isBlank()
+    val isSystemActive = activeDriverPath.isBlank() || !java.io.File(activeDriverPath).isFile
     val isSystemRecommended = !profile.isAdrenoTurnipCapable && !profile.isMalisx2Supported
     val stormInstalled = installedDrivers.any {
         it.sourceRepo == "storm_driver" || it.displayName.contains("STORM", ignoreCase = true)
@@ -160,7 +162,7 @@ internal fun InstalledDriversTabContent(
             }
         } else {
             items(installedDrivers, key = { it.id }) { drv ->
-                val isActive = activeDriverPath == drv.soPath
+                val isActive = activeDriverPath.isNotBlank() && (runCatching { File(activeDriverPath).canonicalPath == File(drv.soPath).canonicalPath }.getOrDefault(activeDriverPath == drv.soPath))
                 val isCompatible = VulkanDriverRepository.isDriverCompatibleWithCurrentGpu(
                     driverName = "${drv.displayName} ${drv.soFileName}",
                     description = drv.description,
@@ -346,7 +348,7 @@ internal fun RecommendedDriversTabContent(
                 NonAdrenoCompatibilityCard(profile = profile, showEmptyReposNotice = true)
             }
             item {
-                val isSystemActive = activeDriverPath.isBlank()
+                val isSystemActive = activeDriverPath.isBlank() || !java.io.File(activeDriverPath).isFile
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
