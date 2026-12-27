@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM N64",
   "package": "com.stormn64.emulator",
-  "version": "1.3.21",
-  "version_code": 151,
-  "artifact_path": "Files/STORM_N64_1.3.21.apk",
-  "artifact_sha256": "59ab583018ac24b7edd122709fc60d2971dfba92b4c11746af6252b8ce3f7156",
+  "version": "1.3.22",
+  "version_code": 152,
+  "artifact_path": "Files/STORM_N64_1.3.22.apk",
+  "artifact_sha256": "0ba2091813b801b6f2915753fedd6b2bfa8ebb96a4be2332ff3c34071661fc0e",
   "release_artifacts": {
     "android_apk": {
-      "path": "Files/STORM_N64_1.3.21.apk",
-      "sha256": "59ab583018ac24b7edd122709fc60d2971dfba92b4c11746af6252b8ce3f7156",
-      "size_bytes": 48761731
+      "path": "Files/STORM_N64_1.3.22.apk",
+      "sha256": "0ba2091813b801b6f2915753fedd6b2bfa8ebb96a4be2332ff3c34071661fc0e",
+      "size_bytes": 48828362
     },
     "windows_setup": {
-      "path": "Files/STORM_N64_1.3.21_Setup.exe",
-      "sha256": "618022c144b8c6a2d378c84c5497ff07f9645e84342a3d3e170139c5b797dea1",
-      "size_bytes": 138286664
+      "path": "Files/STORM_N64_1.3.22_Setup.exe",
+      "sha256": "e404dcbf49bd6ce7b8e473e8073e0a8857cf4135249a8233392453820b3a1ca7",
+      "size_bytes": 140183112
     },
     "windows_zip": {
-      "path": "Files/STORM_N64_1.3.21_Portable.zip",
-      "sha256": "96f712a8423cbda2c43bb213ef95c407484f42c319aeb481770b282b7807a208",
-      "size_bytes": 19776428
+      "path": "Files/STORM_N64_1.3.22_Portable.zip",
+      "sha256": "eef0c3ba4685b631ea5becd6caa233e93f5b8d775631c8acc86d15b046b5f3c2",
+      "size_bytes": 21780015
     }
   },
   "device": {
@@ -119,9 +119,9 @@
     "internal_storage_storm_root_verified": true,
     "live_game_boot_verified": true
   },
-  "notes": "EQ8 Ultra 333-rule release 1.3.21 (STORM N64): Rust Aurora Fluid desktop (close exits by default, E333), canonical STORM LIMITS installer, malisx2/Vulkan Driver Center persistence fixes, 3D/Neural shader fixes, and C++ core upgrades.",
-  "verified_at_utc": "2026-12-26T01:32:49Z",
-  "previous_version": "1.3.20",
+  "notes": "EQ8 Ultra 333-rule Wave 2 release 1.3.22 (STORM N64): In-game SGW Walkthrough overlay (Windows & Android) with levels, bosses, secrets, 1-click cheats, mods & maps; guaranteed complete exit on [X] (E333, 1500ms watchdog, native WM_CLOSE verified); STORM CONNECT installer standard; STORM LIMITS UI (Laws 1-69, Law 66 About tab, 34 WOFF2 fonts).",
+  "verified_at_utc": "2026-12-27T20:27:55Z",
+  "previous_version": "1.3.21",
   "platforms_verified": [
     {
       "platform": "Nintendo 64",

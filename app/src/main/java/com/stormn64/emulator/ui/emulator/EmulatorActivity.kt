@@ -464,6 +464,30 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
     @Composable
     private fun EmulatorPauseAndDialogs(rom: RomEntry, platformCbs: PlatformOverlayCallbacks) {
         val activeSystem = controller.activeSystem
+
+                    // Wave 2: Floating In-Game SGW Walkthrough Overlay (never pauses gameplay)
+                    StormWalkthroughHudHost(
+                        gameTitle = rom.displayTitle,
+                        platformName = "Nintendo 64",
+                        sgwPlatformId = 181,
+                        isRaHardcore = raBridge.raHardcoreActiveState.value,
+                        onApplyCheat = { chTitle, chCode ->
+                            if (raBridge.raHardcoreActive.get()) false
+                            else {
+                                val rKey = com.stormn64.emulator.data.RomRepository.getRomStorageKey(rom)
+                                val list = com.stormn64.emulator.data.N64Prefs.getCheatsForRom(rKey).toMutableList()
+                                val existingIdx = list.indexOfFirst { it.code.trim().equals(chCode.trim(), ignoreCase = true) }
+                                if (existingIdx >= 0) {
+                                    list[existingIdx] = list[existingIdx].copy(enabled = true)
+                                } else {
+                                    list.add(com.stormn64.emulator.model.CheatItem(id = "wt_${System.currentTimeMillis()}", name = chTitle, code = chCode.trim(), enabled = true))
+                                }
+                                com.stormn64.emulator.data.N64Prefs.saveCheatsForRom(rKey, list)
+                                controller.applyCheats(list)
+                                true
+                            }
+                        },
+                    )
         if (controller.showPauseMenuState.value) {
             val coverPath = remember(rom) {
                 BoxArtRepository.getCachedBoxArtPath(this@EmulatorActivity, rom, allowLibretro = true, allowRa = true)
