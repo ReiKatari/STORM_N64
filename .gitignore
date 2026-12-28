@@ -58,3 +58,5 @@ windows/installer/obj/
 dist/
 windows/target/
 .agents/
+qa/captures/
+qa/screenshots/
