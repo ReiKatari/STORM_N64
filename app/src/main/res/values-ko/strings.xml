@@ -180,7 +180,6 @@
     <string name="mp_title">멀티플레이 및 링크 케이블</string>
     <string name="mp_status_disconnected">연결 끊김</string>
     <string name="mp_mode_lan_link">LAN / Wi-Fi 링크 케이블 (2-4인)</string>
-    <string name="mp_mode_dolphin">Dolphin 게임큐브 JoyBus 링크</string>
     <string name="mp_mode_loopback">로컬 루프백 링크</string>
     <string name="mp_host_room">방 만들기</string>
     <string name="mp_join_room">방 참가</string>
@@ -864,10 +863,6 @@
     <string name="mp_saved_launch_join">저장됨! 게임을 실행하고 일시정지 -&gt; 링크에서 연결하세요.</string>
     <string name="mp_joined_fmt">%s에 참가함</string>
     <string name="mp_conn_failed">연결 실패</string>
-    <string name="mp_dolphin_ip">Dolphin IP 주소</string>
-    <string name="mp_dolphin_data_port">데이터 포트 (54970)</string>
-    <string name="mp_dolphin_clock_port">클럭 포트 (49420)</string>
-    <string name="mp_dolphin_connected">Dolphin JoyBus 연결됨!</string>
     <string name="mp_printer_failed">연결 실패</string>
     <string name="mp_loopback_desc">Wi-Fi 없이 2인 SIO 통신을 테스트할 수 있는 가상 로컬 루프백 케이블을 연결합니다.</string>
     <string name="mp_loopback_active">로컬 루프백 링크 활성!</string>

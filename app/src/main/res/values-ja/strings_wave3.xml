@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_hotkey_ff">早送り・速度切替</string>
+    <string name="a11y_hotkey_load">クイックロード</string>
+    <string name="a11y_hotkey_menu">ポーズメニューを開く</string>
+    <string name="a11y_hotkey_mode">左操作モード切替</string>
+    <string name="a11y_hotkey_rewind">巻き戻し</string>
+    <string name="a11y_hotkey_save">クイックセーブ</string>
+    <string name="a11y_hotkey_screenshot">スクリーンショット撮影</string>
+    <string name="a11y_hotkey_swap">左右コントロール入替</string>
+</resources>

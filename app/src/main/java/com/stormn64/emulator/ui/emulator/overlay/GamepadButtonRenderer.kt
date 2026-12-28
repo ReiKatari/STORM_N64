@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -72,6 +74,7 @@ internal fun FloatingQuickActionButton(
     hotkeyStyle: String = "circle",
     pulseWhenActive: Boolean = false,
     gestureModifier: Modifier? = null,
+    contentDescription: String? = null,
     onClick: () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -106,6 +109,11 @@ internal fun FloatingQuickActionButton(
         modifier = Modifier
             .offset { IntOffset((center.x - radiusPx).roundToInt(), (center.y - radiusPx).roundToInt()) }
             .size(diameterDp)
+            .semantics {
+                if (!contentDescription.isNullOrBlank()) {
+                    this.contentDescription = contentDescription
+                }
+            }
             .onGloballyPositioned { coords -> onBoundsChanged(coords.boundsInParent()) }
             .graphicsLayer {
                 val s = (1f + 0.05f * activeAnim) * (1f - 0.08f * pressAnim)
@@ -129,7 +137,7 @@ internal fun FloatingQuickActionButton(
             .then(clickMod),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(iconDp))
+        Icon(icon, contentDescription = contentDescription, tint = iconTint, modifier = Modifier.size(iconDp))
     }
 }
 

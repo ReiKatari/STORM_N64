@@ -636,20 +636,20 @@ class StormDsParityAndUpdaterTest {
         val repoRoot = resolveRepoRoot()
 
         val gradle = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradle.contains("versionCode = 152"))
-        assertTrue(gradle.contains("versionName = \"1.3.22\""))
+        assertTrue(gradle.contains("versionCode = 153"))
+        assertTrue(gradle.contains("versionName = \"1.3.23\""))
 
         val coreHeader = File(repoRoot, "core/include/storm_n64_core.h").readText(Charsets.UTF_8)
         assertTrue(Regex("""#define\s+STORM_N64_VERSION_STRING\s+"\d+\.\d+\.\d+"""").containsMatchIn(coreHeader))
 
         val cargoToml = File(repoRoot, "windows/Cargo.toml").readText(Charsets.UTF_8)
-        assertTrue(cargoToml.contains("version = \"1.3.22\""))
+        assertTrue(cargoToml.contains("version = \"1.3.23\""))
 
         val installerPs1 = File(repoRoot, "windows/Build_Installer.ps1").readText(Charsets.UTF_8)
         assertTrue(installerPs1.contains("Cargo.toml"))
 
         val installerCs = File(repoRoot, "windows/installer/Program.cs").readText(Charsets.UTF_8)
-        assertTrue(installerCs.contains("AppVersion = \"1.3.22\""))
+        assertTrue(installerCs.contains("AppVersion = \"1.3.23\""))
 
         val winI18n = File(repoRoot, "windows/ui/i18n.js").readText(Charsets.UTF_8)
         assertFalse(winI18n.contains("STORM 3D boot splash"))
@@ -825,7 +825,7 @@ class StormDsParityAndUpdaterTest {
     fun storm_n64_single_core_and_vulkan_portability_contracts_hold() {
         val repoRoot = resolveRepoRoot()
         val gradleText = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradleText.contains("versionName = \"1.3.22\""))
+        assertTrue(gradleText.contains("versionName = \"1.3.23\""))
         assertTrue(gradleText.contains("targets(\"storm_n64_core\")"))
 
         val headerText = File(repoRoot, "core/include/storm_n64_core.h").readText(Charsets.UTF_8)

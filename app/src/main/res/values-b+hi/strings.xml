@@ -180,7 +180,6 @@
     <string name="mp_title">मल्टीप्लेयर और लिंक केबल</string>
     <string name="mp_status_disconnected">डिस्कनेक्टेड</string>
     <string name="mp_mode_lan_link">LAN / Wi-Fi लिंक केबल (2P-4P)</string>
-    <string name="mp_mode_dolphin">Dolphin GameCube JoyBus लिंक</string>
     <string name="mp_mode_loopback">लोकल लूपबैक लिंक (एक ही डिवाइस)</string>
     <string name="mp_host_room">रूम होस्ट करें</string>
     <string name="mp_join_room">रूम से जुड़ें</string>
@@ -864,10 +863,6 @@
     <string name="mp_saved_launch_join">सहेजा गया! गेम शुरू करें और पॉज़ -&gt; लिंक / नेट से कनेक्ट करें।</string>
     <string name="mp_joined_fmt">%s में शामिल हुए</string>
     <string name="mp_conn_failed">कनेक्शन विफल</string>
-    <string name="mp_dolphin_ip">Dolphin IP पता</string>
-    <string name="mp_dolphin_data_port">डेटा पोर्ट (54970)</string>
-    <string name="mp_dolphin_clock_port">क्लॉक 포트 (49420)</string>
-    <string name="mp_dolphin_connected">Dolphin JoyBus कनेक्ट हो गया!</string>
     <string name="mp_printer_failed">जोड़ने में विफल</string>
     <string name="mp_loopback_desc">बिना Wi-Fi के तुरंत 2-खिलाड़ी SIO परीक्षण के लिए वर्चुअल लोकल लूपबैक केबल जोड़ता है।</string>
     <string name="mp_loopback_active">लोकल लूपबैक लिंक सक्रिय!</string>

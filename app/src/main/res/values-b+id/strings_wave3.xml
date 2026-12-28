@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_hotkey_ff">Kecepatan maju cepat</string>
+    <string name="a11y_hotkey_load">Muat cepat</string>
+    <string name="a11y_hotkey_menu">Buka menu jeda</string>
+    <string name="a11y_hotkey_mode">Ganti mode kontrol kiri</string>
+    <string name="a11y_hotkey_rewind">Putar ulang mundur</string>
+    <string name="a11y_hotkey_save">Simpan cepat</string>
+    <string name="a11y_hotkey_screenshot">Ambil tangkapan layar</string>
+    <string name="a11y_hotkey_swap">Tukar kontrol kiri dan kanan</string>
+</resources>

@@ -429,7 +429,10 @@ internal class EmulatorController(
                     fpsLastMs = nowMs
                 }
                 if (frameCounter % 30 == 0) netplayBridge.refreshStatusThrottled(activeHandle())
-                if (frameCounter % 300 == 0) saveManager.flushSramIfDirty()
+                if (frameCounter % 300 == 0) {
+                    saveManager.flushSramIfDirty()
+                    saveManager.performAutoSaveIfConfigured(force = false)
+                }
                 nextTickNs = paceNextFrame(nextTickNs, ff, isUnlimitedFf, effSpeedMult, stepsPerTick, slow, thermal, frameGenActive, frameVsyncSeq)
             }
 
@@ -453,7 +456,7 @@ internal class EmulatorController(
         val baseStepNs = surfaceHost.targetFrameDurationNs
         if (ff) {
             NativeCore.nativeSetFrameGenAlpha(0.0f)
-            val ffStepNs = baseStepNs
+            val ffStepNs = if (effSpeedMult < 0.75f) baseStepNs * 2L else baseStepNs
             val nowNs = System.nanoTime()
             val nextTickNs = (prevTickNs + ffStepNs).coerceIn(nowNs - ffStepNs * 2L, nowNs + ffStepNs * 2L)
             if (nextTickNs > nowNs) EmulatorCoreConfigSync.sleepUntilNs(nextTickNs, isRunning, isPaused)
@@ -563,7 +566,12 @@ internal class EmulatorController(
         }
         val cfg = N64Prefs.coreConfigState.value
         val raw = cfg.fastForwardMultiplier
-        val mult = if (enabled) (if (raw <= 0f || raw >= 10f) 16.0f else raw.coerceIn(1.5f, 8.0f)) else 1.0f
+        val mult = if (enabled) {
+            when {
+                raw <= 0f || raw >= 10f -> 16.0f
+                else -> raw.coerceIn(0.5f, 6.0f)
+            }
+        } else 1.0f
         coreLock.withLock { activeHandle().takeIf { it != 0L }?.let { NativeCore.nativeSetFastForward(it, mult) } }
         NativeCore.nativeAudioPause(shouldMuteAudio())
         return mult
@@ -629,35 +637,27 @@ internal class EmulatorController(
     }
 
     fun onPause() {
-        isActivityResumed = false
-        isPaused.set(true)
+        isActivityResumed = false; isPaused.set(true)
         if (rewindHeld.compareAndSet(true, false)) rewindHeldState.value = false
-        updateRumbleHaptics(0f)
-        stopChoreographer()
-        inputBridge.clearAllOnPause()
+        updateRumbleHaptics(0f); stopChoreographer(); inputBridge.clearAllOnPause()
         NativeCore.nativeAudioPause(true)
+        if (activity.isFinishing) saveManager.performAutoSaveIfConfigured(force = true)
         saveManager.flushSram()
-        motionAndThermal.unregisterMotionSensors()
-        motionAndThermal.unregisterThermal()
+        motionAndThermal.unregisterMotionSensors(); motionAndThermal.unregisterThermal()
         surfaceHost.onPause()
     }
 
     fun onStop() = saveManager.flushSram()
 
     fun onDestroy() {
-        isDestroying.set(true)
-        stopChoreographer()
-        updateRumbleHaptics(0f)
-        isRunning.set(false)
-        isPaused.set(false)
-        surfaceHost.pendingVkRender.set(false)
-        pauseLock.withLock { pauseCondition.signalAll() }
-        vsyncLock.withLock { vsyncCondition.signalAll() }
-        val thread = emuThread
-        emuThread = null
-        thread?.interrupt()
-        runCatching { thread?.join(2500L) }
-        if (thread == null || !thread.isAlive) {
+        saveManager.performAutoSaveIfConfigured(force = true)
+        isDestroying.set(true); stopChoreographer(); updateRumbleHaptics(0f)
+        isRunning.set(false); isPaused.set(false); surfaceHost.pendingVkRender.set(false)
+        pauseLock.withLock { pauseCondition.signalAll() }; vsyncLock.withLock { vsyncCondition.signalAll() }
+        val thread = emuThread; emuThread = null; thread?.interrupt()
+        RetroAchievementsClient.currentCoreName = null; raBridge.dispose(); inputBridge.dispose()
+        Thread({
+            runCatching { thread?.join(5000L) }
             coreLock.withLock {
                 val h = nativeHandle
                 if (h != 0L) {
@@ -667,11 +667,7 @@ internal class EmulatorController(
                     runCatching { NativeCore.nativeDestroy(h) }
                 }
             }
-        }
-        surfaceHost.onDestroy()
-        saveManager.recycle()
-        RetroAchievementsClient.currentCoreName = null
-        raBridge.dispose()
-        inputBridge.dispose()
+            surfaceHost.onDestroy(); saveManager.recycle()
+        }, "StormN64Teardown").start()
     }
 }

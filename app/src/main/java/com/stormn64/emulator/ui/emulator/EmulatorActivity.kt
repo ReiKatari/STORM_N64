@@ -550,7 +550,11 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 onTakeScreenshot = { saveManager.captureScreenshot() },
                 onOpenSettings = { startActivity(Intent(this@EmulatorActivity, SettingsActivity::class.java).putExtra("in_game", true)) },
                 onReset = { controller.resetRomLocked(); controller.setPaused(false) },
-                onExit = { saveManager.flushSram(); finish() },
+                onExit = {
+                    saveManager.performAutoSaveIfConfigured(force = true)
+                    saveManager.flushSram()
+                    finish()
+                },
                 liveFrameBitmap = saveManager.livePauseFrameState.value,
             )
         }

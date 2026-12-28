@@ -332,7 +332,7 @@ fun PauseMenuOverlay(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val ffPresets = listOf(1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f)
+                    val ffPresets = listOf(0.5f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 16.0f)
                     val rwPresets = listOf(0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f)
                     val ffSrc = remember { MutableInteractionSource() }; val rwSrc = remember { MutableInteractionSource() }
                     Row(
@@ -525,7 +525,7 @@ fun PauseMenuOverlay(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val ffPresets = listOf(1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f)
+                    val ffPresets = listOf(0.5f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 16.0f)
                     val rwPresets = listOf(0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f)
                     val ffSrc = remember { MutableInteractionSource() }; val rwSrc = remember { MutableInteractionSource() }
                     Row(

@@ -12,6 +12,8 @@ std::atomic<bool> g_pin_big_cores{true};
 std::atomic<bool> g_adpf_enabled{true};
 std::atomic<uint32_t> g_thread_policy_gen{1};
 std::atomic<float> g_fast_forward_mult{1.0f};
+std::atomic<bool> g_enable_fb_emulation{true};
+std::atomic<bool> g_enable_hw_lighting{false};
 
 static jstring format_rom_info(JNIEnv* env, const StormN64RomInfo& info) {
     char buf[512];
@@ -188,7 +190,16 @@ Java_ru_stormgames_n64_NativeCore_nativeSetConfig(
     cfg.dynamic_rate_control = dynamicRateControl == JNI_TRUE ? 1 : 0;
     cfg.drc_max_skew = drcMaxSkew;
     cfg.optimization_profile = optimizationProfile;
+    cfg.enable_fb_emulation = storm::jni::g_enable_fb_emulation.load(std::memory_order_relaxed) ? 1 : 0;
+    cfg.enable_hw_lighting = storm::jni::g_enable_hw_lighting.load(std::memory_order_relaxed) ? 1 : 0;
     return storm_n64_set_config(ctx, &cfg);
+}
+
+JNIEXPORT void JNICALL
+Java_ru_stormgames_n64_NativeCore_nativeSetExtraVideoOptions(
+    JNIEnv*, jclass, jlong handle, jboolean enableFbEmulation, jboolean enableHwLighting) {
+    storm::jni::g_enable_fb_emulation.store(enableFbEmulation == JNI_TRUE, std::memory_order_relaxed);
+    storm::jni::g_enable_hw_lighting.store(enableHwLighting == JNI_TRUE, std::memory_order_relaxed);
 }
 
 JNIEXPORT void JNICALL
@@ -270,6 +281,7 @@ Java_ru_stormgames_n64_NativeCore_nativeInsertCoin(JNIEnv*, jclass, jlong handle
 
 JNIEXPORT jint JNICALL
 Java_ru_stormgames_n64_NativeCore_nativeRunFrame(JNIEnv*, jclass, jlong handle) {
+    storm::android_audio_poll_xrun();
     auto* ctx = reinterpret_cast<StormN64Context*>(handle);
     static thread_local uint32_t applied_gen = 0;
     static thread_local storm::AdpfHintSession tl_adpf;
@@ -280,7 +292,8 @@ Java_ru_stormgames_n64_NativeCore_nativeRunFrame(JNIEnv*, jclass, jlong handle) 
         storm_n64_get_video_info(ctx, nullptr, nullptr, &fps);
         if (fps < 20.0f || fps > 120.0f) fps = 60.0f;
     }
-    const float ff = std::max(1.0f, storm::jni::g_fast_forward_mult.load(std::memory_order_relaxed));
+    const float raw_ff = storm::jni::g_fast_forward_mult.load(std::memory_order_relaxed);
+    const float ff = (raw_ff <= 0.01f) ? 16.0f : std::max(0.25f, raw_ff);
     const int64_t target_ns = std::clamp<int64_t>(
         static_cast<int64_t>(1000000000.0 / (static_cast<double>(fps) * static_cast<double>(ff))),
         2000000LL, 25000000LL);

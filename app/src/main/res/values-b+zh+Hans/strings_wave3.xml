@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_hotkey_ff">快进与倍速切换</string>
+    <string name="a11y_hotkey_load">快速读档</string>
+    <string name="a11y_hotkey_menu">打开暂停菜单</string>
+    <string name="a11y_hotkey_mode">切换左侧操控模式</string>
+    <string name="a11y_hotkey_rewind">倒带回溯</string>
+    <string name="a11y_hotkey_save">快速存档</string>
+    <string name="a11y_hotkey_screenshot">截取游戏画面</string>
+    <string name="a11y_hotkey_swap">互换左右手柄布局</string>
+</resources>

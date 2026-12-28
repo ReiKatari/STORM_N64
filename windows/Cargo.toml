@@ -1,6 +1,6 @@
 [package]
 name = "storm_n64"
-version = "1.3.22"
+version = "1.3.23"
 edition = "2021"
 description = "STORM N64 - Unified STORM Desktop Emulator"
 

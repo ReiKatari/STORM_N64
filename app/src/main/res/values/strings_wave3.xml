@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_hotkey_ff">Fast Forward Speed</string>
+    <string name="a11y_hotkey_load">Quick Load</string>
+    <string name="a11y_hotkey_menu">Open Pause Menu</string>
+    <string name="a11y_hotkey_mode">Switch Left Control Mode</string>
+    <string name="a11y_hotkey_rewind">Rewind</string>
+    <string name="a11y_hotkey_save">Quick Save</string>
+    <string name="a11y_hotkey_screenshot">Take Screenshot</string>
+    <string name="a11y_hotkey_swap">Swap Left and Right Controls</string>
+</resources>

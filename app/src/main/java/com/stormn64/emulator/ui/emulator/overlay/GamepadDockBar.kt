@@ -1,5 +1,6 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.stormn64.emulator.ui.emulator.overlay
+import androidx.compose.material.IconButton
 
 import android.os.Vibrator
 import androidx.compose.foundation.background
@@ -12,15 +13,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.stormn64.emulator.R
 import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.model.ConsoleSystem
 import com.stormn64.emulator.model.DEFAULT_HOTKEY_ORDER
@@ -299,6 +304,17 @@ internal fun GamepadHotkeysAndDockLayer(
         hapticsEnabled = profile.hapticsEnabled,
     )
 
+    val dockDescs = mapOf(
+        "MENU" to stringResource(R.string.a11y_hotkey_menu),
+        "QUICK_SAVE" to stringResource(R.string.a11y_hotkey_save),
+        "QUICK_LOAD" to stringResource(R.string.a11y_hotkey_load),
+        "FAST_FORWARD" to stringResource(R.string.a11y_hotkey_ff),
+        "REWIND" to stringResource(R.string.a11y_hotkey_rewind),
+        "SCREENSHOT" to stringResource(R.string.a11y_hotkey_screenshot),
+        "STICK_TOGGLE" to stringResource(R.string.a11y_hotkey_mode),
+        "SWAP_SIDES" to stringResource(R.string.a11y_hotkey_swap),
+    )
+
     if (placement == "floating") {
         val showAnyQuick = profile.showQuickStrip
         val specs = listOf(
@@ -326,6 +342,7 @@ internal fun GamepadHotkeysAndDockLayer(
                     borderGlow = if (isRewind) STORM_HOTKEY_REWIND_RING else STORM_HOTKEY_CRIMSON,
                     active = spec.active, alpha = alpha, hotkeyStyle = profile.hotkeyStyle,
                     pulseWhenActive = isFf || isRewind,
+                    contentDescription = dockDescs[spec.iconKey],
                     gestureModifier = when {
                         isFf -> ffGestureMod
                         isRewind -> rewindGestureMod
@@ -357,8 +374,8 @@ internal fun GamepadHotkeysAndDockLayer(
         val dockW = with(density) { dock.width.toDp() }
         val dockH = with(density) { dock.height.toDp() }
         val swapped = profile.swapDpadAndStick
-        val displayHotkeys = if (swapped) orderedHotkeys.asReversed() else orderedHotkeys
-        val itemCount = (displayHotkeys.size + if (hasPlatformControls) 1 else 0).coerceAtLeast(1)
+        val displayHotkeys = (if (swapped) orderedHotkeys.asReversed() else orderedHotkeys).take(8)
+        val itemCount = displayHotkeys.size.coerceAtLeast(1)
         val sideMarginDp = 12.dp
         val availIconsW = (dockW - sideMarginDp * 2).coerceAtLeast(1.dp)
         val slotW = availIconsW / itemCount.toFloat()
@@ -376,16 +393,15 @@ internal fun GamepadHotkeysAndDockLayer(
         val btnSize = minOf(34.dp * hotkeyScale, maxBtnFit).coerceIn(minBtnDp, 38.dp)
         val iconSize = (btnSize * 0.53f).coerceIn(11.dp, 21.dp)
 
-        @Composable
-        fun SystemToggleBtn() {
-            if (hasPlatformControls) {
-                SystemControlsToggleButton(system, ddMouseActive, style.glow, platformPopupOpen, profile.hotkeyStyle, onClick = onTogglePlatformPopup, pillMode = false, sizeDp = btnSize, iconSizeDp = iconSize)
-            }
-        }
-
         Box(
             modifier = Modifier.offset { IntOffset(dock.left.roundToInt(), dock.top.roundToInt()) }.size(dockW, dockH)
-                .background(STORM_HOTKEY_DOCK_BG).border(0.8.dp, STORM_HOTKEY_CRIMSON.copy(alpha = 0.28f)),
+                .background(STORM_HOTKEY_DOCK_BG)
+                .drawBehind {
+                    val strokePx = 0.8.dp.toPx()
+                    val hairline = STORM_HOTKEY_CRIMSON.copy(alpha = 0.34f)
+                    drawRect(color = hairline, topLeft = Offset.Zero, size = Size(size.width, strokePx))
+                    drawRect(color = hairline, topLeft = Offset(0f, size.height - strokePx), size = Size(size.width, strokePx))
+                },
             contentAlignment = Alignment.Center,
         ) {
             Row(
@@ -393,7 +409,6 @@ internal fun GamepadHotkeysAndDockLayer(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(gapDp, Alignment.CenterHorizontally),
             ) {
-                if (swapped) SystemToggleBtn()
                 displayHotkeys.forEach { item ->
                     val isFf = item.key == "FAST_FORWARD"
                     val isRewind = item.key == "REWIND"
@@ -407,6 +422,7 @@ internal fun GamepadHotkeysAndDockLayer(
                         iconSizeDp = iconSize,
                         hotkeyStyle = profile.hotkeyStyle,
                         pulseWhenActive = isFf || isRewind,
+                        contentDescription = dockDescs[item.key],
                         gestureModifier = when {
                             isFf -> ffGestureMod
                             isRewind -> rewindGestureMod
@@ -414,7 +430,16 @@ internal fun GamepadHotkeysAndDockLayer(
                         },
                     )
                 }
-                if (!swapped) SystemToggleBtn()
+            }
+        }
+        if (hasPlatformControls) {
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset(0, (dock.bottom + with(density) { 4.dp.toPx() }).roundToInt()) }
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                SystemControlsToggleButton(system, ddMouseActive, style.glow, platformPopupOpen, profile.hotkeyStyle, onClick = onTogglePlatformPopup, pillMode = true)
             }
         }
     } else if (effectiveLayout.hasSideWings) {
@@ -460,7 +485,7 @@ internal fun GamepadHotkeysAndDockLayer(
                 horizontalAlignment = if (isLeftWing) Alignment.Start else Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (items.isNotEmpty()) LandscapeWingHotkeysGrid(items, profile, style.glow, wingHotkeyStyle, symmetricBtnDp, spacingDp, ffGestureMod, rewindGestureMod)
+                if (items.isNotEmpty()) LandscapeWingHotkeysGrid(items, profile, style.glow, wingHotkeyStyle, symmetricBtnDp, spacingDp, ffGestureMod, rewindGestureMod, dockDescs)
                 if (isDpadSide && hasPlatformControls && remainingAfterGrid >= 30.dp) {
                     SystemControlsToggleButton(system, ddMouseActive, style.glow, platformPopupOpen, wingHotkeyStyle, onClick = onTogglePlatformPopup, pillMode = true)
                 }
@@ -492,6 +517,7 @@ internal fun GamepadHotkeysAndDockLayer(
                     iconSizeDp = iconSize,
                     hotkeyStyle = profile.hotkeyStyle,
                     pulseWhenActive = isFf || isRewind,
+                    contentDescription = dockDescs[item.key],
                     gestureModifier = when {
                         isFf -> ffGestureMod
                         isRewind -> rewindGestureMod
@@ -509,7 +535,7 @@ internal fun GamepadHotkeysAndDockLayer(
             val controlsTopPx = computePortraitControlsTopPx(profile, meta, rects) ?: deck.bottom
             val deckWDp = with(density) { deck.width.toDp() }
             val popupW = (deckWDp - 16.dp).coerceIn(220.dp, 300.dp)
-            val topPx = effectiveLayout.dockBarRect.bottom + with(density) { 6.dp.toPx() }
+            val topPx = effectiveLayout.dockBarRect.bottom + with(density) { 36.dp.toPx() }
             val maxHPx = (controlsTopPx - with(density) { 8.dp.toPx() } - topPx).coerceAtLeast(with(density) { 72.dp.toPx() })
             val leftPx = deck.center.x - with(density) { popupW.toPx() } * 0.5f
             PlatformControlsPopupCard(system, ddMouseActive, style.glow, actions, onDismiss = onDismissPlatformPopup, modifier = Modifier.offset { IntOffset(leftPx.roundToInt(), topPx.roundToInt()) }.width(popupW).heightIn(max = with(density) { maxHPx.toDp() }))
@@ -537,6 +563,7 @@ private fun LandscapeWingHotkeysGrid(
     spacingDp: Dp,
     ffGestureMod: Modifier,
     rewindGestureMod: Modifier,
+    dockDescs: Map<String, String>,
 ) {
     if (items.isEmpty()) return
     val cols = if (items.size > 2) 2 else items.size.coerceAtLeast(1)
@@ -558,6 +585,7 @@ private fun LandscapeWingHotkeysGrid(
                             iconSizeDp = iconSize,
                             hotkeyStyle = hotkeyStyle,
                             pulseWhenActive = isFf || isRewind,
+                            contentDescription = dockDescs[item.key],
                             gestureModifier = when {
                                 isFf -> ffGestureMod
                                 isRewind -> rewindGestureMod

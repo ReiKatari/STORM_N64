@@ -21,6 +21,7 @@ bool android_audio_start(StormN64Context* ctx, int sample_rate = 0, int latency_
 void android_audio_stop();
 void android_audio_pause(bool paused);
 void android_audio_set_latency_ms(int latency_ms);
+void android_audio_poll_xrun();
 
 bool gles_init(const std::string& shader_source);
 void gles_resize(int w, int h);

@@ -55,30 +55,35 @@ void compress_delta_stream(const uint8_t* src, size_t src_len, std::vector<uint8
     }
 }
 
-void decompress_delta_stream(const uint8_t* src, size_t src_len, std::vector<uint8_t>& out) {
+void decompress_delta_stream(const uint8_t* src, size_t src_len, std::vector<uint8_t>& out, size_t expected_size) {
     out.clear();
+    if (expected_size > 0u) {
+        out.reserve(expected_size);
+    }
     size_t i = 0;
     while (i < src_len) {
         uint8_t tok = src[i++];
         if (tok < 0x7Fu) {
             size_t lit = static_cast<size_t>(tok) + 1u;
-            if (i + lit > src_len) break;
+            if (i + lit > src_len || out.size() + lit > expected_size) break;
             out.insert(out.end(), src + i, src + i + lit);
             i += lit;
         } else if (tok == 0x7Fu) {
             if (i + 2 > src_len) break;
             size_t lit = static_cast<size_t>(src[i]) | (static_cast<size_t>(src[i + 1]) << 8);
             i += 2;
-            if (i + lit > src_len) break;
+            if (i + lit > src_len || out.size() + lit > expected_size) break;
             out.insert(out.end(), src + i, src + i + lit);
             i += lit;
         } else if (tok < 0xFFu) {
             size_t run = static_cast<size_t>(tok - 0x80u) + 2u;
+            if (out.size() + run > expected_size) break;
             out.insert(out.end(), run, 0);
         } else {
             if (i + 2 > src_len) break;
             size_t run = static_cast<size_t>(src[i]) | (static_cast<size_t>(src[i + 1]) << 8);
             i += 2;
+            if (out.size() + run > expected_size) break;
             out.insert(out.end(), run, 0);
         }
     }
@@ -199,8 +204,9 @@ bool RewindRingBuffer::pop_state(std::vector<uint8_t>& out_state, bool use_simd)
     used_bytes_ -= cf.compressed.size();
 
     if (cf.segment_count > 0 && !cf.compressed.empty()) {
-        decompress_delta_stream(cf.compressed.data(), cf.compressed.size(), raw_delta_scratch_);
         const size_t stride = 4 + kSegmentSize;
+        const size_t expected_size = static_cast<size_t>(cf.segment_count) * stride;
+        decompress_delta_stream(cf.compressed.data(), cf.compressed.size(), raw_delta_scratch_, expected_size);
         const size_t n = std::min<size_t>(cf.segment_count, raw_delta_scratch_.size() / stride);
         uint8_t* cur_bytes = last_state_.data();
         for (size_t i = 0; i < n; ++i) {

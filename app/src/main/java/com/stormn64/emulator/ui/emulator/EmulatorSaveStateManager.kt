@@ -31,6 +31,43 @@ internal class EmulatorSaveStateManager(
     private var reusablePausePixels: IntArray? = null
     private var reusableCapturePixels: IntArray? = null
     private val materializedUriCache = HashMap<String, String>()
+    @Volatile private var lastPeriodicSaveMs: Long = 0L
+    private val autoSavedOnExit = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    fun performAutoLoadOnStartLocked(h: Long, rom: RomEntry, isHardcore: Boolean) {
+        lastPeriodicSaveMs = System.currentTimeMillis()
+        autoSavedOnExit.set(false)
+        val cfg = N64Prefs.coreConfigState.value
+        if (!cfg.autoLoadOnStart || isHardcore || h == 0L) return
+        val file = RomRepository.getStateFile(context, rom, 0)
+        if (!file.exists() || file.length() <= 0L) return
+        if (NativeCore.nativeLoadStateFile(h, file.absolutePath) == 0) {
+            controller.surfaceHost.requestVideoRender()
+        }
+    }
+
+    fun performAutoSaveIfConfigured(force: Boolean) {
+        val rom = controller.romEntry ?: return
+        if (controller.raBridge.raHardcoreActive.get()) return
+        val cfg = N64Prefs.coreConfigState.value
+        val now = System.currentTimeMillis()
+        val shouldSave = if (force) {
+            cfg.autoSaveOnExit && autoSavedOnExit.compareAndSet(false, true)
+        } else {
+            val min = cfg.periodicAutoSaveMin
+            min > 0 && (now - lastPeriodicSaveMs) >= min * 60_000L
+        }
+        if (!shouldSave) return
+        val file = RomRepository.getStateFile(context, rom, 0)
+        file.parentFile?.mkdirs()
+        controller.coreLock.withLock {
+            val h = controller.nativeHandle
+            if (h != 0L) {
+                NativeCore.nativeSaveStateFile(h, file.absolutePath)
+                lastPeriodicSaveMs = now
+            }
+        }
+    }
 
     fun saveStateSlot(slot: Int) {
         val rom = controller.romEntry ?: return

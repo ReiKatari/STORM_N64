@@ -180,7 +180,6 @@
     <string name="mp_title">Mehrspieler &amp; Link-Kabel</string>
     <string name="mp_status_disconnected">Getrennt</string>
     <string name="mp_mode_lan_link">LAN / WLAN Link-Kabel (2P-4P)</string>
-    <string name="mp_mode_dolphin">Dolphin JoyBus-Link</string>
     <string name="mp_mode_loopback">Lokaler Loopback-Link</string>
     <string name="mp_host_room">Raum hosten</string>
     <string name="mp_join_room">Raum beitreten</string>
@@ -864,10 +863,6 @@
     <string name="mp_saved_launch_join">Gespeichert! Spiel starten und über Pause -&gt; Link / Netz verbinden.</string>
     <string name="mp_joined_fmt">Beigetreten: %s</string>
     <string name="mp_conn_failed">Verbindung fehlgeschlagen</string>
-    <string name="mp_dolphin_ip">Dolphin-IP</string>
-    <string name="mp_dolphin_data_port">Datenport (54970)</string>
-    <string name="mp_dolphin_clock_port">Taktport (49420)</string>
-    <string name="mp_dolphin_connected">Dolphin JoyBus verbunden!</string>
     <string name="mp_printer_failed">Verbindung fehlgeschlagen</string>
     <string name="mp_loopback_desc">Verbindet ein virtuelles lokales Loopback-Kabel für 2-Spieler-SIO-Tests ohne WLAN.</string>
     <string name="mp_loopback_active">Lokales Loopback-Linkkabel aktiv!</string>

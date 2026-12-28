@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_hotkey_ff">Ускорение и выбор скорости</string>
+    <string name="a11y_hotkey_load">Быстрая загрузка</string>
+    <string name="a11y_hotkey_menu">Открыть меню паузы</string>
+    <string name="a11y_hotkey_mode">Сменить режим левого управления</string>
+    <string name="a11y_hotkey_rewind">Перемотка назад</string>
+    <string name="a11y_hotkey_save">Быстрое сохранение</string>
+    <string name="a11y_hotkey_screenshot">Сделать снимок экрана</string>
+    <string name="a11y_hotkey_swap">Поменять местами левую и правую стороны</string>
+</resources>

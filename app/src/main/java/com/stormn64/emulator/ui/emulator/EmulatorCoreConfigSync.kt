@@ -50,11 +50,11 @@ internal object EmulatorCoreConfigSync {
             )
         }
         val unlimited = rawMult <= 0f || rawMult >= 10f
-        val eff = if (unlimited) 16.0f else rawMult.coerceIn(1.5f, 8.0f)
+        val eff = if (unlimited) 16.0f else rawMult.coerceIn(0.5f, 6.0f)
         val steps = when {
-            unlimited -> 4
-            eff < 2.0f -> 1
-            else -> eff.roundToInt().coerceIn(2, 8)
+            unlimited -> 8
+            eff < 1.5f -> 1
+            else -> eff.roundToInt().coerceIn(2, 6)
         }
         return FastForwardPace(isUnlimited = unlimited, effectiveMult = eff, stepsPerTick = steps)
     }
@@ -217,6 +217,7 @@ internal object EmulatorCoreConfigSync {
         runCatching { NativeCore.nativeSetAudioStereoPanorama(h, romOverrides.effectiveStereoPanorama(cfg.audioStereoPanorama)) }
         runCatching { NativeCore.nativeSetAudioBufferLevel(h, 0.5f) }
         if (cfg.audioMuted) NativeCore.nativeAudioPause(true)
+        saveManager.performAutoLoadOnStartLocked(h, rom, raActiveHardcore)
         return BootLoadOutcome(0, newW, newH, resolvedCore)
     }
 
@@ -255,6 +256,19 @@ internal object EmulatorCoreConfigSync {
             NativeCore.FILTER_FSR1 -> 1
             else -> 0
         }
+        val effUpscaledFilter = when {
+            effFilter != NativeCore.FILTER_NEAREST -> effFilter
+            cfg.upscaleMode == NativeCore.UPSCALE_XBRZ -> NativeCore.FILTER_XBRZ_LITE
+            cfg.upscaleMode == NativeCore.UPSCALE_LCD_HD -> NativeCore.FILTER_LCD_GRID
+            cfg.upscaleMode == NativeCore.UPSCALE_CRT_HD -> NativeCore.FILTER_CRT_SCANLINES
+            cfg.upscaleMode != NativeCore.UPSCALE_NONE -> NativeCore.FILTER_SHARP_BILINEAR
+            else -> effFilter
+        }
+        val effScaleResolved = if (cfg.upscaleMode != NativeCore.UPSCALE_NONE && !isThermalThrottled) {
+            effScale.coerceAtLeast(2)
+        } else {
+            effScale
+        }
         val opt = N64Prefs.getEffectiveOptimizationProfile()
 
         NativeCore.nativeSetConfig(
@@ -263,7 +277,7 @@ internal object EmulatorCoreConfigSync {
             cfg.regionMode,
             effRdpPlugin,
             cfg.cpuCore,
-            effScale,
+            effScaleResolved,
             cfg.enableExpansionPak,
             cfg.pak1,
             cfg.pak2,
@@ -277,7 +291,7 @@ internal object EmulatorCoreConfigSync {
             resolvedAleck,
             resolvedDdDisk,
             cfg.colorCorrectionMode,
-            effFilter,
+            effUpscaledFilter,
             cfg.audioHighpassMode,
             cfg.audioInterpMode,
             cfg.channelVolumes.toFloatArray(),
@@ -290,6 +304,7 @@ internal object EmulatorCoreConfigSync {
             cfg.drcMaxSkew,
             opt,
         )
+        runCatching { NativeCore.nativeSetExtraVideoOptions(h, cfg.enableFbEmulation, cfg.enableHwLighting) }
         // N64-015: resolutionScale is handled exclusively by RDP in nativeSetConfig; never double-upscale on CPU
         NativeCore.nativeSetPerformance(h, if (isHardcore) 100 else cfg.cpuOverclockPct, cfg.frameSkip)
         NativeCore.nativeSetOptimizationProfile(h, opt)
@@ -341,9 +356,10 @@ internal class FastForwardStepAccumulator {
 
     fun nextSteps(multiplier: Float, isUnlimited: Boolean): Int {
         if (isUnlimited) return 8
-        val m = if (multiplier.isFinite()) multiplier.coerceIn(1.5f, 8.0f) else 2.0f
+        val m = if (multiplier.isFinite()) multiplier.coerceIn(0.5f, 6.0f) else 2.0f
+        if (m < 0.75f) return 1
         accum += m
-        val steps = accum.toInt().coerceIn(1, 8)
+        val steps = accum.toInt().coerceIn(1, 6)
         accum -= steps.toFloat()
         return steps
     }

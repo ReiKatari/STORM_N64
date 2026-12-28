@@ -285,6 +285,7 @@ object NativeCore {
     const val SEARCH_DECREASED = 7
 
     @JvmStatic external fun nativeSetUpscale(handle: Long, scale: Int, mode: Int)
+    @JvmStatic external fun nativeSetExtraVideoOptions(handle: Long, enableFbEmulation: Boolean, enableHwLighting: Boolean)
     @JvmStatic external fun nativeSetPerformance(handle: Long, cpuOverclockPct: Int, frameSkip: Int)
     @JvmStatic external fun nativeWriteMemory(handle: Long, region: Int, addr: Int, value: Int, sizeBytes: Int): Int
     @JvmStatic external fun nativeMemSearchReset(handle: Long, region: Int, valueSize: Int): Int

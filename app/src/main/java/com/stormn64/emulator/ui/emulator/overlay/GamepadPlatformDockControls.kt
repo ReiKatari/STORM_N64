@@ -1,4 +1,5 @@
 package com.stormn64.emulator.ui.emulator.overlay
+import androidx.compose.material.IconButton
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -49,6 +50,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
+import com.stormn64.emulator.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -135,6 +140,7 @@ internal fun StormDrawerIconButton(
     hotkeyStyle: String = "circle",
     pulseWhenActive: Boolean = false,
     gestureModifier: Modifier? = null,
+    contentDescription: String? = null,
 ) {
     val shape = remember(hotkeyStyle) { OverlayCustomizationKit.resolveHotkeyShape(hotkeyStyle) }
     val isMinimal = hotkeyStyle.equals("minimal", ignoreCase = true)
@@ -187,6 +193,11 @@ internal fun StormDrawerIconButton(
     Box(
         modifier = Modifier
             .size(sizeDp)
+            .semantics {
+                if (!contentDescription.isNullOrBlank()) {
+                    this.contentDescription = contentDescription
+                }
+            }
             .graphicsLayer {
                 scaleX = scaleAnim
                 scaleY = scaleAnim
@@ -211,7 +222,7 @@ internal fun StormDrawerIconButton(
             .then(clickMod),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = tintColor, modifier = Modifier.size(iconSizeDp))
+        Icon(icon, contentDescription = contentDescription, tint = tintColor, modifier = Modifier.size(iconSizeDp))
     }
 }
 
@@ -243,7 +254,7 @@ internal fun SystemControlsToggleButton(
         ) {
             Icon(spec.icon, contentDescription = spec.tag, tint = if (expanded) borderGlow else spec.accent, modifier = Modifier.size(13.dp))
             Text(spec.tag, color = if (expanded) borderGlow else Color.White, fontFamily = WatermelonMono, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = if (expanded) borderGlow else spec.accent, modifier = Modifier.size(12.dp))
+            Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = spec.tag, tint = if (expanded) borderGlow else spec.accent, modifier = Modifier.size(12.dp))
         }
         return
     }
@@ -258,7 +269,7 @@ internal fun SystemControlsToggleButton(
             .clickable(onClick = onClick),
     ) {
         Icon(spec.icon, contentDescription = spec.tag, tint = if (expanded) borderGlow else spec.accent, modifier = Modifier.align(Alignment.Center).size(iconSizeDp))
-        Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = if (expanded) borderGlow else spec.accent, modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(9.dp))
+        Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = spec.tag, tint = if (expanded) borderGlow else spec.accent, modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(9.dp))
     }
 }
 
@@ -281,7 +292,7 @@ internal fun PlatformControlsPopupCard(
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(system.label, color = Color.White, fontFamily = SpaceGrotesk, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Icon(Icons.Filled.Close, contentDescription = null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp).clickable(onClick = onDismiss))
+            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.close), tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp).clickable(onClick = onDismiss))
         }
 
         if (system == ConsoleSystem.N64DD) {

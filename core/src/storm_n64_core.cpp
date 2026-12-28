@@ -398,6 +398,8 @@ STORM_N64_API void storm_n64_get_default_config(StormN64Config* out_cfg) {
     out_cfg->dynamic_rate_control = 1;
     out_cfg->drc_max_skew = 0.005f;
     out_cfg->optimization_profile = STORM_OPT_BALANCED;
+    out_cfg->enable_fb_emulation = 1;
+    out_cfg->enable_hw_lighting = 0;
 }
 
 STORM_N64_API int storm_n64_set_config(StormN64Context* ctx, const StormN64Config* cfg) {
@@ -780,7 +782,7 @@ STORM_N64_API int storm_n64_run_frame(StormN64Context* ctx) {
 
 STORM_N64_API void storm_n64_set_fast_forward(StormN64Context* ctx, float mult) {
     if (!ctx) return;
-    float clamped = std::clamp(mult, 0.25f, 16.0f);
+    float clamped = (mult <= 0.0f || !(mult == mult)) ? 16.0f : std::clamp(mult, 0.25f, 16.0f);
     ctx->fast_forward.store(clamped, std::memory_order_release);
     ctx->audio_dsp.set_fast_forward_mult(clamped);
 }

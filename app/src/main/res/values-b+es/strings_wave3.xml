@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_hotkey_ff">Avance rapido y velocidad</string>
+    <string name="a11y_hotkey_load">Carga rapida</string>
+    <string name="a11y_hotkey_menu">Abrir menu de pausa</string>
+    <string name="a11y_hotkey_mode">Cambiar modo de control izquierdo</string>
+    <string name="a11y_hotkey_rewind">Rebobinar</string>
+    <string name="a11y_hotkey_save">Guardado rapido</string>
+    <string name="a11y_hotkey_screenshot">Capturar pantalla</string>
+    <string name="a11y_hotkey_swap">Intercambiar controles izquierdo y derecho</string>
+</resources>

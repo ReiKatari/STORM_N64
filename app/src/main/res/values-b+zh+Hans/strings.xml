@@ -180,7 +180,6 @@
     <string name="mp_title">联机与通信电缆</string>
     <string name="mp_status_disconnected">未连接</string>
     <string name="mp_mode_lan_link">局域网 / Wi-Fi 通信电缆 (2-4人)</string>
-    <string name="mp_mode_dolphin">Dolphin GameCube JoyBus 联动</string>
     <string name="mp_mode_loopback">本地环回测试联机</string>
     <string name="mp_host_room">创建房间</string>
     <string name="mp_join_room">加入房间</string>
@@ -864,10 +863,6 @@
     <string name="mp_saved_launch_join">已保存！启动游戏并在 暂停 -&gt; 联机 中连接。</string>
     <string name="mp_joined_fmt">已加入 %s</string>
     <string name="mp_conn_failed">连接失败</string>
-    <string name="mp_dolphin_ip">Dolphin IP 地址</string>
-    <string name="mp_dolphin_data_port">数据端口 (54970)</string>
-    <string name="mp_dolphin_clock_port">时钟端口 (49420)</string>
-    <string name="mp_dolphin_connected">Dolphin JoyBus 已连接！</string>
     <string name="mp_printer_failed">连接失败</string>
     <string name="mp_loopback_desc">无需 Wi-Fi，连接虚拟本地环回连接线即可测试双人 SIO 通信。</string>
     <string name="mp_loopback_active">本地环回连接已激活！</string>

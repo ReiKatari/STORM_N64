@@ -1,5 +1,6 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.stormn64.emulator.ui.emulator.overlay
+import androidx.compose.material.IconButton
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

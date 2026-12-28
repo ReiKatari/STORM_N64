@@ -102,6 +102,15 @@ public:
         paused_.store(paused, std::memory_order_release);
     }
 
+    void apply_pending_buffer_size_non_rt() {
+        const int32_t req = pending_buffer_frames_.exchange(0, std::memory_order_acq_rel);
+        if (req <= 0) return;
+        std::unique_lock<std::mutex> lock(mu_, std::try_to_lock);
+        if (lock.owns_lock() && stream_) {
+            stream_->setBufferSizeInFrames(req);
+        }
+    }
+
     oboe::DataCallbackResult onAudioReady(oboe::AudioStream* stream, void* audioData, int32_t numFrames) override {
         auto* dst = static_cast<int16_t*>(audioData);
         StormN64Context* ctx = ctx_.load(std::memory_order_acquire);
@@ -260,10 +269,6 @@ private:
     int last_xrun_count_ = 0;
     int last_buffer_frames_ = 0;
     std::atomic<int32_t> pending_buffer_frames_{0};
-    void apply_pending_buffer_size_non_rt() {
-        const int32_t req = pending_buffer_frames_.exchange(0, std::memory_order_acq_rel);
-        if (req > 0 && stream_) { stream_->setBufferSizeInFrames(req); }
-    }
     std::atomic<bool> running_{false};
     std::atomic<bool> paused_{false};
     int16_t last_out_l_ = 0;
@@ -298,6 +303,7 @@ bool android_audio_start(StormN64Context* ctx, int sample_rate, int latency_ms) 
 void android_audio_stop() { g_oboe.stop(); }
 void android_audio_pause(bool paused) { g_oboe.set_paused(paused); }
 void android_audio_set_latency_ms(int latency_ms) { g_oboe.set_latency_ms(latency_ms); }
+void android_audio_poll_xrun() { g_oboe.apply_pending_buffer_size_non_rt(); }
 
 } // namespace storm
 

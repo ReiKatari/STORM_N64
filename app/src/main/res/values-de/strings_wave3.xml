@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_hotkey_ff">Vorspulen und Tempo</string>
+    <string name="a11y_hotkey_load">Schnellladen</string>
+    <string name="a11y_hotkey_menu">Pausenmenue oeffnen</string>
+    <string name="a11y_hotkey_mode">Linken Steuerungsmodus wechseln</string>
+    <string name="a11y_hotkey_rewind">Zurueckspulen</string>
+    <string name="a11y_hotkey_save">Schnellspeichern</string>
+    <string name="a11y_hotkey_screenshot">Bildschirmfoto aufnehmen</string>
+    <string name="a11y_hotkey_swap">Linke und rechte Steuerung tauschen</string>
+</resources>

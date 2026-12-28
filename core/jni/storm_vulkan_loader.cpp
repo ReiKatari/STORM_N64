@@ -26,7 +26,7 @@ void* VkFuncs::try_open_direct_icd(const std::string& driver_path, PFN_vkGetInst
 
     auto get = reinterpret_cast<PFN_vkGetInstanceProcAddr>(dlsym(h, "vk_icdGetInstanceProcAddr"));
     if (!get) {
-        dlclose(h);
+        safe_close_vk_lib(h, true);
         return nullptr;
     }
 
@@ -41,7 +41,7 @@ void* VkFuncs::try_open_direct_icd(const std::string& driver_path, PFN_vkGetInst
         const VkResult nres = negotiate(&iface_ver);
         if (nres != VK_SUCCESS || iface_ver < 4) {
             VK_LOGW("Direct ICD interface version rejected (%u, res=%d)", iface_ver, static_cast<int>(nres));
-            dlclose(h);
+            safe_close_vk_lib(h, true);
             return nullptr;
         }
     }
@@ -51,13 +51,13 @@ void* VkFuncs::try_open_direct_icd(const std::string& driver_path, PFN_vkGetInst
     uint32_t ext_cnt = 0;
     if (!get(VK_NULL_HANDLE, "vkCreateInstance") || !enum_exts ||
         enum_exts(nullptr, &ext_cnt, nullptr) != VK_SUCCESS || ext_cnt == 0) {
-        dlclose(h);
+        safe_close_vk_lib(h, true);
         return nullptr;
     }
 
     std::vector<VkExtensionProperties> exts(ext_cnt);
     if (enum_exts(nullptr, &ext_cnt, exts.data()) != VK_SUCCESS) {
-        dlclose(h);
+        safe_close_vk_lib(h, true);
         return nullptr;
     }
     auto has_ext = [&](const char* name) {
@@ -68,7 +68,7 @@ void* VkFuncs::try_open_direct_icd(const std::string& driver_path, PFN_vkGetInst
     };
     if (!has_ext(VK_KHR_SURFACE_EXTENSION_NAME) || !has_ext(VK_KHR_ANDROID_SURFACE_EXTENSION_NAME)) {
         VK_LOGW("Direct ICD missing required surface extensions on %s", driver_path.c_str());
-        dlclose(h);
+        safe_close_vk_lib(h, true);
         return nullptr;
     }
 

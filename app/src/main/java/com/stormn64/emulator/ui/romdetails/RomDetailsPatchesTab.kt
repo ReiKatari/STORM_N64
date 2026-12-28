@@ -487,7 +487,7 @@ private fun RealCheatCard(
                         .size(30.dp)
                         .stormTvFocusRing(editSrc, shape = RoundedCornerShape(8.dp)),
                 ) {
-                    Icon(Icons.Filled.Edit, contentDescription = null, tint = colors.text3, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.rom_cheats_edit), tint = colors.text3, modifier = Modifier.size(16.dp))
                 }
                 val delSrc = remember(cheat.id) { MutableInteractionSource() }
                 IconButton(
@@ -497,7 +497,7 @@ private fun RealCheatCard(
                         .size(30.dp)
                         .stormTvFocusRing(delSrc, shape = RoundedCornerShape(8.dp)),
                 ) {
-                    Icon(Icons.Filled.Delete, contentDescription = null, tint = colors.red, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.vk_mgr_delete), tint = colors.red, modifier = Modifier.size(16.dp))
                 }
                 Spacer(Modifier.width(4.dp))
                 Switch(

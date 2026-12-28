@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_hotkey_ff">빨리감기 및 속도</string>
+    <string name="a11y_hotkey_load">빠른 불러오기</string>
+    <string name="a11y_hotkey_menu">일시정지 메뉴 열기</string>
+    <string name="a11y_hotkey_mode">왼쪽 조작 모드 전환</string>
+    <string name="a11y_hotkey_rewind">되감기</string>
+    <string name="a11y_hotkey_save">빠른 저장</string>
+    <string name="a11y_hotkey_screenshot">스크린샷 촬영</string>
+    <string name="a11y_hotkey_swap">좌우 컨트롤 맞바꾸기</string>
+</resources>

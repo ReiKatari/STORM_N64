@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_hotkey_ff">फास्ट फॉरवर्ड गति</string>
+    <string name="a11y_hotkey_load">त्वरित लोड</string>
+    <string name="a11y_hotkey_menu">पॉज मेनू खोलें</string>
+    <string name="a11y_hotkey_mode">बायां नियंत्रण मोड बदलें</string>
+    <string name="a11y_hotkey_rewind">रीवाइंड करें</string>
+    <string name="a11y_hotkey_save">त्वरित सहेजें</string>
+    <string name="a11y_hotkey_screenshot">स्क्रीनशॉट लें</string>
+    <string name="a11y_hotkey_swap">बाएं और दाएं नियंत्रण बदलें</string>
+</resources>

@@ -579,18 +579,6 @@ internal fun ShaderGalleryTopBar(
             Text(stringResource(R.string.shader_gallery_title), color = colors.text, fontFamily = SpaceGrotesk, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(subtitle, color = colors.text2, fontFamily = WatermelonMono, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (showCloseButton) {
-            Spacer(Modifier.width(8.dp))
-            val closeSrc = remember { MutableInteractionSource() }
-            Box(
-                modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(colors.surface2)
-                    .border(1.dp, colors.line, RoundedCornerShape(8.dp))
-                    .stormTvFocusRing(closeSrc, shape = RoundedCornerShape(8.dp))
-                    .clickable(interactionSource = closeSrc, indication = LocalIndication.current, onClick = onDismiss),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.close), tint = colors.text2, modifier = Modifier.size(16.dp))
-            }
-        }
+
     }
 }

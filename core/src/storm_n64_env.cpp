@@ -117,7 +117,7 @@ static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) 
         return set_val("False");
     }
     if (std::strcmp(k, "mupen64plus-EnableFBEmulation") == 0) {
-        return set_val("True");
+        return set_val(ctx->cfg.enable_fb_emulation ? "True" : "False");
     }
     if (std::strcmp(k, "mupen64plus-EnableCopyColorToRDRAM") == 0) {
         return set_val(r4300.copy_color_to_rdram);
@@ -147,7 +147,7 @@ static bool get_core_variable(StormN64Context* ctx, struct retro_variable* var) 
         return set_val("640x360");
     }
     if (std::strcmp(k, "mupen64plus-EnableHWLighting") == 0) {
-        return set_val(ctx->optimization_profile >= STORM_OPT_BALANCED ? "True" : "False");
+        return set_val(ctx->cfg.enable_hw_lighting ? "True" : "False");
     }
     if (std::strcmp(k, "mupen64plus-HybridFilter") == 0) {
         return set_val(ctx->optimization_profile >= STORM_OPT_BALANCED ? "True" : "False");

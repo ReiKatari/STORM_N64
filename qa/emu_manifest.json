@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM N64",
   "package": "com.stormn64.emulator",
-  "version": "1.3.22",
-  "version_code": 152,
-  "artifact_path": "Files/STORM_N64_1.3.22.apk",
-  "artifact_sha256": "0ba2091813b801b6f2915753fedd6b2bfa8ebb96a4be2332ff3c34071661fc0e",
+  "version": "1.3.23",
+  "version_code": 153,
+  "artifact_path": "Files/STORM_N64_1.3.23.apk",
+  "artifact_sha256": "20fbdc604521a92f66c845ec246a1831e1e47794c64dc1f4231447ac99e49240",
   "release_artifacts": {
     "android_apk": {
-      "path": "Files/STORM_N64_1.3.22.apk",
-      "sha256": "0ba2091813b801b6f2915753fedd6b2bfa8ebb96a4be2332ff3c34071661fc0e",
-      "size_bytes": 48828362
+      "path": "Files/STORM_N64_1.3.23.apk",
+      "sha256": "20fbdc604521a92f66c845ec246a1831e1e47794c64dc1f4231447ac99e49240",
+      "size_bytes": 48834103
     },
     "windows_setup": {
-      "path": "Files/STORM_N64_1.3.22_Setup.exe",
-      "sha256": "e404dcbf49bd6ce7b8e473e8073e0a8857cf4135249a8233392453820b3a1ca7",
-      "size_bytes": 140183112
+      "path": "Files/STORM_N64_1.3.23_Setup.exe",
+      "sha256": "97b14ad0303cb9ab31d3a12ba8769ce74180613988aeb6a788badb97728952dd",
+      "size_bytes": 140297800
     },
     "windows_zip": {
-      "path": "Files/STORM_N64_1.3.22_Portable.zip",
-      "sha256": "eef0c3ba4685b631ea5becd6caa233e93f5b8d775631c8acc86d15b046b5f3c2",
-      "size_bytes": 21780015
+      "path": "Files/STORM_N64_1.3.23_Portable.zip",
+      "sha256": "3882a930958e432f04d0130590e94e45f9ff36780de5d17f45928bef2a2d37cc",
+      "size_bytes": 21891321
     }
   },
   "device": {
@@ -41,29 +41,7 @@
     "shader_preview",
     "sgw_store"
   ],
-  "screenshots": {
-    "library": "phone_n64_final_library.png",
-    "library_64dd": "phone_n64_final_library_64dd.png",
-    "controls_studio": "phone_n64_final_controls_studio.png",
-    "vulkan_hub": "phone_n64_final_vulkan_hub.png",
-    "layout_editor": "phone_n64_final_layout_editor.png",
-    "pause_menu": "phone_n64_final_pause.png",
-    "sgw_store": "phone_n64_final_sgw_store.png",
-    "shader_preview": "phone_n64_final_shader_preview.png",
-    "about_credits": "phone_n64_final_about_credits.png",
-    "n64_aidyn": "phone_n64_final_n64_aidyn.png",
-    "n64_daikatana": "phone_n64_final_n64_daikatana.png",
-    "64dd_fzero_exp": "phone_n64_final_64dd_fzero_exp.png",
-    "64dd_mario_artist": "phone_n64_final_64dd_mario_artist.png",
-    "ique_drmario64": "phone_n64_final_ique_drmario64.png",
-    "ique_fzero": "phone_n64_final_ique_fzero.png",
-    "aleck_bordon": "phone_n64_final_aleck_bordon.png",
-    "aleck_blitz": "phone_n64_final_aleck_blitz.png",
-    "aleck_vivdolls": "phone_n64_final_aleck_vivdolls.png",
-    "gles3_fzero": "phone_n64_final_gles3.png",
-    "landscape_bezel": "phone_n64_final_landscape_bezel.png",
-    "landscape_lh": "phone_n64_final_landscape_lh.png"
-  },
+  "screenshots": {},
   "automated_tests": {
     "kotlin_unit_tests_passed": 71,
     "kotlin_unit_tests_total": 71,
@@ -119,9 +97,9 @@
     "internal_storage_storm_root_verified": true,
     "live_game_boot_verified": true
   },
-  "notes": "EQ8 Ultra 333-rule Wave 2 release 1.3.22 (STORM N64): In-game SGW Walkthrough overlay (Windows & Android) with levels, bosses, secrets, 1-click cheats, mods & maps; guaranteed complete exit on [X] (E333, 1500ms watchdog, native WM_CLOSE verified); STORM CONNECT installer standard; STORM LIMITS UI (Laws 1-69, Law 66 About tab, 34 WOFF2 fonts).",
-  "verified_at_utc": "2026-12-27T20:27:55Z",
-  "previous_version": "1.3.21",
+  "notes": "EQ8 Ultra 333-rule Wave 3 release 1.3.23 (STORM N64): Canonical circular hotkey dock bar across all 18 Android & Windows apps; Virtual Boy single-screen 384:224 fix & authentic multi-platform 3D-skins/bezels/controls; full speeds 0.5X..6X/MAX, smooth rewind & glitch-free audio (WSOLA/Oboe/WASAPI); bottom-center UnifiedBackButton & hidden system bars; STORM HYPER VELVET 2.0.0 (Laws 1-76, Win11 Snap, live Drag-and-Drop); 797/797 STORM TEAM audit findings fixed & verified.",
+  "verified_at_utc": "2026-12-28T21:38:25Z",
+  "previous_version": "1.3.22",
   "platforms_verified": [
     {
       "platform": "Nintendo 64",
@@ -148,5 +126,6 @@
       "device": "SM-S938B"
     }
   ],
-  "status": "release"
+  "status": "release",
+  "build_sha256": null
 }

@@ -180,7 +180,6 @@
     <string name="mp_title">Multipemain &amp; Kabel Tautan</string>
     <string name="mp_status_disconnected">Terputus</string>
     <string name="mp_mode_lan_link">Kabel Tautan LAN / Wi-Fi (2P-4P)</string>
-    <string name="mp_mode_dolphin">Tautan JoyBus Dolphin GameCube</string>
     <string name="mp_mode_loopback">Koneksi Loopback Lokal (Perangkat Sama)</string>
     <string name="mp_host_room">Buat Ruang</string>
     <string name="mp_join_room">Gabung Ruang</string>
@@ -864,10 +863,6 @@
     <string name="mp_saved_launch_join">Tersimpan! Jalankan game dan buka Jeda -&gt; Link / Jaringan untuk terhubung.</string>
     <string name="mp_joined_fmt">Bergabung ke %s</string>
     <string name="mp_conn_failed">Koneksi gagal</string>
-    <string name="mp_dolphin_ip">Alamat IP Dolphin</string>
-    <string name="mp_dolphin_data_port">Port Data (54970)</string>
-    <string name="mp_dolphin_clock_port">Port Sinkronisasi (49420)</string>
-    <string name="mp_dolphin_connected">Dolphin JoyBus terhubung!</string>
     <string name="mp_printer_failed">Gagal memasang</string>
     <string name="mp_loopback_desc">Memasang kabel tautan loopback lokal virtual untuk uji SIO 2-pemain instan atau cek tautan solo tanpa Wi-Fi.</string>
     <string name="mp_loopback_active">Tautan Loopback Lokal aktif!</string>

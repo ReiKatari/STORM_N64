@@ -20,7 +20,7 @@ extern "C" {
   #define STORM_N64_API __attribute__((visibility("default")))
 #endif
 
-#define STORM_N64_VERSION_STRING  "1.3.22"
+#define STORM_N64_VERSION_STRING  "1.3.23"
 #define STORM_CORE_BRAND_NAME     "STORM CORE"
 #define STORM_COMPILER_BRAND_NAME "STORM COMPILER"
 
@@ -262,6 +262,8 @@ typedef struct StormN64Config {
     int      dynamic_rate_control;
     float    drc_max_skew;
     int      optimization_profile;
+    int      enable_fb_emulation;
+    int      enable_hw_lighting;
 } StormN64Config;
 
 typedef struct StormN64CompilerStats {

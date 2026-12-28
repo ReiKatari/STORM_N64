@@ -25,10 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.runtime.Composable
@@ -61,6 +59,7 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import com.stormn64.emulator.R
+import com.stormn64.emulator.ui.common.UnifiedBackButton
 import com.stormn64.emulator.data.BoxArtRepository
 import com.stormn64.emulator.data.N64Prefs
 import com.stormn64.emulator.model.RomEntry
@@ -263,20 +262,6 @@ fun FullScreenCoverDialog(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(end = 12.dp),
                 )
-
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.15f)),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.close),
-                        tint = Color.White,
-                    )
-                }
             }
 
             // Bottom Actions Bar (1:1 STORM DS FullScreenCoverDialog)
@@ -372,6 +357,8 @@ fun FullScreenCoverDialog(
                         }
                     }
                 }
+                Spacer(Modifier.height(14.dp))
+                UnifiedBackButton(onClick = onDismiss)
             }
         }
     }

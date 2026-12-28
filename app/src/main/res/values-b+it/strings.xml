@@ -180,7 +180,6 @@
     <string name="mp_title">Multigiocatore e cavo Link</string>
     <string name="mp_status_disconnected">Disconnesso</string>
     <string name="mp_mode_lan_link">Cavo Link LAN / Wi-Fi (2P-4P)</string>
-    <string name="mp_mode_dolphin">Link Dolphin GameCube JoyBus</string>
     <string name="mp_mode_loopback">Link locale Loopback</string>
     <string name="mp_host_room">Ospita stanza</string>
     <string name="mp_join_room">Unisciti</string>
@@ -864,10 +863,6 @@
     <string name="mp_saved_launch_join">Salvato! Avvia un gioco e collegati da Pausa -&gt; Link / Rete.</string>
     <string name="mp_joined_fmt">Unito a %s</string>
     <string name="mp_conn_failed">Connessione non riuscita</string>
-    <string name="mp_dolphin_ip">IP Dolphin</string>
-    <string name="mp_dolphin_data_port">Porta dati (54970)</string>
-    <string name="mp_dolphin_clock_port">Porta clock (49420)</string>
-    <string name="mp_dolphin_connected">Dolphin JoyBus connesso!</string>
     <string name="mp_printer_failed">Collegamento non riuscito</string>
     <string name="mp_loopback_desc">Collega un cavo loopback locale virtuale per test SIO a 2 giocatori senza Wi-Fi.</string>
     <string name="mp_loopback_active">Collegamento loopback locale attivo!</string>

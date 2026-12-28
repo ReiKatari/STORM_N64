@@ -180,7 +180,6 @@
     <string name="mp_title">マルチプレイ・通信ケーブル</string>
     <string name="mp_status_disconnected">未接続</string>
     <string name="mp_mode_lan_link">LAN/Wi-Fi リンクケーブル (2-4人)</string>
-    <string name="mp_mode_dolphin">Dolphin GameCube JoyBus 連携</string>
     <string name="mp_mode_loopback">ローカルループバック通信</string>
     <string name="mp_host_room">ルームを作成</string>
     <string name="mp_join_room">参加する</string>
@@ -864,10 +863,6 @@
     <string name="mp_saved_launch_join">保存しました。ゲーム起動後にポーズ -&gt; 通信から接続してください。</string>
     <string name="mp_joined_fmt">%s に参加しました</string>
     <string name="mp_conn_failed">接続に失敗しました</string>
-    <string name="mp_dolphin_ip">Dolphin IPアドレス</string>
-    <string name="mp_dolphin_data_port">データポート (54970)</string>
-    <string name="mp_dolphin_clock_port">クロックポート (49420)</string>
-    <string name="mp_dolphin_connected">Dolphin JoyBus に接続しました！</string>
     <string name="mp_printer_failed">接続に失敗しました</string>
     <string name="mp_loopback_desc">Wi-Fi なしで2人通信テストができる仮想ローカルループバックケーブルを接続します。</string>
     <string name="mp_loopback_active">ローカルループバックが有効になりました！</string>

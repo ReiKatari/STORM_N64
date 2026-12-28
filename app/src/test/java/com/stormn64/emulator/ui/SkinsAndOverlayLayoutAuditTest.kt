@@ -368,8 +368,9 @@ class SkinsAndOverlayLayoutAuditTest {
         }
 
         // Radial Speed Menu mapping & clamping
-        assertEquals(6, FAST_FORWARD_RADIAL_SPEEDS.size)
-        assertEquals(listOf("1.5x", "2x", "3x", "4x", "6x", "MAX"), FAST_FORWARD_RADIAL_SPEEDS.map { it.label })
+        assertEquals(8, FAST_FORWARD_RADIAL_SPEEDS.size)
+        assertEquals(listOf("0.5x", "1x", "2x", "3x", "4x", "5x", "6x", "MAX"), FAST_FORWARD_RADIAL_SPEEDS.map { it.label })
+        assertEquals("0.5x", formatFastForwardLabel(0.5f))
         assertEquals("1.5x", formatFastForwardLabel(1.5f))
         assertEquals("MAX", formatFastForwardLabel(16.0f))
         val clamped = resolveClampedRadialCenter(

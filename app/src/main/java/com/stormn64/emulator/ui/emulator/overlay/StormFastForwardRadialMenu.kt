@@ -55,8 +55,9 @@ internal const val FAST_FORWARD_UNLIMITED_MULT = 16.0f
 internal data class FastForwardSpeedOption(val multiplier: Float, val label: String, val isUnlimited: Boolean = false)
 
 internal val FAST_FORWARD_RADIAL_SPEEDS: List<FastForwardSpeedOption> = listOf(
-    FastForwardSpeedOption(1.5f, "1.5x"), FastForwardSpeedOption(2.0f, "2x"),
-    FastForwardSpeedOption(3.0f, "3x"), FastForwardSpeedOption(4.0f, "4x"),
+    FastForwardSpeedOption(0.5f, "0.5x"), FastForwardSpeedOption(1.0f, "1x"),
+    FastForwardSpeedOption(2.0f, "2x"), FastForwardSpeedOption(3.0f, "3x"),
+    FastForwardSpeedOption(4.0f, "4x"), FastForwardSpeedOption(5.0f, "5x"),
     FastForwardSpeedOption(6.0f, "6x"), FastForwardSpeedOption(FAST_FORWARD_UNLIMITED_MULT, "MAX", isUnlimited = true),
 )
 
@@ -64,6 +65,7 @@ internal fun isUnlimitedFastForward(mult: Float): Boolean = mult <= 0f || mult >
 
 internal fun formatFastForwardLabel(mult: Float, maxLabel: String = "MAX"): String = when {
     isUnlimitedFastForward(mult) -> maxLabel
+    abs(mult - 0.5f) < 0.08f -> "0.5x"
     abs(mult - 1.5f) < 0.08f -> "1.5x"
     else -> "${mult.roundToInt().coerceIn(1, 8)}x"
 }

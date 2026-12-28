@@ -116,7 +116,7 @@ internal object N64ConfigDefaults {
         val effFfMult = if (cfg.fastForwardMultiplier <= 0f || cfg.fastForwardMultiplier >= 10f) {
             16.0f
         } else {
-            cfg.fastForwardMultiplier.coerceIn(1.5f, 8.0f)
+            cfg.fastForwardMultiplier.coerceIn(0.5f, 6.0f)
         }
         val effRwMult = cfg.rewindSpeedMultiplier.let { if (it.isNaN() || it <= 0f) 1.0f else it.coerceIn(0.5f, 4.0f) }
         return cfg.copy(

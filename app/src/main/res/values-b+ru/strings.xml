@@ -180,7 +180,6 @@
     <string name="mp_title">Сетевая и локальная игра</string>
     <string name="mp_status_disconnected">Отключено</string>
     <string name="mp_mode_lan_link">Кабель Link по LAN / Wi-Fi (2P-4P)</string>
-    <string name="mp_mode_dolphin">Связь Dolphin JoyBus</string>
     <string name="mp_mode_loopback">Локальный Loopback (1 устройство)</string>
     <string name="mp_host_room">Создать комнату</string>
     <string name="mp_join_room">Подключиться</string>
@@ -864,10 +863,6 @@
     <string name="mp_saved_launch_join">Сохранено! Запустите игру и подключитесь в Пауза -&gt; Связь / Сеть.</string>
     <string name="mp_joined_fmt">Подключено к %s</string>
     <string name="mp_conn_failed">Ошибка подключения</string>
-    <string name="mp_dolphin_ip">IP Dolphin</string>
-    <string name="mp_dolphin_data_port">Порт данных (54970)</string>
-    <string name="mp_dolphin_clock_port">Порт синхронизации (49420)</string>
-    <string name="mp_dolphin_connected">Dolphin JoyBus подключен!</string>
     <string name="mp_printer_failed">Не удалось подключить</string>
     <string name="mp_loopback_desc">Подключает виртуальный локальный кабель для мгновенной проверки 2-игрокового SIO без Wi-Fi.</string>
     <string name="mp_loopback_active">Локальный кабель Link Loopback активен!</string>
